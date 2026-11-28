@@ -179,33 +179,33 @@
   @keyframes entra { from { opacity: 0; transform: scale(1.2); filter: blur(8px); } to { opacity: 1; transform: scale(1); filter: blur(0); } }
 
   /* Vista completa (per screenshot e condivisione) */
-  #vista { position: fixed; inset: 0; z-index: 20; display: none; overflow-y: auto; overscroll-behavior: none; background: var(--bg); padding: calc(12px + env(safe-area-inset-top, 0px)) 14px calc(24px + env(safe-area-inset-bottom, 0px)); }
+  #vista { position: fixed; inset: 0; z-index: 20; display: none; overflow-y: auto; overscroll-behavior: none; background: var(--bg); padding: calc(6px + env(safe-area-inset-top, 0px)) max(6px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px)); }
   #vista.aperta { display: block; animation: apri .4s cubic-bezier(.16, 1, .3, 1) both; }
   @keyframes apri { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }
-  .vista-in { max-width: 520px; margin: 0 auto; }
-  .vista-barra { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .vista-in { width: 100%; max-width: 1000px; margin: 0 auto; height: 100%; display: flex; flex-direction: column; gap: 6px; }
+  .vista-barra { display: flex; align-items: center; gap: 6px; flex: none; }
   .vista-barra .spazio { flex: 1; }
-  .vista-barra .tasto { height: 40px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .vista-barra .tasto { height: 36px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-weight: 700; font-size: clamp(11px, 3.2vw, 14px); cursor: pointer; white-space: nowrap; }
   .vista-barra .tasto:active { transform: scale(.96); }
   #vista.pulita .vista-barra { display: none; }
-  .foglio { background: var(--card); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; box-shadow: var(--shadow); }
-  .foglio-testa { padding: 16px 18px 14px; background: linear-gradient(105deg, #076aa3 0%, #0b8fd0 60%, #2bb7f0 100%); border-bottom: 5px solid var(--accent); color: #fff; }
-  .foglio-testa h2 { margin: 0; font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 20px; letter-spacing: .02em; }
-  .foglio-testa p { margin: 3px 0 0; font-family: Cinzel, Georgia, serif; font-weight: 600; font-size: 12.5px; letter-spacing: .05em; color: var(--accent); }
-  .foglio-testa small { display: block; margin-top: 8px; font-size: 12px; opacity: .92; }
-  .tabella { display: grid; grid-template-columns: 92px 1fr 1fr; }
-  .tabella > div { border-bottom: 1px solid var(--line); }
-  .tabella .col-t { padding: 9px 8px; text-align: center; font-weight: 800; font-size: 12.5px; background: color-mix(in srgb, var(--brand) 12%, var(--card)); }
-  .tabella .g { padding: 10px 8px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; text-align: center; }
-  .tabella .c { position: relative; min-height: 62px; padding: 10px 34px 10px 12px; border-left: 1px solid var(--line); font-size: 13.5px; line-height: 1.5; }
-  .tabella .c .nome { display: inline-block; margin-right: 8px; font-weight: 600; }
-  .tabella .c .nome.tu { color: var(--brand); font-weight: 800; }
+  .foglio { flex: 1 0 auto; min-height: 0; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }
+  .foglio-testa { flex: none; padding: clamp(6px, 1.4dvh, 14px) 12px; background: linear-gradient(105deg, #076aa3 0%, #0b8fd0 60%, #2bb7f0 100%); border-bottom: 4px solid var(--accent); color: #fff; }
+  .foglio-testa h2 { margin: 0; font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: clamp(15px, 4.5vw, 22px); letter-spacing: .02em; }
+  .foglio-testa p { margin: 2px 0 0; font-family: Cinzel, Georgia, serif; font-weight: 600; font-size: clamp(10px, 3vw, 13px); letter-spacing: .05em; color: var(--accent); }
+  .foglio-testa small { display: block; margin-top: 3px; font-size: 10px; opacity: .92; }
+  .tabella { flex: 1; display: grid; grid-template-columns: minmax(0, .68fr) repeat(2, minmax(0, 1fr)); grid-template-rows: auto repeat(7, minmax(min-content, 1fr)); }
+  .tabella > div { min-width: 0; border-bottom: 1px solid var(--line); }
+  .tabella > div:nth-last-child(-n+3) { border-bottom: 0; }
+  .tabella .col-t { padding: 5px 2px; text-align: center; font-weight: 800; font-size: clamp(10px, 3.3vw, 14px); background: color-mix(in srgb, var(--brand) 12%, var(--card)); }
+  .tabella .g { padding: 3px 2px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: clamp(10px, 3.1vw, 14px); text-align: center; background: color-mix(in srgb, var(--brand) 6%, var(--card)); overflow-wrap: anywhere; }
+  .tabella .c { min-width: 0; padding: 3px 5px; border-left: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: clamp(10px, min(3.1vw, 1.65dvh), 15px); line-height: 1.16; text-align: center; }
+  .tabella .c .nome { display: block; max-width: 100%; overflow-wrap: anywhere; font-weight: 600; }
   .tabella .c .mute { color: var(--muted); font-weight: 500; }
-  .tabella .c .n { position: absolute; top: 8px; right: 9px; font-size: 11px; font-weight: 700; color: var(--muted); }
-  .tabella .c.strao { background: color-mix(in srgb, #e5383b 16%, transparent); }
-  .tabella .c.strao .n { color: #e5383b; }
-  .foglio-piede { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 16px; font-size: 12px; color: var(--muted); }
-  .foglio-piede i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #e5383b; margin-right: 6px; }
+  @media (max-height: 550px) {
+    .foglio-testa { padding: 4px 10px; }
+    .tabella .c { padding: 1px 3px; font-size: 10px; line-height: 1.1; }
+    .tabella .g { padding: 1px 2px; }
+  }
 
   /* Guida all'installazione (iPhone, iPad, Safari su Mac) */
   #guida { position: fixed; inset: 0; z-index: 25; display: none; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.55); }
@@ -599,13 +599,8 @@
         <h2 id="vista-titolo">Turni Servizio Civile</h2>
         <p>Misericordia di Marineo</p>
         <small id="vista-quando"></small>
-        <small id="vista-stato"></small>
       </div>
       <div class="tabella" id="tabella"></div>
-      <div class="foglio-piede">
-        <span><i class="r"></i>turno straordinario</span>
-        <span id="vista-leg"></span>
-      </div>
     </div>
   </div>
 </div>
@@ -1240,8 +1235,6 @@ function disegnaVista() {
   const vista = $("vista");
   if (!vista.classList.contains("aperta")) return;
   $("vista-quando").textContent = "Aggiornato il " + quando(S.aggiornato || new Date());
-  $("vista-leg").textContent = "n/" + S.cap + " = posti occupati";
-  $("vista-stato").textContent = S.bloccati ? "Turni bloccati" : "Turni sbloccati: si possono ancora modificare";
   let h = '<div class="col-t"></div><div class="col-t">Mattina</div><div class="col-t">Pomeriggio</div>';
   GIORNI.forEach((g, d) => {
     h += '<div class="g">' + g + "</div>";
@@ -1252,9 +1245,8 @@ function disegnaVista() {
       let corpo;
       if (chiuso) corpo = '<span class="nome mute">Chiuso</span>';
       else if (!nomi.length) corpo = '<span class="nome mute">—</span>';
-      else corpo = nomi.map((n) => '<span class="nome' + (n === S.volontario ? " tu" : "") + '">' + esc(titolo(n)) + "</span>").join("");
-      const badge = chiuso ? "" : '<span class="n">' + nomi.length + "/" + S.cap + "</span>";
-      h += '<div class="c' + (nomi.length > S.cap ? " strao" : "") + '">' + badge + corpo + "</div>";
+      else corpo = nomi.map((n) => '<span class="nome">' + esc(titolo(n)) + "</span>").join("");
+      h += '<div class="c">' + corpo + "</div>";
     });
   });
   $("tabella").innerHTML = h;
@@ -2448,7 +2440,7 @@ $("vista-copia").addEventListener("click", copiaTesto);
 $("vista-pulito").addEventListener("click", (e) => {
   e.stopPropagation();
   $("vista").classList.add("pulita");
-  toast("Fai lo screenshot. Tocca lo schermo per tornare.");
+  $("vista").scrollTop = 0;
 });
 $("vista").addEventListener("click", () => { $("vista").classList.remove("pulita"); });
 document.addEventListener("keydown", (e) => {
