@@ -70,8 +70,8 @@
   .top .org { margin: 5px 0 0; font-family: Cinzel, Georgia, serif; font-weight: 600; font-size: 13px; letter-spacing: .05em; color: var(--accent); text-shadow: 0 1px 2px rgba(0,40,80,.4); }
   .barra { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .brand { display: flex; align-items: center; gap: 16px; }
-  .azioni { display: flex; gap: 8px; }
-  .icona { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,.4); background: rgba(0,45,85,.32); color: #fff; display: grid; place-items: center; cursor: pointer; padding: 0; transition: transform .12s, background .15s; }
+  .azioni { display: flex; gap: 6px; }
+  .icona { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.4); background: rgba(0,45,85,.32); color: #fff; display: grid; place-items: center; cursor: pointer; padding: 0; transition: transform .12s, background .15s; }
   .icona:hover { background: rgba(0,45,85,.5); }
   .icona:active { transform: scale(.93); }
   .icona[hidden] { display: none; }
@@ -225,9 +225,10 @@
   /* Testata a scomparsa + tab */
   .testata { position: sticky; top: 0; z-index: 12; transition: transform .38s cubic-bezier(.16, 1, .3, 1); }
   .testata.nascosta { transform: translateY(calc(-1 * (var(--h-header, 180px) - env(safe-area-inset-top, 0px)))); }
-  .tabs { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 8px 16px; background: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); }
-  .tab-ind { position: absolute; top: 8px; bottom: 8px; left: 16px; width: calc((100% - 32px) / 2); border-radius: 14px; background: var(--sel); box-shadow: 0 6px 16px color-mix(in srgb, var(--brand) 32%, transparent); transition: transform .42s cubic-bezier(.16, 1, .3, 1); }
+  .tabs { position: relative; display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 8px 16px; background: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); }
+  .tab-ind { position: absolute; top: 8px; bottom: 8px; left: 16px; width: calc((100% - 32px) / 3); border-radius: 14px; background: var(--sel); box-shadow: 0 6px 16px color-mix(in srgb, var(--brand) 32%, transparent); transition: transform .42s cubic-bezier(.16, 1, .3, 1); }
   .tabs[data-attiva="avvisi"] .tab-ind { transform: translateX(100%); }
+  .tabs[data-attiva="ore"] .tab-ind { transform: translateX(200%); }
   .tab { position: relative; z-index: 1; height: 44px; border: 0; border-radius: 14px; background: none; color: var(--muted); font: inherit; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: color .25s; }
   .tab svg { width: 18px; height: 18px; }
   .tab[aria-selected="true"] { color: #fff; }
@@ -391,6 +392,57 @@
   .sp-t:disabled { opacity: .4; cursor: not-allowed; }
   .sp-riepilogo { margin: 10px 0 0; min-height: 20px; font-size: 13.5px; line-height: 1.45; }
 
+  /* Menu utilità (tenda) e conteggio ore */
+  .barra .pill { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #tenda { position: fixed; inset: 0; z-index: 24; display: none; background: rgba(0,0,0,.55); }
+  #tenda.aperta { display: block; animation: sfondo .25s ease both; }
+  #tenda.chiude { animation: sfondoOut .26s ease both; }
+  .tenda-pannello { max-width: 520px; max-height: calc(100% - 20px); margin: 0 auto; overflow-y: auto; overscroll-behavior: none; background: var(--card); color: var(--ink); border-radius: 0 0 28px 28px; padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 0; box-shadow: 0 12px 40px rgba(0,0,0,.4); animation: scendeTenda .5s cubic-bezier(.16, 1, .3, 1) backwards; }
+  #tenda.chiude .tenda-pannello { animation: saleTenda .26s cubic-bezier(.4, 0, 1, 1) both; }
+  @keyframes scendeTenda { from { transform: translateY(-100%); } to { transform: none; } }
+  @keyframes saleTenda { to { transform: translateY(-100%); } }
+  .tenda-testa { display: flex; align-items: center; justify-content: space-between; }
+  .tenda-testa h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
+  .ut { margin-top: 14px; border: 1.5px solid var(--line); border-radius: 18px; overflow: hidden; }
+  .ut-testa { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 0; background: color-mix(in srgb, var(--brand) 10%, var(--card)); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+  .ut-ico { flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--sel); color: #fff; }
+  .ut-ico svg { width: 20px; height: 20px; }
+  .ut-nome { flex: 1; min-width: 0; font-weight: 800; font-size: 16px; }
+  .ut-nome small { display: block; margin-top: 2px; font-weight: 500; font-size: 12.5px; color: var(--muted); }
+  .ut-freccia { flex: none; width: 20px; height: 20px; color: var(--muted); transition: transform .3s cubic-bezier(.16, 1, .3, 1); }
+  .ut-testa[aria-expanded="true"] .ut-freccia { transform: rotate(180deg); }
+  .ut-corpo { padding: 12px 14px 14px; }
+  .ut-corpo[hidden] { display: none; }
+  .tenda-maniglia { position: sticky; bottom: 0; display: grid; place-items: center; height: 34px; margin: 6px -18px 0; background: var(--card); touch-action: none; cursor: grab; }
+  .tenda-maniglia span { width: 42px; height: 5px; border-radius: 3px; background: var(--line); }
+  .ore-info { margin: 0 0 12px; font-size: 13px; line-height: 1.45; color: var(--muted); }
+  .ore-lista { display: grid; gap: 10px; }
+  .ore-riga { border: 1.5px solid var(--line); border-radius: 16px; padding: 12px; background: var(--card); }
+  .ore-testa { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .ore-testa strong { font-size: 16px; }
+  .ore-tot { font-size: 14px; color: var(--muted); }
+  .ore-tot b { color: var(--ink); font-size: 20px; font-weight: 800; }
+  .ore-barra { position: relative; height: 10px; margin-top: 8px; border-radius: 999px; background: color-mix(in srgb, var(--muted) 20%, transparent); }
+  .ore-barra i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: inherit; background: var(--sel); transition: width .4s cubic-bezier(.16, 1, .3, 1); }
+  .ore-barra i.ok { background: #12805c; }
+  .ore-barra .tacca { position: absolute; top: -3px; bottom: -3px; width: 3px; border-radius: 2px; background: var(--ink); opacity: .55; }
+  .ore-sotto { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .ore-mancano { font-weight: 700; color: var(--ink); }
+  .ore-ctrl { display: grid; grid-template-columns: 1fr 1fr 1.5fr 1fr 1fr; gap: 6px; margin-top: 10px; }
+  .ore-ctrl button { height: 44px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink); font: inherit; font-weight: 800; font-size: 15px; cursor: pointer; }
+  .ore-ctrl button.piu { background: color-mix(in srgb, var(--brand) 22%, transparent); }
+  .ore-ctrl button:active { transform: scale(.94); }
+  .ore-ctrl input { min-width: 0; width: 100%; height: 44px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; font-weight: 800; text-align: center; }
+  .ore-mese { display: grid; grid-template-columns: 44px 1fr 44px; gap: 8px; align-items: center; margin-top: 12px; }
+  .ore-mese .mini { width: 44px; height: 44px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink); }
+  .ore-mese .mini:disabled { opacity: .35; cursor: not-allowed; }
+  .ore-mese select { width: 100%; height: 44px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; font-weight: 800; text-align: center; text-align-last: center; }
+  .ore-obiettivo { margin: 14px 0 0; padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--brand) 12%, var(--card)); }
+  .ore-obiettivo strong { display: block; font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
+  .ore-obiettivo span { font-size: 13px; color: var(--muted); }
+  #pannello-ore .ore-info { margin: 12px 0; }
+  .ore-reset { margin-top: 14px; width: 100%; height: 46px; border: 1.5px solid color-mix(in srgb, var(--err) 60%, var(--line)); border-radius: 14px; background: transparent; color: var(--err); font: inherit; font-weight: 800; font-size: 14.5px; cursor: pointer; }
+
   :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .chip:focus-visible, .slot:focus-visible, #invia:focus-visible { outline-color: var(--brand); outline-offset: 3px; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
@@ -412,6 +464,9 @@
         <button type="button" class="icona" id="tema" aria-label="Passa al tema chiaro" title="Cambia tema">
           <svg class="sole" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
           <svg class="luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <button type="button" class="icona" id="apri-tenda" aria-label="Utilità" title="Utilità">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
         </button>
       </div>
     </div>
@@ -435,6 +490,10 @@
     <button type="button" class="tab" role="tab" id="tab-avvisi" aria-selected="false" aria-controls="pannello-avvisi" tabindex="-1" data-tab="avvisi">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
       Avvisi <span class="badge" id="badge-avvisi" hidden>0</span>
+    </button>
+    <button type="button" class="tab" role="tab" id="tab-ore" aria-selected="false" aria-controls="pannello-ore" tabindex="-1" data-tab="ore">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      Ore
     </button>
   </nav>
   </div>
@@ -500,6 +559,21 @@
     <div class="avvisi" id="lista-avvisi"></div>
   </main>
 
+  <main id="pannello-ore" role="tabpanel" aria-labelledby="tab-ore" hidden>
+    <section class="card" aria-labelledby="t-ore">
+      <div class="head"><h2 id="t-ore">Conteggio ore</h2></div>
+      <div class="ore-mese">
+        <button type="button" class="mini" id="ore-prec" aria-label="Mese precedente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <select id="ore-select" aria-label="Mese"></select>
+        <button type="button" class="mini" id="ore-succ" aria-label="Mese successivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="ore-obiettivo" id="ore-obiettivo"></div>
+      <p class="ore-info" id="ore-info"></p>
+      <div class="ore-lista" id="ore-lista"></div>
+      <button type="button" class="ore-reset" id="ore-reset">Azzera questo mese</button>
+    </section>
+  </main>
+
   <div class="bar" id="barra-turni">
     <div class="in">
       <div class="txt">
@@ -559,6 +633,30 @@
       <button type="button" class="sec" id="sh-annulla">Annulla</button>
       <button type="button" class="pieno" id="sh-invia">Pubblica</button>
     </div>
+  </div>
+</div>
+
+<div id="tenda" role="dialog" aria-modal="true" aria-labelledby="tenda-titolo">
+  <div class="tenda-pannello" id="tenda-pannello">
+    <div class="tenda-testa">
+      <h2 id="tenda-titolo">Utilità</h2>
+      <button type="button" class="mini" id="tenda-chiudi" aria-label="Chiudi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <section class="ut">
+      <button type="button" class="ut-testa" id="ut-vista">
+        <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg></span>
+        <span class="ut-nome">Vista completa dei turni<small>Tutta la settimana in una schermata, per lo screenshot</small></span>
+      </button>
+    </section>
+    <section class="ut">
+      <button type="button" class="ut-testa" id="ut-copia">
+        <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></span>
+        <span class="ut-nome">Copia i turni come testo<small>Pronto da incollare in chat</small></span>
+      </button>
+    </section>
+    <div class="tenda-maniglia" id="tenda-maniglia" aria-hidden="true"><span></span></div>
   </div>
 </div>
 
@@ -735,7 +833,7 @@ function demoComponi(nome) {
   const slot = {};
   for (let d = 0; d < 7; d++) ["M", "P"].forEach((t) => { slot[d + "-" + t] = []; });
   Object.keys(demoDB).forEach((n) => demoDB[n].forEach((k) => slot[k].push(n)));
-  return { ok: true, capacita: 4, nonDisponibili: [], slot, avvisi: demoLista(), bloccati: demoBloccoStato.bloccati, bloccoQuando: demoBloccoStato.quando, richieste: demoListaRich(),
+  return { ok: true, capacita: 4, nonDisponibili: [], slot, avvisi: demoLista(), bloccati: demoBloccoStato.bloccati, bloccoQuando: demoBloccoStato.quando, richieste: demoListaRich(), ore: demoOreStato().ore, oreMesi: demoMesi, oreSettimanali: 25, giornoRiposo: 6,
     volontari: DEMO_VOL.map((n) => ({ nome: n, inviato: !!demoDB[n] })),
     miei: nome && demoDB[nome] ? demoDB[nome].slice() : [] };
 }
@@ -770,8 +868,9 @@ const demoAvviso = (c) => new Promise((res, rej) => setTimeout(() => {
 
 // Blocco turni di prova (modalità demo): PIN 1234
 const demoBloccoStato = { bloccati: false, quando: "" };
-const demoBlocco = (azione, pin) => new Promise((res, rej) => setTimeout(() => {
+const demoBlocco = (azione, pin, extra) => new Promise((res, rej) => setTimeout(() => {
   if (pin !== "1234") return rej(new Error("PIN non corretto."));
+  if (azione === "ore_reset") { ORE_ORDINE.forEach((n) => { delete demoOre[n + "|" + (extra && extra.mese)]; }); return res(Object.assign({ ok: true }, demoOreStato())); }
   demoBloccoStato.bloccati = azione === "turni_blocca";
   demoBloccoStato.quando = demoBloccoStato.bloccati ? new Date().toISOString() : "";
   res({ ok: true, bloccati: demoBloccoStato.bloccati, bloccoQuando: demoBloccoStato.quando });
@@ -807,6 +906,18 @@ const demoRichiesta = (c) => new Promise((res, rej) => setTimeout(() => {
   res({ ok: true, richieste: demoListaRich() });
 }, 450));
 
+// Ore di prova (modalità demo)
+const demoOre = {}; // chiave "NOME|AAAA-MM"
+const demoMesi = (() => { const o = []; let a = 2026, m = 9; while (a < 2027 || (a === 2027 && m <= 9)) { o.push(a + "-" + (m < 10 ? "0" : "") + m); m++; if (m > 12) { m = 1; a++; } } return o; })();
+const demoOreStato = () => ({ ok: true, oreMesi: demoMesi, oreSettimanali: 25, giornoRiposo: 6,
+  ore: ORE_ORDINE.map((n) => { const mesi = {}; demoMesi.forEach((m) => { mesi[m] = demoOre[n + "|" + m] || 0; }); return { volontario: n, mesi: mesi, aggiornato: "" }; }) });
+const demoOreApi = (c) => new Promise((res) => setTimeout(() => {
+  const k = c.volontario + "|" + c.mese;
+  if (c.azione === "ore_incrementa") demoOre[k] = Math.max(0, Math.round(((demoOre[k] || 0) + c.delta) * 100) / 100);
+  else if (c.azione === "ore_imposta") demoOre[k] = c.valore;
+  res(demoOreStato());
+}, 350));
+
 // ---------- stato ----------
 function info(k) {
   const nomi = S.slot[k] || [];
@@ -837,6 +948,7 @@ function applica(st, reset) {
   S.errore = false;
   if (Array.isArray(st.avvisi)) impostaAvvisi(st.avvisi);
   if (Array.isArray(st.richieste)) impostaRichieste(st.richieste);
+  if (Array.isArray(st.ore)) impostaOre(st);
   const ora = new Date();
   S.aggiornato = ora;
   const agg = $("agg");
@@ -1523,11 +1635,11 @@ function suScroll() {
 
 function vaiTab(nome) {
   if (nome === S.tab) return;
-  if (nome !== "turni" && nome !== "avvisi") return;
+  if (nome !== "turni" && nome !== "avvisi" && nome !== "ore") return;
   S.tab = nome;
   S.confermaId = null;
   $("tabs").dataset.attiva = nome;
-  ["turni", "avvisi"].forEach((n) => {
+  ["turni", "avvisi", "ore"].forEach((n) => {
     const attivo = n === nome;
     $("tab-" + n).setAttribute("aria-selected", attivo ? "true" : "false");
     $("tab-" + n).tabIndex = attivo ? 0 : -1;
@@ -1550,7 +1662,8 @@ function vaiTab(nome) {
   } else {
     aggiornaBadge();
   }
-  try { history.replaceState(null, "", nome === "avvisi" ? "#avvisi" : location.pathname + location.search); } catch (e) { /* ambienti senza history */ }
+  if (nome === "ore") paintOre();
+  try { history.replaceState(null, "", nome === "turni" ? location.pathname + location.search : "#" + nome); } catch (e) { /* ambienti senza history */ }
 }
 
 // ---------- blocco dei turni con PIN ----------
@@ -1562,7 +1675,7 @@ let pinInCorso = false;
 
 function aggiornaPill() {
   const p = $("pill");
-  if (S.tab === "avvisi") { p.textContent = "Bacheca avvisi"; p.classList.remove("bloccata"); }
+  if (S.tab === "avvisi" || S.tab === "ore") { p.textContent = S.tab === "ore" ? "Conteggio ore" : "Bacheca avvisi"; p.classList.remove("bloccata"); }
   else if (S.bloccati) { p.innerHTML = SVG_LUC_CHIUSO + "Turni bloccati"; p.classList.add("bloccata"); }
   else { p.textContent = "Scegli i tuoi turni"; p.classList.remove("bloccata"); }
 }
@@ -1586,21 +1699,28 @@ function disegnaStato() {
   aggiornaPill();
 }
 
-async function bloccoApi(azione, pin) {
-  if (DEMO) return demoBlocco(azione, pin);
-  const r = await fetchJson(URL_SCRIPT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ azione, pin }) });
+async function bloccoApi(azione, pin, extra) {
+  if (DEMO) return demoBlocco(azione, pin, extra);
+  const r = await fetchJson(URL_SCRIPT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ azione, pin }, extra || {})) });
   if (!r.ok) throw new Error(r.errore || "Operazione non riuscita.");
   return r;
 }
 
-function apriPin() {
+function apriPin(azione) {
   if (!S.pronto) return;
-  pinAzione = S.bloccati ? "turni_sblocca" : "turni_blocca";
-  $("pin-titolo").textContent = S.bloccati ? "Sblocca i turni" : "Blocca i turni";
-  $("pin-info").textContent = S.bloccati
-    ? "Tutti potranno di nuovo scegliere e modificare i turni. Serve il PIN."
-    : "Nessuno potrà più cambiare i turni finché non li sblocchi con lo stesso PIN. Gli avvisi restano liberi.";
-  $("pin-conferma").textContent = S.bloccati ? "Sblocca" : "Blocca";
+  if (azione === "ore_reset") {
+    pinAzione = "ore_reset";
+    $("pin-titolo").textContent = "Azzera le ore del mese";
+    $("pin-info").textContent = "Porta a zero le ore di tutti i volontari per " + etichettaMese(ore.mese).toLowerCase() + ". Gli altri mesi non cambiano. Serve il PIN.";
+    $("pin-conferma").textContent = "Azzera";
+  } else {
+    pinAzione = S.bloccati ? "turni_sblocca" : "turni_blocca";
+    $("pin-titolo").textContent = S.bloccati ? "Sblocca i turni" : "Blocca i turni";
+    $("pin-info").textContent = S.bloccati
+      ? "Tutti potranno di nuovo scegliere e modificare i turni. Serve il PIN."
+      : "Nessuno potrà più cambiare i turni finché non li sblocchi con lo stesso PIN. Gli avvisi restano liberi.";
+    $("pin-conferma").textContent = S.bloccati ? "Sblocca" : "Blocca";
+  }
   $("pin-campo").value = "";
   $("pin-errore").textContent = "";
   pinDa = document.activeElement;
@@ -1623,8 +1743,9 @@ function chiudiPin() {
     $("pin-foglio").style.transform = "";
     $("pin-campo").value = "";
     document.documentElement.style.removeProperty("--kb");
-    document.body.style.overflow = "";
-    $("app").inert = false;
+    const tendaAperta = $("tenda").classList.contains("aperta");
+    document.body.style.overflow = tendaAperta ? "hidden" : "";
+    $("app").inert = tendaAperta;
     $("fab").inert = false;
     if (pinDa && pinDa.focus) pinDa.focus();
   }, 230);
@@ -1647,7 +1768,8 @@ async function confermaPin() {
   const etichetta = $("pin-conferma").textContent;
   $("pin-conferma").textContent = "Verifico…";
   try {
-    const r = await bloccoApi(pinAzione, pin);
+    const r = await bloccoApi(pinAzione, pin, pinAzione === "ore_reset" ? { mese: ore.mese } : undefined);
+    if (pinAzione === "ore_reset") { impostaOre(r); chiudiPin(); toast("Ore azzerate: " + etichettaMese(ore.mese).toLowerCase(), "ok"); return; }
     S.bloccati = !!r.bloccati;
     S.bloccoQuando = r.bloccoQuando || "";
     if (S.bloccati && sporco()) S.sel = new Set(S.saved); // le modifiche non inviate non valgono più
@@ -1934,6 +2056,220 @@ async function confermaSposta() {
   }
 }
 
+// ---------- conteggio ore (tab) ----------
+const ORE_ORDINE = ["PARISI", "VALENTI", "CUTTITTA", "NASTASI", "SPINELLA", "OLIVERI", "VITRANO"];
+const MESI_LUNGHI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+const GIORNI_SERVIZIO = 6; // 7 giorni meno 1 di riposo: le 25 ore settimanali si dividono su 6 giorni
+const ore = { righe: null, mesi: [], mese: null, val: {}, srv: {}, coda: {}, attivo: {}, sett: 25, riposo: 6, costruita: false, selezione: false };
+const MENO = "\u2212";
+const fmtOre = (n) => String(Math.round(n * 100) / 100).replace(".", ",");
+const fmtOre1 = (n) => String(Math.round(n * 10) / 10).replace(".", ",");
+const chiaveOre = (nome, mese) => nome + "|" + mese;
+const etichettaMese = (k) => { const q = k.split("-"); const m = MESI_LUNGHI[Number(q[1]) - 1]; return m.charAt(0).toUpperCase() + m.slice(1) + " " + q[0]; };
+const meseOggi = () => { const d = new Date(); return d.getFullYear() + "-" + p2(d.getMonth() + 1); };
+const giornoSett = (d) => (d.getDay() + 6) % 7; // 0 = lunedì
+
+// Obiettivo di un mese: ogni giorno di servizio (tutti tranne il riposo) vale 25/6 ore.
+// Una settimana divisa tra due mesi si ripartisce da sola, giorno per giorno.
+function oreCalcolo(chiave) {
+  const q = chiave.split("-").map(Number);
+  const nGiorni = new Date(q[0], q[1], 0).getDate();
+  const perGiorno = ore.sett / GIORNI_SERVIZIO;
+  let servizio = 0, intere = 0;
+  for (let g = 1; g <= nGiorni; g++) {
+    const d = new Date(q[0], q[1] - 1, g);
+    if (giornoSett(d) !== ore.riposo) servizio++;
+    if (giornoSett(d) === 0 && g + 6 <= nGiorni) intere++; // lunedì con tutta la settimana dentro il mese
+  }
+  return { nGiorni, servizio, riposo: nGiorni - servizio, perGiorno, obiettivo: Math.round(servizio * perGiorno * 100) / 100, intere, divisi: nGiorni - intere * 7 };
+}
+
+// A che punto dovresti essere oggi (solo per il mese in corso): giorni di servizio trascorsi x ore al giorno
+function oreAtteso(chiave, calc) {
+  if (chiave !== meseOggi()) return null;
+  const q = chiave.split("-").map(Number);
+  const oggi = new Date().getDate();
+  let fatti = 0;
+  for (let g = 1; g <= oggi; g++) if (giornoSett(new Date(q[0], q[1] - 1, g)) !== ore.riposo) fatti++;
+  return calc.obiettivo ? Math.min(1, (fatti * calc.perGiorno) / calc.obiettivo) : 0;
+}
+
+function costruisciSelezioneMese() {
+  $("ore-select").innerHTML = ore.mesi.map((k) => '<option value="' + k + '">' + etichettaMese(k) + "</option>").join("");
+  if (!ore.mese || !ore.mesi.includes(ore.mese)) {
+    const oggi = meseOggi();
+    ore.mese = ore.mesi.includes(oggi) ? oggi : (oggi < ore.mesi[0] ? ore.mesi[0] : ore.mesi[ore.mesi.length - 1]);
+  }
+  ore.selezione = true;
+}
+
+function costruisciOre() {
+  const presenti = ore.righe.map((r) => r.volontario);
+  const nomi = ORE_ORDINE.filter((n) => presenti.includes(n)).concat(presenti.filter((n) => !ORE_ORDINE.includes(n)));
+  $("ore-lista").innerHTML = nomi.map((n) =>
+    '<div class="ore-riga" data-n="' + esc(n) + '">' +
+      '<div class="ore-testa"><strong>' + esc(titolo(n)) + '</strong><span class="ore-tot"><b></b><span class="ore-obj"></span></span></div>' +
+      '<div class="ore-barra"><i></i><span class="tacca"></span></div>' +
+      '<div class="ore-sotto"><span class="ore-mancano"></span><span class="ore-prec"></span></div>' +
+      '<div class="ore-ctrl">' +
+        '<button type="button" data-d="-5" aria-label="Togli 5 ore a ' + esc(titolo(n)) + '">' + MENO + "5</button>" +
+        '<button type="button" data-d="-1" aria-label="Togli 1 ora a ' + esc(titolo(n)) + '">' + MENO + "1</button>" +
+        '<input type="text" inputmode="decimal" autocomplete="off" aria-label="Ore di ' + esc(titolo(n)) + '">' +
+        '<button type="button" class="piu" data-d="1" aria-label="Aggiungi 1 ora a ' + esc(titolo(n)) + '">+1</button>' +
+        '<button type="button" class="piu" data-d="5" aria-label="Aggiungi 5 ore a ' + esc(titolo(n)) + '">+5</button>' +
+      "</div></div>").join("");
+  ore.costruita = true;
+}
+
+function paintOre() {
+  if (!ore.righe || !ore.mesi.length) {
+    $("ore-lista").innerHTML = '<p class="ore-info">Il conteggio ore non è ancora attivo: aggiorna la distribuzione di Apps Script con i file nuovi.</p>';
+    ore.costruita = false;
+    ore.selezione = false;
+    return;
+  }
+  if (!ore.selezione) costruisciSelezioneMese();
+  if (!ore.costruita) costruisciOre();
+  const calc = oreCalcolo(ore.mese);
+  const atteso = oreAtteso(ore.mese, calc);
+  const i = ore.mesi.indexOf(ore.mese);
+  const prec = i > 0 ? ore.mesi[i - 1] : null;
+  $("ore-select").value = ore.mese;
+  $("ore-prec").disabled = i <= 0;
+  $("ore-succ").disabled = i >= ore.mesi.length - 1;
+  $("ore-obiettivo").innerHTML = "<strong>Da fare: " + fmtOre1(calc.obiettivo) + " ore</strong><span>" + etichettaMese(ore.mese) + ": " + calc.servizio + " giorni di servizio \u00d7 " + fmtOre(calc.perGiorno) + " h</span>";
+  $("ore-info").textContent = ore.sett + " ore a settimana su " + GIORNI_SERVIZIO + " giorni di servizio (riposo: " + GIORNI[ore.riposo].toLowerCase() + "), quindi " + fmtOre(calc.perGiorno) + " h al giorno. " +
+    "Il mese ha " + calc.intere + (calc.intere === 1 ? " settimana intera" : " settimane intere") +
+    (calc.divisi ? " e " + calc.divisi + (calc.divisi === 1 ? " giorno" : " giorni") + " di settimane divise con altri mesi, contati giorno per giorno" : "") + "." +
+    (atteso != null ? " La tacca sulla barra indica a che punto dovresti essere oggi." : "");
+  $("ore-reset").textContent = "Azzera " + etichettaMese(ore.mese).toLowerCase();
+  $("ore-lista").querySelectorAll(".ore-riga").forEach((riga) => {
+    const n = riga.dataset.n;
+    const v = ore.val[chiaveOre(n, ore.mese)] || 0;
+    riga.querySelector(".ore-tot b").textContent = fmtOre(v);
+    riga.querySelector(".ore-obj").textContent = " / " + fmtOre1(calc.obiettivo) + " h";
+    const barra = riga.querySelector(".ore-barra i");
+    barra.style.width = Math.min(100, calc.obiettivo ? (v / calc.obiettivo) * 100 : 0) + "%";
+    barra.classList.toggle("ok", calc.obiettivo > 0 && v >= calc.obiettivo);
+    const tacca = riga.querySelector(".tacca");
+    tacca.style.display = atteso == null ? "none" : "block";
+    if (atteso != null) tacca.style.left = "calc(" + (atteso * 100) + "% - 1px)";
+    riga.querySelector(".ore-mancano").textContent = v >= calc.obiettivo ? (v > calc.obiettivo ? "Obiettivo raggiunto: +" + fmtOre1(v - calc.obiettivo) + " h" : "Obiettivo raggiunto") : "Mancano " + fmtOre1(calc.obiettivo - v) + " h";
+    riga.querySelector(".ore-prec").textContent = prec ? etichettaMese(prec).split(" ")[0] + ": " + fmtOre(ore.val[chiaveOre(n, prec)] || 0) + " h" : "";
+    const inp = riga.querySelector("input");
+    if (document.activeElement !== inp) inp.value = fmtOre(v);
+  });
+}
+
+// Dati dal server. Chi ha tocchi ancora in coda tiene il valore "ottimistico" finché il server non risponde.
+function impostaOre(st, kOk) {
+  ore.sett = st.oreSettimanali || 25;
+  ore.riposo = st.giornoRiposo == null ? 6 : st.giornoRiposo;
+  ore.mesi = st.oreMesi || [];
+  ore.righe = st.ore;
+  st.ore.forEach((r) => {
+    ore.mesi.forEach((m) => {
+      const k = chiaveOre(r.volontario, m);
+      ore.srv[k] = (r.mesi && r.mesi[m]) || 0;
+      const libero = !(ore.coda[k] || []).length && (!ore.attivo[k] || k === kOk);
+      if (libero) ore.val[k] = ore.srv[k];
+    });
+  });
+  paintOre();
+}
+
+async function oreApi(corpo) {
+  if (DEMO) return demoOreApi(corpo);
+  const r = await fetchJson(URL_SCRIPT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(corpo) });
+  if (!r.ok) throw new Error(r.errore || "Operazione non riuscita.");
+  return r;
+}
+
+// Le operazioni su una persona e un mese partono una alla volta e in ordine; i +1 ravvicinati si fondono in un'unica richiesta
+function accoda(op) {
+  const k = chiaveOre(op.nome, op.mese);
+  const q = (ore.coda[k] = ore.coda[k] || []);
+  const ultimo = q[q.length - 1];
+  if (op.azione === "ore_incrementa" && ultimo && ultimo.azione === "ore_incrementa") ultimo.delta += op.delta;
+  else if (op.azione === "ore_imposta") { q.length = 0; q.push(op); }
+  else q.push(op);
+  avviaCoda(k);
+}
+
+async function avviaCoda(k) {
+  if (ore.attivo[k]) return;
+  ore.attivo[k] = true;
+  let fallito = false;
+  while ((ore.coda[k] || []).length) {
+    const op = ore.coda[k].shift();
+    try {
+      const r = await oreApi({ azione: op.azione, volontario: op.nome, mese: op.mese, delta: op.delta, valore: op.valore });
+      impostaOre(r, k);
+    } catch (e) {
+      toast(e.message, "err");
+      ore.coda[k].length = 0;
+      fallito = true;
+    }
+  }
+  ore.attivo[k] = false;
+  if (fallito) { ore.val[k] = ore.srv[k] || 0; paintOre(); aggiorna(); }
+}
+
+function modificaOre(nome, d) {
+  const k = chiaveOre(nome, ore.mese);
+  const vecchio = ore.val[k] || 0;
+  const nuovo = Math.min(999, Math.max(0, Math.round((vecchio + d) * 100) / 100));
+  if (nuovo === vecchio) return;
+  ore.val[k] = nuovo;
+  paintOre();
+  accoda({ azione: "ore_incrementa", nome, mese: ore.mese, delta: Math.round((nuovo - vecchio) * 100) / 100 });
+}
+
+function impostaOreManuale(nome, inp) {
+  const k = chiaveOre(nome, ore.mese);
+  const t = inp.value.trim().replace(",", ".");
+  if (!/^\d{1,3}(\.\d{1,2})?$/.test(t)) { toast("Scrivi un numero di ore, per esempio 12 o 7,5", "err"); inp.value = fmtOre(ore.val[k] || 0); return; }
+  const v = Number(t);
+  if (v === (ore.val[k] || 0)) { inp.value = fmtOre(v); return; }
+  ore.val[k] = v;
+  paintOre();
+  accoda({ azione: "ore_imposta", nome, mese: ore.mese, valore: v });
+}
+
+function vaiMese(delta) {
+  const i = ore.mesi.indexOf(ore.mese) + delta;
+  if (i < 0 || i >= ore.mesi.length) return;
+  ore.mese = ore.mesi[i];
+  paintOre();
+}
+
+// ---------- menu utilità (tenda) ----------
+function apriTenda() {
+  if (!S.pronto) { toast("Sto ancora caricando…"); return; }
+  $("tenda-pannello").scrollTop = 0;
+  apriOverlay("tenda", "tenda-pannello", "tenda-chiudi");
+}
+function chiudiTenda() { chiudiOverlay("tenda", "tenda-pannello"); }
+
+function abilitaTrascinaSu(maniglia, pannello, chiudi) {
+  let t = null;
+  maniglia.addEventListener("pointerdown", (e) => { t = { y: e.clientY, dy: 0 }; maniglia.setPointerCapture(e.pointerId); pannello.style.transition = "none"; });
+  maniglia.addEventListener("pointermove", (e) => {
+    if (!t) return;
+    t.dy = Math.min(0, e.clientY - t.y);
+    pannello.style.transform = "translateY(" + t.dy + "px)";
+  });
+  const fine = () => {
+    if (!t) return;
+    const dy = t.dy;
+    t = null;
+    pannello.style.transition = "";
+    if (dy < -90) chiudi(); else pannello.style.transform = "";
+  };
+  maniglia.addEventListener("pointerup", fine);
+  maniglia.addEventListener("pointercancel", fine);
+}
+
 // ---------- avvio ----------
 $("demo").hidden = !DEMO;
 costruisciGiorni();
@@ -1945,7 +2281,8 @@ $("installa").addEventListener("click", installa);
 document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => vaiTab(t.dataset.tab)));
 $("tabs").addEventListener("keydown", (e) => {
   if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-  const nome = e.key === "ArrowRight" ? "avvisi" : "turni";
+  const ord = ["turni", "avvisi", "ore"];
+  const nome = ord[(ord.indexOf(S.tab) + (e.key === "ArrowRight" ? 1 : ord.length - 1)) % ord.length];
   vaiTab(nome);
   $("tab-" + nome).focus();
   e.preventDefault();
@@ -1993,8 +2330,25 @@ function abilitaTrascina(maniglia, foglio, sovrapposizione, chiudi) {
 }
 abilitaTrascina($("sh-maniglia"), $("sh-foglio"), $("scrivi"), () => chiudiScrivi(false));
 abilitaTrascina($("pin-maniglia"), $("pin-foglio"), $("pin"), () => chiudiPin());
-$("stato-btn").addEventListener("click", apriPin);
+$("stato-btn").addEventListener("click", () => apriPin());
 $("stato-rich").addEventListener("click", apriRichiesta);
+$("apri-tenda").addEventListener("click", apriTenda);
+$("tenda-chiudi").addEventListener("click", chiudiTenda);
+$("tenda").addEventListener("click", (e) => { if (e.target === $("tenda")) chiudiTenda(); });
+abilitaTrascinaSu($("tenda-maniglia"), $("tenda-pannello"), chiudiTenda);
+$("ut-vista").addEventListener("click", () => { chiudiTenda(); setTimeout(apriVista, 320); });
+$("ut-copia").addEventListener("click", () => { copiaTesto(); });
+$("ore-prec").addEventListener("click", () => vaiMese(-1));
+$("ore-succ").addEventListener("click", () => vaiMese(1));
+$("ore-select").addEventListener("change", () => { ore.mese = $("ore-select").value; paintOre(); });
+$("ore-reset").addEventListener("click", () => apriPin("ore_reset"));
+$("ore-lista").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-d]");
+  if (b) modificaOre(b.closest(".ore-riga").dataset.n, Number(b.dataset.d));
+});
+$("ore-lista").addEventListener("change", (e) => { if (e.target.matches("input")) impostaOreManuale(e.target.closest(".ore-riga").dataset.n, e.target); });
+$("ore-lista").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches("input")) e.target.blur(); });
+$("ore-lista").addEventListener("focusin", (e) => { if (e.target.matches("input")) e.target.select(); });
 abilitaTrascina($("rq-maniglia"), $("rq-foglio"), $("richiesta"), chiudiRichiesta);
 abilitaTrascina($("sp-maniglia"), $("sp-foglio"), $("sposta"), chiudiSposta);
 $("rq-annulla").addEventListener("click", chiudiRichiesta);
@@ -2060,6 +2414,7 @@ document.addEventListener("keydown", (e) => {
   else if ($("scrivi").classList.contains("aperta")) chiudiScrivi(false);
   else if ($("guida").classList.contains("aperta")) chiudiGuida();
   else if ($("vista").classList.contains("aperta")) chiudiVista();
+  else if ($("tenda").classList.contains("aperta")) chiudiTenda();
 });
 impostaTema(document.documentElement.dataset.tema === "light" ? "light" : "dark", false);
 $("tema").addEventListener("click", () => impostaTema(document.documentElement.dataset.tema === "light" ? "dark" : "light", true));
@@ -2069,7 +2424,7 @@ window.addEventListener("beforeunload", (e) => { if (sporco()) { e.preventDefaul
 misuraTestata();
 if (window.ResizeObserver) new ResizeObserver(misuraTestata).observe(document.querySelector("header.top"));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(misuraTestata);
-if (location.hash === "#avvisi") vaiTab("avvisi");
+if (location.hash === "#avvisi" || location.hash === "#ore") vaiTab(location.hash.slice(1));
 avvia();
 </script>
 </body>
