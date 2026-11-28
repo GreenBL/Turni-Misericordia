@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Turni SC">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Turni Servizio Civile – Misericordia di Marineo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -55,6 +55,8 @@
   html { scroll-padding-top: env(safe-area-inset-top, 0px); }
   html, body { overscroll-behavior: none; } /* niente effetto elastico né pull-to-refresh */
   body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 16px; line-height: 1.4; }
+  /* Fascia opaca per la safe area delle PWA iOS: evita di mostrare contenuti sotto la status bar. */
+  html.ios-standalone::after { content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: var(--colore-status, #076aa3); z-index: 100; pointer-events: none; }
   .app { max-width: 520px; margin: 0 auto; min-height: 100vh; }
 
   /* Header: blu del mockup, filo giallo, motivo di cerchi */
@@ -1258,6 +1260,7 @@ function apriVista() {
   const vista = $("vista");
   vista.classList.remove("pulita");
   vista.classList.add("aperta");
+  aggiornaStatusBar();
   vista.scrollTop = 0;
   document.body.style.overflow = "hidden";
   $("app").inert = true;
@@ -1268,6 +1271,7 @@ function apriVista() {
 
 function chiudiVista() {
   $("vista").classList.remove("aperta", "pulita");
+  aggiornaStatusBar();
   document.body.style.overflow = "";
   $("app").inert = false;
   if (apertoDa && apertoDa.focus) apertoDa.focus();
@@ -1308,6 +1312,7 @@ async function copiaTesto() {
 // ---------- tema ----------
 function impostaTema(t, salva) {
   document.documentElement.dataset.tema = t;
+  aggiornaStatusBar();
   $("tema").setAttribute("aria-label", t === "light" ? "Passa al tema scuro" : "Passa al tema chiaro");
   if (salva) { try { localStorage.setItem("turni-tema", t); } catch (e) { /* tema non salvato */ } }
 }
@@ -1323,7 +1328,19 @@ let guidaDa = null;
 
 const giaInstallata = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
 
+function aggiornaStatusBar() {
+  const root = document.documentElement;
+  root.classList.toggle("ios-standalone", IN_IOS && giaInstallata());
+  if (!IN_IOS || !giaInstallata()) return;
+  const coperta = $("vista").classList.contains("aperta") || $("testata").classList.contains("chiusa");
+  const colore = coperta ? getComputedStyle(root).getPropertyValue("--bg").trim() : "#076aa3";
+  root.style.setProperty("--colore-status", colore);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta.content !== colore) meta.content = colore;
+}
+
 function aggiornaInstall() {
+  aggiornaStatusBar();
   $("installa").hidden = giaInstallata() || !(promptInstall || IN_IOS || IN_MAC_SAFARI);
 }
 
@@ -1659,6 +1676,7 @@ function impostaOffsetHeader(offset) {
   const testata = $("testata");
   testata.style.setProperty("--offset-header", offsetHeader + "px");
   testata.classList.toggle("chiusa", altezzaHeader > 0 && offsetHeader >= altezzaHeader);
+  aggiornaStatusBar();
 }
 
 function misuraTestata() {
