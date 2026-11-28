@@ -2059,39 +2059,24 @@ async function confermaSposta() {
 // ---------- conteggio ore (tab) ----------
 const ORE_ORDINE = ["PARISI", "VALENTI", "CUTTITTA", "NASTASI", "SPINELLA", "OLIVERI", "VITRANO"];
 const MESI_LUNGHI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
-const GIORNI_SERVIZIO = 6; // 7 giorni meno 1 di riposo: le 25 ore settimanali si dividono su 6 giorni
-const ore = { righe: null, mesi: [], mese: null, val: {}, srv: {}, coda: {}, attivo: {}, sett: 25, riposo: 6, costruita: false, selezione: false };
+const ore = { righe: null, mesi: [], mese: null, val: {}, srv: {}, coda: {}, attivo: {}, sett: 25, costruita: false, selezione: false };
 const MENO = "\u2212";
 const fmtOre = (n) => String(Math.round(n * 100) / 100).replace(".", ",");
-const fmtOre1 = (n) => String(Math.round(n * 10) / 10).replace(".", ",");
 const chiaveOre = (nome, mese) => nome + "|" + mese;
 const etichettaMese = (k) => { const q = k.split("-"); const m = MESI_LUNGHI[Number(q[1]) - 1]; return m.charAt(0).toUpperCase() + m.slice(1) + " " + q[0]; };
 const meseOggi = () => { const d = new Date(); return d.getFullYear() + "-" + p2(d.getMonth() + 1); };
 const giornoSett = (d) => (d.getDay() + 6) % 7; // 0 = lunedì
 
-// Obiettivo di un mese: ogni giorno di servizio (tutti tranne il riposo) vale 25/6 ore.
-// Una settimana divisa tra due mesi si ripartisce da sola, giorno per giorno.
+// Il mese è un periodo di rendicontazione, non un obbligo orario.
+// Il riferimento grafico conta soltanto le settimane intere (lunedì-domenica).
 function oreCalcolo(chiave) {
   const q = chiave.split("-").map(Number);
   const nGiorni = new Date(q[0], q[1], 0).getDate();
-  const perGiorno = ore.sett / GIORNI_SERVIZIO;
-  let servizio = 0, intere = 0;
-  for (let g = 1; g <= nGiorni; g++) {
-    const d = new Date(q[0], q[1] - 1, g);
-    if (giornoSett(d) !== ore.riposo) servizio++;
-    if (giornoSett(d) === 0 && g + 6 <= nGiorni) intere++; // lunedì con tutta la settimana dentro il mese
+  let intere = 0;
+  for (let g = 1; g + 6 <= nGiorni; g++) {
+    if (giornoSett(new Date(q[0], q[1] - 1, g)) === 0) intere++;
   }
-  return { nGiorni, servizio, riposo: nGiorni - servizio, perGiorno, obiettivo: Math.round(servizio * perGiorno * 100) / 100, intere, divisi: nGiorni - intere * 7 };
-}
-
-// A che punto dovresti essere oggi (solo per il mese in corso): giorni di servizio trascorsi x ore al giorno
-function oreAtteso(chiave, calc) {
-  if (chiave !== meseOggi()) return null;
-  const q = chiave.split("-").map(Number);
-  const oggi = new Date().getDate();
-  let fatti = 0;
-  for (let g = 1; g <= oggi; g++) if (giornoSett(new Date(q[0], q[1] - 1, g)) !== ore.riposo) fatti++;
-  return calc.obiettivo ? Math.min(1, (fatti * calc.perGiorno) / calc.obiettivo) : 0;
+  return { intere, divisi: nGiorni - intere * 7, riferimento: intere * ore.sett };
 }
 
 function costruisciSelezioneMese() {
@@ -2131,30 +2116,24 @@ function paintOre() {
   if (!ore.selezione) costruisciSelezioneMese();
   if (!ore.costruita) costruisciOre();
   const calc = oreCalcolo(ore.mese);
-  const atteso = oreAtteso(ore.mese, calc);
   const i = ore.mesi.indexOf(ore.mese);
   const prec = i > 0 ? ore.mesi[i - 1] : null;
   $("ore-select").value = ore.mese;
   $("ore-prec").disabled = i <= 0;
   $("ore-succ").disabled = i >= ore.mesi.length - 1;
-  $("ore-obiettivo").innerHTML = "<strong>Da fare: " + fmtOre1(calc.obiettivo) + " ore</strong><span>" + etichettaMese(ore.mese) + ": " + calc.servizio + " giorni di servizio \u00d7 " + fmtOre(calc.perGiorno) + " h</span>";
-  $("ore-info").textContent = ore.sett + " ore a settimana su " + GIORNI_SERVIZIO + " giorni di servizio (riposo: " + GIORNI[ore.riposo].toLowerCase() + "), quindi " + fmtOre(calc.perGiorno) + " h al giorno. " +
-    "Il mese ha " + calc.intere + (calc.intere === 1 ? " settimana intera" : " settimane intere") +
-    (calc.divisi ? " e " + calc.divisi + (calc.divisi === 1 ? " giorno" : " giorni") + " di settimane divise con altri mesi, contati giorno per giorno" : "") + "." +
-    (atteso != null ? " La tacca sulla barra indica a che punto dovresti essere oggi." : "");
+  $("ore-obiettivo").innerHTML = "<strong>" + fmtOre(ore.sett) + " ore a settimana</strong><span>" + etichettaMese(ore.mese) + ": riferimento " + fmtOre(calc.riferimento) + " h (" + calc.intere + " settimane intere)</span>";
+  $("ore-info").textContent = "Le ore mensili sono il totale effettivo. Il riferimento della barra considera soltanto le settimane intere; le settimane a cavallo dei mesi non hanno una quota giornaliera fissa. Il riposo può variare. Il totale mensile non dimostra il rispetto delle " + ore.sett + " ore in ogni settimana.";
   $("ore-reset").textContent = "Azzera " + etichettaMese(ore.mese).toLowerCase();
   $("ore-lista").querySelectorAll(".ore-riga").forEach((riga) => {
     const n = riga.dataset.n;
     const v = ore.val[chiaveOre(n, ore.mese)] || 0;
     riga.querySelector(".ore-tot b").textContent = fmtOre(v);
-    riga.querySelector(".ore-obj").textContent = " / " + fmtOre1(calc.obiettivo) + " h";
+    riga.querySelector(".ore-obj").textContent = " h";
     const barra = riga.querySelector(".ore-barra i");
-    barra.style.width = Math.min(100, calc.obiettivo ? (v / calc.obiettivo) * 100 : 0) + "%";
-    barra.classList.toggle("ok", calc.obiettivo > 0 && v >= calc.obiettivo);
-    const tacca = riga.querySelector(".tacca");
-    tacca.style.display = atteso == null ? "none" : "block";
-    if (atteso != null) tacca.style.left = "calc(" + (atteso * 100) + "% - 1px)";
-    riga.querySelector(".ore-mancano").textContent = v >= calc.obiettivo ? (v > calc.obiettivo ? "Obiettivo raggiunto: +" + fmtOre1(v - calc.obiettivo) + " h" : "Obiettivo raggiunto") : "Mancano " + fmtOre1(calc.obiettivo - v) + " h";
+    barra.style.width = Math.min(100, calc.riferimento ? (v / calc.riferimento) * 100 : 0) + "%";
+    barra.classList.remove("ok"); // il totale mensile non certifica le singole settimane
+    riga.querySelector(".tacca").style.display = "none";
+    riga.querySelector(".ore-mancano").textContent = "Rif. " + fmtOre(calc.riferimento) + " h (indicativo)";
     riga.querySelector(".ore-prec").textContent = prec ? etichettaMese(prec).split(" ")[0] + ": " + fmtOre(ore.val[chiaveOre(n, prec)] || 0) + " h" : "";
     const inp = riga.querySelector("input");
     if (document.activeElement !== inp) inp.value = fmtOre(v);
@@ -2164,7 +2143,6 @@ function paintOre() {
 // Dati dal server. Chi ha tocchi ancora in coda tiene il valore "ottimistico" finché il server non risponde.
 function impostaOre(st, kOk) {
   ore.sett = st.oreSettimanali || 25;
-  ore.riposo = st.giornoRiposo == null ? 6 : st.giornoRiposo;
   ore.mesi = st.oreMesi || [];
   ore.righe = st.ore;
   st.ore.forEach((r) => {
