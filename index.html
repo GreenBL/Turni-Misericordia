@@ -1617,6 +1617,45 @@ let altezzaHeader = 0;
 let offsetHeader = 0;
 let ultimoY = 0;
 let scrollInAttesa = false;
+let timerSnapHeader = 0;
+let frameSnapHeader = 0;
+let toccoHeader = false;
+
+function annullaSnapHeader() {
+  clearTimeout(timerSnapHeader);
+  cancelAnimationFrame(frameSnapHeader);
+  timerSnapHeader = frameSnapHeader = 0;
+}
+
+function programmaSnapHeader() {
+  clearTimeout(timerSnapHeader);
+  if (toccoHeader || !offsetHeader || offsetHeader >= altezzaHeader) return;
+  timerSnapHeader = setTimeout(snapHeader, 150);
+}
+
+function snapHeader() {
+  timerSnapHeader = 0;
+  const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  const partenza = offsetHeader;
+  const arrivo = partenza >= altezzaHeader / 2 && max >= altezzaHeader ? altezzaHeader : 0;
+  if (partenza === arrivo || toccoHeader) return;
+  const yIniziale = posizioneScroll();
+  const yFinale = Math.max(yIniziale, arrivo);
+  const durata = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 180;
+  let inizio;
+  function passo(ora) {
+    if (inizio === undefined) inizio = ora;
+    const t = durata ? Math.min(1, (ora - inizio) / durata) : 1;
+    const k = 1 - Math.pow(1 - t, 3);
+    if (yFinale > yIniziale) {
+      window.scrollTo({ top: yIniziale + (yFinale - yIniziale) * k, behavior: "instant" });
+    }
+    ultimoY = posizioneScroll();
+    impostaOffsetHeader(partenza + (arrivo - partenza) * k);
+    frameSnapHeader = t < 1 ? requestAnimationFrame(passo) : 0;
+  }
+  frameSnapHeader = requestAnimationFrame(passo);
+}
 
 function posizioneScroll() {
   const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
@@ -1640,14 +1679,17 @@ function misuraTestata() {
   ultimoY = posizioneScroll();
 }
 
-function mostraTestata() { impostaOffsetHeader(0); }
+function mostraTestata() { annullaSnapHeader(); impostaOffsetHeader(0); }
 
 function suScroll() {
   const y = posizioneScroll();
   const delta = y - ultimoY;
+  if (!delta) return;
+  annullaSnapHeader();
   // Un pixel di scroll corrisponde a un pixel di spostamento della testata.
   impostaOffsetHeader(y === 0 ? 0 : offsetHeader + delta);
   ultimoY = y;
+  programmaSnapHeader();
 }
 
 function vaiTab(nome) {
@@ -2287,7 +2329,15 @@ window.addEventListener("scroll", () => {
   scrollInAttesa = true;
   requestAnimationFrame(() => { scrollInAttesa = false; suScroll(); });
 }, { passive: true });
-window.addEventListener("resize", misuraTestata);
+window.addEventListener("touchstart", () => { toccoHeader = true; annullaSnapHeader(); }, { passive: true });
+function fineToccoHeader(e) {
+  toccoHeader = e.touches.length > 0;
+  if (!toccoHeader) programmaSnapHeader();
+}
+window.addEventListener("touchend", fineToccoHeader, { passive: true });
+window.addEventListener("touchcancel", fineToccoHeader, { passive: true });
+window.addEventListener("wheel", () => { annullaSnapHeader(); programmaSnapHeader(); }, { passive: true });
+window.addEventListener("resize", () => { annullaSnapHeader(); misuraTestata(); programmaSnapHeader(); });
 $("fab").addEventListener("click", () => apriScrivi(null));
 $("lista-avvisi").addEventListener("click", (e) => {
   if (e.target.closest("#av-riprova")) { avvia(); return; }
