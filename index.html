@@ -808,6 +808,12 @@
         <span class="ut-nome">Area riservata<small>Accesso amministratore</small></span>
       </button>
     </section>
+    <section class="ut">
+      <button type="button" class="ut-testa" id="ut-update">
+        <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M4.6 8a8 8 0 0 1 13-3L20 8M4 16l2.4 3a8 8 0 0 0 13-3"/></svg></span>
+        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 17 · Controlla e ricarica dalla rete</small></span>
+      </button>
+    </section>
     <div class="tenda-maniglia" id="tenda-maniglia" aria-hidden="true"><span></span></div>
   </div>
 </div>
@@ -3037,8 +3043,69 @@ $("guida-chiudi").addEventListener("click", chiudiGuida);
 $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiudiGuida(); });
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
-if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
-  navigator.serviceWorker.register("sw.js").catch(() => { /* senza service worker il sito funziona uguale */ });
+// Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
+const APP_VERSION=17;
+const APP_SCOPE=new URL("./",location.href);
+let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
+function updateBlocked(){
+  return sporco()||S.invio||S.caricando||ccBusy||pinInCorso||
+    ["admin","pin","scrivi","richiesta","sposta","stampa-sede","vista"].some(id=>$(id).classList.contains("aperta"))||
+    !$("cc-master-dialog").hidden;
+}
+function updateReload(){
+  if(updateReloading)return;
+  updateReloading=true;
+  const url=new URL("./",APP_SCOPE);
+  url.searchParams.set("_app",String(Date.now()));
+  url.hash=location.hash;
+  location.replace(url.href);
+}
+async function updateCheck(manual=false){
+  if(updateBusy||updateReloading||document.hidden)return;
+  if(!manual&&Date.now()-updateLast<15000)return;
+  if(manual&&updateBlocked()){toast("Salva o chiudi le operazioni in corso prima di aggiornare.","err");return;}
+  updateBusy=true;updateLast=Date.now();
+  const btn=$("ut-update"),status=$("ut-update-status");
+  btn.disabled=true;status.textContent="Versione "+APP_VERSION+" · Controllo in corso…";
+  try{
+    // Il parametro casuale aggira anche il vecchio service worker, che usa la cache per URL esatto.
+    const url=new URL("version.json",APP_SCOPE);url.searchParams.set("_",String(Date.now()));
+    const data=await fetchJson(url.href,{cache:"no-store"});
+    if(!Number.isSafeInteger(data.version)||data.version<1)throw Error("Versione remota non valida.");
+    updateAvailable=data.version>APP_VERSION;
+    if(updateRegistration){try{await updateRegistration.update();}catch(e){/* il controllo versione resta valido */}}
+    if(updateAvailable||manual){
+      if(updateBlocked()){status.textContent="Versione "+APP_VERSION+" · Aggiornamento disponibile";toast("Aggiornamento disponibile. Salva prima le modifiche.");return;}
+      if(manual||updateAvailable){status.textContent="Scaricamento dalla rete…";toast("Aggiornamento applicazione…");updateReload();return;}
+    }
+    status.textContent="Versione "+APP_VERSION+" · Aggiornata";
+  }catch(e){
+    status.textContent="Versione "+APP_VERSION+" · Controllo non riuscito";
+    if(manual)toast("Aggiornamento non riuscito. Controlla la connessione e riprova.","err");
+  }finally{updateBusy=false;btn.disabled=false;}
+}
+$("ut-update").addEventListener("click",()=>updateCheck(true));
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{
+    updateRegistration=reg;
+    if(reg.waiting)reg.waiting.postMessage({type:"SKIP_WAITING"});
+    reg.addEventListener("updatefound",()=>{
+      const worker=reg.installing;
+      if(worker)worker.addEventListener("statechange",()=>{
+        if(worker.state==="installed"&&navigator.serviceWorker.controller)worker.postMessage({type:"SKIP_WAITING"});
+      });
+    });
+  }).catch(()=>{});
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{updateLast=0;updateCheck();});
+}
+window.addEventListener("pageshow",()=>updateCheck());
+window.addEventListener("online",()=>{updateLast=0;updateCheck();});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){updateLast=0;updateCheck();}});
+setInterval(()=>updateCheck(),60000);
+setTimeout(()=>updateCheck(),1200);
+if(new URL(location.href).searchParams.has("_app")){
+  const clean=new URL(location.href);clean.searchParams.delete("_app");
+  try{history.replaceState(null,"",clean.href);}catch(e){}
 }
 $("vista-chiudi").addEventListener("click", chiudiVista);
 $("vista-copia").addEventListener("click", copiaTesto);
