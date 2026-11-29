@@ -603,6 +603,37 @@
   #giorno-menu .day-action-copy {display:grid;gap:3px;min-width:0;flex:1;}
   #giorno-menu .day-action-copy strong {font-size:15px;line-height:1.3;}
   #giorno-menu .day-action-copy small {font-size:12px;color:var(--muted);line-height:1.4;}
+  /* Header — Liquid Glass / identità Misericordia */
+  .testata { --glass-cyan:#46d4ff; --glass-yellow:#ffd60a; --glass-rim:rgba(255,255,255,.19); }
+  .top { gap:16px; padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 18px max(16px,env(safe-area-inset-left,0px)); background:radial-gradient(ellipse at 92% 8%,#148ec0 0%,transparent 55%),linear-gradient(125deg,#07344f,#0a577c 58%,#087ba3); border:0; border-radius:0; box-shadow:none; isolation:isolate; }
+  .top::before { inset:auto -74px -128px auto;width:300px;height:300px;border:1px solid #ffffff24;background:radial-gradient(circle,#5ae0ff30,transparent 70%); }
+  .top::after { top:-160px;left:-125px;right:auto;bottom:auto;width:300px;height:300px;border:1px solid #ffffff14;background:transparent; }
+  .top .barra { gap:10px;align-items:center;min-height:44px; }
+  .top .pill { font-size:11px;letter-spacing:.015em;font-weight:800;padding:7px 10px;background:#072b4660;border:1px solid #ffd60a60;color:var(--glass-yellow); }
+  .top .pill.bloccata { background:#072b467a;border-color:#ffd60a80;color:var(--glass-yellow); }
+  .top .azioni { gap:7px;flex:none; }
+  .top .icona { width:42px;height:42px;border:1px solid var(--glass-rim);background:linear-gradient(145deg,#ffffff22,#ffffff0b);box-shadow:inset 0 1px 0 #ffffff20,0 3px 9px #00233825;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px); }
+  .top .icona:hover { background:#ffffff28; }
+  .top .icona:active { transform:scale(.92);background:#ffffff35; }
+  .top .brand { gap:13px;align-items:center; }
+  .top .marchio { width:60px;height:60px;border-radius:17px;border:1px solid #ffffff30;background:linear-gradient(145deg,#ffffff20,#ffffff09);box-shadow:inset 0 1px 0 #ffffff24; }
+  .top .marchio img { width:49px;height:49px;object-fit:contain;filter:drop-shadow(0 3px 5px #002e4d60); }
+  .top .org { margin:0 0 4px;font-family:"Plus Jakarta Sans",sans-serif;font-size:10px;line-height:1.35;letter-spacing:.095em;text-transform:uppercase;font-weight:800;color:var(--glass-yellow);text-shadow:none; }
+  .top h1 { font-family:"Plus Jakarta Sans",sans-serif;font-size:clamp(23px,6.4vw,32px);font-weight:800;letter-spacing:-.045em;line-height:1.14;text-shadow:none; }
+  .tabs { padding:8px 14px 10px;background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid color-mix(in srgb,var(--brand) 23%,var(--line));-webkit-backdrop-filter:blur(26px) saturate(155%);backdrop-filter:blur(26px) saturate(155%); }
+  .tabs::after { content:"";position:absolute;inset:8px 14px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--brand) 22%,var(--line));background:color-mix(in srgb,var(--card) 80%,transparent);pointer-events:none;z-index:0; }
+  .tab-ind { z-index:1;top:12px;bottom:14px;left:18px;width:calc((100% - 28px) / var(--numero-tab,2) - 8px);border-radius:999px;border:1px solid #46d4ff45;background:linear-gradient(145deg,#147eaa,#0b5b84);box-shadow:inset 0 1px 0 #ffffff25,0 3px 10px #007aa42c; }
+  .tabs[data-attiva="avvisi"] .tab-ind { transform:translateX(calc(100% + 8px)); }
+  .tabs[data-attiva="ore"] .tab-ind { transform:translateX(calc(200% + 16px)); }
+  .tab { z-index:2;height:46px;border-radius:999px;font-size:14px;gap:7px; }
+  .tab[aria-selected="true"] { color:#fff; }
+  .tab[aria-selected="true"]>svg { color:var(--glass-yellow); }
+  .tab:active { opacity:.72; }
+  .testata.chiusa .tabs::before { background:color-mix(in srgb,var(--bg) 92%,transparent); }
+  :root[data-tema="light"] .top { background:radial-gradient(ellipse at 92% 0%,#1d9ccc,transparent 58%),linear-gradient(125deg,#075079,#087da9); }
+  :root[data-tema="light"] .tab-ind { background:linear-gradient(145deg,#0d83ae,#066a94); }
+  @media(max-width:350px){.top{gap:12px;padding-inline:12px}.top .azioni{gap:4px}.top .icona{width:36px;height:36px}.top .pill{font-size:10px;padding:6px 8px}.top .marchio{width:52px;height:52px}.top .marchio img{width:42px;height:42px}.top .brand{gap:10px}.tab{font-size:13px;gap:5px}}
+  @media(prefers-reduced-motion:reduce){.top .icona,.tab-ind,.tab{transition:none}}
 </style>
 </head>
 <body>
@@ -633,8 +664,8 @@
         <svg id="emblema" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="#d62828" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>
       </div>
       <div class="titoli">
-        <h1>Turni Servizio Civile</h1>
         <p class="org">Misericordia di Marineo</p>
+        <h1>Servizio Civile</h1>
       </div>
     </div>
   </header>
@@ -827,7 +858,7 @@
     <section class="ut">
       <button type="button" class="ut-testa" id="ut-update">
         <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M4.6 8a8 8 0 0 1 13-3L20 8M4 16l2.4 3a8 8 0 0 0 13-3"/></svg></span>
-        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 18 · Controlla e ricarica dalla rete</small></span>
+        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 19 · Controlla e ricarica dalla rete</small></span>
       </button>
     </section>
     <div class="tenda-maniglia" id="tenda-maniglia" aria-hidden="true"><span></span></div>
@@ -3095,7 +3126,7 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=18;
+const APP_VERSION=19;
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
