@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Turni SC">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Turni Servizio Civile – Misericordia di Marineo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -55,8 +55,6 @@
   html { scroll-padding-top: env(safe-area-inset-top, 0px); }
   html, body { overscroll-behavior: none; } /* niente effetto elastico né pull-to-refresh */
   body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 16px; line-height: 1.4; }
-  /* Fascia opaca per la safe area delle PWA iOS: evita di mostrare contenuti sotto la status bar. */
-  html.ios-standalone::after { content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: var(--colore-status, #076aa3); z-index: 100; pointer-events: none; }
   .app { max-width: 520px; margin: 0 auto; min-height: 100vh; }
 
   /* Header: blu del mockup, filo giallo, motivo di cerchi */
@@ -228,11 +226,12 @@
   .testata { position: sticky; top: 0; z-index: 12; transform: translateY(calc(-1 * var(--offset-header, 0px))); }
   /* A header chiuso, la barra delle tab protegge anche la safe area. */
   .testata.chiusa .tabs::before { content: ""; position: absolute; bottom: 100%; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: var(--bg); pointer-events: none; }
-  .tabs { position: relative; display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 8px 16px; background: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); }
-  .tab-ind { position: absolute; top: 8px; bottom: 8px; left: 16px; width: calc((100% - 32px) / 3); border-radius: 14px; background: var(--sel); box-shadow: 0 6px 16px color-mix(in srgb, var(--brand) 32%, transparent); transition: transform .42s cubic-bezier(.16, 1, .3, 1); }
+  .tabs { position: relative; display: grid; grid-template-columns: repeat(var(--numero-tab, 2), minmax(0, 1fr)); padding: 8px 16px; background: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); }
+  .tab-ind { position: absolute; top: 8px; bottom: 8px; left: 16px; width: calc((100% - 32px) / var(--numero-tab, 2)); border-radius: 14px; background: var(--sel); box-shadow: 0 6px 16px color-mix(in srgb, var(--brand) 32%, transparent); transition: transform .42s cubic-bezier(.16, 1, .3, 1); }
   .tabs[data-attiva="avvisi"] .tab-ind { transform: translateX(100%); }
   .tabs[data-attiva="ore"] .tab-ind { transform: translateX(200%); }
   .tab { position: relative; z-index: 1; height: 44px; border: 0; border-radius: 14px; background: none; color: var(--muted); font: inherit; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: color .25s; }
+  .tab[hidden] { display: none; }
   .tab svg { width: 18px; height: 18px; }
   .tab[aria-selected="true"] { color: #fff; }
   .badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #e5383b; color: #fff; font-size: 11.5px; font-weight: 800; display: inline-grid; place-items: center; }
@@ -494,7 +493,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
       Avvisi <span class="badge" id="badge-avvisi" hidden>0</span>
     </button>
-    <button type="button" class="tab" role="tab" id="tab-ore" aria-selected="false" aria-controls="pannello-ore" tabindex="-1" data-tab="ore">
+    <button type="button" class="tab" role="tab" id="tab-ore" hidden aria-selected="false" aria-controls="pannello-ore" tabindex="-1" data-tab="ore">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
       Ore
     </button>
@@ -731,6 +730,8 @@
 // ================= CONFIGURAZIONE =================
 const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbyVMMcLLAaol0tvtMpiTwzKh7b3xdjA1gjBGd8dj2gkuhvPlwlrjHMFskU1JCoseD4S/exec";
 const GIORNI = ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"];
+const ORE_ABILITATE = false; // true per riattivare la sezione Ore
+const TAB_ATTIVE = ORE_ABILITATE ? ["turni", "avvisi", "ore"] : ["turni", "avvisi"];
 const POLL_MS = 15000; // ogni quanto aggiornare i posti liberi
 // Capienza, volontari e turni non disponibili si impostano in Code.gs
 // ==================================================
@@ -946,7 +947,7 @@ function applica(st, reset) {
   S.errore = false;
   if (Array.isArray(st.avvisi)) impostaAvvisi(st.avvisi);
   if (Array.isArray(st.richieste)) impostaRichieste(st.richieste);
-  if (Array.isArray(st.ore)) impostaOre(st);
+  if (ORE_ABILITATE && Array.isArray(st.ore)) impostaOre(st);
   const ora = new Date();
   S.aggiornato = ora;
   const agg = $("agg");
@@ -1260,7 +1261,6 @@ function apriVista() {
   const vista = $("vista");
   vista.classList.remove("pulita");
   vista.classList.add("aperta");
-  aggiornaStatusBar();
   vista.scrollTop = 0;
   document.body.style.overflow = "hidden";
   $("app").inert = true;
@@ -1271,7 +1271,6 @@ function apriVista() {
 
 function chiudiVista() {
   $("vista").classList.remove("aperta", "pulita");
-  aggiornaStatusBar();
   document.body.style.overflow = "";
   $("app").inert = false;
   if (apertoDa && apertoDa.focus) apertoDa.focus();
@@ -1312,7 +1311,6 @@ async function copiaTesto() {
 // ---------- tema ----------
 function impostaTema(t, salva) {
   document.documentElement.dataset.tema = t;
-  aggiornaStatusBar();
   $("tema").setAttribute("aria-label", t === "light" ? "Passa al tema scuro" : "Passa al tema chiaro");
   if (salva) { try { localStorage.setItem("turni-tema", t); } catch (e) { /* tema non salvato */ } }
 }
@@ -1328,19 +1326,7 @@ let guidaDa = null;
 
 const giaInstallata = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
 
-function aggiornaStatusBar() {
-  const root = document.documentElement;
-  root.classList.toggle("ios-standalone", IN_IOS && giaInstallata());
-  if (!IN_IOS || !giaInstallata()) return;
-  const coperta = $("vista").classList.contains("aperta") || $("testata").classList.contains("chiusa");
-  const colore = coperta ? getComputedStyle(root).getPropertyValue("--bg").trim() : "#076aa3";
-  root.style.setProperty("--colore-status", colore);
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta.content !== colore) meta.content = colore;
-}
-
 function aggiornaInstall() {
-  aggiornaStatusBar();
   $("installa").hidden = giaInstallata() || !(promptInstall || IN_IOS || IN_MAC_SAFARI);
 }
 
@@ -1676,7 +1662,6 @@ function impostaOffsetHeader(offset) {
   const testata = $("testata");
   testata.style.setProperty("--offset-header", offsetHeader + "px");
   testata.classList.toggle("chiusa", altezzaHeader > 0 && offsetHeader >= altezzaHeader);
-  aggiornaStatusBar();
 }
 
 function misuraTestata() {
@@ -1704,7 +1689,7 @@ function suScroll() {
 
 function vaiTab(nome) {
   if (nome === S.tab) return;
-  if (nome !== "turni" && nome !== "avvisi" && nome !== "ore") return;
+  if (!TAB_ATTIVE.includes(nome)) return;
   S.tab = nome;
   S.confermaId = null;
   $("tabs").dataset.attiva = nome;
@@ -2325,10 +2310,12 @@ $("invia").addEventListener("click", invia);
 $("riprova").addEventListener("click", avvia);
 $("apri-vista").addEventListener("click", apriVista);
 $("installa").addEventListener("click", installa);
-document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => vaiTab(t.dataset.tab)));
+$("tab-ore").hidden = !ORE_ABILITATE;
+$("tabs").style.setProperty("--numero-tab", TAB_ATTIVE.length);
+document.querySelectorAll(".tab").forEach((t) => { if (TAB_ATTIVE.includes(t.dataset.tab)) t.addEventListener("click", () => vaiTab(t.dataset.tab)); });
 $("tabs").addEventListener("keydown", (e) => {
   if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-  const ord = ["turni", "avvisi", "ore"];
+  const ord = TAB_ATTIVE;
   const nome = ord[(ord.indexOf(S.tab) + (e.key === "ArrowRight" ? 1 : ord.length - 1)) % ord.length];
   vaiTab(nome);
   $("tab-" + nome).focus();
@@ -2393,6 +2380,7 @@ $("tenda").addEventListener("click", (e) => { if (e.target === $("tenda")) chiud
 abilitaTrascinaSu($("tenda-maniglia"), $("tenda-pannello"), chiudiTenda);
 $("ut-vista").addEventListener("click", () => { chiudiTenda(); setTimeout(apriVista, 320); });
 $("ut-copia").addEventListener("click", () => { copiaTesto(); });
+if (ORE_ABILITATE) {
 $("ore-prec").addEventListener("click", () => vaiMese(-1));
 $("ore-succ").addEventListener("click", () => vaiMese(1));
 $("ore-select").addEventListener("change", () => { ore.mese = $("ore-select").value; paintOre(); });
@@ -2404,6 +2392,7 @@ $("ore-lista").addEventListener("click", (e) => {
 $("ore-lista").addEventListener("change", (e) => { if (e.target.matches("input")) impostaOreManuale(e.target.closest(".ore-riga").dataset.n, e.target); });
 $("ore-lista").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches("input")) e.target.blur(); });
 $("ore-lista").addEventListener("focusin", (e) => { if (e.target.matches("input")) e.target.select(); });
+}
 abilitaTrascina($("rq-maniglia"), $("rq-foglio"), $("richiesta"), chiudiRichiesta);
 abilitaTrascina($("sp-maniglia"), $("sp-foglio"), $("sposta"), chiudiSposta);
 $("rq-annulla").addEventListener("click", chiudiRichiesta);
@@ -2479,7 +2468,8 @@ window.addEventListener("beforeunload", (e) => { if (sporco()) { e.preventDefaul
 misuraTestata();
 if (window.ResizeObserver) new ResizeObserver(misuraTestata).observe(document.querySelector("header.top"));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(misuraTestata);
-if (location.hash === "#avvisi" || location.hash === "#ore") vaiTab(location.hash.slice(1));
+if (TAB_ATTIVE.includes(location.hash.slice(1))) vaiTab(location.hash.slice(1));
+else if (location.hash === "#ore") { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* ambienti senza history */ } }
 avvia();
 </script>
 </body>
