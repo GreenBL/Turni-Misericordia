@@ -681,9 +681,26 @@
   @media(max-width:365px){.top{padding-inline:12px}.top-headrow{gap:6px}.top .brand{gap:7px}.top .marchio{width:35px;height:44px}.top h1{font-size:16px}.top .org{font-size:9px}.top .azioni{gap:1px}.top .icona{width:34px;height:44px}.top-week{font-size:11px}.top .pill{font-size:10px}.top-context{padding:7px 8px}}
   /* Su schermi stretti il quarto controllo (installazione) non deve comprimere il titolo. */
   .top-headrow:has(#installa:not([hidden])) { flex-wrap:wrap; }
+  /* Experimental iOS standalone status-bar compositing guard.
+     No layout contribution, no hit testing, no backdrop filter.
+     Remove this rule and the status-guard element to roll back. */
+  .status-guard { display:none; }
+  @supports (-webkit-touch-callout:none) {
+    @media (display-mode:standalone) {
+      .status-guard {
+        display:block; position:fixed; top:0; left:0; right:0;
+        height:calc(env(safe-area-inset-top,0px) + 32px);
+        background:rgba(0,0,0,.01);
+        -webkit-backdrop-filter:none; backdrop-filter:none;
+        -webkit-transform:translateZ(0); transform:translateZ(0);
+        pointer-events:none; z-index:9999;
+      }
+    }
+  }
 </style>
 </head>
 <body>
+<div class="status-guard" aria-hidden="true"></div>
 <div class="app" id="app">
   <div class="testata" id="testata">
   <header class="top">
@@ -911,7 +928,7 @@
     <section class="ut">
       <button type="button" class="ut-testa" id="ut-update">
         <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M4.6 8a8 8 0 0 1 13-3L20 8M4 16l2.4 3a8 8 0 0 0 13-3"/></svg></span>
-        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 27 · Controlla e ricarica dalla rete</small></span>
+        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 28 · Controlla e ricarica dalla rete</small></span>
       </button>
     </section>
     <div class="tenda-maniglia" id="tenda-maniglia" aria-hidden="true"><span></span></div>
@@ -3193,7 +3210,7 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=27;
+const APP_VERSION=28;
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
