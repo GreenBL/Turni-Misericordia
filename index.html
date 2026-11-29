@@ -603,6 +603,12 @@
   #giorno-menu .day-action-copy {display:grid;gap:3px;min-width:0;flex:1;}
   #giorno-menu .day-action-copy strong {font-size:15px;line-height:1.3;}
   #giorno-menu .day-action-copy small {font-size:12px;color:var(--muted);line-height:1.4;}
+  /* Giorni trascorsi: consultabili ma non interattivi. */
+  .sg.passato,.giorno.passato { filter:grayscale(1); opacity:.58; }
+  .sg.passato { cursor:default; }
+  .sg.passato .giorno-chevron,.giorno.passato .giorno-menu-trigger svg { visibility:hidden; }
+  .giorno.passato .giorno-menu-trigger,.giorno.passato .slot { cursor:default; }
+  .giorno.passato .slot:disabled { background:var(--card); }
 </style>
 </head>
 <body>
@@ -827,7 +833,7 @@
     <section class="ut">
       <button type="button" class="ut-testa" id="ut-update">
         <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M4.6 8a8 8 0 0 1 13-3L20 8M4 16l2.4 3a8 8 0 0 0 13-3"/></svg></span>
-        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 18 · Controlla e ricarica dalla rete</small></span>
+        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 19 · Controlla e ricarica dalla rete</small></span>
       </button>
     </section>
     <div class="tenda-maniglia" id="tenda-maniglia" aria-hidden="true"><span></span></div>
@@ -1061,13 +1067,19 @@ function settimanaValida(iso) {
 }
 const dataIT = (iso) => iso.split("-").reverse().join("/");
 const periodoSettimana = (iso) => settimanaValida(iso) ? dataIT(iso) + " – " + dataIT(spostaData(iso, 6)) : "Settimana non impostata";
+function giornoPassato(d) { return Number.isInteger(d) && d>=0 && d<=6 && !!S.settimana && spostaData(S.settimana,d)<giornoRoma(); }
 function disegnaPeriodo() {
   ["settimana-scelta", "settimana-programma"].forEach(id => {
     $(id).hidden = !S.settimana;
     $(id).textContent = periodoSettimana(S.settimana);
   });
   document.querySelectorAll("#giorni .giorno h3").forEach((el, i) => {
-    el.textContent = GIORNI[i] + (S.settimana ? " " + dataIT(spostaData(S.settimana, i)).slice(0, 5) : "");
+    const btn=el.querySelector(".giorno-menu-trigger");
+    const label=GIORNI[i]+(S.settimana?" "+dataIT(spostaData(S.settimana,i)).slice(0,5):"");
+    const passato=giornoPassato(i);
+    el.closest(".giorno").classList.toggle("passato",passato);
+    if(btn){btn.firstChild.textContent=label;btn.disabled=passato;btn.setAttribute("aria-label",passato?label+", trascorso":"Azioni per "+label);}
+    else el.textContent=label;
   });
   if ($("admin").classList.contains("aperta")) $("admin-settimana-attiva").textContent = periodoSettimana(S.settimana);
 }
@@ -1373,7 +1385,8 @@ function disegnaSlot(k) {
   const occupato = S.caricando || S.invio || !S.pronto;
   const tuoSalvato = S.saved.has(k); // già tuo sul foglio: resta modificabile anche se straordinario
   r.b.setAttribute("aria-pressed", mio ? "true" : "false");
-  r.b.disabled = occupato || S.bloccati || nd || (piena && !mio && !tuoSalvato);
+  const passato=giornoPassato(Number(k.split("-")[0]));
+  r.b.disabled = passato || occupato || S.bloccati || nd || (piena && !mio && !tuoSalvato);
   r.b.classList.toggle("locked", !S.volontario);
 
   let dots = "";
@@ -1449,6 +1462,7 @@ function disegnaTutto() { disegnaPeriodo(); disegnaChips(); disegnaGiorni(); dis
 
 // ---------- azioni ----------
 function toggle(k) {
+  if(giornoPassato(Number(k.split("-")[0])))return;
   if (S.bloccati) { toast("I turni sono bloccati", "err"); return; }
   if (!S.volontario) {
     toast("Scegli prima il tuo nome", "err");
@@ -2226,6 +2240,7 @@ function disegnaSettimana() {
   const rich = new Set();
   (S.richieste || []).forEach((r) => { if (r.stato === "aperta") rich.add(r.volontario + "|" + r.giorno); });
   $("settimana").innerHTML = GIORNI.map((g, d) => {
+    const passato=giornoPassato(d);
     const celle = ["M", "P"].map((t) => {
       const k = d + "-" + t;
       const nomi = nomiTurno(k);
@@ -2235,7 +2250,7 @@ function disegnaSettimana() {
       return '<div class="sg-c' + (nomi.length > S.cap ? " strao" : "") + '"><div class="sg-e"><span class="sg-ico">' + (t === "M" ? SVG_SOLE : SVG_TRAMONTO) + "</span>" +
         (t === "M" ? "Mattina" : "Pomeriggio") + (chiuso ? "" : "<i>" + nomi.length + "/" + S.cap + "</i>") + '</div><div class="sg-n">' + corpo + "</div></div>";
     }).join("");
-    return '<div class="sg' + (d === oggi ? " oggi" : d === domani ? " domani" : "") + '" data-day="' + d + '" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Azioni per ' + g + '"><div class="sg-g"><strong>' + g + (date[d] ? " " + dataIT(date[d]).slice(0, 5) : "") + "</strong>" + (d === oggi ? '<span class="oggi-pill">Oggi</span>' : d === domani ? '<span class="domani-pill">Domani</span>' : "") + '<svg class="giorno-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' + '</div><div class="sg-t">' + celle + "</div></div>";
+    return '<div class="sg' + (passato ? " passato" : d === oggi ? " oggi" : d === domani ? " domani" : "") + '"' + (passato ? ' aria-label="' + g + ', trascorso"' : ' data-day="' + d + '" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Azioni per ' + g + '"') + '><div class="sg-g"><strong>' + g + (date[d] ? " " + dataIT(date[d]).slice(0, 5) : "") + "</strong>" + (d === oggi ? '<span class="oggi-pill">Oggi</span>' : d === domani ? '<span class="domani-pill">Domani</span>' : "") + '<svg class="giorno-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' + '</div><div class="sg-t">' + celle + "</div></div>";
   }).join("");
 }
 
@@ -2337,7 +2352,7 @@ function chiudiOverlay(id, foglioId) {
 // ---------- richiesta di spostamento / permesso ----------
 let giornoMenu=null;
 function apriGiornoMenu(d){
-  if(!S.pronto||!Number.isInteger(d)||d<0||d>6)return;
+  if(!S.pronto||!Number.isInteger(d)||d<0||d>6||giornoPassato(d))return;
   giornoMenu={d,settimana:S.settimana};
   $("giorno-menu-title").textContent=GIORNI[d]+(S.settimana?" "+dataIT(spostaData(S.settimana,d)):"");
   apriOverlay("giorno-menu","giorno-menu-foglio","giorno-menu-richiesta");
@@ -2349,6 +2364,7 @@ function richiestaDaGiorno(){
   $("giorno-menu").classList.remove("aperta","chiude");
   $("giorno-menu-foglio").style.transform="";
   if(g.settimana!==S.settimana){document.body.style.overflow="";$("app").inert=false;$("fab").inert=false;toast("La settimana è cambiata. Seleziona nuovamente il giorno.","err");return;}
+  if(giornoPassato(g.d)){document.body.style.overflow="";$("app").inert=false;$("fab").inert=false;toast("La giornata è già trascorsa.","err");return;}
   apriRichiesta(g.d);
 }
 const rq = { vol: null, giorno: null, tipo: "Spostamento", invio: false };
@@ -3095,7 +3111,7 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=18;
+const APP_VERSION=19;
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
