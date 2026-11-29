@@ -504,6 +504,72 @@
   :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .chip:focus-visible, .slot:focus-visible, #invia:focus-visible { outline-color: var(--brand); outline-offset: 3px; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+  /* Control Center — composizione isolata e responsive */
+  #admin { --cc-gold: #e9b949; --cc-gold-ink: #211800; --cc-surface: color-mix(in srgb,var(--card) 94%,var(--cc-gold) 6%); font-size:14px; line-height:1.5; padding-inline: max(14px,env(safe-area-inset-left,0px)) max(14px,env(safe-area-inset-right,0px)); overscroll-behavior:contain; }
+  :root[data-tema="light"] #admin { --cc-gold:#916516; }
+  #admin *,#admin *::before,#admin *::after { box-sizing:border-box; }
+  #admin .vista-in { gap:12px; max-width:540px; min-height:0; height:auto; }
+  #admin .vista-barra { justify-content:flex-end; padding:2px 0; }
+  #admin .vista-barra button { display:flex; align-items:center; gap:6px; min-height:44px; }
+  #admin svg { width:20px; height:20px; flex:none; }
+  #admin .card { min-width:0; border-radius:18px; padding:16px; box-shadow:none; }
+  #admin .cc-head { gap:12px; margin-bottom:16px; }
+  #admin .cc-head>div { min-width:0; }
+  #admin .cc-crown { display:grid; place-items:center; width:54px; height:54px; flex:none; border-radius:16px; background:color-mix(in srgb,var(--cc-gold) 14%,var(--card)); color:var(--cc-gold); }
+  #admin .cc-crown svg { width:30px; height:30px; }
+  #admin h2 { display:flex; align-items:center; gap:8px; font-size:18px; line-height:1.25; letter-spacing:-.02em; }
+  #admin #admin-titolo { font-size:24px; }
+  #admin p { font-size:13px; line-height:1.5; overflow-wrap:anywhere; }
+  #admin .cc-grid { gap:8px; }
+  #admin .cc-kpi { min-width:0; padding:12px; font-size:12px; color:var(--muted); border:1px solid var(--line); }
+  #admin .cc-kpi strong { font-size:clamp(18px,5.2vw,24px); color:var(--ink); overflow-wrap:anywhere; line-height:1.2; margin-top:5px; }
+  #admin #cc-auth,#admin .admin-sett { display:grid; gap:10px; margin:0; }
+  #admin label { display:grid; gap:6px; font-weight:700; font-size:13px; min-width:0; }
+  #admin input:not([type=checkbox]),#admin select,#admin textarea { display:block; min-width:0; max-width:100%; width:100%; min-height:46px; height:auto; padding:11px 12px; font-size:16px; line-height:1.35; border:1px solid var(--line); border-radius:12px; background:var(--bg); color:var(--ink); }
+  #admin input[type=date] { appearance:none; -webkit-appearance:none; text-align:center; }
+  #admin textarea { resize:vertical; }
+  #admin details.card { padding:0; overflow:hidden; }
+  #admin summary { list-style:none; display:flex; align-items:center; gap:12px; padding:14px; color:var(--ink); min-width:0; min-height:78px; transition:background .2s; }
+  #admin summary::-webkit-details-marker { display:none; }
+  #admin summary:active { background:var(--cc-surface); }
+  #admin details[open] summary { border-bottom:1px solid var(--line); background:var(--cc-surface); }
+  #admin .cc-icon { width:42px; height:42px; display:grid; place-items:center; background:color-mix(in srgb,var(--cc-gold) 13%,var(--card)); color:var(--cc-gold); border-radius:12px; flex:none; }
+  #admin .cc-copy { display:grid; gap:3px; flex:1; min-width:0; }
+  #admin .cc-copy strong { font-size:15px; line-height:1.3; }
+  #admin .cc-copy small { font-size:12px; line-height:1.4; font-weight:500; color:var(--muted); overflow-wrap:anywhere; }
+  #admin .cc-arrow { display:flex; color:var(--muted); transition:transform .2s; }
+  #admin details[open] .cc-arrow { transform:rotate(90deg); }
+  #admin .cc-body { padding:14px; gap:12px; min-width:0; }
+  #admin .cc-check { display:flex; align-items:center; gap:8px; padding:9px; border:1px solid var(--line); border-radius:10px; min-width:0; font-size:13px; }
+  #admin .cc-check input { flex:none; width:18px; height:18px; margin:0; accent-color:var(--cc-gold); }
+  #admin button { -webkit-tap-highlight-color:transparent; touch-action:manipulation; transition:transform .15s,background .2s,opacity .2s,box-shadow .2s; min-width:0; white-space:normal; }
+  #admin button:active:not(:disabled) { transform:scale(.97); }
+  #admin button:focus-visible,#admin summary:focus-visible,#admin input:focus-visible,#admin select:focus-visible,#admin textarea:focus-visible { outline:2px solid var(--cc-gold); outline-offset:2px; }
+  #admin button:disabled { opacity:.5; cursor:wait; }
+  #admin .cc-body button,#admin #cc-auth button,#admin .admin-salva { min-height:46px; height:auto; padding:12px; font-size:14px; line-height:1.35; border-radius:12px; }
+  #admin .cc-body button[data-cc],#admin #cc-carica,#admin .admin-salva { background:var(--cc-gold); color:var(--cc-gold-ink); border:0; }
+  :root[data-tema="light"] #admin .cc-body button[data-cc],:root[data-tema="light"] #admin #cc-carica,:root[data-tema="light"] #admin .admin-salva { color:white; }
+  #admin .cc-danger .cc-icon { background:color-mix(in srgb,var(--err) 12%,var(--card)); color:var(--err); }
+  #admin .cc-danger .cc-body button { background:color-mix(in srgb,var(--err) 12%,var(--card)); color:var(--err); border:1px solid color-mix(in srgb,var(--err) 35%,var(--line)); }
+  #admin .cc-log { margin:0; overflow-wrap:anywhere; }
+  #admin .cc-priority { display:grid; gap:6px; }
+  #admin .cc-priority button { display:flex; align-items:center; gap:9px; text-align:left; background:var(--bg); color:var(--ink); border:1px solid var(--line); }
+  #admin .cc-priority button[aria-pressed=true] { border-color:currentColor; background:color-mix(in srgb,currentColor 10%,var(--card)); }
+  #admin .cc-priority [data-priority=info],#admin .cc-preview[data-priority=info],#cc-banner[data-priority=info] { --priority:var(--brand); }
+  #admin .cc-priority [data-priority=importante],#admin .cc-preview[data-priority=importante],#cc-banner[data-priority=importante] { --priority:#d9a51f; }
+  #admin .cc-priority [data-priority=emergenza],#admin .cc-preview[data-priority=emergenza],#cc-banner[data-priority=emergenza] { --priority:var(--err); }
+  #admin .cc-priority button[aria-pressed=true] { color:var(--priority); background:color-mix(in srgb,var(--priority) 12%,var(--card)); }
+  #admin .cc-preview,#cc-banner { padding:14px; border-radius:14px; border:1px solid var(--priority,var(--brand)); background:color-mix(in srgb,var(--priority,var(--brand)) 9%,var(--card)); }
+  #admin .cc-preview strong,#cc-banner strong { color:var(--priority,var(--brand)); font-size:13px; display:block; }
+  #cc-banner p { margin:5px 0 0; overflow-wrap:anywhere; white-space:pre-wrap; }
+  #admin #cc-feedback { position:fixed; z-index:28; bottom:calc(12px + env(safe-area-inset-bottom,0px)); left:50%; transform:translateX(-50%); width:min(calc(100% - 28px),510px); padding:14px 16px; border-radius:14px; background:var(--card); border:1px solid var(--line); box-shadow:0 12px 30px #0005; color:var(--ink); font-size:14px; font-weight:700; overflow-wrap:anywhere; }
+  #admin #cc-feedback[data-state=ok] { border-color:var(--ok); }
+  #admin #cc-feedback[data-state=err] { border-color:var(--err); }
+  #admin button.cc-wait { opacity:.7; }
+  @media(max-width:350px){#admin .card{padding:12px}#admin details.card{padding:0}#admin summary{padding:12px;gap:8px}#admin .cc-icon{width:36px;height:36px}#admin .cc-copy strong{font-size:14px}#admin .admin-nav{grid-template-columns:36px minmax(0,1fr) 36px;gap:4px}}
+  @media(prefers-reduced-motion:reduce){#admin *,#admin *::before,#admin *::after{transition:none!important;animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -749,22 +815,22 @@
 <div id="admin" role="dialog" aria-modal="true" aria-labelledby="admin-titolo">
   <div class="vista-in">
     <div class="vista-barra">
-      <button type="button" class="tasto" id="admin-chiudi">Chiudi</button>
+      <button type="button" class="tasto" id="admin-chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg> Chiudi</button>
     </div>
     <section class="card">
-      <div class="cc-head"><span class="cc-crown" aria-hidden="true">♛</span><div><h2 id="admin-titolo">Control Center</h2><p>Accesso operatore · Master per modifiche</p></div></div>
+      <div class="cc-head"><span class="cc-crown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8l5 4 5-8 5 8 5-4-3 12H5z"/></svg></span><div><h2 id="admin-titolo">Control Center</h2><p>Accesso operatore · Master per modifiche</p></div></div>
       <div class="cc-grid" id="cc-kpi"></div>
-      <p id="cc-status" role="status"></p>
+      <p id="cc-status" role="status"></p><div id="cc-feedback" role="status" hidden></div>
     </section>
     <section class="card" id="cc-auth">
-      <h2>Autorizzazione</h2>
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7a5 5 0 1 1-7 7l-6 6v-4l6-6"/></svg> Autorizzazione</h2>
       <p>PIN per caricare il registro e la configurazione; aggiungi la password Master per le modifiche. I campi vengono svuotati dopo ogni operazione.</p>
       <label for="cc-pin">PIN</label><input id="cc-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
       <label for="cc-master">Password Master</label><input id="cc-master" type="password" maxlength="128" autocomplete="off">
       <button id="cc-carica" type="button">Carica configurazione</button>
     </section>
     <section class="card admin-sett">
-      <h2>Settimana attiva</h2>
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM7 2v6m10-6v6M3 10h18"/></svg> Settimana attiva</h2>
       <span class="settimana-chip" id="admin-settimana-attiva"></span>
       <label for="admin-settimana">Lunedì della settimana</label>
       <div class="admin-nav">
@@ -782,14 +848,14 @@
       <p class="admin-errore" id="admin-errore" role="alert"></p>
       <button type="button" class="admin-salva" id="admin-sett-salva">Salva settimana</button>
     </section>
-    <details class="card"><summary>Master Override</summary><div class="cc-body"><label>Volontario<select id="cc-vol"></select></label><div class="cc-grid" id="cc-override"></div><button data-cc="cc_override">Salva assegnazioni</button></div></details>
-    <details class="card"><summary>Configurazione live</summary><div class="cc-body"><label>Capienza globale<input id="cc-cap" type="number" min="1" max="20" value="4"></label><label>Turni chiusi</label><div class="cc-grid" id="cc-chiusi"></div><label class="cc-check"><input id="cc-ore" type="checkbox"> Attiva Ore</label><label class="cc-check"><input id="cc-manutenzione" type="checkbox"> Modalità manutenzione</label><button data-cc="cc_config">Salva configurazione</button></div></details>
-    <details class="card"><summary>Gestione volontari</summary><div class="cc-body"><label>Un cognome per riga<textarea id="cc-roster" rows="7"></textarea></label><p>Rimuovi prima le assegnazioni dei volontari da disattivare.</p><button data-cc="cc_roster">Salva elenco</button></div></details>
-    <details class="card"><summary>Annuncio prioritario</summary><div class="cc-body"><textarea id="cc-annuncio" rows="4" maxlength="500" placeholder="Messaggio per tutti"></textarea><button data-cc="cc_annuncio">Pubblica / rimuovi annuncio</button></div></details>
-    <details class="card"><summary>Snapshot e ripristino</summary><div class="cc-body"><button data-cc="cc_snapshot">Crea snapshot</button><select id="cc-snapshot"></select><button data-cc="cc_restore">Ripristina snapshot</button></div></details>
-    <details class="card"><summary>Registro amministrativo</summary><div class="cc-body"><pre class="cc-log" id="cc-log">Carica configurazione per consultare il registro.</pre></div></details>
-    <details class="card"><summary>Diagnostica</summary><div class="cc-body"><p id="cc-diagnostica"></p><button data-cc="cc_read">Verifica backend</button></div></details>
-    <details class="card cc-danger"><summary>Danger Zone</summary><div class="cc-body"><p>Le operazioni creano uno snapshot preventivo. La generazione usa solo i turni aperti e parte da un programma vuoto.</p><button data-cc="cc_newweek">Inizializza nuova settimana (+7 giorni)</button><button data-cc="cc_generate">Genera turni automaticamente</button><button data-cc="cc_reset">Azzera turni e richieste</button></div></details>
+    <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8l5 4 5-8 5 8 5-4-3 12H5z"/></svg></span><span class="cc-copy"><strong>Master Override</strong><small>Modifica le assegnazioni anche a turni bloccati.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><label>Volontario<select id="cc-vol"></select></label><div class="cc-grid" id="cc-override"></div><button data-cc="cc_override">Salva assegnazioni</button></div></details>
+    <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16M8 2v6m8 1v6m-5 1v6"/></svg></span><span class="cc-copy"><strong>Configurazione live</strong><small>Capienza, chiusure e funzionalità disponibili.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><label>Capienza globale<input id="cc-cap" type="number" min="1" max="20" value="4"></label><label>Turni chiusi</label><div class="cc-grid" id="cc-chiusi"></div><label class="cc-check"><input id="cc-ore" type="checkbox"> Attiva Ore</label><label class="cc-check"><input id="cc-manutenzione" type="checkbox"> Modalità manutenzione</label><button data-cc="cc_config">Salva configurazione</button></div></details>
+    <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-3a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v3M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8m9-7a4 4 0 0 1 0 8m4 10v-3a4 4 0 0 0-3-4"/></svg></span><span class="cc-copy"><strong>Gestione volontari</strong><small>Amministra l'elenco degli operatori.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><label>Un cognome per riga<textarea id="cc-roster" rows="7"></textarea></label><p>Rimuovi prima le assegnazioni dei volontari da disattivare.</p><button data-cc="cc_roster">Salva elenco</button></div></details>
+    <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h4l12 5V5L7 10zM7 14l2 7h3l-2-6"/></svg></span><span class="cc-copy"><strong>Annuncio prioritario</strong><small>Una comunicazione visibile a tutti.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><label for="cc-priorita">Priorità</label><div class="cc-priority" id="cc-priority"><button type="button" data-priority="info" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18m0 8v6m0-10v1"/></svg> Informazione</button><button type="button" data-priority="importante" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h4l12 5V5L7 10zM7 14l2 7h3l-2-6"/></svg> Importante</button><button type="button" data-priority="emergenza" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20zM12 9v5m0 3v1"/></svg> Emergenza</button></div><textarea id="cc-annuncio" rows="4" maxlength="500" placeholder="Scrivi un messaggio per tutti…"></textarea><div id="cc-preview" class="cc-preview" data-priority="info"><strong>Informazione</strong><p>Anteprima del messaggio</p></div><button data-cc="cc_annuncio">Pubblica / rimuovi annuncio</button></div></details>
+    <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6c0-5 18-5 18 0v12c0 5-18 5-18 0zM3 6c0 5 18 5 18 0M3 12c0 5 18 5 18 0"/></svg></span><span class="cc-copy"><strong>Snapshot e ripristino</strong><small>Salva lo stato prima di intervenire.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><button data-cc="cc_snapshot">Crea snapshot</button><select id="cc-snapshot"></select><button data-cc="cc_restore">Ripristina snapshot</button></div></details>
+    <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5m4-2v6l4 2"/></svg></span><span class="cc-copy"><strong>Registro amministrativo</strong><small>Consulta le ultime operazioni eseguite.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><pre class="cc-log" id="cc-log">Carica configurazione per consultare il registro.</pre></div></details>
+    <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg></span><span class="cc-copy"><strong>Diagnostica</strong><small>Controlla versione e risposta del backend.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><p id="cc-diagnostica"></p><button data-cc="cc_read">Verifica backend</button></div></details>
+    <details class="card cc-danger"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20zM12 9v5m0 3v1"/></svg></span><span class="cc-copy"><strong>Danger Zone</strong><small>Operazioni irreversibili sul programma attivo.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><p>Le operazioni creano uno snapshot preventivo. La generazione usa solo i turni aperti e parte da un programma vuoto.</p><button data-cc="cc_newweek">Inizializza nuova settimana (+7 giorni)</button><button data-cc="cc_generate">Genera turni automaticamente</button><button data-cc="cc_reset">Azzera turni e richieste</button></div></details>
   </div>
 </div>
 
@@ -1126,8 +1192,11 @@ function applica(st, reset) {
     $("tabs").style.setProperty("--numero-tab",TAB_ATTIVE.length);
   }
   S.versione = st.versione || "";
-  const banner = [st.manutenzione ? "Sistema in manutenzione: modifiche sospese." : "",st.annuncio || ""].filter(Boolean).join("\n");
-  $("cc-banner").textContent = banner; $("cc-banner").hidden = !banner;
+  const banner=$("cc-banner"), messaggio=typeof st.annuncio==="string"?st.annuncio:"";
+  const priorita=ccPrioritaValida(st.annuncioPriorita);
+  banner.replaceChildren();banner.dataset.priority=st.manutenzione?"importante":priorita;
+  if(st.manutenzione||messaggio){const title=document.createElement("strong"),body=document.createElement("p");title.textContent=st.manutenzione?"Manutenzione":CC_PRIORITA[priorita];body.textContent=[st.manutenzione?"Sistema in manutenzione: modifiche sospese.":"",messaggio].filter(Boolean).join("\n");banner.append(title,body);}
+  banner.hidden=!st.manutenzione&&!messaggio;
   const eraSporco = sporco();
   const nuovaSettimana = settimanaValida(st.settimana) ? st.settimana : S.settimana;
   const cambiaSettimana = !!S.settimana && nuovaSettimana !== S.settimana;
@@ -2582,6 +2651,12 @@ async function salvaAdminSettimana() {
   } catch (e) { $("admin-errore").textContent = e.message; }
   finally { aggiornaAdminSettimana(); }
 }
+const CC_PRIORITA={info:"Informazione",importante:"Importante",emergenza:"Emergenza"};
+function ccPrioritaValida(v){return Object.prototype.hasOwnProperty.call(CC_PRIORITA,v)?v:"info";}
+let ccPriorita="info",ccFeedbackTimer;
+function ccSetPriorita(v){ccPriorita=ccPrioritaValida(v);document.querySelectorAll("#cc-priority [data-priority]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.priority===ccPriorita)));const p=$("cc-preview");p.dataset.priority=ccPriorita;p.querySelector("strong").textContent=CC_PRIORITA[ccPriorita];p.querySelector("p").textContent=$("cc-annuncio").value||"Anteprima del messaggio";}
+function ccFeedback(msg,state){const el=$("cc-feedback");clearTimeout(ccFeedbackTimer);el.hidden=false;el.dataset.state=state;el.textContent=msg;$("cc-status").textContent=msg;if(state!=="wait")ccFeedbackTimer=setTimeout(()=>{el.hidden=true;},5000);}
+function ccSetBusy(busy,button){ccBusy=busy;document.querySelectorAll("#admin [data-cc],#cc-carica,#admin-sett-salva").forEach(b=>{b.disabled=busy;});if(button){if(busy){button.dataset.original=button.textContent;button.textContent="Attendi…";button.classList.add("cc-wait");}else{button.textContent=button.dataset.original||button.textContent;button.classList.remove("cc-wait");delete button.dataset.original;}}if(!busy)aggiornaAdminSettimana();}
 let ccBusy = false, ccLoaded = false;
 function ccChecks(id, selected) {
   $(id).replaceChildren();
@@ -2603,28 +2678,29 @@ function ccRender(r){
   ccLoaded=true;
   const c=r.config;
   $("cc-cap").value=c.capacita;$("cc-ore").checked=c.ore;$("cc-manutenzione").checked=c.manutenzione;
-  $("cc-roster").value=c.volontari.join("\n");$("cc-annuncio").value=c.annuncio||"";
+  $("cc-roster").value=c.volontari.join("\n");$("cc-annuncio").value=c.annuncio||"";ccSetPriorita(c.annuncioPriorita);
   ccChecks("cc-chiusi",c.chiusi);
   $("cc-snapshot").replaceChildren(new Option("Seleziona snapshot",""),...(r.snapshots||[]).map(x=>new Option(x.settimana+" · "+x.motivo+" · "+x.data,x.id)));
   $("cc-log").textContent=(r.log||[]).map(x=>x.join(" · ")).join("\n")||"Nessuna operazione registrata.";
 }
-async function ccAction(azione){
+async function ccAction(azione,button){
   if(ccBusy)return;
-  if(["cc_config","cc_roster","cc_annuncio","cc_restore"].includes(azione)&&!ccLoaded){$("cc-status").textContent="Carica prima la configurazione.";return;}
+  if(["cc_config","cc_roster","cc_annuncio","cc_restore"].includes(azione)&&!ccLoaded){ccFeedback("Carica prima la configurazione.","err");return;}
   const pin=$("cc-pin").value, passwordMaster=$("cc-master").value;
-  if(!/^\d{4,8}$/.test(pin)|| (azione!=="cc_read"&&passwordMaster.length<16)){$("cc-status").textContent="Inserisci PIN e, per le modifiche, password Master.";return;}
+  if(!/^\d{4,8}$/.test(pin)|| (azione!=="cc_read"&&passwordMaster.length<16)){ccFeedback("Inserisci PIN e, per le modifiche, password Master.","err");$("cc-pin").focus();return;}
   const d={azione,pin,passwordMaster,settimana:S.settimana};
   const checked=id=>Array.from($(id).querySelectorAll("input:checked"),x=>x.value);
   if(azione==="cc_config")Object.assign(d,{capacita:Number($("cc-cap").value),chiusi:checked("cc-chiusi"),ore:$("cc-ore").checked,manutenzione:$("cc-manutenzione").checked});
   if(azione==="cc_override")Object.assign(d,{volontario:$("cc-vol").value,turni:checked("cc-override")});
   if(azione==="cc_roster")d.volontari=$("cc-roster").value.split("\n").map(x=>x.trim().toUpperCase()).filter(Boolean);
-  if(azione==="cc_annuncio")d.annuncio=$("cc-annuncio").value;
-  if(azione==="cc_restore"){d.id=$("cc-snapshot").value;if(!d.id)return;d.conferma=prompt("Digita RIPRISTINA per confermare.");if(d.conferma!=="RIPRISTINA")return;}
+  if(azione==="cc_annuncio"){d.annuncio=$("cc-annuncio").value;d.annuncioPriorita=ccPriorita;}
+  if(azione==="cc_restore"){d.id=$("cc-snapshot").value;if(!d.id){ccFeedback("Seleziona uno snapshot.","err");return;}d.conferma=prompt("Digita RIPRISTINA per confermare.");if(d.conferma!=="RIPRISTINA")return;}
   if(["cc_newweek","cc_reset","cc_generate"].includes(azione)){const parola=azione==="cc_generate"?"GENERA":"AZZERA";d.conferma=prompt("Digita "+parola+" per confermare.");if(d.conferma!==parola)return;}
-  ccBusy=true;$("cc-pin").value="";$("cc-master").value="";$("cc-status").textContent="Operazione in corso…";
-  try{const t=performance.now();const r=await bloccoApi(azione,pin,d);if(!$("admin").classList.contains("aperta"))return;ccRender(r);$("cc-status").textContent="Operazione completata · "+Math.round(performance.now()-t)+" ms";await aggiorna();ccKpi();}catch(e){$("cc-status").textContent=e.message;}finally{ccBusy=false;}
+  ccSetBusy(true,button);$("cc-pin").value="";$("cc-master").value="";ccFeedback("Operazione in corso…","wait");
+  try{const t=performance.now();const r=await bloccoApi(azione,pin,d);if(!$("admin").classList.contains("aperta"))return;ccRender(r);ccFeedback("Operazione completata · "+Math.round(performance.now()-t)+" ms","ok");await aggiorna();ccKpi();}catch(e){ccFeedback(e.message,"err");}finally{ccSetBusy(false,button);}
 }
 function apriAdmin() {
+  $("admin").scrollTop=0;ccSetPriorita("info");
   ccLoaded=false;$("cc-pin").value="";$("cc-master").value="";$("cc-status").textContent="Carica configurazione per accedere ai dati amministrativi.";
   ccKpi();
   $("cc-vol").replaceChildren(...S.volontari.map(v=>new Option(titolo(v.nome),v.nome)));
@@ -2643,6 +2719,7 @@ function apriAdmin() {
   $("admin-chiudi").focus({ preventScroll: true });
 }
 function chiudiAdmin() {
+  clearTimeout(ccFeedbackTimer);$("cc-feedback").hidden=true;
   $("cc-pin").value="";$("cc-master").value="";ccLoaded=false;
   $("admin-pin").value = "";
   $("admin-master").value = "";
@@ -2834,9 +2911,11 @@ $("stampa-riprova").addEventListener("click", caricaStampaSede);
 $("stampa-condividi").addEventListener("click", condividiStampaSede);
 $("ut-admin").addEventListener("click", () => { chiudiTenda(); setTimeout(() => apriPin("admin_accesso"), 320); });
 $("admin-chiudi").addEventListener("click", chiudiAdmin);
-$("cc-carica").addEventListener("click",()=>ccAction("cc_read"));
+$("cc-annuncio").addEventListener("input",()=>ccSetPriorita(ccPriorita));
+document.querySelectorAll("#cc-priority [data-priority]").forEach(b=>b.addEventListener("click",()=>ccSetPriorita(b.dataset.priority)));
+$("cc-carica").addEventListener("click",()=>ccAction("cc_read",$("cc-carica")));
 $("cc-vol").addEventListener("change",()=>ccChecks("cc-override",turniDi($("cc-vol").value)));
-document.querySelectorAll("#admin [data-cc]").forEach(b=>b.addEventListener("click",()=>ccAction(b.dataset.cc)));
+document.querySelectorAll("#admin [data-cc]").forEach(b=>b.addEventListener("click",()=>ccAction(b.dataset.cc,b)));
 $("admin-settimana").addEventListener("change", aggiornaAdminSettimana);
 $("admin-sett-prec").addEventListener("click", () => passoAdminSettimana(-1));
 $("admin-sett-succ").addEventListener("click", () => passoAdminSettimana(1));
