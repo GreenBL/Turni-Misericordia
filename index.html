@@ -284,11 +284,11 @@
   @keyframes fabIn { from { opacity: 0; transform: translateY(20px) scale(.7); } to { opacity: 1; transform: none; } }
 
   /* Bottom sheet per scrivere o modificare un avviso */
-  #scrivi, #pin, #richiesta, #sposta { position: fixed; inset: 0; z-index: 26; display: none; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.55); }
-  #scrivi.aperta, #pin.aperta, #richiesta.aperta, #sposta.aperta { display: flex; animation: sfondo .25s ease both; }
-  #scrivi.chiude, #pin.chiude, #richiesta.chiude, #sposta.chiude { animation: sfondoOut .23s ease both; }
+  #scrivi, #pin, #richiesta, #sposta, #giorno-menu { position: fixed; inset: 0; z-index: 26; display: none; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.55); }
+  #scrivi.aperta, #pin.aperta, #richiesta.aperta, #sposta.aperta, #giorno-menu.aperta { display: flex; animation: sfondo .25s ease both; }
+  #scrivi.chiude, #pin.chiude, #richiesta.chiude, #sposta.chiude, #giorno-menu.chiude { animation: sfondoOut .23s ease both; }
   .sh-foglio { width: 100%; max-width: 520px; max-height: calc(100% - 20px - var(--kb, 0px)); margin-bottom: var(--kb, 0px); overflow-y: auto; overscroll-behavior: none; background: var(--card); color: var(--ink); border-radius: 26px 26px 0 0; padding: 0 20px calc(18px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -10px 40px rgba(0,0,0,.35); animation: sale .45s cubic-bezier(.16, 1, .3, 1) backwards; }
-  #scrivi.chiude .sh-foglio, #pin.chiude .sh-foglio, #richiesta.chiude .sh-foglio, #sposta.chiude .sh-foglio { animation: scende .23s cubic-bezier(.4, 0, 1, 1) both; }
+  #scrivi.chiude .sh-foglio, #pin.chiude .sh-foglio, #richiesta.chiude .sh-foglio, #sposta.chiude .sh-foglio, #giorno-menu.chiude .sh-foglio { animation: scende .23s cubic-bezier(.4, 0, 1, 1) both; }
   .sh-maniglia { display: grid; place-items: center; height: 30px; margin: 0 -20px; touch-action: none; cursor: grab; }
   .sh-maniglia span { width: 42px; height: 5px; border-radius: 3px; background: var(--line); }
   .sh-foglio h2 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
@@ -352,9 +352,10 @@
   .sg { border: 1.5px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--card); }
   .sg.domani { border-color: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 23%, transparent); }
   .domani-pill { padding: 1px 9px; border-radius: 999px; background: color-mix(in srgb, var(--ok) 20%, var(--card)); color: var(--ok); font-size: 11.5px; font-weight: 800; }
-  .sg.oggi { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent); }
+  .sg.oggi { border-color: #22d3ee; box-shadow: 0 0 0 3px color-mix(in srgb, #22d3ee 28%, transparent); }
+  :root[data-tema="light"] .sg.oggi { border-color:#0891b2; box-shadow:0 0 0 3px #0891b226; }
   .sg-g { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: color-mix(in srgb, var(--brand) 12%, var(--card)); font-size: 16px; }
-  .oggi-pill { padding: 1px 9px; border-radius: 999px; background: var(--accent); color: #4a3b00; font-size: 11.5px; font-weight: 800; }
+  .oggi-pill { padding: 1px 9px; border-radius: 999px; background: #22d3ee; color: #083344; font-size: 11.5px; font-weight: 800; }
   .sg-t { display: grid; grid-template-columns: 1fr 1fr; }
   .sg-c { padding: 12px 14px 14px; }
   .sg-c + .sg-c { border-left: 1px solid var(--line); }
@@ -587,6 +588,21 @@
   .cc-master-sheet input{width:100%;min-width:0;box-sizing:border-box;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
   .cc-master-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}.cc-master-actions button{min-height:48px;border:0;border-radius:12px;font:inherit;font-weight:800;background:var(--bg);color:var(--ink);cursor:pointer;transition:transform .15s,opacity .2s}.cc-master-actions button:active{transform:scale(.97)}#cc-master-confirm{background:#e9b949;color:#211800}#cc-master-error{color:var(--err)}
   #cc-master-dialog button:focus-visible,#cc-master-dialog input:focus-visible{outline:2px solid #e9b949;outline-offset:2px}
+  .sg[data-day] { cursor:pointer; touch-action:manipulation; transition:transform .15s,background .15s; }
+  .sg[data-day]:active { transform:scale(.985); }
+  .sg[data-day]:focus-visible,.giorno-menu-trigger:focus-visible { outline:2px solid var(--brand); outline-offset:3px; }
+  .sg-g .giorno-chevron { margin-left:auto; width:18px;height:18px;color:var(--muted);flex:none; }
+  .giorno-menu-trigger { display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:none;color:inherit;font:inherit;font-weight:inherit;text-align:left;padding:0;cursor:pointer;min-height:32px; }
+  .giorno-menu-trigger svg {width:18px;height:18px;color:var(--muted);flex:none;}
+  #giorno-menu .day-actions {display:grid;gap:10px;margin:18px 0 8px;}
+  #giorno-menu .day-action {display:flex;align-items:center;text-align:left;gap:12px;padding:14px;min-height:66px;width:100%;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;transition:transform .15s,background .15s;}
+  #giorno-menu .day-action:active:not(:disabled){transform:scale(.97);}
+  #giorno-menu .day-action:disabled{opacity:.55;cursor:default;}
+  #giorno-menu .day-action-icon {width:40px;height:40px;display:grid;place-items:center;flex:none;border-radius:12px;background:color-mix(in srgb,var(--brand) 15%,var(--card));color:var(--brand);}
+  #giorno-menu .day-action-icon svg {width:22px;height:22px;}
+  #giorno-menu .day-action-copy {display:grid;gap:3px;min-width:0;flex:1;}
+  #giorno-menu .day-action-copy strong {font-size:15px;line-height:1.3;}
+  #giorno-menu .day-action-copy small {font-size:12px;color:var(--muted);line-height:1.4;}
 </style>
 </head>
 <body>
@@ -811,7 +827,7 @@
     <section class="ut">
       <button type="button" class="ut-testa" id="ut-update">
         <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M4.6 8a8 8 0 0 1 13-3L20 8M4 16l2.4 3a8 8 0 0 0 13-3"/></svg></span>
-        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 17 · Controlla e ricarica dalla rete</small></span>
+        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 18 · Controlla e ricarica dalla rete</small></span>
       </button>
     </section>
     <div class="tenda-maniglia" id="tenda-maniglia" aria-hidden="true"><span></span></div>
@@ -898,6 +914,19 @@
       <button type="button" class="sec" id="pin-annulla">Annulla</button>
       <button type="button" class="pieno" id="pin-conferma">Blocca</button>
     </div>
+  </div>
+</div>
+
+<div id="giorno-menu" role="dialog" aria-modal="true" aria-labelledby="giorno-menu-title">
+  <div class="sh-foglio" id="giorno-menu-foglio">
+    <div class="sh-maniglia" id="giorno-menu-maniglia" aria-hidden="true"><span></span></div>
+    <h2 id="giorno-menu-title">Azioni del giorno</h2>
+    <p class="sh-info">Scegli cosa vuoi fare per questa giornata.</p>
+    <div class="day-actions">
+      <button type="button" class="day-action" disabled><span class="day-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="day-action-copy"><strong>Aggiungi servizio</strong><small>Prossimamente disponibile</small></span></button>
+      <button type="button" class="day-action" id="giorno-menu-richiesta"><span class="day-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-12 5h8m-3-3 3 3-3 3"/></svg></span><span class="day-action-copy"><strong>Richiedi spostamento o permesso</strong><small>Invia una richiesta per il giorno selezionato.</small></span></button>
+    </div>
+    <div class="sh-azioni"><button type="button" class="sec" id="giorno-menu-annulla">Chiudi</button></div>
   </div>
 </div>
 
@@ -1301,7 +1330,7 @@ function costruisciGiorni() {
     const sec = document.createElement("div");
     sec.className = "giorno";
     const h = document.createElement("h3");
-    h.textContent = g;
+    const menu=document.createElement("button");menu.type="button";menu.className="giorno-menu-trigger";menu.textContent=g;menu.insertAdjacentHTML("beforeend","<svg class=\"giorno-chevron\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg>");menu.setAttribute("aria-label","Azioni per "+g);menu.setAttribute("aria-haspopup","dialog");menu.addEventListener("click",()=>apriGiornoMenu(d));h.append(menu);
     const riga = document.createElement("div");
     riga.className = "turni";
     ["M", "P"].forEach((t) => {
@@ -2206,7 +2235,7 @@ function disegnaSettimana() {
       return '<div class="sg-c' + (nomi.length > S.cap ? " strao" : "") + '"><div class="sg-e"><span class="sg-ico">' + (t === "M" ? SVG_SOLE : SVG_TRAMONTO) + "</span>" +
         (t === "M" ? "Mattina" : "Pomeriggio") + (chiuso ? "" : "<i>" + nomi.length + "/" + S.cap + "</i>") + '</div><div class="sg-n">' + corpo + "</div></div>";
     }).join("");
-    return '<div class="sg' + (d === oggi ? " oggi" : d === domani ? " domani" : "") + '"><div class="sg-g"><strong>' + g + (date[d] ? " " + dataIT(date[d]).slice(0, 5) : "") + "</strong>" + (d === oggi ? '<span class="oggi-pill">Oggi</span>' : d === domani ? '<span class="domani-pill">Domani</span>' : "") + '</div><div class="sg-t">' + celle + "</div></div>";
+    return '<div class="sg' + (d === oggi ? " oggi" : d === domani ? " domani" : "") + '" data-day="' + d + '" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Azioni per ' + g + '"><div class="sg-g"><strong>' + g + (date[d] ? " " + dataIT(date[d]).slice(0, 5) : "") + "</strong>" + (d === oggi ? '<span class="oggi-pill">Oggi</span>' : d === domani ? '<span class="domani-pill">Domani</span>' : "") + '<svg class="giorno-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' + '</div><div class="sg-t">' + celle + "</div></div>";
   }).join("");
 }
 
@@ -2306,6 +2335,22 @@ function chiudiOverlay(id, foglioId) {
 }
 
 // ---------- richiesta di spostamento / permesso ----------
+let giornoMenu=null;
+function apriGiornoMenu(d){
+  if(!S.pronto||!Number.isInteger(d)||d<0||d>6)return;
+  giornoMenu={d,settimana:S.settimana};
+  $("giorno-menu-title").textContent=GIORNI[d]+(S.settimana?" "+dataIT(spostaData(S.settimana,d)):"");
+  apriOverlay("giorno-menu","giorno-menu-foglio","giorno-menu-richiesta");
+}
+function chiudiGiornoMenu(){giornoMenu=null;chiudiOverlay("giorno-menu","giorno-menu-foglio");}
+function richiestaDaGiorno(){
+  const g=giornoMenu;if(!g)return;
+  giornoMenu=null;
+  $("giorno-menu").classList.remove("aperta","chiude");
+  $("giorno-menu-foglio").style.transform="";
+  if(g.settimana!==S.settimana){document.body.style.overflow="";$("app").inert=false;$("fab").inert=false;toast("La settimana è cambiata. Seleziona nuovamente il giorno.","err");return;}
+  apriRichiesta(g.d);
+}
 const rq = { vol: null, giorno: null, tipo: "Spostamento", invio: false };
 const chiudiRichiesta = () => chiudiOverlay("richiesta", "rq-foglio");
 
@@ -2321,12 +2366,12 @@ function rqPaint() {
   $("rq-tipo").querySelectorAll(".opz").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.t === rq.tipo)));
 }
 
-function apriRichiesta() {
+function apriRichiesta(giorno = null) {
   if (!S.pronto) return;
   let ultimo = "";
   try { ultimo = localStorage.getItem("turni-ultimo-vol") || ""; } catch (e) { /* niente */ }
   rq.vol = S.volontario || (S.volontari.some((v) => v.nome === ultimo) ? ultimo : null);
-  rq.giorno = null;
+  rq.giorno = Number.isInteger(giorno) && giorno >= 0 && giorno <= 6 ? giorno : null;
   rq.tipo = "Spostamento";
   $("rq-nota").value = "";
   $("rq-errore").textContent = "";
@@ -2955,7 +3000,13 @@ function abilitaTrascina(maniglia, foglio, sovrapposizione, chiudi) {
 abilitaTrascina($("sh-maniglia"), $("sh-foglio"), $("scrivi"), () => chiudiScrivi(false));
 abilitaTrascina($("pin-maniglia"), $("pin-foglio"), $("pin"), () => chiudiPin());
 $("stato-btn").addEventListener("click", () => apriPin());
-$("stato-rich").addEventListener("click", apriRichiesta);
+$("stato-rich").addEventListener("click",()=>apriRichiesta());
+$("settimana").addEventListener("click",e=>{const el=e.target.closest("[data-day]");if(el)apriGiornoMenu(Number(el.dataset.day));});
+$("settimana").addEventListener("keydown",e=>{const el=e.target.closest("[data-day]");if(el&&(e.key==="Enter"||e.key===" ")){e.preventDefault();apriGiornoMenu(Number(el.dataset.day));}});
+$("giorno-menu-richiesta").addEventListener("click",richiestaDaGiorno);
+$("giorno-menu-annulla").addEventListener("click",chiudiGiornoMenu);
+$("giorno-menu").addEventListener("click",e=>{if(e.target===$("giorno-menu"))chiudiGiornoMenu();});
+abilitaTrascina($("giorno-menu-maniglia"),$("giorno-menu-foglio"),$("giorno-menu"),chiudiGiornoMenu);
 $("apri-tenda").addEventListener("click", apriTenda);
 $("tenda-chiudi").addEventListener("click", chiudiTenda);
 $("tenda").addEventListener("click", (e) => { if (e.target === $("tenda")) chiudiTenda(); });
@@ -3044,12 +3095,12 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=17;
+const APP_VERSION=18;
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
   return sporco()||S.invio||S.caricando||ccBusy||pinInCorso||
-    ["admin","pin","scrivi","richiesta","sposta","stampa-sede","vista"].some(id=>$(id).classList.contains("aperta"))||
+    ["admin","pin","scrivi","richiesta","sposta","stampa-sede","vista","giorno-menu"].some(id=>$(id).classList.contains("aperta"))||
     !$("cc-master-dialog").hidden;
 }
 function updateReload(){
@@ -3120,6 +3171,7 @@ document.addEventListener("keydown", (e) => {
   if (!$("cc-master-dialog").hidden) {ccMasterClose(null);return;}
   if ($("sposta").classList.contains("aperta")) chiudiSposta();
   else if ($("richiesta").classList.contains("aperta")) chiudiRichiesta();
+  else if ($("giorno-menu").classList.contains("aperta")) chiudiGiornoMenu();
   else if ($("pin").classList.contains("aperta")) chiudiPin();
   else if ($("scrivi").classList.contains("aperta")) chiudiScrivi(false);
   else if ($("guida").classList.contains("aperta")) chiudiGuida();
