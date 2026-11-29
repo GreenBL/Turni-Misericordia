@@ -656,14 +656,48 @@
   #giorno-menu .sh-azioni { grid-template-columns:1fr; }
   @media(max-width:350px){.top .icona{width:36px;height:36px}.top .azioni{gap:4px}#admin .admin-nav{grid-template-columns:36px minmax(0,1fr) 36px;gap:4px}#admin .cc-icon{width:36px;height:36px}.ric-sposta{font-size:var(--font-sm)}}
   @media(prefers-reduced-motion:reduce){button:active,.sg[data-day]:active{transform:none!important;}}
+  /* Institutional Compact — solo la fascia blu, nessun override delle tab. */
+  .top { gap:12px; padding:calc(16px + env(safe-area-inset-top,0px)) 16px 14px; background:linear-gradient(115deg,#073b59 0%,#075d85 55%,#078fb7 100%); color:#fff; border-bottom:3px solid var(--accent); border-radius:0 0 var(--radius-xl) var(--radius-xl); isolation:isolate; box-shadow:0 8px 26px #00283b35; }
+  .top::before { inset:-160px -60px auto auto; width:300px; height:300px; border:1px solid #ffffff24; background:none; box-shadow:0 0 0 32px #ffffff07,0 0 0 64px #ffffff05; z-index:0; }
+  .top::after { display:none; }
+  .top-headrow { display:flex; align-items:center; gap:8px; }
+  .top .brand { flex:1; min-width:0; gap:10px; }
+  .top .marchio { width:44px; height:48px; }
+  .top .marchio img { width:100%; height:100%; max-width:none; object-fit:contain; filter:drop-shadow(0 2px 3px #00283b55); }
+  .top .marchio svg { width:36px; height:36px; }
+  .top .titoli { flex:1; min-width:0; }
+  .top .org { margin:0; font-family:"Plus Jakarta Sans",system-ui,sans-serif; font-size:10px; line-height:1.35; font-weight:800; letter-spacing:.085em; text-transform:uppercase; color:var(--accent); text-shadow:none; }
+  .top h1 { margin:3px 0 0; font-family:"Plus Jakarta Sans",system-ui,sans-serif; font-size:clamp(16px,4.7vw,22px); line-height:1.2; font-weight:800; letter-spacing:-.045em; text-shadow:none; }
+  .top .azioni { flex:none; gap:4px; }
+  .top .icona { width:40px; height:44px; border:0; border-radius:var(--radius-sm); background:transparent; }
+  .top .icona:hover,.top .icona:active { background:#ffffff19; }
+  .top .icona svg { width:var(--icon-sm); height:var(--icon-sm); }
+  .top-context { gap:8px; padding:8px 10px; background:#002f484d; border:1px solid #ffffff1b; border-radius:var(--radius-sm); }
+  .top-week { display:flex; align-items:center; gap:6px; min-width:0; font-size:12px; font-weight:700; line-height:1.3; }
+  .top-week svg { flex:none; width:16px; height:16px; color:#8de5ff; }
+  .top .pill,.top .pill.bloccata { display:flex; flex:none; align-items:center; gap:6px; padding:0; border:0; border-radius:0; background:none; color:var(--accent); font-size:11px; font-weight:700; white-space:nowrap; }
+  .top .pill::before { content:""; flex:none; width:7px; height:7px; border-radius:50%; background:var(--accent); box-shadow:0 0 9px #ffd60a80; }
+  .top .pill svg { display:none; }
+  @media(max-width:365px){.top{padding-inline:12px}.top-headrow{gap:6px}.top .brand{gap:7px}.top .marchio{width:35px;height:44px}.top h1{font-size:16px}.top .org{font-size:9px}.top .azioni{gap:1px}.top .icona{width:34px;height:44px}.top-week{font-size:11px}.top .pill{font-size:10px}.top-context{padding:7px 8px}}
+  /* Su schermi stretti il quarto controllo (installazione) non deve comprimere il titolo. */
+  .top-headrow:has(#installa:not([hidden])) { flex-wrap:wrap; }
 </style>
 </head>
 <body>
 <div class="app" id="app">
   <div class="testata" id="testata">
   <header class="top">
-    <div class="barra">
-      <span class="pill" id="pill">Scegli i tuoi turni</span>
+    <div class="top-headrow">
+      <div class="brand">
+      <div class="marchio">
+        <img src="misericordialogo3.png" alt="Misericordia di Marineo" onerror="this.remove();document.getElementById('emblema').style.display='block'">
+        <svg id="emblema" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="#d62828" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="titoli">
+        <p class="org">Misericordia di Marineo</p>
+        <h1>Servizio Civile</h1>
+      </div>
+    </div>
       <div class="azioni">
         <button type="button" class="icona" id="installa" hidden aria-label="Installa l'app" title="Installa l'app">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>
@@ -676,19 +710,13 @@
           <svg class="luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
         </button>
         <button type="button" class="icona" id="apri-tenda" aria-label="Utilità" title="Utilità">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
         </button>
       </div>
     </div>
-    <div class="brand">
-      <div class="marchio">
-        <img src="misericordialogo3.png" alt="Misericordia di Marineo" onerror="this.remove();document.getElementById('emblema').style.display='block'">
-        <svg id="emblema" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="#d62828" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>
-      </div>
-      <div class="titoli">
-        <h1>Turni Servizio Civile</h1>
-        <p class="org">Misericordia di Marineo</p>
-      </div>
+    <div class="barra top-context">
+      <div class="top-week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="top-settimana">Settimana attiva</span></div>
+      <span class="pill" id="pill">Scegli i tuoi turni</span>
     </div>
   </header>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Sezioni" data-attiva="turni">
@@ -883,7 +911,7 @@
     <section class="ut">
       <button type="button" class="ut-testa" id="ut-update">
         <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M4.6 8a8 8 0 0 1 13-3L20 8M4 16l2.4 3a8 8 0 0 0 13-3"/></svg></span>
-        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 26 · Controlla e ricarica dalla rete</small></span>
+        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 27 · Controlla e ricarica dalla rete</small></span>
       </button>
     </section>
     <div class="tenda-maniglia" id="tenda-maniglia" aria-hidden="true"><span></span></div>
@@ -1119,6 +1147,7 @@ const dataIT = (iso) => iso.split("-").reverse().join("/");
 const periodoSettimana = (iso) => settimanaValida(iso) ? dataIT(iso) + " – " + dataIT(spostaData(iso, 6)) : "Settimana non impostata";
 function giornoPassato(d) { return Number.isInteger(d) && d>=0 && d<=6 && !!S.settimana && spostaData(S.settimana,d)<giornoRoma(); }
 function disegnaPeriodo() {
+  $("top-settimana").textContent=S.settimana?periodoSettimana(S.settimana):"Settimana attiva";
   ["settimana-scelta", "settimana-programma"].forEach(id => {
     $(id).hidden = !S.settimana;
     $(id).textContent = periodoSettimana(S.settimana);
@@ -3164,7 +3193,7 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=26;
+const APP_VERSION=27;
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
