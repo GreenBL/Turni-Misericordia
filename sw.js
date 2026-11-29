@@ -1,6 +1,6 @@
 // Service worker minimo: rende il sito installabile e tiene in cache il "guscio" della pagina.
 // Le chiamate ad Apps Script (altro dominio) non vengono mai toccate: i turni sono sempre quelli veri.
-const CACHE = "turni-v9";
+const CACHE = "turni-v10";
 const FILE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
