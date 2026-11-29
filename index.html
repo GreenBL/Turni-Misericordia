@@ -749,6 +749,9 @@
       <p>La modifica aggiorna il periodo di riferimento per tutti. Non cancella i turni o le richieste già presenti.</p>
       <label for="admin-pin">Conferma con PIN</label>
       <input id="admin-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
+      <label for="admin-master">Password Master · operazione protetta</label>
+      <input id="admin-master" type="password" maxlength="128" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <p>La password Master è distinta dal PIN ordinario.</p>
       <p class="admin-errore" id="admin-errore" role="alert"></p>
       <button type="button" class="admin-salva" id="admin-sett-salva">Salva settimana</button>
     </section>
@@ -763,6 +766,9 @@
     <label class="sh-campo"><span>PIN</span>
       <input id="pin-campo" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" enterkeyhint="done" aria-describedby="pin-errore">
     </label>
+    <div id="pin-master-wrap" hidden>
+      <label class="sh-campo"><span>Password Master</span><input id="pin-master" type="password" maxlength="128" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    </div>
     <p class="sh-errore" id="pin-errore" role="alert"></p>
     <div class="sh-azioni">
       <button type="button" class="sec" id="pin-annulla">Annulla</button>
@@ -1008,6 +1014,7 @@ const demoAvviso = (c) => new Promise((res, rej) => setTimeout(() => {
 const demoBloccoStato = { bloccati: false, quando: "" };
 const demoBlocco = (azione, pin, extra) => new Promise((res, rej) => setTimeout(() => {
   if (pin !== "1234") return rej(new Error("PIN non corretto."));
+  if (azione === "admin_settimana" || azione === "ore_reset") return rej(new Error("Operazione Master disponibile solo con il backend reale."));
   if (azione === "admin_accesso") return res({ ok: true, admin: true, settimana: demoSettimana });
   if (azione === "admin_settimana") { if (!settimanaValida(extra.settimana)) return rej(new Error("Seleziona un lunedì.")); demoSettimana = extra.settimana; return res({ ok: true, settimana: demoSettimana }); }
   if (azione === "ore_reset") { ORE_ORDINE.forEach((n) => { delete demoOre[n + "|" + (extra && extra.mese)]; }); return res(Object.assign({ ok: true }, demoOreStato())); }
@@ -1933,6 +1940,8 @@ function apriPin(azione) {
       : "Nessuno potrà più cambiare i turni finché non li sblocchi con lo stesso PIN. Gli avvisi restano liberi.";
     $("pin-conferma").textContent = S.bloccati ? "Sblocca" : "Blocca";
   }
+  $("pin-master-wrap").hidden = pinAzione !== "ore_reset";
+  $("pin-master").value = "";
   $("pin-campo").value = "";
   $("pin-errore").textContent = "";
   pinDa = document.activeElement;
@@ -1953,6 +1962,7 @@ function chiudiPin() {
   setTimeout(() => {
     el.classList.remove("aperta", "chiude");
     $("pin-foglio").style.transform = "";
+    $("pin-master").value = "";
     $("pin-campo").value = "";
     document.documentElement.style.removeProperty("--kb");
     const tendaAperta = $("tenda").classList.contains("aperta");
@@ -1974,13 +1984,16 @@ async function confermaPin() {
     $("pin-campo").classList.add("shake");
     return;
   }
+  const passwordMaster = $("pin-master").value;
+  if (pinAzione === "ore_reset" && (passwordMaster.length < 16 || passwordMaster.length > 128)) { err.textContent = "Inserisci la password Master."; return; }
+  $("pin-master").value = "";
   pinInCorso = true;
   $("pin-conferma").disabled = true;
   $("pin-annulla").disabled = true;
   const etichetta = $("pin-conferma").textContent;
   $("pin-conferma").textContent = "Verifico…";
   try {
-    const r = await bloccoApi(pinAzione, pin, pinAzione === "ore_reset" ? { mese: ore.mese } : undefined);
+    const r = await bloccoApi(pinAzione, pin, pinAzione === "ore_reset" ? { mese: ore.mese, passwordMaster } : undefined);
     if (pinAzione === "admin_accesso") {
       if (r.admin !== true) throw new Error("Accesso non autorizzato.");
       if (!$("pin").classList.contains("aperta") || $("pin").classList.contains("chiude")) return;
@@ -2503,14 +2516,17 @@ function passoAdminSettimana(delta) {
 async function salvaAdminSettimana() {
   const iso = $("admin-settimana").value;
   const pin = $("admin-pin").value.trim();
+  const passwordMaster = $("admin-master").value;
   if (!settimanaValida(iso) || iso === S.settimana) return;
   if (!/^\d{4,8}$/.test(pin)) { $("admin-errore").textContent = "Inserisci il PIN (4–8 cifre)."; return; }
+  if (passwordMaster.length < 16 || passwordMaster.length > 128) { $("admin-errore").textContent = "Inserisci la password Master."; return; }
   const btn = $("admin-sett-salva");
   btn.disabled = true;
   $("admin-errore").textContent = "";
   $("admin-pin").value = "";
+  $("admin-master").value = "";
   try {
-    const r = await bloccoApi("admin_settimana", pin, { settimana: iso });
+    const r = await bloccoApi("admin_settimana", pin, { settimana: iso, passwordMaster });
     if (!settimanaValida(r.settimana)) throw new Error("Risposta non valida: aggiorna Apps Script.");
     ++S.seq;
     S.settimana = r.settimana;
@@ -2526,6 +2542,7 @@ function apriAdmin() {
   $("admin-settimana").value = S.settimana || lunediDi(giornoRoma());
   $("admin-settimana-attiva").textContent = periodoSettimana(S.settimana);
   $("admin-pin").value = "";
+  $("admin-master").value = "";
   $("admin-errore").textContent = "";
   aggiornaAdminSettimana();
   document.body.style.overflow = "hidden";
@@ -2535,6 +2552,7 @@ function apriAdmin() {
 }
 function chiudiAdmin() {
   $("admin-pin").value = "";
+  $("admin-master").value = "";
   $("admin").classList.remove("aperta");
   document.body.style.overflow = "";
   $("app").inert = false;
