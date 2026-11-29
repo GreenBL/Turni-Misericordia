@@ -165,6 +165,15 @@
   #toast.show { opacity: 1; transform: translate(-50%, 0); }
   #toast.ok { background: var(--ok); color: #fff; }
   #toast.err { background: var(--err); color: #fff; }
+  body.cc-open #toast { z-index: 60; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); width: max-content; max-width: min(460px, calc(100% - 32px)); overflow-wrap: anywhere; box-shadow: 0 8px 26px #0005; line-height: 1.45; }
+  body.cc-open #toast.ok { background: var(--ok); color: #08251a; }
+  :root[data-tema="light"] body.cc-open #toast.ok { color: #fff; }
+  :root:not([data-tema="light"]) body.cc-open #toast.err { color: #321010; }
+  body.cc-open #toast.show { display:flex; align-items:center; gap:9px; text-align:left; }
+  body.cc-open #toast svg { width:20px; height:20px; flex:none; }
+  #admin button.cc-wait::before { content:""; display:inline-block; width:13px; height:13px; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; margin-right:8px; vertical-align:-2px; animation:cc-spin .7s linear infinite; }
+  @keyframes cc-spin { to { transform:rotate(360deg); } }
+  @media(prefers-reduced-motion:reduce){#admin button.cc-wait::before{animation:none}}
 
   #errore { display: none; text-align: center; }
   #errore.show { display: block; }
@@ -828,7 +837,7 @@
     <section class="card">
       <div class="cc-head"><span class="cc-crown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8l5 4 5-8 5 8 5-4-3 12H5z"/></svg></span><div><h2 id="admin-titolo">Control Center</h2><p>Accesso operatore · Master per modifiche</p></div></div>
       <div class="cc-grid" id="cc-kpi"></div>
-      <p id="cc-status" role="status"></p><div id="cc-feedback" role="status" hidden></div>
+      <p id="cc-status" role="status"></p>
     </section>
     <section class="card admin-sett">
       <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM7 2v6m10-6v6M3 10h18"/></svg> Settimana attiva</h2>
@@ -1039,6 +1048,13 @@ let tt;
 function toast(msg, tipo) {
   const el = $("toast");
   el.textContent = msg;
+  if(document.body.classList.contains("cc-open")){
+    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","2");svg.setAttribute("stroke-linecap","round");svg.setAttribute("stroke-linejoin","round");svg.setAttribute("aria-hidden","true");
+    const path=document.createElementNS(svg.namespaceURI,"path");
+    path.setAttribute("d",tipo==="ok"?"M9 12l2 2 4-4M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0":tipo==="err"?"M12 8v5m0 3v.1M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0":"M12 11v5m0-8v.1M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0");
+    svg.append(path);const span=document.createElement("span");span.textContent=msg;el.replaceChildren(svg,span);
+  }
   el.className = "show " + (tipo || "");
   clearTimeout(tt);
   tt = setTimeout(() => { el.className = ""; }, 4200);
@@ -2628,7 +2644,7 @@ function vaiMese(delta) {
 function aggiornaAdminSettimana() {
   const iso = $("admin-settimana").value;
   $("admin-sett-anteprima").textContent = settimanaValida(iso) ? periodoSettimana(iso) : "Seleziona un lunedì valido.";
-  $("admin-sett-salva").disabled = !settimanaValida(iso) || iso === S.settimana;
+  $("admin-sett-salva").disabled = ccBusy;
 }
 function passoAdminSettimana(delta) {
   const iso = $("admin-settimana").value;
@@ -2637,14 +2653,20 @@ function passoAdminSettimana(delta) {
 }
 async function salvaAdminSettimana() {
   const iso=$("admin-settimana").value;
-  if(ccBusy || !settimanaValida(iso)||iso===S.settimana)return;
+  if(ccBusy)return;
+  if(!settimanaValida(iso)){ccFeedback("Seleziona un lunedì valido.","err");return;}
+  if(iso===S.settimana){ccFeedback("Questa settimana è già attiva.","err");return;}
   await ccExecute("admin_settimana",{settimana:iso},$("admin-sett-salva"));
 }
 const CC_PRIORITA={info:"Informazione",importante:"Importante",emergenza:"Emergenza"};
 function ccPrioritaValida(v){return Object.prototype.hasOwnProperty.call(CC_PRIORITA,v)?v:"info";}
-let ccPriorita="info",ccFeedbackTimer;
-function ccSetPriorita(v){ccPriorita=ccPrioritaValida(v);document.querySelectorAll("#cc-priority [data-priority]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.priority===ccPriorita)));const p=$("cc-preview");p.dataset.priority=ccPriorita;p.querySelector("strong").textContent=CC_PRIORITA[ccPriorita];p.querySelector("p").textContent=$("cc-annuncio").value||"Anteprima del messaggio";}
-function ccFeedback(msg,state){const el=$("cc-feedback");clearTimeout(ccFeedbackTimer);el.hidden=false;el.dataset.state=state;el.textContent=msg;$("cc-status").textContent=msg;if(state!=="wait")ccFeedbackTimer=setTimeout(()=>{el.hidden=true;},5000);}
+let ccPriorita="info";
+function ccSetPriorita(v){ccPriorita=ccPrioritaValida(v);document.querySelectorAll("#cc-priority [data-priority]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.priority===ccPriorita)));const p=$("cc-preview");p.dataset.priority=ccPriorita;p.querySelector("strong").textContent=CC_PRIORITA[ccPriorita];p.querySelector("p").textContent=$("cc-annuncio").value||"Anteprima del messaggio";const b=document.querySelector('#admin [data-cc="cc_annuncio"]');if(!ccBusy)b.textContent=$("cc-annuncio").value.trim()?"Pubblica annuncio":"Rimuovi annuncio";}
+function ccFeedback(msg,state){$("cc-status").textContent=msg;if(state!=="wait")toast(msg,state);}
+function ccSuccess(azione,d){
+  if(azione==="cc_annuncio")return d.annuncio.trim()?"Annuncio pubblicato · "+CC_PRIORITA[d.annuncioPriorita]:"Annuncio rimosso";
+  return ({cc_read:"Configurazione aggiornata",admin_settimana:"Settimana attiva aggiornata",cc_override:"Assegnazioni di "+d.volontario+" salvate",cc_config:"Configurazione salvata",cc_roster:"Elenco volontari aggiornato",cc_snapshot:"Snapshot creato",cc_restore:"Snapshot ripristinato",cc_newweek:"Nuova settimana inizializzata",cc_generate:"Turni generati",cc_reset:"Turni e richieste azzerati"})[azione]||"Operazione completata";
+}
 function ccSetBusy(busy,button){ccBusy=busy;document.querySelectorAll("#admin [data-cc],#cc-carica,#admin-sett-salva").forEach(b=>{b.disabled=busy;});if(button){if(busy){button.dataset.original=button.textContent;button.textContent="Attendi…";button.classList.add("cc-wait");}else{button.textContent=button.dataset.original||button.textContent;button.classList.remove("cc-wait");delete button.dataset.original;}}if(!busy)aggiornaAdminSettimana();}
 let ccBusy = false, ccLoaded = false, ccPin="", ccSession=0, ccResolve=null, ccFocus=null, ccExpiry=null;
 function ccMasterPopup(label){
@@ -2670,7 +2692,8 @@ async function ccExecute(azione,d,button){
   try{
     if(azione!=="cc_read"){
       const passwordMaster=await ccMasterPopup(button?.dataset.original||"Conferma operazione");
-      if(passwordMaster===null||session!==ccSession||document.hidden)return;
+      if(session!==ccSession||document.hidden)return;
+      if(passwordMaster===null){ccFeedback("Operazione annullata.","info");return;}
       d.passwordMaster=passwordMaster;
     }
     ccFeedback(azione==="cc_read"?"Caricamento configurazione…":"Operazione in corso…","wait");
@@ -2684,7 +2707,8 @@ async function ccExecute(azione,d,button){
     await aggiorna();
     if(session!==ccSession)return;
     ccKpi();
-    ccFeedback(azione==="cc_read"?"Configurazione aggiornata":"Operazione completata · "+Math.round(performance.now()-t)+" ms","ok");
+    if(azione==="cc_read")$("cc-diagnostica").textContent += " · "+Math.round(performance.now()-t)+" ms";
+    ccFeedback(ccSuccess(azione,d),"ok");
   }catch(e){if(session===ccSession)ccFeedback(e.message,"err");}
   finally{ccSetBusy(false,button);}
 }
@@ -2718,12 +2742,12 @@ async function ccAction(azione,button){
   if(["cc_config","cc_roster","cc_annuncio","cc_restore"].includes(azione)&&!ccLoaded){ccFeedback("Configurazione non disponibile. Riprova dalla diagnostica.","err");return;}
   const d={settimana:S.settimana};
   const checked=id=>Array.from($(id).querySelectorAll("input:checked"),x=>x.value);
-  if(azione==="cc_config")Object.assign(d,{capacita:Number($("cc-cap").value),chiusi:checked("cc-chiusi"),ore:$("cc-ore").checked,manutenzione:$("cc-manutenzione").checked});
-  if(azione==="cc_override")Object.assign(d,{volontario:$("cc-vol").value,turni:checked("cc-override")});
-  if(azione==="cc_roster")d.volontari=$("cc-roster").value.split("\n").map(x=>x.trim().toUpperCase()).filter(Boolean);
-  if(azione==="cc_annuncio"){d.annuncio=$("cc-annuncio").value;d.annuncioPriorita=ccPriorita;}
-  if(azione==="cc_restore"){d.id=$("cc-snapshot").value;if(!d.id){ccFeedback("Seleziona uno snapshot.","err");return;}d.conferma=prompt("Digita RIPRISTINA per confermare.");if(d.conferma!=="RIPRISTINA")return;}
-  if(["cc_newweek","cc_reset","cc_generate"].includes(azione)){const parola=azione==="cc_generate"?"GENERA":"AZZERA";d.conferma=prompt("Digita "+parola+" per confermare.");if(d.conferma!==parola)return;}
+  if(azione==="cc_config"){const cap=Number($("cc-cap").value);if(!Number.isInteger(cap)||cap<1||cap>20){ccFeedback("Inserisci una capienza intera da 1 a 20.","err");return;}Object.assign(d,{capacita:cap,chiusi:checked("cc-chiusi"),ore:$("cc-ore").checked,manutenzione:$("cc-manutenzione").checked});}
+  if(azione==="cc_override"){if(!$("cc-vol").value){ccFeedback("Seleziona prima un volontario.","err");return;}Object.assign(d,{volontario:$("cc-vol").value,turni:checked("cc-override")});}
+  if(azione==="cc_roster"){d.volontari=$("cc-roster").value.split("\n").map(x=>x.trim().toUpperCase()).filter(Boolean);if(!d.volontari.length){ccFeedback("Inserisci almeno un volontario.","err");return;}if(new Set(d.volontari).size!==d.volontari.length){ccFeedback("Rimuovi i cognomi duplicati.","err");return;}}
+  if(azione==="cc_annuncio"){d.annuncio=$("cc-annuncio").value.trim();d.annuncioPriorita=ccPriorita;}
+  if(azione==="cc_restore"){d.id=$("cc-snapshot").value;if(!d.id){ccFeedback("Seleziona uno snapshot.","err");return;}d.conferma=prompt("Digita RIPRISTINA per confermare.");if(d.conferma!=="RIPRISTINA"){ccFeedback(d.conferma===null?"Ripristino annullato.":"Conferma non valida: digita RIPRISTINA.",""+(d.conferma===null?"info":"err"));return;}}
+  if(["cc_newweek","cc_reset","cc_generate"].includes(azione)){const parola=azione==="cc_generate"?"GENERA":"AZZERA";d.conferma=prompt("Digita "+parola+" per confermare.");if(d.conferma!==parola){ccFeedback(d.conferma===null?"Operazione annullata.":"Conferma non valida: digita "+parola+".",d.conferma===null?"info":"err");return;}}
   await ccExecute(azione,d,button);
 }
 
@@ -2736,7 +2760,7 @@ function apriAdmin(pin) {
   $("cc-vol").replaceChildren(...S.volontari.map(v=>new Option(titolo(v.nome),v.nome)));
   ccChecks("cc-override",turniDi($("cc-vol").value));
   ccChecks("cc-chiusi",S.nonDisp);
-  $("admin").classList.add("aperta");
+  $("admin").classList.add("aperta");document.body.classList.add("cc-open");
   $("admin-settimana").value = S.settimana || lunediDi(giornoRoma());
   $("admin-settimana-attiva").textContent = periodoSettimana(S.settimana);
   $("admin-errore").textContent = "";
@@ -2748,7 +2772,7 @@ function apriAdmin(pin) {
   ccExecute("cc_read",{},null);
 }
 function chiudiAdmin() {
-  clearTimeout(ccFeedbackTimer);$("cc-feedback").hidden=true;
+  document.body.classList.remove("cc-open");clearTimeout(tt);$("toast").className="";
   ccPin="";++ccSession;clearTimeout(ccExpiry);ccLoaded=false;ccMasterClose(null);
   $("admin").classList.remove("aperta");
   document.body.style.overflow = "";
@@ -2941,7 +2965,7 @@ $("admin-chiudi").addEventListener("click", chiudiAdmin);
 $("cc-annuncio").addEventListener("input",()=>ccSetPriorita(ccPriorita));
 document.querySelectorAll("#cc-priority [data-priority]").forEach(b=>b.addEventListener("click",()=>ccSetPriorita(b.dataset.priority)));
 $("cc-master-cancel").addEventListener("click",()=>ccMasterClose(null));
-$("cc-master-form").addEventListener("submit",e=>{e.preventDefault();const p=$("cc-master-password").value;if(p.length<16||p.length>128){$("cc-master-error").textContent="Inserisci la password Master (16–128 caratteri).";return;}ccMasterClose(p);});
+$("cc-master-form").addEventListener("submit",e=>{e.preventDefault();const p=$("cc-master-password").value;if(p.length<16||p.length>128){$("cc-master-error").textContent="Inserisci la password Master (16–128 caratteri).";toast("Inserisci la password Master (16–128 caratteri).","err");return;}ccMasterClose(p);});
 $("cc-master-dialog").addEventListener("click",e=>{if(e.target===$("cc-master-dialog"))ccMasterClose(null);});
 $("cc-vol").addEventListener("change",()=>ccChecks("cc-override",turniDi($("cc-vol").value)));
 document.querySelectorAll("#admin [data-cc]").forEach(b=>b.addEventListener("click",()=>ccAction(b.dataset.cc,b)));
