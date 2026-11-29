@@ -617,10 +617,22 @@
   .sg.passato .giorno-chevron,.giorno.passato .giorno-menu-trigger svg { visibility:hidden; }
   .giorno.passato .giorno-menu-trigger,.giorno.passato .slot { cursor:default; }
   .giorno.passato .slot:disabled { background:var(--card); }
+  /* Fixed app shell: la safe area e la testata non appartengono allo scrollport. */
+  html,body { height:100%; overflow:hidden; overscroll-behavior:none; }
+  #app { height:100%; height:100dvh; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
+  .shell-safe { flex:0 0 env(safe-area-inset-top,0px); background:linear-gradient(105deg,#076aa3 0%,#0b8fd0 55%,#2bb7f0 100%); }
+  .shell-header { position:relative; flex:none; overflow:hidden; z-index:12; }
+  .shell-header .testata { position:relative; top:auto; transform:translateY(calc(-1 * var(--offset-header,0px))); }
+  .shell-header .top { padding-top:16px; }
+  .shell-header .testata.chiusa .tabs::before { display:none; }
+  .app-scroll { flex:1 1 0; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:none; -webkit-overflow-scrolling:touch; overflow-anchor:none; scroll-padding-top:12px; }
+  #sez-turni { scroll-margin-top:12px; }
 </style>
 </head>
 <body>
 <div class="app" id="app">
+  <div class="shell-safe" aria-hidden="true"></div>
+  <div class="shell-header" id="shell-header">
   <div class="testata" id="testata">
   <header class="top">
     <div class="barra">
@@ -669,6 +681,8 @@
   </nav>
   </div>
 
+  </div>
+  <div id="app-scroll" class="app-scroll">
   <main id="pannello-turni" role="tabpanel" aria-labelledby="tab-turni">
     <section class="card" id="cc-banner" hidden aria-live="polite"></section>
     <div class="demo" id="demo" hidden>Modalità demo: i dati sono di prova e non vengono salvati. PIN di prova: 1234. Imposta URL_SCRIPT per collegare il Google Sheet.</div>
@@ -748,6 +762,7 @@
     </section>
   </main>
 
+  </div>
   <div class="bar" id="barra-turni">
     <div class="in">
       <div class="txt">
@@ -844,7 +859,7 @@
     <section class="ut">
       <button type="button" class="ut-testa" id="ut-update">
         <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M4.6 8a8 8 0 0 1 13-3L20 8M4 16l2.4 3a8 8 0 0 0 13-3"/></svg></span>
-        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 21 · Controlla e ricarica dalla rete</small></span>
+        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 22 · Controlla e ricarica dalla rete</small></span>
       </button>
     </section>
     <div class="tenda-maniglia" id="tenda-maniglia" aria-hidden="true"><span></span></div>
@@ -1953,7 +1968,7 @@ async function inviaAvviso() {
     impostaAvvisi(r.avvisi, true);
     chiudiScrivi(true);
     toast(modifica ? "Avviso aggiornato" : "Avviso pubblicato", "ok");
-    if (!modifica) window.scrollTo({ top: 0, behavior: "smooth" });
+    if (!modifica) $("app-scroll").scrollTo({ top: 0, behavior: "smooth" });
   } catch (e) {
     err.textContent = e.message;
     if (modifica) aggiorna();
@@ -1987,49 +2002,39 @@ function programmaSnapHeader() {
 }
 
 function snapHeader() {
-  timerSnapHeader = 0;
-  const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-  const partenza = offsetHeader;
-  const arrivo = partenza >= altezzaHeader / 2 && max >= altezzaHeader ? altezzaHeader : 0;
-  if (partenza === arrivo || toccoHeader) return;
-  const yIniziale = posizioneScroll();
-  const yFinale = Math.max(yIniziale, arrivo);
-  const durata = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 180;
+  timerSnapHeader=0;
+  const partenza=offsetHeader;
+  const arrivo=partenza>=altezzaHeader/2?altezzaHeader:0;
+  if(partenza===arrivo||toccoHeader)return;
+  const durata=window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:180;
   let inizio;
-  function passo(ora) {
-    if (inizio === undefined) inizio = ora;
-    const t = durata ? Math.min(1, (ora - inizio) / durata) : 1;
-    const k = 1 - Math.pow(1 - t, 3);
-    if (yFinale > yIniziale) {
-      window.scrollTo({ top: yIniziale + (yFinale - yIniziale) * k, behavior: "instant" });
-    }
-    ultimoY = posizioneScroll();
-    impostaOffsetHeader(partenza + (arrivo - partenza) * k);
-    frameSnapHeader = t < 1 ? requestAnimationFrame(passo) : 0;
+  function passo(ora){
+    if(inizio===undefined)inizio=ora;
+    const t=durata?Math.min(1,(ora-inizio)/durata):1;
+    const k=1-Math.pow(1-t,3);
+    impostaOffsetHeader(partenza+(arrivo-partenza)*k);
+    frameSnapHeader=t<1?requestAnimationFrame(passo):0;
   }
-  frameSnapHeader = requestAnimationFrame(passo);
+  frameSnapHeader=requestAnimationFrame(passo);
 }
-
-function posizioneScroll() {
-  const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-  return Math.max(0, Math.min(window.scrollY, max));
+function posizioneScroll(){
+  const sc=$("app-scroll");
+  return Math.max(0,Math.min(sc.scrollTop,Math.max(0,sc.scrollHeight-sc.clientHeight)));
 }
-
-function impostaOffsetHeader(offset) {
-  offsetHeader = Math.max(0, Math.min(offset, altezzaHeader, posizioneScroll()));
-  const testata = $("testata");
-  testata.style.setProperty("--offset-header", offsetHeader + "px");
-  testata.classList.toggle("chiusa", altezzaHeader > 0 && offsetHeader >= altezzaHeader);
+function impostaOffsetHeader(offset){
+  offsetHeader=Math.max(0,Math.min(offset,altezzaHeader));
+  const testata=$("testata"),shell=$("shell-header");
+  testata.style.setProperty("--offset-header",offsetHeader+"px");
+  shell.style.height=Math.max(0,testata.offsetHeight-offsetHeader)+"px";
+  testata.classList.toggle("chiusa",altezzaHeader>0&&offsetHeader>=altezzaHeader);
+  // L'espansione dello scrollport può ridurre scrollTop vicino al fondo: non è un gesto.
+  ultimoY=posizioneScroll();
 }
-
-function misuraTestata() {
-  const h = document.querySelector("header.top");
-  if (!h) return;
-  // Il padding superiore contiene 16 px fissi più la safe area del dispositivo.
-  const safe = Math.max(0, (parseFloat(getComputedStyle(h).paddingTop) || 16) - 16);
-  altezzaHeader = Math.max(0, h.offsetHeight - safe);
+function misuraTestata(){
+  const h=document.querySelector("header.top");
+  if(!h)return;
+  altezzaHeader=h.offsetHeight;
   impostaOffsetHeader(offsetHeader);
-  ultimoY = posizioneScroll();
 }
 
 function mostraTestata() { annullaSnapHeader(); impostaOffsetHeader(0); }
@@ -2064,7 +2069,7 @@ function vaiTab(nome) {
   $("fab").hidden = nome !== "avvisi";
   aggiornaBarra();
   aggiornaPill();
-  window.scrollTo(0, 0);
+  $("app-scroll").scrollTo(0, 0);
   ultimoY = 0;
   mostraTestata();
   if (nome === "avvisi") {
@@ -2975,19 +2980,19 @@ $("tabs").addEventListener("keydown", (e) => {
   $("tab-" + nome).focus();
   e.preventDefault();
 });
-window.addEventListener("scroll", () => {
+$("app-scroll").addEventListener("scroll", () => {
   if (scrollInAttesa) return;
   scrollInAttesa = true;
   requestAnimationFrame(() => { scrollInAttesa = false; suScroll(); });
 }, { passive: true });
-window.addEventListener("touchstart", () => { toccoHeader = true; annullaSnapHeader(); }, { passive: true });
+$("app-scroll").addEventListener("touchstart", () => { toccoHeader = true; annullaSnapHeader(); }, { passive: true });
 function fineToccoHeader(e) {
   toccoHeader = e.touches.length > 0;
   if (!toccoHeader) programmaSnapHeader();
 }
 window.addEventListener("touchend", fineToccoHeader, { passive: true });
 window.addEventListener("touchcancel", fineToccoHeader, { passive: true });
-window.addEventListener("wheel", () => { annullaSnapHeader(); programmaSnapHeader(); }, { passive: true });
+$("app-scroll").addEventListener("wheel", () => { annullaSnapHeader(); programmaSnapHeader(); }, { passive: true });
 window.addEventListener("resize", () => { annullaSnapHeader(); misuraTestata(); programmaSnapHeader(); });
 $("fab").addEventListener("click", () => apriScrivi(null));
 $("lista-avvisi").addEventListener("click", (e) => {
@@ -3122,7 +3127,7 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=21;
+const APP_VERSION=22;
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
@@ -3213,7 +3218,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) aggi
 setInterval(aggiorna, POLL_MS);
 window.addEventListener("beforeunload", (e) => { if (sporco()) { e.preventDefault(); e.returnValue = ""; } });
 misuraTestata();
-if (window.ResizeObserver) new ResizeObserver(misuraTestata).observe(document.querySelector("header.top"));
+if (window.ResizeObserver) { const ro=new ResizeObserver(misuraTestata);ro.observe(document.querySelector("header.top"));ro.observe($("tabs")); }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(misuraTestata);
 if (TAB_ATTIVE.includes(location.hash.slice(1))) vaiTab(location.hash.slice(1));
 else if (location.hash === "#ore") { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* ambienti senza history */ } }
