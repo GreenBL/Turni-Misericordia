@@ -570,6 +570,14 @@
   @media(max-width:350px){#admin .card{padding:12px}#admin details.card{padding:0}#admin summary{padding:12px;gap:8px}#admin .cc-icon{width:36px;height:36px}#admin .cc-copy strong{font-size:14px}#admin .admin-nav{grid-template-columns:36px minmax(0,1fr) 36px;gap:4px}}
   @media(prefers-reduced-motion:reduce){#admin *,#admin *::before,#admin *::after{transition:none!important;animation:none!important}}
 
+  #cc-master-dialog {position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:#0009;overflow:auto;overscroll-behavior:contain}
+  #cc-master-dialog[hidden]{display:none}
+  .cc-master-sheet{width:100%;max-width:400px;min-width:0;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:24px;padding:22px;display:grid;gap:12px;box-shadow:0 20px 60px #0006;box-sizing:border-box}
+  .cc-master-sheet h2,.cc-master-sheet p{margin:0}.cc-master-sheet h2{font-size:21px;line-height:1.3}.cc-master-sheet p{font-size:13px;color:var(--muted);overflow-wrap:anywhere}.cc-master-sheet label{font-size:13px;font-weight:800}
+  .cc-master-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:#e9b94920;color:#c99b38}.cc-master-icon svg{width:25px;height:25px}
+  .cc-master-sheet input{width:100%;min-width:0;box-sizing:border-box;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+  .cc-master-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}.cc-master-actions button{min-height:48px;border:0;border-radius:12px;font:inherit;font-weight:800;background:var(--bg);color:var(--ink);cursor:pointer;transition:transform .15s,opacity .2s}.cc-master-actions button:active{transform:scale(.97)}#cc-master-confirm{background:#e9b949;color:#211800}#cc-master-error{color:var(--err)}
+  #cc-master-dialog button:focus-visible,#cc-master-dialog input:focus-visible{outline:2px solid #e9b949;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -822,13 +830,6 @@
       <div class="cc-grid" id="cc-kpi"></div>
       <p id="cc-status" role="status"></p><div id="cc-feedback" role="status" hidden></div>
     </section>
-    <section class="card" id="cc-auth">
-      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7a5 5 0 1 1-7 7l-6 6v-4l6-6"/></svg> Autorizzazione</h2>
-      <p>PIN per caricare il registro e la configurazione; aggiungi la password Master per le modifiche. I campi vengono svuotati dopo ogni operazione.</p>
-      <label for="cc-pin">PIN</label><input id="cc-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
-      <label for="cc-master">Password Master</label><input id="cc-master" type="password" maxlength="128" autocomplete="off">
-      <button id="cc-carica" type="button">Carica configurazione</button>
-    </section>
     <section class="card admin-sett">
       <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM7 2v6m10-6v6M3 10h18"/></svg> Settimana attiva</h2>
       <span class="settimana-chip" id="admin-settimana-attiva"></span>
@@ -840,11 +841,6 @@
       </div>
       <p id="admin-sett-anteprima"></p>
       <p>La modifica aggiorna il periodo di riferimento per tutti. Non cancella i turni o le richieste già presenti.</p>
-      <label for="admin-pin">Conferma con PIN</label>
-      <input id="admin-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
-      <label for="admin-master">Password Master · operazione protetta</label>
-      <input id="admin-master" type="password" maxlength="128" autocomplete="off" autocapitalize="off" spellcheck="false">
-      <p>La password Master è distinta dal PIN ordinario.</p>
       <p class="admin-errore" id="admin-errore" role="alert"></p>
       <button type="button" class="admin-salva" id="admin-sett-salva">Salva settimana</button>
     </section>
@@ -853,10 +849,22 @@
     <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-3a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v3M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8m9-7a4 4 0 0 1 0 8m4 10v-3a4 4 0 0 0-3-4"/></svg></span><span class="cc-copy"><strong>Gestione volontari</strong><small>Amministra l'elenco degli operatori.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><label>Un cognome per riga<textarea id="cc-roster" rows="7"></textarea></label><p>Rimuovi prima le assegnazioni dei volontari da disattivare.</p><button data-cc="cc_roster">Salva elenco</button></div></details>
     <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h4l12 5V5L7 10zM7 14l2 7h3l-2-6"/></svg></span><span class="cc-copy"><strong>Annuncio prioritario</strong><small>Una comunicazione visibile a tutti.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><label for="cc-priorita">Priorità</label><div class="cc-priority" id="cc-priority"><button type="button" data-priority="info" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18m0 8v6m0-10v1"/></svg> Informazione</button><button type="button" data-priority="importante" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h4l12 5V5L7 10zM7 14l2 7h3l-2-6"/></svg> Importante</button><button type="button" data-priority="emergenza" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20zM12 9v5m0 3v1"/></svg> Emergenza</button></div><textarea id="cc-annuncio" rows="4" maxlength="500" placeholder="Scrivi un messaggio per tutti…"></textarea><div id="cc-preview" class="cc-preview" data-priority="info"><strong>Informazione</strong><p>Anteprima del messaggio</p></div><button data-cc="cc_annuncio">Pubblica / rimuovi annuncio</button></div></details>
     <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6c0-5 18-5 18 0v12c0 5-18 5-18 0zM3 6c0 5 18 5 18 0M3 12c0 5 18 5 18 0"/></svg></span><span class="cc-copy"><strong>Snapshot e ripristino</strong><small>Salva lo stato prima di intervenire.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><button data-cc="cc_snapshot">Crea snapshot</button><select id="cc-snapshot"></select><button data-cc="cc_restore">Ripristina snapshot</button></div></details>
-    <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5m4-2v6l4 2"/></svg></span><span class="cc-copy"><strong>Registro amministrativo</strong><small>Consulta le ultime operazioni eseguite.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><pre class="cc-log" id="cc-log">Carica configurazione per consultare il registro.</pre></div></details>
+    <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5m4-2v6l4 2"/></svg></span><span class="cc-copy"><strong>Registro amministrativo</strong><small>Consulta le ultime operazioni eseguite.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><pre class="cc-log" id="cc-log">Caricamento del registro…</pre></div></details>
     <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg></span><span class="cc-copy"><strong>Diagnostica</strong><small>Controlla versione e risposta del backend.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><p id="cc-diagnostica"></p><button data-cc="cc_read">Verifica backend</button></div></details>
     <details class="card cc-danger"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20zM12 9v5m0 3v1"/></svg></span><span class="cc-copy"><strong>Danger Zone</strong><small>Operazioni irreversibili sul programma attivo.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><p>Le operazioni creano uno snapshot preventivo. La generazione usa solo i turni aperti e parte da un programma vuoto.</p><button data-cc="cc_newweek">Inizializza nuova settimana (+7 giorni)</button><button data-cc="cc_generate">Genera turni automaticamente</button><button data-cc="cc_reset">Azzera turni e richieste</button></div></details>
   </div>
+</div>
+
+<div id="cc-master-dialog" role="dialog" aria-modal="true" aria-labelledby="cc-master-title" hidden>
+  <form id="cc-master-form" class="cc-master-sheet">
+    <div class="cc-master-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4M12 14v3"/></svg></div>
+    <h2 id="cc-master-title">Autorizzazione Master</h2>
+    <p id="cc-master-desc"></p>
+    <label for="cc-master-password">Password Master</label>
+    <input id="cc-master-password" type="password" maxlength="128" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <p id="cc-master-error" role="alert"></p>
+    <div class="cc-master-actions"><button type="button" id="cc-master-cancel">Annulla</button><button type="submit" id="cc-master-confirm">Autorizza</button></div>
+  </form>
 </div>
 
 <div id="pin" role="dialog" aria-modal="true" aria-labelledby="pin-titolo">
@@ -2113,7 +2121,7 @@ async function confermaPin() {
       if (!$("pin").classList.contains("aperta") || $("pin").classList.contains("chiude")) return;
       if (settimanaValida(r.settimana)) S.settimana = r.settimana;
       chiudiPin();
-      setTimeout(apriAdmin, 250);
+      setTimeout(() => { if (!document.hidden) apriAdmin(pin); }, 250);
       return;
     }
     if (pinAzione === "ore_reset") { impostaOre(r); chiudiPin(); toast("Ore azzerate: " + etichettaMese(ore.mese).toLowerCase(), "ok"); return; }
@@ -2628,28 +2636,9 @@ function passoAdminSettimana(delta) {
   aggiornaAdminSettimana();
 }
 async function salvaAdminSettimana() {
-  const iso = $("admin-settimana").value;
-  const pin = $("admin-pin").value.trim();
-  const passwordMaster = $("admin-master").value;
-  if (!settimanaValida(iso) || iso === S.settimana) return;
-  if (!/^\d{4,8}$/.test(pin)) { $("admin-errore").textContent = "Inserisci il PIN (4–8 cifre)."; return; }
-  if (passwordMaster.length < 16 || passwordMaster.length > 128) { $("admin-errore").textContent = "Inserisci la password Master."; return; }
-  const btn = $("admin-sett-salva");
-  btn.disabled = true;
-  $("admin-errore").textContent = "";
-  $("admin-pin").value = "";
-  $("admin-master").value = "";
-  try {
-    const r = await bloccoApi("admin_settimana", pin, { settimana: iso, passwordMaster });
-    if (!settimanaValida(r.settimana)) throw new Error("Risposta non valida: aggiorna Apps Script.");
-    ++S.seq;
-    S.settimana = r.settimana;
-    S.sel = new Set(S.saved);
-    disegnaTutto();
-    toast("Settimana aggiornata", "ok");
-    aggiorna();
-  } catch (e) { $("admin-errore").textContent = e.message; }
-  finally { aggiornaAdminSettimana(); }
+  const iso=$("admin-settimana").value;
+  if(ccBusy || !settimanaValida(iso)||iso===S.settimana)return;
+  await ccExecute("admin_settimana",{settimana:iso},$("admin-sett-salva"));
 }
 const CC_PRIORITA={info:"Informazione",importante:"Importante",emergenza:"Emergenza"};
 function ccPrioritaValida(v){return Object.prototype.hasOwnProperty.call(CC_PRIORITA,v)?v:"info";}
@@ -2657,7 +2646,48 @@ let ccPriorita="info",ccFeedbackTimer;
 function ccSetPriorita(v){ccPriorita=ccPrioritaValida(v);document.querySelectorAll("#cc-priority [data-priority]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.priority===ccPriorita)));const p=$("cc-preview");p.dataset.priority=ccPriorita;p.querySelector("strong").textContent=CC_PRIORITA[ccPriorita];p.querySelector("p").textContent=$("cc-annuncio").value||"Anteprima del messaggio";}
 function ccFeedback(msg,state){const el=$("cc-feedback");clearTimeout(ccFeedbackTimer);el.hidden=false;el.dataset.state=state;el.textContent=msg;$("cc-status").textContent=msg;if(state!=="wait")ccFeedbackTimer=setTimeout(()=>{el.hidden=true;},5000);}
 function ccSetBusy(busy,button){ccBusy=busy;document.querySelectorAll("#admin [data-cc],#cc-carica,#admin-sett-salva").forEach(b=>{b.disabled=busy;});if(button){if(busy){button.dataset.original=button.textContent;button.textContent="Attendi…";button.classList.add("cc-wait");}else{button.textContent=button.dataset.original||button.textContent;button.classList.remove("cc-wait");delete button.dataset.original;}}if(!busy)aggiornaAdminSettimana();}
-let ccBusy = false, ccLoaded = false;
+let ccBusy = false, ccLoaded = false, ccPin="", ccSession=0, ccResolve=null, ccFocus=null, ccExpiry=null;
+function ccMasterPopup(label){
+  if(ccResolve)return Promise.resolve(null);
+  ccFocus=document.activeElement;
+  $("cc-master-desc").textContent=label+". Conferma con la password Master.";
+  $("cc-master-password").value="";$("cc-master-error").textContent="";
+  $("cc-master-dialog").hidden=false;$("admin").inert=true;
+  return new Promise(resolve=>{ccResolve=resolve;$("cc-master-password").focus();});
+}
+function ccMasterClose(value){
+  const done=ccResolve;ccResolve=null;
+  $("cc-master-password").value="";$("cc-master-error").textContent="";
+  $("cc-master-dialog").hidden=true;$("admin").inert=false;
+  if(ccFocus&&ccFocus.isConnected)ccFocus.focus({preventScroll:true});ccFocus=null;
+  if(done)done(value);
+}
+async function ccExecute(azione,d,button){
+  if(ccBusy||!ccPin)return;
+  const session=ccSession,pin=ccPin;
+  if(azione!=="cc_read"&&!ccLoaded){ccFeedback("Configurazione non disponibile. Riprova dalla diagnostica.","err");return;}
+  ccSetBusy(true,button);
+  try{
+    if(azione!=="cc_read"){
+      const passwordMaster=await ccMasterPopup(button?.dataset.original||"Conferma operazione");
+      if(passwordMaster===null||session!==ccSession||document.hidden)return;
+      d.passwordMaster=passwordMaster;
+    }
+    ccFeedback(azione==="cc_read"?"Caricamento configurazione…":"Operazione in corso…","wait");
+    const t=performance.now();let response;
+    try{response=await bloccoApi(azione,pin,d);}finally{delete d.passwordMaster;}
+    if(session!==ccSession||!$("admin").classList.contains("aperta"))return;
+    if(azione==="admin_settimana"){
+      if(!settimanaValida(response.settimana))throw Error("Risposta non valida.");
+      ++S.seq;S.settimana=response.settimana;S.sel=new Set(S.saved);disegnaTutto();
+    }else ccRender(response);
+    await aggiorna();
+    if(session!==ccSession)return;
+    ccKpi();
+    ccFeedback(azione==="cc_read"?"Configurazione aggiornata":"Operazione completata · "+Math.round(performance.now()-t)+" ms","ok");
+  }catch(e){if(session===ccSession)ccFeedback(e.message,"err");}
+  finally{ccSetBusy(false,button);}
+}
 function ccChecks(id, selected) {
   $(id).replaceChildren();
   GIORNI.forEach((g,d)=>["M","P"].forEach(t=>{
@@ -2685,10 +2715,8 @@ function ccRender(r){
 }
 async function ccAction(azione,button){
   if(ccBusy)return;
-  if(["cc_config","cc_roster","cc_annuncio","cc_restore"].includes(azione)&&!ccLoaded){ccFeedback("Carica prima la configurazione.","err");return;}
-  const pin=$("cc-pin").value, passwordMaster=$("cc-master").value;
-  if(!/^\d{4,8}$/.test(pin)|| (azione!=="cc_read"&&passwordMaster.length<16)){ccFeedback("Inserisci PIN e, per le modifiche, password Master.","err");$("cc-pin").focus();return;}
-  const d={azione,pin,passwordMaster,settimana:S.settimana};
+  if(["cc_config","cc_roster","cc_annuncio","cc_restore"].includes(azione)&&!ccLoaded){ccFeedback("Configurazione non disponibile. Riprova dalla diagnostica.","err");return;}
+  const d={settimana:S.settimana};
   const checked=id=>Array.from($(id).querySelectorAll("input:checked"),x=>x.value);
   if(azione==="cc_config")Object.assign(d,{capacita:Number($("cc-cap").value),chiusi:checked("cc-chiusi"),ore:$("cc-ore").checked,manutenzione:$("cc-manutenzione").checked});
   if(azione==="cc_override")Object.assign(d,{volontario:$("cc-vol").value,turni:checked("cc-override")});
@@ -2696,12 +2724,14 @@ async function ccAction(azione,button){
   if(azione==="cc_annuncio"){d.annuncio=$("cc-annuncio").value;d.annuncioPriorita=ccPriorita;}
   if(azione==="cc_restore"){d.id=$("cc-snapshot").value;if(!d.id){ccFeedback("Seleziona uno snapshot.","err");return;}d.conferma=prompt("Digita RIPRISTINA per confermare.");if(d.conferma!=="RIPRISTINA")return;}
   if(["cc_newweek","cc_reset","cc_generate"].includes(azione)){const parola=azione==="cc_generate"?"GENERA":"AZZERA";d.conferma=prompt("Digita "+parola+" per confermare.");if(d.conferma!==parola)return;}
-  ccSetBusy(true,button);$("cc-pin").value="";$("cc-master").value="";ccFeedback("Operazione in corso…","wait");
-  try{const t=performance.now();const r=await bloccoApi(azione,pin,d);if(!$("admin").classList.contains("aperta"))return;ccRender(r);ccFeedback("Operazione completata · "+Math.round(performance.now()-t)+" ms","ok");await aggiorna();ccKpi();}catch(e){ccFeedback(e.message,"err");}finally{ccSetBusy(false,button);}
+  await ccExecute(azione,d,button);
 }
-function apriAdmin() {
+
+function apriAdmin(pin) {
+  if(ccBusy||!/^\d{4,8}$/.test(pin||""))return;
+  ccPin=pin;++ccSession;clearTimeout(ccExpiry);ccExpiry=setTimeout(()=>{if($("admin").classList.contains("aperta"))chiudiAdmin();},10*60*1000);
   $("admin").scrollTop=0;ccSetPriorita("info");
-  ccLoaded=false;$("cc-pin").value="";$("cc-master").value="";$("cc-status").textContent="Carica configurazione per accedere ai dati amministrativi.";
+  ccLoaded=false;$("cc-status").textContent="Caricamento automatico della configurazione…";
   ccKpi();
   $("cc-vol").replaceChildren(...S.volontari.map(v=>new Option(titolo(v.nome),v.nome)));
   ccChecks("cc-override",turniDi($("cc-vol").value));
@@ -2709,20 +2739,17 @@ function apriAdmin() {
   $("admin").classList.add("aperta");
   $("admin-settimana").value = S.settimana || lunediDi(giornoRoma());
   $("admin-settimana-attiva").textContent = periodoSettimana(S.settimana);
-  $("admin-pin").value = "";
-  $("admin-master").value = "";
   $("admin-errore").textContent = "";
   aggiornaAdminSettimana();
   document.body.style.overflow = "hidden";
   $("app").inert = true;
   $("fab").inert = true;
   $("admin-chiudi").focus({ preventScroll: true });
+  ccExecute("cc_read",{},null);
 }
 function chiudiAdmin() {
   clearTimeout(ccFeedbackTimer);$("cc-feedback").hidden=true;
-  $("cc-pin").value="";$("cc-master").value="";ccLoaded=false;
-  $("admin-pin").value = "";
-  $("admin-master").value = "";
+  ccPin="";++ccSession;clearTimeout(ccExpiry);ccLoaded=false;ccMasterClose(null);
   $("admin").classList.remove("aperta");
   document.body.style.overflow = "";
   $("app").inert = false;
@@ -2913,7 +2940,9 @@ $("ut-admin").addEventListener("click", () => { chiudiTenda(); setTimeout(() => 
 $("admin-chiudi").addEventListener("click", chiudiAdmin);
 $("cc-annuncio").addEventListener("input",()=>ccSetPriorita(ccPriorita));
 document.querySelectorAll("#cc-priority [data-priority]").forEach(b=>b.addEventListener("click",()=>ccSetPriorita(b.dataset.priority)));
-$("cc-carica").addEventListener("click",()=>ccAction("cc_read",$("cc-carica")));
+$("cc-master-cancel").addEventListener("click",()=>ccMasterClose(null));
+$("cc-master-form").addEventListener("submit",e=>{e.preventDefault();const p=$("cc-master-password").value;if(p.length<16||p.length>128){$("cc-master-error").textContent="Inserisci la password Master (16–128 caratteri).";return;}ccMasterClose(p);});
+$("cc-master-dialog").addEventListener("click",e=>{if(e.target===$("cc-master-dialog"))ccMasterClose(null);});
 $("cc-vol").addEventListener("change",()=>ccChecks("cc-override",turniDi($("cc-vol").value)));
 document.querySelectorAll("#admin [data-cc]").forEach(b=>b.addEventListener("click",()=>ccAction(b.dataset.cc,b)));
 $("admin-settimana").addEventListener("change", aggiornaAdminSettimana);
@@ -2997,6 +3026,7 @@ $("vista-pulito").addEventListener("click", (e) => {
 $("vista").addEventListener("click", () => { $("vista").classList.remove("pulita"); });
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
+  if (!$("cc-master-dialog").hidden) {ccMasterClose(null);return;}
   if ($("sposta").classList.contains("aperta")) chiudiSposta();
   else if ($("richiesta").classList.contains("aperta")) chiudiRichiesta();
   else if ($("pin").classList.contains("aperta")) chiudiPin();
