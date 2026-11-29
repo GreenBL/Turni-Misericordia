@@ -199,6 +199,10 @@
   #vista.pulita .vista-barra { display: none; }
   .foglio { flex: 1 0 auto; min-height: 0; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }
   .foglio-testa { flex: none; padding: clamp(6px, 1.4dvh, 14px) 12px; background: linear-gradient(105deg, #076aa3 0%, #0b8fd0 60%, #2bb7f0 100%); border-bottom: 4px solid var(--accent); color: #fff; }
+  #vista .foglio-testa { text-align:center; }
+  #vista .foglio-logo { display:block; width:auto; height:clamp(28px,6dvh,52px); max-width:110px; object-fit:contain; margin:0 auto 4px; }
+  #vista .foglio-logo[hidden] { display:none; }
+  @media(max-height:550px){#vista .foglio-logo{height:26px;margin-bottom:2px;}}
   .foglio-testa h2 { margin: 0; font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: clamp(15px, 4.5vw, 22px); letter-spacing: .02em; }
   .foglio-testa p { margin: 2px 0 0; font-family: Cinzel, Georgia, serif; font-weight: 600; font-size: clamp(10px, 3vw, 13px); letter-spacing: .05em; color: var(--accent); }
   .foglio-testa small { display: block; margin-top: 3px; font-size: 10px; opacity: .92; }
@@ -761,6 +765,7 @@
     </div>
     <div class="foglio">
       <div class="foglio-testa">
+        <img class="foglio-logo" src="misericordialogo3.png" alt="Logo Misericordia di Marineo" onerror="this.hidden=true">
         <h2 id="vista-titolo">Turni Servizio Civile</h2>
         <p>Misericordia di Marineo</p>
         <small id="vista-settimana"></small>
@@ -833,7 +838,7 @@
     <section class="ut">
       <button type="button" class="ut-testa" id="ut-update">
         <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M4.6 8a8 8 0 0 1 13-3L20 8M4 16l2.4 3a8 8 0 0 0 13-3"/></svg></span>
-        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 19 · Controlla e ricarica dalla rete</small></span>
+        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 20 · Controlla e ricarica dalla rete</small></span>
       </button>
     </section>
     <div class="tenda-maniglia" id="tenda-maniglia" aria-hidden="true"><span></span></div>
@@ -3111,7 +3116,7 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=19;
+const APP_VERSION=20;
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
