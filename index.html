@@ -844,7 +844,7 @@
     <section class="ut">
       <button type="button" class="ut-testa" id="ut-update">
         <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M4.6 8a8 8 0 0 1 13-3L20 8M4 16l2.4 3a8 8 0 0 0 13-3"/></svg></span>
-        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 23 · Controlla e ricarica dalla rete</small></span>
+        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 24 · Controlla e ricarica dalla rete</small></span>
       </button>
     </section>
     <div class="tenda-maniglia" id="tenda-maniglia" aria-hidden="true"><span></span></div>
@@ -1966,83 +1966,85 @@ async function inviaAvviso() {
 }
 
 // ---------- tab e testata a scomparsa ----------
-let altezzaHeader = 0;
-let offsetHeader = 0;
-let ultimoY = 0;
-let scrollInAttesa = false;
-let timerSnapHeader = 0;
-let frameSnapHeader = 0;
-let toccoHeader = false;
-
-function annullaSnapHeader() {
-  clearTimeout(timerSnapHeader);
-  cancelAnimationFrame(frameSnapHeader);
-  timerSnapHeader = frameSnapHeader = 0;
+let altezzaHeader=0,offsetHeader=0,ultimoY=0;
+let scrollInAttesa=false,timerSnapHeader=0,frameSnapHeader=0,toccoHeader=false;
+let velocitaHeader=0,ultimoMovimentoHeader=0,direzioneHeader=0;
+let scrollSnapAtteso=null;
+const HEADER_IDLE=85,HEADER_FLING=.45;
+function annullaSnapHeader(){
+  clearTimeout(timerSnapHeader);cancelAnimationFrame(frameSnapHeader);
+  timerSnapHeader=frameSnapHeader=0;scrollSnapAtteso=null;
 }
-
-function programmaSnapHeader() {
-  clearTimeout(timerSnapHeader);
-  if (toccoHeader || !offsetHeader || offsetHeader >= altezzaHeader) return;
-  timerSnapHeader = setTimeout(snapHeader, 150);
+function resetMotoHeader(){
+  velocitaHeader=0;ultimoMovimentoHeader=0;direzioneHeader=0;
 }
-
-function snapHeader() {
-  timerSnapHeader = 0;
-  const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-  const partenza = offsetHeader;
-  const arrivo = partenza >= altezzaHeader / 2 && max >= altezzaHeader ? altezzaHeader : 0;
-  if (partenza === arrivo || toccoHeader) return;
-  const yIniziale = posizioneScroll();
-  const yFinale = Math.max(yIniziale, arrivo);
-  const durata = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 180;
+function programmaSnapHeader(){
+  clearTimeout(timerSnapHeader);
+  if(toccoHeader||frameSnapHeader||offsetHeader<=.5||offsetHeader>=altezzaHeader-.5)return;
+  timerSnapHeader=setTimeout(snapHeader,HEADER_IDLE);
+}
+function snapHeader(){
+  clearTimeout(timerSnapHeader);timerSnapHeader=0;
+  if(toccoHeader||frameSnapHeader||!altezzaHeader)return;
+  const max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
+  const partenza=offsetHeader;
+  if(partenza<=.5||partenza>=altezzaHeader-.5)return;
+  // Proiezione breve del gesto, con isteresi per evitare oscillazioni al centro.
+  const v=performance.now()-ultimoMovimentoHeader<220?velocitaHeader:0;
+  const proiezione=partenza+v*110;
+  const soglia=altezzaHeader*(direzioneHeader>0?.46:direzioneHeader<0?.54:.5);
+  const chiudi=v>HEADER_FLING||(v>=-HEADER_FLING&&proiezione>=soglia);
+  const arrivo=chiudi&&max>=altezzaHeader?altezzaHeader:0;
+  if(Math.abs(partenza-arrivo)<.5)return;
+  const yIniziale=posizioneScroll(),yFinale=Math.max(yIniziale,arrivo);
+  const distanza=Math.abs(arrivo-partenza);
+  const durata=window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:Math.min(240,Math.max(120,115+110*distanza/altezzaHeader));
   let inizio;
-  function passo(ora) {
-    if (inizio === undefined) inizio = ora;
-    const t = durata ? Math.min(1, (ora - inizio) / durata) : 1;
-    const k = 1 - Math.pow(1 - t, 3);
-    if (yFinale > yIniziale) {
-      window.scrollTo({ top: yIniziale + (yFinale - yIniziale) * k, behavior: "instant" });
+  function passo(ora){
+    if(inizio===undefined)inizio=ora;
+    const t=durata?Math.min(1,(ora-inizio)/durata):1;
+    // Ease-out quartica: risposta rapida, decelerazione morbida senza overshoot.
+    const k=1-Math.pow(1-t,4);
+    if(yFinale>yIniziale){
+      scrollSnapAtteso=yIniziale+(yFinale-yIniziale)*k;
+      window.scrollTo({top:scrollSnapAtteso,behavior:"instant"});
     }
-    ultimoY = posizioneScroll();
-    impostaOffsetHeader(partenza + (arrivo - partenza) * k);
-    frameSnapHeader = t < 1 ? requestAnimationFrame(passo) : 0;
+    ultimoY=posizioneScroll();
+    impostaOffsetHeader(partenza+(arrivo-partenza)*k);
+    if(t<1)frameSnapHeader=requestAnimationFrame(passo);
+    else{frameSnapHeader=0;resetMotoHeader();}
   }
-  frameSnapHeader = requestAnimationFrame(passo);
+  frameSnapHeader=requestAnimationFrame(passo);
 }
-
-function posizioneScroll() {
-  const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-  return Math.max(0, Math.min(window.scrollY, max));
+function posizioneScroll(){
+  const max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
+  return Math.max(0,Math.min(window.scrollY,max));
 }
-
-function impostaOffsetHeader(offset) {
-  offsetHeader = Math.max(0, Math.min(offset, altezzaHeader, posizioneScroll()));
-  const testata = $("testata");
-  testata.style.setProperty("--offset-header", offsetHeader + "px");
-  testata.classList.toggle("chiusa", altezzaHeader > 0 && offsetHeader >= altezzaHeader);
+function impostaOffsetHeader(offset){
+  offsetHeader=Math.max(0,Math.min(offset,altezzaHeader,posizioneScroll()));
+  const testata=$("testata");
+  testata.style.setProperty("--offset-header",offsetHeader+"px");
+  testata.classList.toggle("chiusa",altezzaHeader>0&&offsetHeader>=altezzaHeader-.5);
 }
-
-function misuraTestata() {
-  const h = document.querySelector("header.top");
-  if (!h) return;
-  // Il padding superiore contiene 16 px fissi più la safe area del dispositivo.
-  const safe = Math.max(0, (parseFloat(getComputedStyle(h).paddingTop) || 16) - 16);
-  altezzaHeader = Math.max(0, h.offsetHeight - safe);
-  impostaOffsetHeader(offsetHeader);
-  ultimoY = posizioneScroll();
+function misuraTestata(){
+  const h=document.querySelector("header.top");if(!h)return;
+  const safe=Math.max(0,(parseFloat(getComputedStyle(h).paddingTop)||16)-16);
+  altezzaHeader=Math.max(0,h.offsetHeight-safe);
+  impostaOffsetHeader(offsetHeader);ultimoY=posizioneScroll();
 }
-
-function mostraTestata() { annullaSnapHeader(); impostaOffsetHeader(0); }
-
-function suScroll() {
-  const y = posizioneScroll();
-  const delta = y - ultimoY;
-  if (!delta) return;
+function mostraTestata(){annullaSnapHeader();resetMotoHeader();impostaOffsetHeader(0);}
+function suScroll(){
+  const y=posizioneScroll(),delta=y-ultimoY;
+  // Gli eventi prodotti dallo snap stesso non devono interrompere l'animazione.
+  if(scrollSnapAtteso!==null&&Math.abs(y-scrollSnapAtteso)<2){ultimoY=y;return;}
+  if(Math.abs(delta)<.01)return;
   annullaSnapHeader();
-  // Un pixel di scroll corrisponde a un pixel di spostamento della testata.
-  impostaOffsetHeader(y === 0 ? 0 : offsetHeader + delta);
-  ultimoY = y;
-  programmaSnapHeader();
+  const ora=performance.now(),dt=ora-ultimoMovimentoHeader;
+  const istantanea=Math.max(-3,Math.min(3,delta/Math.max(8,dt)));
+  velocitaHeader=ultimoMovimentoHeader&&dt<120?velocitaHeader*.55+istantanea*.45:0;
+  ultimoMovimentoHeader=ora;direzioneHeader=Math.sign(delta);
+  impostaOffsetHeader(y===0?0:offsetHeader+delta);
+  ultimoY=y;programmaSnapHeader();
 }
 
 function vaiTab(nome) {
@@ -2980,14 +2982,15 @@ window.addEventListener("scroll", () => {
   scrollInAttesa = true;
   requestAnimationFrame(() => { scrollInAttesa = false; suScroll(); });
 }, { passive: true });
-window.addEventListener("touchstart", () => { toccoHeader = true; annullaSnapHeader(); }, { passive: true });
+window.addEventListener("touchstart", () => { toccoHeader=true;annullaSnapHeader();resetMotoHeader();ultimoY=posizioneScroll(); }, { passive:true });
 function fineToccoHeader(e) {
   toccoHeader = e.touches.length > 0;
   if (!toccoHeader) programmaSnapHeader();
 }
 window.addEventListener("touchend", fineToccoHeader, { passive: true });
 window.addEventListener("touchcancel", fineToccoHeader, { passive: true });
-window.addEventListener("wheel", () => { annullaSnapHeader(); programmaSnapHeader(); }, { passive: true });
+window.addEventListener("wheel", () => { annullaSnapHeader(); programmaSnapHeader(); }, { passive:true });
+if("onscrollend" in document)document.addEventListener("scrollend",()=>{if(!toccoHeader&&!frameSnapHeader&&scrollSnapAtteso===null)snapHeader();},{passive:true});
 window.addEventListener("resize", () => { annullaSnapHeader(); misuraTestata(); programmaSnapHeader(); });
 $("fab").addEventListener("click", () => apriScrivi(null));
 $("lista-avvisi").addEventListener("click", (e) => {
@@ -3122,7 +3125,7 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=23;
+const APP_VERSION=24;
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
