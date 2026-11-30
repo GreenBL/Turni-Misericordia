@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#076aa3">
+<style>html{background:#0b131a}html[data-tema="light"]{background:#eef5fa}</style>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -793,32 +794,33 @@
 #push-panel .push-privacy strong{display:block;color:var(--ink);font-size:var(--font-sm,14px);margin-bottom:4px}
 #push-panel .push-privacy p{margin:0}
 /* Splash iniziale: animazione indipendente dalla velocità del backend. */
-.splash-atmosphere{position:absolute;inset:0;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 12% 8%,rgba(0,190,235,.10),transparent 44%),radial-gradient(ellipse at 90% 94%,rgba(255,214,10,.08),transparent 44%);animation:sp-atmosphere-in 700ms ease both}
+.splash-atmosphere{position:absolute;inset:0;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 12% 8%,rgba(0,190,235,.10),transparent 44%),radial-gradient(ellipse at 90% 94%,rgba(255,214,10,.08),transparent 44%);opacity:1}
 .splash-ribbons{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
 .sp-wave-upper,.sp-wave-lower{transform-box:fill-box;transform-origin:center}
 .sp-wave-upper{animation:sp-wave-drift 7s ease-in-out infinite alternate}
 .sp-wave-lower{animation:sp-wave-drift 8s ease-in-out -2s infinite alternate-reverse}
-.sp-wave-glint{animation:sp-ribbon-shine 4s 300ms ease-in-out infinite}
+.sp-wave-glint{opacity:0;animation:sp-ribbon-shine 4s 1200ms ease-in-out infinite}
 .splash-content{position:relative;z-index:1}
 :root[data-tema="light"] .splash-atmosphere{background:radial-gradient(ellipse at 12% 8%,rgba(0,165,220,.13),transparent 44%),radial-gradient(ellipse at 90% 94%,rgba(255,197,0,.12),transparent 44%)}
 @keyframes sp-atmosphere-in{from{opacity:0}to{opacity:1}}
 @keyframes sp-wave-drift{from{transform:translate(-8px,-5px) rotate(-1deg)}to{transform:translate(8px,7px) rotate(1deg)}}
 @keyframes sp-ribbon-shine{0%{transform:translateX(0);opacity:0}12%{opacity:1}72%{opacity:.8}85%,100%{transform:translateX(1060px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.splash-atmosphere,.sp-wave-upper,.sp-wave-lower,.sp-wave-glint{animation:none}.sp-wave-glint{display:none}}
-#startup-splash{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:hidden;padding:env(safe-area-inset-top,0px) 24px env(safe-area-inset-bottom,0px);background:var(--bg);color:var(--ink);opacity:1;transition:opacity 380ms cubic-bezier(.22,1,.36,1);touch-action:none}
+#startup-splash{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:hidden;isolation:isolate;contain:paint;padding:env(safe-area-inset-top,0px) 24px env(safe-area-inset-bottom,0px);background:var(--bg);color:var(--ink);opacity:1;transition:opacity 380ms cubic-bezier(.22,1,.36,1);touch-action:none}
 #startup-splash[hidden]{display:none}
 #startup-splash.splash-exit{opacity:0;pointer-events:none}
 .splash-content{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;width:100%;transition:transform 380ms cubic-bezier(.22,1,.36,1),opacity 380ms ease}
 .splash-exit .splash-content{transform:scale(.97) translateY(-8px);opacity:0}
-.splash-emblem{position:relative;width:clamp(112px,34vw,170px);aspect-ratio:1;animation:splash-arrive 1000ms cubic-bezier(.16,1,.3,1) both}
-.splash-emblem img{display:block;width:100%;height:100%;object-fit:contain}
+.splash-emblem{position:relative;width:clamp(112px,34vw,170px);aspect-ratio:1;isolation:isolate;animation:splash-arrive 1000ms cubic-bezier(.16,1,.3,1) both}
+.splash-emblem img{display:block;width:100%;height:100%;object-fit:contain;animation:splash-focus 1000ms cubic-bezier(.16,1,.3,1) both}
 .splash-shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,transparent 35%,rgba(255,255,255,.1) 43%,rgba(255,255,255,.78) 50%,rgba(255,255,255,.1) 57%,transparent 65%);background-size:300% 300%;background-repeat:no-repeat;opacity:0;-webkit-mask:url("misericordialogo3.png") center/contain no-repeat;mask:url("misericordialogo3.png") center/contain no-repeat;animation:splash-shine 1050ms 1050ms ease-in-out infinite}
 .splash-title{margin-top:12px;font-family:Cinzel,Georgia,serif;font-weight:700;font-size:clamp(18px,5.2vw,26px);letter-spacing:.025em;animation:splash-copy 650ms 720ms cubic-bezier(.22,1,.36,1) both}
 .splash-subtitle{color:var(--muted);font-size:var(--font-xs);letter-spacing:.12em;text-transform:uppercase;animation:splash-copy 650ms 900ms cubic-bezier(.22,1,.36,1) both}
-@keyframes splash-arrive{from{transform:scale(2);filter:blur(16px);opacity:0}to{transform:scale(1);filter:blur(0);opacity:1}}
+@keyframes splash-arrive{from{transform:scale(2);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes splash-focus{from{filter:blur(12px)}to{filter:blur(0)}}
 @keyframes splash-shine{0%{background-position:100% 100%;opacity:0}12%{opacity:1}78%{opacity:1}90%,100%{background-position:0 0;opacity:0}}
 @keyframes splash-copy{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){.splash-emblem,.splash-title,.splash-subtitle{animation:none}.splash-shine{display:none}#startup-splash,.splash-content{transition:none}}
+@media(prefers-reduced-motion:reduce){.splash-emblem,.splash-emblem img,.splash-title,.splash-subtitle{animation:none}.splash-shine{display:none}#startup-splash,.splash-content{transition:none}}
 </style>
 </head>
 <body>
@@ -1074,7 +1076,7 @@
     <section class="ut">
       <button type="button" class="ut-testa" id="ut-update">
         <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M4.6 8a8 8 0 0 1 13-3L20 8M4 16l2.4 3a8 8 0 0 0 13-3"/></svg></span>
-        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 43 · Controlla e ricarica dalla rete</small></span>
+        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 44 · Controlla e ricarica dalla rete</small></span>
       </button>
     </section>
     <div class="tenda-maniglia" id="tenda-maniglia" aria-hidden="true"><span></span></div>
@@ -3625,7 +3627,7 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=43;
+const APP_VERSION=44;
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
