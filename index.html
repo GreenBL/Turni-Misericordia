@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script>try{if(localStorage.getItem("turni-tema")==="light")document.documentElement.dataset.tema="light";if(localStorage.getItem("turni-minimal")==="1")document.documentElement.dataset.minimal="1"}catch(e){}</script>
+<script>try{if(localStorage.getItem("turni-tema")==="light")document.documentElement.dataset.tema="light";if(localStorage.getItem("turni-minimal")==="1")document.documentElement.dataset.minimal="1";const p=localStorage.getItem("turni-identita");document.documentElement.dataset.identity=p==="guest"?"guest":p?"member":"unset"}catch(e){}</script>
 <style>
   /* Tema scuro di default; il chiaro si attiva con l'interruttore in alto */
   :root {
@@ -890,6 +890,41 @@ html[data-minimal="1"] #minimal-view{display:block;max-width:760px;margin:0 auto
 .sh-azioni .pieno:active:not(:disabled),#srv-save:active:not(:disabled),.min-primary:active:not(:disabled){transform:scale(var(--press-scale))}
 :root[data-tema="light"] .splash-title{color:#007eaa}
 :root[data-tema="light"] .splash-subtitle{color:#9a7100}
+/* Local profile selection: no authentication or credentials. */
+#identity-view{display:none}
+html[data-identity="unset"] #app,html[data-identity="unset"] #minimal-view,html[data-identity="unset"] #fab{display:none!important}
+html[data-identity="unset"] #identity-view{display:flex;flex-direction:column;justify-content:center;max-width:480px;min-height:100dvh;margin:auto;padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px));gap:18px}
+html[data-identity="unset"] body{background:var(--bg)!important}
+.id-brand{text-align:center}.id-brand img{width:85px;height:85px;object-fit:contain}.id-brand h1{font-family:Cinzel,Georgia,serif;color:var(--brand);font-size:22px;margin:9px 0 3px}.id-brand small{color:#c19a00;font-weight:800;letter-spacing:.08em;font-size:10px;text-transform:uppercase}
+.id-card{display:grid;gap:14px}.id-card h2{margin:0;font-size:var(--font-display)}.id-card p{margin:0;color:var(--muted);font-size:var(--font-sm)}
+#identity-names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.id-choice{display:flex;align-items:center;gap:8px;min-height:52px;padding:8px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--card);color:var(--ink);font:inherit;font-weight:800;text-align:left;cursor:pointer}
+.id-choice[aria-pressed=true]{background:var(--action-primary);border-color:transparent;color:#fff;box-shadow:var(--action-glow)}
+.id-avatar{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--brand) 20%,var(--card));color:var(--ink);font-weight:800}
+.id-choice[aria-pressed=true] .id-avatar{background:#ffffff30;color:#fff}
+.id-secondary{width:100%;min-height:var(--control-lg);border:1px solid var(--action-border);border-radius:var(--radius-md);background:var(--action-secondary);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+.id-foot{text-align:center;font-size:var(--font-xs);color:var(--muted)}
+.profile-trigger{display:inline-flex;align-items:center;gap:6px;border:1px solid #ffffff35;background:#ffffff16;color:#fff;border-radius:999px;padding:3px 8px 3px 3px;min-height:34px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;flex:none}
+.profile-trigger .id-avatar{width:25px;height:25px;background:#ffffff25;color:#fff}.profile-trigger svg{width:12px;height:12px}
+#min-profile{border-color:var(--line);background:var(--card);color:var(--ink)}#min-profile .id-avatar{background:color-mix(in srgb,var(--brand) 20%,var(--card));color:var(--ink)}
+.min-profile-line{display:flex;justify-content:flex-end;margin:-12px 0 16px}
+#profile-panel{position:fixed;inset:0;z-index:25;display:none;background:#0009}
+#profile-panel.aperta{display:block;animation:sfondo .25s ease both}
+#profile-panel.chiude{animation:sfondoOut .26s ease both}
+#profile-panel.chiude .tenda-pannello{animation:saleTenda .26s ease both}
+.profile-summary{display:flex;align-items:center;gap:14px;padding:20px 4px}
+.profile-summary .id-avatar{width:56px;height:56px;font-size:25px;background:var(--action-primary);color:white}
+.profile-summary strong{display:block;font-size:20px}.profile-summary small{color:var(--muted);font-size:12px}
+.profile-actions{display:grid;gap:10px}.profile-logout{color:var(--err);background:color-mix(in srgb,var(--err) 10%,var(--card));border-color:color-mix(in srgb,var(--err) 25%,var(--line))}
+html[data-identity="member"] #sez-chi{display:none!important}
+html[data-identity="guest"] :is(#tabs,#apri-push,#sez-chi,#sez-turni,#legenda,#barra-turni,#stato-btn,#stato-rich,#sez-richieste,#pannello-avvisi,#pannello-ore,#fab,#cc-banner,#ut-admin){display:none!important}
+html[data-identity="guest"] #ut-admin{display:none!important}html[data-identity="guest"] .ut:has(#ut-admin){display:none!important}
+html[data-identity="guest"] .sg .giorno-chevron{display:none}
+html[data-identity="guest"] #stato-blocco{display:none!important}
+html[data-identity="guest"] .testata{position:relative;transform:none}
+html[data-identity="guest"] #pannello-turni{padding-bottom:24px}
+#guest-login{display:none}html[data-identity="guest"] #guest-login{display:flex;margin-top:16px}
+#pill{display:none}
 </style>
 </head>
 <body>
@@ -918,8 +953,13 @@ html[data-minimal="1"] #minimal-view{display:block;max-width:760px;margin:0 auto
     <div class="splash-subtitle">Misericordia di Marineo</div>
   </div>
 </div>
+<section id="identity-view" aria-label="Scegli identità">
+  <div class="id-brand"><img src="misericordialogo3.png" alt=""><h1>Servizio Civile</h1><small>Misericordia di Marineo</small></div>
+  <div class="card id-card"><h2>Chi sei?</h2><p>Seleziona il tuo cognome per continuare.</p><div id="identity-names" role="group" aria-label="Volontario"></div><button type="button" class="min-primary" id="identity-continue" disabled>Continua</button><button type="button" class="id-secondary" id="identity-guest">Entra come ospite</button><p class="id-foot" id="identity-status" role="status">La scelta verrà ricordata su questo dispositivo.</p></div>
+</section>
 <section id="minimal-view" aria-label="Modalità Minimal">
   <header class="min-head"><img src="misericordialogo3.png" alt=""><div class="min-head-copy"><div class="min-kicker">Misericordia di Marineo</div><h1>Servizio Civile</h1></div><button type="button" class="mini min-settings" id="min-settings" aria-label="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m9.5 3-.6 2.4-2 .9-2.2-1.2-2 3.4 1.8 1.7v2.5l-1.8 1.7 2 3.4 2.2-1.2 2 .9.6 2.5h5l.6-2.5 2-.9 2.2 1.2 2-3.4-1.8-1.7v-2.5l1.8-1.7-2-3.4-2.2 1.2-2-.9-.6-2.4z" transform="translate(0 1)"/></svg></button></header>
+  <div class="min-profile-line"><button type="button" class="profile-trigger" id="min-profile" aria-label="Profilo e logout" aria-haspopup="dialog"><span class="id-avatar">?</span><span class="profile-name">Profilo</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
   <p class="min-status" id="min-status" role="status">Caricamento programma…</p>
   <div id="min-days" aria-busy="true"><div class="sg"><div class="sg-g"><span class="min-sk short"></span></div><div class="sg-t"><div class="sg-c"><span class="min-sk short"></span><span class="min-sk name"></span><span class="min-sk name"></span></div><div class="sg-c"><span class="min-sk short"></span><span class="min-sk name"></span><span class="min-sk name"></span></div></div></div><div class="sg"><div class="sg-g"><span class="min-sk short"></span></div><div class="sg-t"><div class="sg-c"><span class="min-sk short"></span><span class="min-sk name"></span><span class="min-sk name"></span></div><div class="sg-c"><span class="min-sk short"></span><span class="min-sk name"></span><span class="min-sk name"></span></div></div></div></div>
   <footer class="min-footer"><button type="button" class="min-primary" id="min-exit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Torna all’app completa</button><p class="min-updated" id="min-updated">Modalità Minimal · Sola lettura</p></footer>
@@ -953,7 +993,7 @@ html[data-minimal="1"] #minimal-view{display:block;max-width:760px;margin:0 auto
     </div>
     <div class="barra top-context">
       <div class="top-week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="top-settimana">Settimana attiva</span></div>
-      <span class="pill" id="pill">Scegli i tuoi turni</span>
+      <span class="pill" id="pill">Scegli i tuoi turni</span><button type="button" class="profile-trigger" id="header-profile" aria-label="Profilo e logout" aria-haspopup="dialog"><span class="id-avatar">?</span><span class="profile-name">Profilo</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     </div>
   </header>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Sezioni" data-attiva="turni">
@@ -1022,8 +1062,8 @@ html[data-minimal="1"] #minimal-view{display:block;max-width:760px;margin:0 auto
     <section class="card" id="sez-settimana" hidden aria-labelledby="t-sett">
       <div class="head"><h2 id="t-sett">Turni della settimana</h2><span id="agg2" hidden></span></div>
       <span class="settimana-chip" id="settimana-programma" hidden></span>
-      <p class="sub">I turni sono bloccati: questo è il programma. Chi ha una richiesta in attesa ha il contorno arancione.</p>
-      <div class="settimana" id="settimana"></div>
+      <p class="sub" id="week-caption">I turni sono bloccati: questo è il programma. Chi ha una richiesta in attesa ha il contorno arancione.</p>
+      <div class="settimana" id="settimana"></div><button type="button" class="min-primary" id="guest-login">Accedi come volontario</button>
     </section>
 
     <section class="card" id="sez-richieste" hidden aria-labelledby="t-ric">
@@ -1151,6 +1191,7 @@ html[data-minimal="1"] #minimal-view{display:block;max-width:760px;margin:0 auto
   </div>
 </div>
 
+<div id="profile-panel" role="dialog" aria-modal="true" aria-labelledby="profile-title"><div class="tenda-pannello" id="profile-sheet"><div class="tenda-testa"><h2 id="profile-title">Il tuo profilo</h2><button type="button" class="mini" id="profile-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="profile-summary"><span class="id-avatar" id="profile-avatar">?</span><div><strong id="profile-name"></strong><small id="profile-description"></small></div></div><div class="profile-actions"><button type="button" class="min-primary" id="profile-change">Cambia volontario</button><button type="button" class="id-secondary profile-logout" id="profile-logout">Esci dal profilo</button></div><p class="settings-note">Tema, modalità Minimal e altre preferenze verranno mantenuti.</p><div class="tenda-maniglia" id="profile-handle"><span></span></div></div></div>
 <div id="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
   <div class="tenda-pannello" id="settings-sheet">
     <div class="tenda-testa"><h2 id="settings-title">Impostazioni</h2><button class="mini" type="button" id="settings-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -1163,7 +1204,7 @@ html[data-minimal="1"] #minimal-view{display:block;max-width:760px;margin:0 auto
     <section class="ut">
       <button type="button" class="ut-testa" id="ut-update">
         <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M4.6 8a8 8 0 0 1 13-3L20 8M4 16l2.4 3a8 8 0 0 0 13-3"/></svg></span>
-        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Build 1.49.20261130.r0049 · Controlla e ricarica dalla rete</small></span>
+        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Build 1.50.20261130.r0050 · Controlla e ricarica dalla rete</small></span>
       </button>
     </section>
     <p class="settings-note">Le preferenze vengono salvate su questo dispositivo.</p>
@@ -1376,6 +1417,35 @@ const POLL_MS = 15000; // ogni quanto aggiornare i posti liberi
 
 const DEMO = URL_SCRIPT.startsWith("INCOLLA");
 const $ = (id) => document.getElementById(id);
+const ID_KEY="turni-identita";
+let localIdentity="";
+try{localIdentity=localStorage.getItem(ID_KEY)||"";}catch(e){}
+const ospite=()=>localIdentity==="guest";
+const senzaIdentita=()=>!localIdentity;
+function syncIdentity(){document.documentElement.dataset.identity=ospite()?"guest":senzaIdentita()?"unset":"member";const name=ospite()?"Ospite":localIdentity?localIdentity.charAt(0)+localIdentity.slice(1).toLowerCase():"Profilo";for(const id of ["header-profile","min-profile"]){$(id).querySelector(".profile-name").textContent=name;$(id).querySelector(".id-avatar").textContent=ospite()?"–":name[0];}}
+let identityChoice="";
+function renderIdentityNames(names){
+  const box=$("identity-names");box.replaceChildren();identityChoice="";
+  $("identity-continue").disabled=true;$("identity-continue").textContent="Continua";
+  names.forEach(n=>{const b=document.createElement("button");b.type="button";b.className="id-choice";b.setAttribute("aria-pressed","false");const a=document.createElement("span");a.className="id-avatar";a.textContent=n[0];const label=document.createElement("span");label.textContent=titolo(n);b.append(a,label);b.onclick=()=>{identityChoice=n;box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));$("identity-continue").disabled=false;$("identity-continue").textContent="Continua come "+titolo(n);};box.append(b);});
+}
+function changeIdentity(value){
+  if(S.invio||S.caricando||S.salvando||ccBusy||pinInCorso){toast("Completa prima l’operazione in corso.","err");return;}
+  if(sporco()&&!confirm("Le modifiche non inviate andranno perse. Continuare?"))return;
+  try{if(value)localStorage.setItem(ID_KEY,value);else localStorage.removeItem(ID_KEY);}catch(e){toast("Impossibile salvare la scelta sul dispositivo.","err");return;}
+  S.sel=new Set(S.saved);
+  const url=new URL(location.href);url.hash="";location.replace(url.href);
+}
+function apriProfilo(){
+  $("profile-avatar").textContent=ospite()?"–":localIdentity[0]||"?";
+  $("profile-name").textContent=ospite()?"Ospite":titolo(localIdentity);
+  $("profile-description").textContent=ospite()?"Consultazione · Sola lettura":"Volontario del Servizio Civile";
+  $("profile-change").textContent=ospite()?"Accedi come volontario":"Cambia volontario";
+  $("profile-logout").hidden=ospite();
+  apriOverlay("profile-panel","profile-sheet","profile-close");$("minimal-view").inert=true;
+}
+function chiudiProfilo(){if(!$("profile-panel").classList.contains("aperta")||$("profile-panel").classList.contains("chiude"))return;chiudiOverlay("profile-panel","profile-sheet");setTimeout(()=>{$("minimal-view").inert=false;},240);}
+
 
 const SVG_SOLE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
 const SVG_TRAMONTO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 9V4M4.2 11.2l1.4 1.4M19.8 11.2l-1.4 1.4M2 18h20M8 22h8"/></svg>';
@@ -1663,7 +1733,7 @@ function applica(st, reset) {
     $("tabs").style.setProperty("--numero-tab",TAB_ATTIVE.length);
   }
   S.versione = st.versione || "";
-  disegnaAnnuncio(st);
+  if(!ospite()&&!senzaIdentita())disegnaAnnuncio(st);
   const eraSporco = sporco();
   const nuovaSettimana = settimanaValida(st.settimana) ? st.settimana : S.settimana;
   const cambiaSettimana = !!S.settimana && nuovaSettimana !== S.settimana;
@@ -1687,9 +1757,9 @@ function applica(st, reset) {
   }
   S.pronto = true;
   S.errore = false;
-  if (Array.isArray(st.avvisi)) impostaAvvisi(st.avvisi);
-  if (Array.isArray(st.richieste)) impostaRichieste(st.richieste);
-  if (ORE_ABILITATE && Array.isArray(st.ore)) impostaOre(st);
+  if (!ospite()&&!senzaIdentita()&&Array.isArray(st.avvisi)) impostaAvvisi(st.avvisi);
+  if (!ospite()&&!senzaIdentita()&&Array.isArray(st.richieste)) impostaRichieste(st.richieste);
+  if (!ospite()&&!senzaIdentita()&&ORE_ABILITATE && Array.isArray(st.ore)) impostaOre(st);
   const ora = new Date();
   S.aggiornato = ora;
   const agg = $("agg");
@@ -1993,7 +2063,7 @@ async function invia() {
 }
 
 async function aggiorna() {
-  if (!S.pronto || S.caricando || S.invio || document.hidden) return;
+  if (senzaIdentita()||!S.pronto || S.caricando || S.invio || document.hidden) return;
   const seq = S.seq;
   try {
     const st = await getStato(S.volontario);
@@ -2022,7 +2092,12 @@ function terminaSplash(errore=false){
 async function avvia() {
   $("errore").classList.remove("show");
   try {
-    const st = await getStato(null);
+    const st = await getStato(ospite()||senzaIdentita()?null:localIdentity);
+    const roster=(st.volontari||[]).map(x=>x.nome).filter(n=>typeof n==="string"&&n);
+    if(!ospite()&&!senzaIdentita()&&!roster.includes(localIdentity)){localIdentity="";try{localStorage.removeItem(ID_KEY);}catch(e){}syncIdentity();}
+    if(senzaIdentita()){renderIdentityNames(roster);$("identity-status").textContent=roster.length?"La scelta verrà ricordata su questo dispositivo.":"Nessun volontario disponibile. Puoi entrare come ospite.";}
+    S.volontario=ospite()||senzaIdentita()?null:localIdentity;
+    if(S.volontario){$("sez-turni").classList.add("visibile");$("legenda").classList.add("visibile");rivelato=true;}
     applica(st, true);
     disegnaTutto();
     terminaSplash();
@@ -2031,7 +2106,8 @@ async function avvia() {
     $("errore-msg").textContent = e.message;
     $("errore").classList.add("show");
     S.errore = true;
-    disegnaAvvisi();
+    if(senzaIdentita()){$("identity-status").textContent="Connessione non disponibile. Riprova.";const retry=document.createElement("button");retry.className="id-secondary";retry.textContent="Riprova";retry.onclick=()=>{retry.remove();avvia();};$("identity-names").replaceChildren(retry);}
+    if(!ospite()&&!senzaIdentita())disegnaAvvisi();
     disegnaMinimal();
   }
 }
@@ -2337,6 +2413,7 @@ function autoAltezza() {
 }
 
 function apriScrivi(id) {
+  if(ospite()||senzaIdentita())return;
   const a = id ? (S.avvisi || []).find((x) => x.id === id) : null;
   if (id && !a) { toast("Questo avviso non esiste più", "err"); return; }
   S.modificaId = a ? a.id : null;
@@ -2500,6 +2577,7 @@ function suScroll(){
 }
 
 function vaiTab(nome) {
+  if((ospite()||senzaIdentita())&&nome!=="turni")return;
   if (nome === S.tab) return;
   if (!TAB_ATTIVE.includes(nome)) return;
   S.tab = nome;
@@ -2573,6 +2651,7 @@ async function bloccoApi(azione, pin, extra) {
 }
 
 function apriPin(azione) {
+  if(ospite()||senzaIdentita())return;
   if (!S.pronto || pinInCorso || $("pin").classList.contains("aperta")) return;
   if (azione === "cc_annuncio") {
     pinAzione = "cc_annuncio";
@@ -2698,17 +2777,18 @@ const fraseRichiesta = (r) => "<strong>" + esc(titolo(r.volontario)) + "</strong
 const turniDi = (nome) => Object.keys(S.slot).filter((k) => (S.slot[k] || []).includes(nome));
 const altriSu = (k, nome) => (S.slot[k] || []).filter((n) => n !== nome).length;
 
-function aggiornaBarra() { $("barra-turni").hidden = S.tab !== "turni" || S.bloccati; }
+function aggiornaBarra() { $("barra-turni").hidden = ospite()||senzaIdentita()||S.tab !== "turni" || S.bloccati; }
 
 // Con i turni bloccati: niente cognomi da scegliere, ma il programma della settimana e le richieste
 function disegnaVistaBloccata() {
-  const b = S.bloccati && S.pronto;
+  const b = (S.bloccati||ospite()) && S.pronto;
   ["sez-chi", "sez-turni", "legenda"].forEach((id) => $(id).classList.toggle("nascosto-b", b));
   $("sez-settimana").hidden = !b;
-  $("sez-richieste").hidden = !b;
-  $("stato-rich").hidden = !b;
+  $("sez-richieste").hidden = !b||ospite();
+  $("stato-rich").hidden = !b||ospite();
+  $("week-caption").textContent=ospite()?(S.bloccati?"Programma definitivo · Sola lettura":"Programma provvisorio · Sola lettura"):"I turni sono bloccati: questo è il programma. Chi ha una richiesta in attesa ha il contorno arancione.";
   aggiornaBarra();
-  if (b) { disegnaSettimana(); disegnaRichieste(); }
+  if (b) { disegnaSettimana(); if(!ospite())disegnaRichieste(); }
 }
 
 function disegnaSettimana() {
@@ -2730,7 +2810,7 @@ function disegnaSettimana() {
       return '<div class="sg-c' + (nomi.length > S.cap ? " strao" : "") + '"><div class="sg-e"><span class="sg-ico">' + (t === "M" ? SVG_SOLE : SVG_TRAMONTO) + "</span>" +
         (t === "M" ? "Mattina" : "Pomeriggio") + (chiuso ? "" : "<i>" + nomi.length + "/" + S.cap + "</i>") + '</div><div class="sg-n">' + corpo + "</div></div>";
     }).join("");
-    return '<div class="sg' + (passato ? " passato" : d === oggi ? " oggi" : d === domani ? " domani" : "") + '"' + (passato ? ' aria-label="' + g + ', trascorso"' : ' data-day="' + d + '" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Azioni per ' + g + '"') + '><div class="sg-g"><strong>' + g + (date[d] ? " " + dataIT(date[d]).slice(0, 5) : "") + "</strong>" + (d === oggi ? '<span class="oggi-pill">Oggi</span>' : d === domani ? '<span class="domani-pill">Domani</span>' : "") + '<svg class="giorno-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' + '</div>' + serviziHTML(d) + '<div class="sg-t">' + celle + "</div></div>";
+    return '<div class="sg' + (passato ? " passato" : d === oggi ? " oggi" : d === domani ? " domani" : "") + '"' + (passato||ospite() ? ' aria-label="' + g + (passato?', trascorso':'')+'"' : ' data-day="' + d + '" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Azioni per ' + g + '"') + '><div class="sg-g"><strong>' + g + (date[d] ? " " + dataIT(date[d]).slice(0, 5) : "") + "</strong>" + (d === oggi ? '<span class="oggi-pill">Oggi</span>' : d === domani ? '<span class="domani-pill">Domani</span>' : "") + '<svg class="giorno-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' + '</div>' + serviziHTML(d) + '<div class="sg-t">' + celle + "</div></div>";
   }).join("");
 }
 
@@ -2832,6 +2912,7 @@ function chiudiOverlay(id, foglioId) {
 // ---------- richiesta di spostamento / permesso ----------
 let giornoMenu=null;
 function apriGiornoMenu(d){
+  if(ospite()||senzaIdentita())return;
   if(!S.pronto||!Number.isInteger(d)||d<0||d>6||giornoPassato(d))return;
   giornoMenu={d,settimana:S.settimana};
   $("giorno-menu-title").textContent=GIORNI[d]+(S.settimana?" "+dataIT(spostaData(S.settimana,d)):"");
@@ -2911,6 +2992,7 @@ function rqPaint() {
 }
 
 function apriRichiesta(giorno = null) {
+  if(ospite()||senzaIdentita())return;
   if (!S.pronto) return;
   let ultimo = "";
   try { ultimo = localStorage.getItem("turni-ultimo-vol") || ""; } catch (e) { /* niente */ }
@@ -3399,17 +3481,17 @@ const PUSH_PUBLIC="BJu3swxYJO0zToGkMtStJYOeZO-naU6aOTE6-_ym3rp73NWWXc2glCVIq0Euz
 let pushBusy=false,pushReg=null,pushSub=null,pushRegistered=false,pushLocalToken="",pushAvailable=false,pushChecked=false;
 let pushPromptShown=false,pushPromptChecking=false,pushPromptTimer=0,pushHiddenAt=0,pushExplicitOff=false;
 function pushPromptBlocked(){
-  return minimalAttiva()||document.hidden||!$("startup-splash").hidden||!S.pronto||!S.pushDisponibili||DEMO||pushBusy||updateReloading||updateAvailable||updateBusy||updateBlocked()||
-    ["tenda","guida","settings-panel"].some(id=>$(id).classList.contains("aperta"))||
+  return ospite()||senzaIdentita()||minimalAttiva()||document.hidden||!$("startup-splash").hidden||!S.pronto||!S.pushDisponibili||DEMO||pushBusy||updateReloading||updateAvailable||updateBusy||updateBlocked()||
+    ["tenda","guida","settings-panel","profile-panel"].some(id=>$(id).classList.contains("aperta"))||
     ["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName);
 }
 function schedulePushPrompt(delay=1800){
   clearTimeout(pushPromptTimer);
-  if(minimalAttiva()||pushPromptShown||pushExplicitOff||document.hidden)return;
+  if(ospite()||senzaIdentita()||minimalAttiva()||pushPromptShown||pushExplicitOff||document.hidden)return;
   pushPromptTimer=setTimeout(maybePushPrompt,delay);
 }
 async function maybePushPrompt(){
-  if(minimalAttiva()||pushPromptShown||pushPromptChecking||pushExplicitOff||document.hidden||DEMO)return;
+  if(ospite()||senzaIdentita()||minimalAttiva()||pushPromptShown||pushPromptChecking||pushExplicitOff||document.hidden||DEMO)return;
   if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))return;
   // Respect an explicit denial from the operating system.
   if(Notification.permission==="denied")return;
@@ -3484,6 +3566,7 @@ async function pushRefresh(){
   finally{pushChecked=true;pushPaint();}
 }
 function apriPush(){
+  if(ospite()||senzaIdentita())return;
   pushPromptShown=true;
   $("push-error").textContent="";pushBusy=true;pushPaint();
   apriOverlay("push-panel","push-sheet",null);
@@ -3776,8 +3859,8 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=49;
-const APP_BUILD="1.49.20261130.r0049";
+const APP_VERSION=50;
+const APP_BUILD="1.50.20261130.r0050";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
@@ -3867,6 +3950,7 @@ document.addEventListener("keydown", (e) => {
   else if ($("vista").classList.contains("aperta")) chiudiVista();
   else if ($("stampa-sede").classList.contains("aperta")) chiudiStampaSede();
   else if ($("admin").classList.contains("aperta")) chiudiAdmin();
+  else if ($("profile-panel").classList.contains("aperta")) chiudiProfilo();
   else if ($("settings-panel").classList.contains("aperta")) chiudiImpostazioni();
   else if ($("tenda").classList.contains("aperta")) chiudiTenda();
 });
@@ -3887,7 +3971,16 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(misuraTest
 if (TAB_ATTIVE.includes(location.hash.slice(1))) vaiTab(location.hash.slice(1));
 else if (location.hash === "#ore") { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* ambienti senza history */ } }
 $("min-exit").addEventListener("click",()=>impostaMinimal(false));
-if(minimalAttiva()){$("startup-splash").hidden=true;document.documentElement.classList.add("startup-ready");}
+syncIdentity();
+$("identity-continue").onclick=()=>{if(identityChoice)changeIdentity(identityChoice);};
+$("identity-guest").onclick=()=>changeIdentity("guest");
+$("header-profile").onclick=apriProfilo;$("min-profile").onclick=apriProfilo;
+$("profile-close").onclick=chiudiProfilo;
+$("profile-panel").onclick=e=>{if(e.target===$("profile-panel"))chiudiProfilo();};
+abilitaTrascinaSu($("profile-handle"),$("profile-sheet"),chiudiProfilo);
+$("profile-change").onclick=()=>changeIdentity("");$("profile-logout").onclick=()=>changeIdentity("");
+$("guest-login").onclick=()=>changeIdentity("");
+if(minimalAttiva()||senzaIdentita()){$("startup-splash").hidden=true;document.documentElement.classList.add("startup-ready");}
 avvia();
 </script>
 </body>
