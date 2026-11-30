@@ -271,7 +271,6 @@
   /* Testata a scomparsa + tab */
   .testata { position: sticky; top: 0; z-index: 12; transform: translateY(calc(-1 * var(--offset-header, 0px))); }
   /* A header chiuso, la barra delle tab protegge anche la safe area. */
-  .testata.chiusa .tabs::before { content: ""; position: absolute; bottom: 100%; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: var(--bg); pointer-events: none; }
   .tabs { position: relative; display: grid; grid-template-columns: repeat(var(--numero-tab, 2), minmax(0, 1fr)); padding: 8px 16px; background: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); }
   .tab-ind { position: absolute; top: 8px; bottom: 8px; left: 16px; width: calc((100% - 32px) / var(--numero-tab, 2)); border-radius: var(--radius-md); background: var(--sel); box-shadow: var(--shadow-raised); transition: transform var(--motion-nav) var(--ease-out); }
   .tabs[data-attiva="avvisi"] .tab-ind { transform: translateX(100%); }
@@ -973,7 +972,7 @@
     <section class="ut">
       <button type="button" class="ut-testa" id="ut-update">
         <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M4.6 8a8 8 0 0 1 13-3L20 8M4 16l2.4 3a8 8 0 0 0 13-3"/></svg></span>
-        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 33 · Controlla e ricarica dalla rete</small></span>
+        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 34 · Controlla e ricarica dalla rete</small></span>
       </button>
     </section>
     <div class="tenda-maniglia" id="tenda-maniglia" aria-hidden="true"><span></span></div>
@@ -3255,7 +3254,7 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=33;
+const APP_VERSION=34;
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
