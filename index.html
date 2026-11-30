@@ -144,8 +144,11 @@
 
   /* Giorni e turni */
   .head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
-  #agg, #agg2 { font-size: var(--font-xs); color: var(--muted); white-space: nowrap; }
-  #agg::before, #agg2::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: var(--radius-circle); background: var(--ok); margin-right: var(--space-2); }
+  #agg { font-size: var(--font-xs); color: var(--muted); white-space: nowrap; }
+  #agg2 { display:inline-flex; align-items:center; flex:none; gap:5px; padding:4px 8px; border-radius:var(--radius-pill); color:var(--ok); background:color-mix(in srgb,var(--ok) 13%,var(--card)); border:1px solid color-mix(in srgb,var(--ok) 25%,transparent); font-size:var(--font-xs); font-weight:750; line-height:1.2; white-space:nowrap; font-variant-numeric:tabular-nums; align-self:center; }
+  #agg2[hidden]{display:none}
+  #agg2 svg{width:13px;height:13px;flex:none}
+  #agg::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: var(--radius-circle); background: var(--ok); margin-right: var(--space-2); }
   .giorni { margin-top: var(--space-4); display: grid; gap: var(--space-4); transition: opacity var(--motion-normal); }
   .giorni.loading { opacity: .45; pointer-events: none; }
   .giorno h3 { margin: 0 0 var(--space-2); font-size: var(--font-sm); font-weight: 800; letter-spacing: .01em; }
@@ -1190,7 +1193,7 @@ html[data-identity="unset"] #identity-view{position:relative;isolation:isolate;g
     <section class="card promemoria rivela" id="legenda"></section>
 
     <section class="card" id="sez-settimana" hidden aria-labelledby="t-sett">
-      <div class="head"><h2 id="t-sett">Turni della settimana</h2><span id="agg2" hidden></span></div>
+      <div class="head"><h2 id="t-sett">Turni della settimana</h2><span id="agg2" hidden title="Ultimo aggiornamento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="agg2-time"></span></span></div>
       <span class="settimana-chip" id="settimana-programma" hidden></span>
       <p class="sub" id="week-caption">I turni sono bloccati: questo è il programma. Chi ha una richiesta in attesa ha il contorno arancione.</p>
       <div class="settimana" id="settimana"></div><button type="button" class="min-primary" id="guest-login">Accedi come volontario</button>
@@ -1917,7 +1920,9 @@ function applica(st, reset) {
   agg.hidden = false;
   agg.textContent = "Aggiornato alle " + String(ora.getHours()).padStart(2, "0") + ":" + String(ora.getMinutes()).padStart(2, "0");
   $("agg2").hidden = false;
-  $("agg2").textContent = agg.textContent;
+  const updateTime = new Intl.DateTimeFormat("it-IT",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Rome"}).format(ora);
+  $("agg2-time").textContent = updateTime;
+  $("agg2").setAttribute("aria-label","Ultimo aggiornamento alle "+updateTime);
 }
 
 // Toglie dalla selezione i turni nel frattempo presi da altri
@@ -4015,8 +4020,8 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=58;
-const APP_BUILD="1.58.20261130.r0058";
+const APP_VERSION=59;
+const APP_BUILD="1.59.20261130.r0059";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
