@@ -753,8 +753,8 @@
   /* Services are separate from regular shift assignment and capacity. */
   :root { --service:#ff6257; --service-ink:#ff8b82; }
   :root[data-tema="light"] { --service:#e34c42; --service-ink:#a92e28; }
-  .srv-line { display:grid; gap:5px; margin:0 12px 8px; padding:8px; border:1px solid color-mix(in srgb,var(--service) 36%,var(--line)); border-radius:var(--radius-md); background:color-mix(in srgb,var(--service) 9%,var(--card)); }
-  .giorno .srv-line { margin:0 0 8px; }
+  .srv-line { display:grid; gap:5px; margin:8px 12px 8px; padding:8px; border:1px solid color-mix(in srgb,var(--service) 36%,var(--line)); border-radius:var(--radius-md); background:color-mix(in srgb,var(--service) 9%,var(--card)); }
+  .giorno .srv-line { margin:8px 0 8px; }
   .srv-head { display:flex; align-items:center; gap:6px; color:var(--service-ink); font-size:var(--font-sm); font-weight:800; line-height:1.2; }
   .srv-time { margin-left:auto; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .srv-people { display:flex; flex-wrap:wrap; gap:4px; }
@@ -3909,8 +3909,8 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=52;
-const APP_BUILD="1.52.20261130.r0052";
+const APP_VERSION=53;
+const APP_BUILD="1.53.20261130.r0053";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
