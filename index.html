@@ -931,7 +931,6 @@ html[data-identity="guest"] #pannello-turni{padding-bottom:24px}
 #pill{display:none}
 #pannello-calendario{padding-bottom:120px}
 html[data-identity="guest"] #pannello-calendario{display:none!important}
-#tab-calendario{gap:4px}
 .cal-card{padding:14px}
 .cal-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;text-align:center}
 .cal-nav h2,.cal-heading h2{margin:0;font-size:var(--font-title);color:var(--ink);text-transform:capitalize}
@@ -968,7 +967,31 @@ html[data-identity="guest"] #pannello-calendario{display:none!important}
 #cal-modal.chiude{animation:sfondoOut .23s ease both}
 #cal-modal.chiude .sh-foglio{animation:scende .23s ease both}
 @media(min-width:768px){.cal-card,.cal-agenda{max-width:620px;margin-inline:auto}.cal-day{aspect-ratio:1.35}}
-@media(max-width:390px){#tab-calendario{font-size:12px}#tab-calendario svg{width:16px}}
+/* Shared responsive controls: prevent native date/time intrinsic widths from expanding sheets. */
+.sh-foglio,.tenda-pannello,#admin,#stampa-sede,#cc-master-dialog{overflow-x:hidden;overscroll-behavior-x:none}
+.sh-foglio,.tenda-pannello,.sh-campo,#cal-form,.cal-card,.cal-agenda,.cal-event{min-width:0}
+.sh-campo{grid-template-columns:minmax(0,1fr)}
+.sh-campo>*,#cal-form>*{min-width:0;max-width:100%}
+.sh-campo :is(input,textarea,select),#admin :is(input:not([type=checkbox]),textarea,select),.ore-mese select,#sp-scambio select{min-width:0;max-width:100%;width:100%;box-sizing:border-box}
+.sh-campo input:not([type=checkbox]):not([type=radio]),.sh-campo select{min-height:var(--control-lg);font-size:var(--font-body)}
+input:is([type=date],[type=time],[type=datetime-local],[type=month],[type=week]){appearance:none;-webkit-appearance:none;display:block;min-width:0;max-width:100%;width:100%;text-align:left;font-family:inherit;font-size:var(--font-body);line-height:1.35}
+input:is([type=date],[type=time],[type=datetime-local],[type=month],[type=week])::-webkit-date-and-time-value{min-width:0;text-align:left;margin:0}
+input:is([type=date],[type=time],[type=datetime-local],[type=month],[type=week])::-webkit-datetime-edit{min-width:0;padding:0}
+input[hidden]{display:none!important}
+.cal-chips,.cal-legend,.cal-event-actions{min-width:0;max-width:100%;flex-wrap:wrap}
+.cal-chips button,.cal-legend button{min-height:var(--control-sm);max-width:100%;overflow-wrap:anywhere}
+.cal-event-actions button{min-height:var(--control-sm)}
+.cal-event-actions button:last-child{color:var(--err)}
+.cal-nav>div{min-width:0}
+.cal-nav .mini{flex:none;width:var(--control-md);height:var(--control-md)}
+#cal-modal .sh-azioni button{min-width:0;min-height:var(--control-lg);font-family:inherit;font-size:var(--font-body)}
+.tab{min-width:0;padding-inline:4px;gap:6px;white-space:nowrap;line-height:1.2}
+.tab svg{flex:none;width:var(--icon-sm);height:var(--icon-sm)}
+@media(max-width:430px){.tab{font-size:var(--font-sm);gap:4px;padding-inline:2px}.tab svg{width:var(--icon-xs);height:var(--icon-xs)}.tab .badge{min-width:16px;height:16px;padding-inline:3px;font-size:10px}}
+@media(max-width:360px){.tab{font-size:var(--font-xs);gap:3px}}
+.tabs:has(#tab-ore:not([hidden])) .tab{font-size:var(--font-sm);gap:4px}
+@media(max-width:430px){.tabs:has(#tab-ore:not([hidden])) .tab{font-size:var(--font-xs);gap:2px}.tabs:has(#tab-ore:not([hidden])) .tab svg{display:none}}
+
 html[data-identity="unset"] #identity-view{position:relative;isolation:isolate;gap:24px;max-width:520px}
 #identity-view>.splash-atmosphere{position:fixed;z-index:-1;inset:0}
 #identity-view .id-brand{display:flex;flex-direction:column;align-items:center;gap:4px}
@@ -3972,8 +3995,8 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=54;
-const APP_BUILD="1.54.20261130.r0054";
+const APP_VERSION=55;
+const APP_BUILD="1.55.20261130.r0055";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
