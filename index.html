@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#076aa3">
-<style>html{background:#000}html:not(.startup-ready) body{background:#000!important}</style>
+<style>html{background:#000}html:not(.startup-ready):not([data-minimal="1"]) body{background:#000!important}html[data-minimal="1"]{background:#0b131a}html[data-minimal="1"][data-tema="light"]{background:#eef5fa}html[data-minimal="1"] #startup-splash,html[data-minimal="1"] #app,html[data-minimal="1"] #fab{display:none!important}</style>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script>try{if(localStorage.getItem("turni-tema")==="light")document.documentElement.dataset.tema="light"}catch(e){}</script>
+<script>try{if(localStorage.getItem("turni-tema")==="light")document.documentElement.dataset.tema="light";if(localStorage.getItem("turni-minimal")==="1")document.documentElement.dataset.minimal="1"}catch(e){}</script>
 <style>
   /* Tema scuro di default; il chiaro si attiva con l'interruttore in alto */
   :root {
@@ -826,6 +826,35 @@
 
 @keyframes splash-copy{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.splash-emblem,.splash-emblem img,.splash-title,.splash-subtitle{animation:none}.splash-shine{display:none}#startup-splash,.splash-content{transition:none}}
+/* Minimal: vista di sola lettura, stessi token e card del programma. */
+#minimal-view{display:none}
+html[data-minimal="1"] #minimal-view{display:block;max-width:760px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(28px + env(safe-area-inset-bottom,0px));min-height:100dvh}
+.min-head{display:flex;align-items:center;gap:12px;margin:0 0 24px}
+.min-head img{width:44px;height:48px;object-fit:contain}
+.min-head-copy{flex:1;min-width:0}
+.min-head h1{font-size:var(--font-heading);margin:0;font-weight:800;letter-spacing:-.02em}
+.min-kicker{font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--brand);text-transform:uppercase;margin-bottom:3px}
+.min-heading{font-size:var(--font-display);letter-spacing:-.035em;margin:0 0 5px}
+.min-sub{font-size:var(--font-sm);color:var(--muted);margin:0 0 18px}
+.min-status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:var(--font-xs);margin:0 0 16px}
+.min-status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--brand)}
+.min-status.definitivo::before{background:var(--ok)}
+#min-days{display:grid;gap:18px}
+#min-days .sg{min-width:0}
+#min-days .sg-n{align-items:flex-start;flex-direction:column}
+#min-days .sg-nome{max-width:100%;overflow-wrap:anywhere}
+#min-days .sg-g strong{flex:1}
+.min-empty{padding:18px;color:var(--muted);font-size:var(--font-sm)}
+.min-footer{margin:24px 0 0;text-align:center;display:grid;gap:10px}
+.min-primary{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;width:100%;padding:12px 16px;border:1px solid rgba(83,196,247,.38);border-radius:var(--radius-md);background:var(--sel);color:#fff;font-size:var(--font-sm);font-weight:800;box-shadow:0 5px 20px color-mix(in srgb,var(--brand) 30%,transparent);cursor:pointer;transition:transform 120ms,filter 160ms}
+.min-primary:active{transform:scale(.97);filter:brightness(.91)}
+.min-primary svg{width:20px;height:20px;flex:none}
+.min-updated{font-size:var(--font-xs);color:var(--muted);margin:0}
+.min-sk{display:block;border-radius:8px;background:linear-gradient(100deg,var(--line) 20%,color-mix(in srgb,var(--line) 65%,var(--card)) 50%,var(--line) 80%);background-size:230% 100%;animation:min-skeleton 1.45s ease-in-out infinite;width:80%;height:16px;margin:8px 0}
+.min-sk.short{width:52%}.min-sk.name{width:75%;height:26px;border-radius:999px}
+@keyframes min-skeleton{from{background-position:100% 0}to{background-position:-100% 0}}
+@media(min-width:700px){#min-days{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.min-footer{max-width:420px;margin:28px auto 0}}
+@media(prefers-reduced-motion:reduce){.min-sk{animation:none}}
 </style>
 </head>
 <body>
@@ -854,6 +883,13 @@
     <div class="splash-subtitle">Misericordia di Marineo</div>
   </div>
 </div>
+<section id="minimal-view" aria-label="Modalità Minimal">
+  <header class="min-head"><img src="misericordialogo3.png" alt=""><div class="min-head-copy"><div class="min-kicker">Misericordia di Marineo</div><h1>Servizio Civile</h1></div></header>
+  <h2 class="min-heading">I prossimi turni</h2><p class="min-sub">Oggi e domani, a colpo d’occhio.</p>
+  <p class="min-status" id="min-status" role="status">Caricamento programma…</p>
+  <div id="min-days" aria-busy="true"><div class="sg"><div class="sg-g"><span class="min-sk short"></span></div><div class="sg-t"><div class="sg-c"><span class="min-sk short"></span><span class="min-sk name"></span><span class="min-sk name"></span></div><div class="sg-c"><span class="min-sk short"></span><span class="min-sk name"></span><span class="min-sk name"></span></div></div></div><div class="sg"><div class="sg-g"><span class="min-sk short"></span></div><div class="sg-t"><div class="sg-c"><span class="min-sk short"></span><span class="min-sk name"></span><span class="min-sk name"></span></div><div class="sg-c"><span class="min-sk short"></span><span class="min-sk name"></span><span class="min-sk name"></span></div></div></div></div>
+  <footer class="min-footer"><button type="button" class="min-primary" id="min-exit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Torna all’app completa</button><p class="min-updated" id="min-updated">Modalità Minimal · Sola lettura</p></footer>
+</section>
 <div class="app" id="app">
   <div class="testata" id="testata">
   <header class="top">
@@ -1055,6 +1091,12 @@
       </button>
     </div>
     <section class="ut">
+      <button type="button" class="ut-testa" id="ut-minimal">
+        <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+        <span class="ut-nome">Modalità Minimal<small>Solo i turni di oggi e domani · Avvio rapido</small></span>
+      </button>
+    </section>
+    <section class="ut">
       <button type="button" class="ut-testa" id="ut-vista">
         <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg></span>
         <span class="ut-nome">Vista completa dei turni<small>Tutta la settimana in una schermata, per lo screenshot</small></span>
@@ -1081,7 +1123,7 @@
     <section class="ut">
       <button type="button" class="ut-testa" id="ut-update">
         <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M4.6 8a8 8 0 0 1 13-3L20 8M4 16l2.4 3a8 8 0 0 0 13-3"/></svg></span>
-        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 46 · Controlla e ricarica dalla rete</small></span>
+        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 47 · Controlla e ricarica dalla rete</small></span>
       </button>
     </section>
     <div class="tenda-maniglia" id="tenda-maniglia" aria-hidden="true"><span></span></div>
@@ -1774,7 +1816,53 @@ function disegnaBar() {
   btn.disabled = S.invio || S.caricando || !sporco();
 }
 
-function disegnaTutto() { disegnaPeriodo(); disegnaChips(); disegnaGiorni(); disegnaHint(); disegnaBar(); disegnaStato(); disegnaVistaBloccata(); disegnaVista(); }
+const minimalAttiva=()=>document.documentElement.dataset.minimal==="1";
+function disegnaMinimal(){
+  if(!minimalAttiva())return;
+  const box=$("min-days"),status=$("min-status");
+  if(!S.pronto){
+    if(S.errore){box.setAttribute("aria-busy","false");status.textContent="Connessione non disponibile";box.innerHTML='<div class="sg min-empty">Impossibile caricare i turni. <button class="min-primary" type="button" id="min-retry">Riprova</button></div>';$("min-retry").onclick=()=>{S.errore=false;status.textContent="Caricamento programma…";box.setAttribute("aria-busy","true");$("min-retry").disabled=true;avvia();};}
+    return;
+  }
+  box.setAttribute("aria-busy","false");
+  status.classList.toggle("definitivo",S.bloccati);
+  status.textContent=S.bloccati?"Programma definitivo":"Programma provvisorio · Turni modificabili";
+  const oggi=giornoRoma(),domani=spostaData(oggi,1);
+  const date=settimanaValida(S.settimana)?GIORNI.map((_,d)=>spostaData(S.settimana,d)):[];
+  box.innerHTML=[oggi,domani].map((data,i)=>{
+    const d=date.indexOf(data),label=i?"Domani":"Oggi",cls=i?"domani":"oggi";
+    const dayName=new Intl.DateTimeFormat("it-IT",{weekday:"long",day:"numeric",month:"long",timeZone:"Europe/Rome"}).format(new Date(data+"T12:00:00Z"));
+    const heading='<div class="sg-g"><strong>'+esc(dayName.charAt(0).toUpperCase()+dayName.slice(1))+'</strong><span class="'+cls+'-pill">'+label+'</span></div>';
+    if(d<0)return '<article class="sg '+cls+'">'+heading+'<div class="min-empty">Programma non disponibile per questa data.</div></article>';
+    const celle=["M","P"].map(t=>{
+      const k=d+"-"+t,nomi=nomiTurno(k),chiuso=S.nonDisp.includes(k);
+      const corpo=chiuso?'<span class="sg-vuoto">Chiuso</span>':nomi.length?nomi.map(n=>'<span class="sg-nome'+(partecipaServizio(n,d)?' servizio':'')+'">'+(partecipaServizio(n,d)?srvMark:"")+esc(titolo(n))+'</span>').join(""):'<span class="sg-vuoto">Nessuno</span>';
+      return '<div class="sg-c'+(!chiuso&&nomi.length>S.cap?' strao':'')+'"><div class="sg-e"><span class="sg-ico">'+(t==="M"?SVG_SOLE:SVG_TRAMONTO)+'</span>'+(t==="M"?"Mattina":"Pomeriggio")+(chiuso?"":'<i>'+nomi.length+'/'+S.cap+'</i>')+'</div><div class="sg-n">'+corpo+'</div></div>';
+    }).join("");
+    return '<article class="sg '+cls+'">'+heading+serviziHTML(d)+'<div class="sg-t">'+celle+'</div></article>';
+  }).join("");
+  $("min-updated").textContent="Aggiornato alle "+new Intl.DateTimeFormat("it-IT",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Rome"}).format(S.aggiornato||new Date())+" · Sola lettura";
+}
+function impostaMinimal(attiva){
+  if(attiva&&(S.invio||S.caricando||S.salvando)){toast("Attendi il completamento dell’operazione.","err");return;}
+  if(attiva&&sporco()){toast("Salva prima le modifiche ai turni.","err");return;}
+  try{localStorage.setItem("turni-minimal",attiva?"1":"0");}catch(e){toast("Preferenza non salvabile su questo dispositivo.","err");}
+  if(attiva){
+    document.documentElement.dataset.minimal="1";
+    chiudiTenda();
+    clearTimeout(pushPromptTimer);
+    disegnaMinimal();
+  }else{
+    delete document.documentElement.dataset.minimal;
+    document.documentElement.classList.add("startup-ready");
+    $("startup-splash").hidden=true;
+    vaiTab("turni");
+    disegnaTutto();mostraTestata();misuraTestata();
+    if(S.pushDisponibili)schedulePushPrompt();
+  }
+  window.scrollTo(0,0);
+}
+function disegnaTutto() { disegnaPeriodo(); disegnaChips(); disegnaGiorni(); disegnaHint(); disegnaBar(); disegnaStato(); disegnaVistaBloccata(); disegnaVista(); disegnaMinimal(); }
 
 // ---------- azioni ----------
 function toggle(k) {
@@ -1879,6 +1967,7 @@ const splashStart=performance.now();
 let splashFinishing=false;
 function terminaSplash(errore=false){
   const el=$("startup-splash");
+  if(minimalAttiva()){el.hidden=true;document.documentElement.classList.add("startup-ready");return;}
   if(!el||el.hidden||splashFinishing)return;
   splashFinishing=true;
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1902,6 +1991,7 @@ async function avvia() {
     $("errore").classList.add("show");
     S.errore = true;
     disegnaAvvisi();
+    disegnaMinimal();
   }
 }
 
@@ -3256,17 +3346,17 @@ const PUSH_PUBLIC="BJu3swxYJO0zToGkMtStJYOeZO-naU6aOTE6-_ym3rp73NWWXc2glCVIq0Euz
 let pushBusy=false,pushReg=null,pushSub=null,pushRegistered=false,pushLocalToken="",pushAvailable=false,pushChecked=false;
 let pushPromptShown=false,pushPromptChecking=false,pushPromptTimer=0,pushHiddenAt=0,pushExplicitOff=false;
 function pushPromptBlocked(){
-  return document.hidden||!$("startup-splash").hidden||!S.pronto||!S.pushDisponibili||DEMO||pushBusy||updateReloading||updateAvailable||updateBusy||updateBlocked()||
+  return minimalAttiva()||document.hidden||!$("startup-splash").hidden||!S.pronto||!S.pushDisponibili||DEMO||pushBusy||updateReloading||updateAvailable||updateBusy||updateBlocked()||
     ["tenda","guida"].some(id=>$(id).classList.contains("aperta"))||
     ["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName);
 }
 function schedulePushPrompt(delay=1800){
   clearTimeout(pushPromptTimer);
-  if(pushPromptShown||pushExplicitOff||document.hidden)return;
+  if(minimalAttiva()||pushPromptShown||pushExplicitOff||document.hidden)return;
   pushPromptTimer=setTimeout(maybePushPrompt,delay);
 }
 async function maybePushPrompt(){
-  if(pushPromptShown||pushPromptChecking||pushExplicitOff||document.hidden||DEMO)return;
+  if(minimalAttiva()||pushPromptShown||pushPromptChecking||pushExplicitOff||document.hidden||DEMO)return;
   if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))return;
   // Respect an explicit denial from the operating system.
   if(Notification.permission==="denied")return;
@@ -3633,7 +3723,7 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=46;
+const APP_VERSION=47;
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
@@ -3735,6 +3825,9 @@ if (window.ResizeObserver) new ResizeObserver(misuraTestata).observe(document.qu
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(misuraTestata);
 if (TAB_ATTIVE.includes(location.hash.slice(1))) vaiTab(location.hash.slice(1));
 else if (location.hash === "#ore") { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* ambienti senza history */ } }
+$("ut-minimal").addEventListener("click",()=>impostaMinimal(true));
+$("min-exit").addEventListener("click",()=>impostaMinimal(false));
+if(minimalAttiva()){$("startup-splash").hidden=true;document.documentElement.classList.add("startup-ready");}
 avvia();
 </script>
 </body>
