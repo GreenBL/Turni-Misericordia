@@ -1130,7 +1130,7 @@ html[data-identity="unset"] #identity-view{position:relative;isolation:isolate;g
       <g clip-path="url(#id-sp-wave-clip)"><rect class="sp-wave-glint" x="-280" y="-180" width="300" height="1260" fill="url(#id-sp-glint)"/></g>
     </svg>
   </div><div class="id-brand"><div class="splash-emblem"><img src="misericordialogo3.png" alt="" fetchpriority="high"><svg class="splash-shine" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><mask id="identity-logo-alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" style="mask-type:alpha"><image href="misericordialogo3.png" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid meet"/></mask><linearGradient id="identity-logo-beam" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g mask="url(#identity-logo-alpha)"><g class="splash-logo-glint"><rect x="28" y="-35" width="44" height="170" transform="rotate(-35 50 50)" fill="url(#identity-logo-beam)"/></g></g></svg></div><h1>Servizio Civile</h1><small>Misericordia di Marineo</small></div>
-  <div class="card id-card"><h2>Chi sei?</h2><p>Seleziona il tuo cognome per continuare.</p><div id="identity-names" role="group" aria-label="Volontario" aria-busy="true"><div class="id-loading"><span class="id-spinner" aria-hidden="true"></span><span>Caricamento volontari…</span></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div></div><button type="button" class="min-primary" id="identity-continue" disabled>Continua</button><button type="button" class="id-secondary" id="identity-guest">Entra come ospite</button><p class="id-foot" id="identity-status" role="status">Attendi il recupero della lista oppure entra come ospite.</p></div>
+  <div class="card id-card"><h2>Seleziona profilo</h2><p>Scegli il tuo profilo dall’elenco.</p><div id="identity-names" role="group" aria-label="Volontario" aria-busy="true"><div class="id-loading"><span class="id-spinner" aria-hidden="true"></span><span>Caricamento elenco…</span></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div></div><button type="button" class="min-primary" id="identity-continue" disabled>Continua</button><button type="button" class="id-secondary" id="identity-guest">Entra come ospite</button><p class="id-foot" id="identity-status" role="status">Puoi consultare i turni anche come ospite.</p></div>
 </section>
 <section id="minimal-view" aria-label="Modalità Minimal">
   <header class="min-head"><img src="misericordialogo3.png" alt=""><div class="min-head-copy"><div class="min-kicker">Misericordia di Marineo</div><h1>Servizio Civile</h1></div><button type="button" class="mini min-settings" id="min-settings" aria-label="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m9.5 3-.6 2.4-2 .9-2.2-1.2-2 3.4 1.8 1.7v2.5l-1.8 1.7 2 3.4 2.2-1.2 2 .9.6 2.5h5l.6-2.5 2-.9 2.2 1.2 2-3.4-1.8-1.7v-2.5l1.8-1.7-2-3.4-2.2 1.2-2-.9-.6-2.4z" transform="translate(0 1)"/></svg></button></header>
@@ -1204,14 +1204,14 @@ html[data-identity="unset"] #identity-view{position:relative;isolation:isolate;g
     </section>
 
     <section class="card" id="errore" role="alert">
-      <h2>Non riesco a caricare i turni</h2>
+      <h2>Turni non disponibili</h2>
       <p class="sub" id="errore-msg"></p>
       <button type="button" id="riprova">Riprova</button>
     </section>
 
     <section class="card" id="sez-chi" aria-labelledby="t-chi">
-      <h2 id="t-chi">Chi sei?</h2>
-      <p class="sub">Tocca il tuo cognome.</p>
+      <h2 id="t-chi">Volontario</h2>
+      <p class="sub">Seleziona il tuo cognome.</p>
       <div class="chips" id="chips" role="group" aria-label="Volontario">
         <span class="sk"></span><span class="sk"></span><span class="sk"></span><span class="sk"></span>
       </div>
@@ -1223,7 +1223,7 @@ html[data-identity="unset"] #identity-view{position:relative;isolation:isolate;g
         <span id="agg" hidden></span>
       </div>
       <span class="settimana-chip" id="settimana-scelta" hidden></span>
-      <p class="sub" id="hint">Scegli prima il tuo nome per vedere i posti liberi.</p>
+      <p class="sub" id="hint">Seleziona il tuo profilo per consultare le disponibilità.</p>
       <div class="legenda-key" aria-hidden="true">
         <span><i class="f"></i>posto preso</span>
         <span><i></i>posto libero</span>
@@ -1238,13 +1238,13 @@ html[data-identity="unset"] #identity-view{position:relative;isolation:isolate;g
     <section class="card" id="sez-settimana" hidden aria-labelledby="t-sett">
       <div class="head"><h2 id="t-sett">Turni della settimana</h2><span id="agg2" hidden title="Ultimo aggiornamento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="agg2-time"></span></span></div>
       <span class="settimana-chip" id="settimana-programma" hidden></span>
-      <p class="sub" id="week-caption">I turni sono bloccati: questo è il programma. Chi ha una richiesta in attesa ha il contorno arancione.</p>
+      <p class="sub" id="week-caption">Il contorno arancione indica una richiesta di variazione in attesa.</p>
       <div class="settimana" id="settimana"></div><button type="button" class="min-primary" id="guest-login">Accedi come volontario</button>
     </section>
 
     <section class="card" id="sez-richieste" hidden aria-labelledby="t-ric">
       <div class="head"><h2 id="t-ric">Richieste di variazione</h2><span id="ric-conta"></span></div>
-      <p class="sub">Spostamenti e permessi chiesti dai volontari. Per spostare qualcuno serve il PIN.</p>
+      <p class="sub">Richieste di spostamento e permesso. Le variazioni richiedono il PIN.</p>
       <div class="richieste" id="lista-richieste"></div>
     </section>
   </main>
@@ -1320,9 +1320,9 @@ html[data-identity="unset"] #identity-view{position:relative;isolation:isolate;g
   <form id="cal-form"><label class="sh-campo"><span>Data</span><input id="cal-input-date" type="date" required></label>
   <label class="sh-campo"><span>Nome evento</span><input id="cal-title" maxlength="100" required></label>
   <label class="sh-campo"><span>Descrizione <em>(facoltativa)</em></span><textarea id="cal-desc" maxlength="1000" rows="3"></textarea></label>
-  <div class="sh-campo"><span>Orario</span><div class="cal-chips" id="cal-modes"><button type="button" data-mode="none" aria-pressed="true">Non specificato</button><button type="button" data-mode="all" aria-pressed="false">Tutto il giorno</button><button type="button" data-mode="time" aria-pressed="false">Ora specifica</button></div><input id="cal-time" type="time" hidden></div>
+  <div class="sh-campo"><span>Orario</span><div class="cal-chips" id="cal-modes"><button type="button" data-mode="none" aria-pressed="true">Da definire</button><button type="button" data-mode="all" aria-pressed="false">Tutto il giorno</button><button type="button" data-mode="time" aria-pressed="false">Ora specifica</button></div><input id="cal-time" type="time" hidden></div>
   <div class="sh-campo"><span>Categoria</span><div class="cal-chips" id="cal-categories"></div></div>
-  <p class="sh-info">Agenda condivisa · Nessuna notifica push</p><p class="sh-errore" id="cal-error" role="alert"></p>
+  <p class="sh-info">Gli eventi sono visibili nell’agenda e non generano notifiche.</p><p class="sh-errore" id="cal-error" role="alert"></p>
   <div class="sh-azioni"><button class="sec" type="button" id="cal-cancel">Chiudi</button><button class="min-primary" id="cal-save" type="submit">Salva evento</button></div></form></div></div>
 <div id="scrivi" role="dialog" aria-modal="true" aria-labelledby="scrivi-titolo">
   <div class="sh-foglio" id="sh-foglio">
@@ -1335,7 +1335,7 @@ html[data-identity="unset"] #identity-view{position:relative;isolation:isolate;g
       <input id="f-titolo" type="text" maxlength="80" enterkeyhint="next">
     </label>
     <label class="sh-campo"><span>Avviso</span>
-      <textarea id="f-testo" rows="4" maxlength="1000" placeholder="Scrivi qui il tuo avviso…"></textarea>
+      <textarea id="f-testo" rows="4" maxlength="1000" placeholder="Testo dell’avviso"></textarea>
       <small id="f-conta">0/1000</small>
     </label>
     <p class="sh-errore" id="sh-errore" role="alert"></p>
@@ -1358,19 +1358,19 @@ html[data-identity="unset"] #identity-view{position:relative;isolation:isolate;g
     <section class="ut">
       <button type="button" class="ut-testa" id="ut-vista">
         <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg></span>
-        <span class="ut-nome">Vista completa dei turni<small>Tutta la settimana in una schermata, per lo screenshot</small></span>
+        <span class="ut-nome">Prospetto settimanale<small>Visualizza il programma in formato compatto.</small></span>
       </button>
     </section>
     <section class="ut">
       <button type="button" class="ut-testa" id="ut-copia">
         <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></span>
-        <span class="ut-nome">Copia i turni come testo<small>Pronto da incollare in chat</small></span>
+        <span class="ut-nome">Copia programma<small>Copia il riepilogo negli appunti.</small></span>
       </button>
     </section>
     <section class="ut">
       <button type="button" class="ut-testa" id="ut-stampa">
         <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6zM18 12h1"/></svg></span>
-        <span class="ut-nome">Stampa in sede<small>Documento originale · A4 orizzontale</small></span>
+        <span class="ut-nome">Stampa in sede<small>Prospetto PDF in formato A4 orizzontale</small></span>
       </button>
     </section>
     <section class="ut">
@@ -1384,20 +1384,20 @@ html[data-identity="unset"] #identity-view{position:relative;isolation:isolate;g
   </div>
 </div>
 
-<div id="profile-panel" role="dialog" aria-modal="true" aria-labelledby="profile-title"><div class="tenda-pannello" id="profile-sheet"><div class="tenda-testa"><h2 id="profile-title">Il tuo profilo</h2><button type="button" class="mini" id="profile-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="profile-summary"><span class="id-avatar" id="profile-avatar">?</span><div><strong id="profile-name"></strong><small id="profile-description"></small></div></div><div class="profile-actions"><button type="button" class="min-primary" id="profile-change">Cambia volontario</button><button type="button" class="id-secondary profile-logout" id="profile-logout">Esci dal profilo</button></div><p class="settings-note">Tema, modalità Minimal e altre preferenze verranno mantenuti.</p><div class="tenda-maniglia" id="profile-handle"><span></span></div></div></div>
+<div id="profile-panel" role="dialog" aria-modal="true" aria-labelledby="profile-title"><div class="tenda-pannello" id="profile-sheet"><div class="tenda-testa"><h2 id="profile-title">Il tuo profilo</h2><button type="button" class="mini" id="profile-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="profile-summary"><span class="id-avatar" id="profile-avatar">?</span><div><strong id="profile-name"></strong><small id="profile-description"></small></div></div><div class="profile-actions"><button type="button" class="min-primary" id="profile-change">Cambia volontario</button><button type="button" class="id-secondary profile-logout" id="profile-logout">Esci dal profilo</button></div><p class="settings-note">Le preferenze del dispositivo restano invariate.</p><div class="tenda-maniglia" id="profile-handle"><span></span></div></div></div>
 <div id="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
   <div class="tenda-pannello" id="settings-sheet">
     <div class="tenda-testa"><h2 id="settings-title">Impostazioni</h2><button class="mini" type="button" id="settings-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="settings-section">Aspetto</p>
     <div class="settings-group">
-      <label class="settings-row"><span class="settings-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><span class="settings-copy"><strong>Modalità scura</strong><small>Passa tra tema chiaro e scuro</small></span><input type="checkbox" role="switch" class="ios-switch" id="settings-dark"></label>
-      <label class="settings-row"><span class="settings-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span class="settings-copy"><strong>Modalità Minimal</strong><small>Solo oggi e domani, senza splash</small></span><input type="checkbox" role="switch" class="ios-switch" id="settings-minimal"></label>
+      <label class="settings-row"><span class="settings-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><span class="settings-copy"><strong>Modalità scura</strong><small>Usa il tema scuro.</small></span><input type="checkbox" role="switch" class="ios-switch" id="settings-dark"></label>
+      <label class="settings-row"><span class="settings-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span class="settings-copy"><strong>Modalità Minimal</strong><small>Mostra soltanto i turni di oggi e domani.</small></span><input type="checkbox" role="switch" class="ios-switch" id="settings-minimal"></label>
     </div>
     <p class="settings-section">Applicazione</p>
     <section class="ut">
       <button type="button" class="ut-testa" id="ut-update">
         <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M4.6 8a8 8 0 0 1 13-3L20 8M4 16l2.4 3a8 8 0 0 0 13-3"/></svg></span>
-        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Build 1.50.20261130.r0050 · Controlla e ricarica dalla rete</small></span>
+        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Verifica disponibilità aggiornamenti</small></span>
       </button>
     </section>
     <p class="settings-note">Le preferenze vengono salvate su questo dispositivo.</p>
@@ -1409,12 +1409,12 @@ html[data-identity="unset"] #identity-view{position:relative;isolation:isolate;g
   <div class="sh-foglio" id="push-sheet">
     <div class="sh-maniglia" id="push-handle" aria-hidden="true"><span></span></div>
     <h2 id="push-title">Notifiche push</h2>
-    <p class="sh-info">Ricevi gli aggiornamenti anche quando l’app è chiusa. Questa configurazione vale solo per il dispositivo in uso.</p>
+    <p class="sh-info">Ricevi le notifiche su questo dispositivo anche quando l’app è chiusa.</p>
     <div class="push-state" role="status" aria-live="polite">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>
       <div><strong id="push-state">Verifica in corso…</strong><small id="push-detail"></small></div>
     </div>
-    <div class="push-privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg><div><strong>Privacy delle anteprime</strong><p>Le notifiche possono mostrare il contenuto anche a schermo bloccato. Per nasconderlo, nelle impostazioni delle notifiche del dispositivo scegli le anteprime solo a dispositivo sbloccato (o nascondi i contenuti sensibili).</p></div></div>
+    <div class="push-privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg><div><strong>Privacy delle anteprime</strong><p>Le anteprime possono essere visibili anche a schermo bloccato. Puoi nasconderle nelle impostazioni delle notifiche del dispositivo.</p></div></div>
     <p class="sh-errore" id="push-error" role="alert"></p>
     <div class="push-buttons">
       <button type="button" id="push-enable" hidden>Attiva notifiche</button>
@@ -1447,7 +1447,7 @@ html[data-identity="unset"] #identity-view{position:relative;isolation:isolate;g
       <button type="button" class="tasto" id="admin-chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg> Chiudi</button>
     </div>
     <section class="card">
-      <div class="cc-head"><span class="cc-crown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8l5 4 5-8 5 8 5-4-3 12H5z"/></svg></span><div><h2 id="admin-titolo">Control Center</h2><p>Accesso operatore · Master per modifiche</p></div></div>
+      <div class="cc-head"><span class="cc-crown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8l5 4 5-8 5 8 5-4-3 12H5z"/></svg></span><div><h2 id="admin-titolo">Control Center</h2><p>Consultazione con PIN; modifiche con password Master.</p></div></div>
       <div class="cc-grid" id="cc-kpi"></div>
       <p id="cc-status" role="status"></p>
     </section>
@@ -1461,18 +1461,18 @@ html[data-identity="unset"] #identity-view{position:relative;isolation:isolate;g
         <button type="button" id="admin-sett-succ" aria-label="Settimana successiva">›</button>
       </div>
       <p id="admin-sett-anteprima"></p>
-      <p>La modifica aggiorna il periodo di riferimento per tutti. Non cancella i turni o le richieste già presenti.</p>
+      <p>Cambia il periodo di riferimento senza eliminare le assegnazioni o le richieste esistenti.</p>
       <p class="admin-errore" id="admin-errore" role="alert"></p>
       <button type="button" class="admin-salva" id="admin-sett-salva">Salva settimana</button>
     </section>
     <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8l5 4 5-8 5 8 5-4-3 12H5z"/></svg></span><span class="cc-copy"><strong>Master Override</strong><small>Modifica le assegnazioni anche a turni bloccati.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><label>Volontario<select id="cc-vol"></select></label><div class="cc-grid" id="cc-override"></div><button data-cc="cc_override">Salva assegnazioni</button></div></details>
-    <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16M8 2v6m8 1v6m-5 1v6"/></svg></span><span class="cc-copy"><strong>Configurazione live</strong><small>Capienza, chiusure e funzionalità disponibili.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><label>Capienza globale<input id="cc-cap" type="number" min="1" max="20" value="4"></label><label>Turni chiusi</label><div class="cc-grid" id="cc-chiusi"></div><label class="cc-check"><input id="cc-ore" type="checkbox"> Attiva Ore</label><label class="cc-check"><input id="cc-manutenzione" type="checkbox"> Modalità manutenzione</label><button data-cc="cc_config">Salva configurazione</button></div></details>
-    <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-3a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v3M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8m9-7a4 4 0 0 1 0 8m4 10v-3a4 4 0 0 0-3-4"/></svg></span><span class="cc-copy"><strong>Gestione volontari</strong><small>Amministra l'elenco degli operatori.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><label>Un cognome per riga<textarea id="cc-roster" rows="7"></textarea></label><p>Rimuovi prima le assegnazioni dei volontari da disattivare.</p><button data-cc="cc_roster">Salva elenco</button></div></details>
-    <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h4l12 5V5L7 10zM7 14l2 7h3l-2-6"/></svg></span><span class="cc-copy"><strong>Annuncio prioritario</strong><small>Una comunicazione visibile a tutti.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><label for="cc-priorita">Priorità</label><div class="cc-priority" id="cc-priority"><button type="button" data-priority="info" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18m0 8v6m0-10v1"/></svg> Informazione</button><button type="button" data-priority="importante" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h4l12 5V5L7 10zM7 14l2 7h3l-2-6"/></svg> Importante</button><button type="button" data-priority="emergenza" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20zM12 9v5m0 3v1"/></svg> Emergenza</button></div><textarea id="cc-annuncio" rows="4" maxlength="500" placeholder="Scrivi un messaggio per tutti…"></textarea><div id="cc-preview" class="cc-preview" data-priority="info"><strong>Informazione</strong><p>Anteprima del messaggio</p></div><button data-cc="cc_annuncio">Pubblica / rimuovi annuncio</button></div></details>
-    <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6c0-5 18-5 18 0v12c0 5-18 5-18 0zM3 6c0 5 18 5 18 0M3 12c0 5 18 5 18 0"/></svg></span><span class="cc-copy"><strong>Snapshot e ripristino</strong><small>Salva lo stato prima di intervenire.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><button data-cc="cc_snapshot">Crea snapshot</button><select id="cc-snapshot"></select><button data-cc="cc_restore">Ripristina snapshot</button></div></details>
+    <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16M8 2v6m8 1v6m-5 1v6"/></svg></span><span class="cc-copy"><strong>Configurazione live</strong><small>Capienza, disponibilità dei turni e funzioni dell’app.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><label>Capienza globale<input id="cc-cap" type="number" min="1" max="20" value="4"></label><label>Turni chiusi</label><div class="cc-grid" id="cc-chiusi"></div><label class="cc-check"><input id="cc-ore" type="checkbox"> Attiva Ore</label><label class="cc-check"><input id="cc-manutenzione" type="checkbox"> Modalità manutenzione</label><button data-cc="cc_config">Salva configurazione</button></div></details>
+    <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-3a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v3M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8m9-7a4 4 0 0 1 0 8m4 10v-3a4 4 0 0 0-3-4"/></svg></span><span class="cc-copy"><strong>Gestione volontari</strong><small>Aggiorna l’elenco dei volontari.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><label>Un cognome per riga<textarea id="cc-roster" rows="7"></textarea></label><p>Prima di rimuovere un volontario, elimina le sue assegnazioni.</p><button data-cc="cc_roster">Salva elenco</button></div></details>
+    <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h4l12 5V5L7 10zM7 14l2 7h3l-2-6"/></svg></span><span class="cc-copy"><strong>Annuncio prioritario</strong><small>Mostra un avviso nella schermata dei turni.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><label for="cc-priorita">Priorità</label><div class="cc-priority" id="cc-priority"><button type="button" data-priority="info" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18m0 8v6m0-10v1"/></svg> Informazione</button><button type="button" data-priority="importante" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h4l12 5V5L7 10zM7 14l2 7h3l-2-6"/></svg> Importante</button><button type="button" data-priority="emergenza" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20zM12 9v5m0 3v1"/></svg> Emergenza</button></div><textarea id="cc-annuncio" rows="4" maxlength="500" placeholder="Scrivi un messaggio per tutti…"></textarea><div id="cc-preview" class="cc-preview" data-priority="info"><strong>Informazione</strong><p>Anteprima del messaggio</p></div><button data-cc="cc_annuncio">Pubblica / rimuovi annuncio</button></div></details>
+    <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6c0-5 18-5 18 0v12c0 5-18 5-18 0zM3 6c0 5 18 5 18 0M3 12c0 5 18 5 18 0"/></svg></span><span class="cc-copy"><strong>Snapshot e ripristino</strong><small>Salva o ripristina una copia dello stato corrente.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><button data-cc="cc_snapshot">Crea snapshot</button><select id="cc-snapshot"></select><button data-cc="cc_restore">Ripristina snapshot</button></div></details>
     <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5m4-2v6l4 2"/></svg></span><span class="cc-copy"><strong>Registro amministrativo</strong><small>Consulta le ultime operazioni eseguite.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><pre class="cc-log" id="cc-log">Caricamento del registro…</pre></div></details>
     <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg></span><span class="cc-copy"><strong>Diagnostica</strong><small>Controlla versione e risposta del backend.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><p id="cc-diagnostica"></p><button data-cc="cc_read">Verifica backend</button></div></details>
-    <details class="card cc-danger"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20zM12 9v5m0 3v1"/></svg></span><span class="cc-copy"><strong>Danger Zone</strong><small>Operazioni irreversibili sul programma attivo.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><p>Le operazioni creano uno snapshot preventivo. La generazione usa solo i turni aperti e parte da un programma vuoto.</p><button data-cc="cc_newweek">Inizializza nuova settimana (+7 giorni)</button><button data-cc="cc_generate">Genera turni automaticamente</button><button data-cc="cc_reset">Azzera turni e richieste</button></div></details>
+    <details class="card cc-danger"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20zM12 9v5m0 3v1"/></svg></span><span class="cc-copy"><strong>Danger Zone</strong><small>Operazioni che modificano o azzerano il programma.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><p>Prima di ogni operazione viene salvata una copia dello stato. La generazione automatica richiede un programma vuoto e considera solo i turni aperti.</p><button data-cc="cc_newweek">Inizializza nuova settimana (+7 giorni)</button><button data-cc="cc_generate">Genera turni automaticamente</button><button data-cc="cc_reset">Azzera turni e richieste</button></div></details>
   </div>
 </div>
 
@@ -1511,10 +1511,10 @@ html[data-identity="unset"] #identity-view{position:relative;isolation:isolate;g
   <div class="sh-foglio" id="giorno-menu-foglio">
     <div class="sh-maniglia" id="giorno-menu-maniglia" aria-hidden="true"><span></span></div>
     <h2 id="giorno-menu-title">Azioni del giorno</h2>
-    <p class="sh-info">Scegli cosa vuoi fare per questa giornata.</p>
+    <p class="sh-info">Gestisci servizi e richieste per la data selezionata.</p>
     <div class="day-actions">
-      <button type="button" class="day-action" id="giorno-menu-servizio"><span class="day-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="day-action-copy"><strong>Aggiungi servizio</strong><small>Orario e volontari partecipanti.</small></span></button>
-      <button type="button" class="day-action" id="giorno-menu-richiesta"><span class="day-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-12 5h8m-3-3 3 3-3 3"/></svg></span><span class="day-action-copy"><strong>Richiedi spostamento o permesso</strong><small>Invia una richiesta per il giorno selezionato.</small></span></button>
+      <button type="button" class="day-action" id="giorno-menu-servizio"><span class="day-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="day-action-copy"><strong>Aggiungi servizio</strong><small>Indica orario e partecipanti.</small></span></button>
+      <button type="button" class="day-action" id="giorno-menu-richiesta"><span class="day-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-12 5h8m-3-3 3 3-3 3"/></svg></span><span class="day-action-copy"><strong>Richiedi spostamento o permesso</strong><small>Richiedi una variazione per questa data.</small></span></button>
     </div>
     <div class="sh-azioni"><button type="button" class="sec" id="giorno-menu-annulla">Chiudi</button></div>
   </div>
@@ -1538,10 +1538,10 @@ html[data-identity="unset"] #identity-view{position:relative;isolation:isolate;g
   <div class="sh-foglio" id="rq-foglio">
     <div class="sh-maniglia" id="rq-maniglia" aria-hidden="true"><span></span></div>
     <h2 id="rq-titolo">Richiedi spostamento o permesso</h2>
-    <p class="sh-info">La richiesta resta visibile a tutti sotto i turni finché il coordinatore non la gestisce.</p>
-    <div class="sh-campo"><span>Chi sei?</span><div class="rq-chips" id="rq-chi" role="group" aria-label="Volontario"></div></div>
-    <div class="sh-campo"><span>Per quale giorno? <em>(il pallino verde indica che hai un turno)</em></span><div class="rq-giorni" id="rq-giorno" role="group" aria-label="Giorno"></div></div>
-    <div class="sh-campo"><span>Di cosa hai bisogno?</span>
+    <p class="sh-info">La richiesta rimane visibile nell’elenco fino alla sua gestione.</p>
+    <div class="sh-campo"><span>Volontario</span><div class="rq-chips" id="rq-chi" role="group" aria-label="Volontario"></div></div>
+    <div class="sh-campo"><span>Giorno <em>(in verde i giorni con un turno assegnato)</em></span><div class="rq-giorni" id="rq-giorno" role="group" aria-label="Giorno"></div></div>
+    <div class="sh-campo"><span>Tipo di richiesta</span>
       <div class="rq-tipo" id="rq-tipo" role="group" aria-label="Tipo di richiesta">
         <button type="button" class="opz" data-t="Spostamento" aria-pressed="true">Spostamento</button>
         <button type="button" class="opz" data-t="Permesso" aria-pressed="false">Permesso</button>
@@ -1618,10 +1618,10 @@ const senzaIdentita=()=>!localIdentity;
 function syncIdentity(){document.documentElement.dataset.identity=ospite()?"guest":senzaIdentita()?"unset":"member";const name=ospite()?"Ospite":localIdentity?localIdentity.charAt(0)+localIdentity.slice(1).toLowerCase():"Profilo";for(const id of ["header-profile","min-profile"]){$(id).querySelector(".profile-name").textContent=name;$(id).querySelector(".id-avatar").textContent=ospite()?"–":name[0];}}
 let identityChoice="";
 const identityLoadingHTML=$("identity-names").innerHTML;
-function identityLoading(){const box=$("identity-names");box.setAttribute("aria-busy","true");box.innerHTML=identityLoadingHTML;identityChoice="";$("identity-continue").disabled=true;$("identity-continue").textContent="Continua";$("identity-status").textContent="Attendi il recupero della lista oppure entra come ospite.";}
+function identityLoading(){const box=$("identity-names");box.setAttribute("aria-busy","true");box.innerHTML=identityLoadingHTML;identityChoice="";$("identity-continue").disabled=true;$("identity-continue").textContent="Continua";$("identity-status").textContent="Puoi consultare i turni anche come ospite.";}
 function renderIdentityNames(names){
   const box=$("identity-names");box.setAttribute("aria-busy","false");box.replaceChildren();identityChoice="";
-  if(!names.length){const empty=document.createElement("p");empty.className="id-empty";empty.textContent="Nessun volontario disponibile.";box.append(empty);}
+  if(!names.length){const empty=document.createElement("p");empty.className="id-empty";empty.textContent="Nessun profilo disponibile.";box.append(empty);}
   $("identity-continue").disabled=true;$("identity-continue").textContent="Continua";
   names.forEach(n=>{const b=document.createElement("button");b.type="button";b.className="id-choice";b.setAttribute("aria-pressed","false");const a=document.createElement("span");a.className="id-avatar";a.textContent=n[0];const label=document.createElement("span");label.textContent=titolo(n);b.append(a,label);b.onclick=()=>{identityChoice=n;box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));$("identity-continue").disabled=false;$("identity-continue").textContent="Continua come "+titolo(n);};box.append(b);});
 }
@@ -1949,7 +1949,7 @@ function applica(st, reset) {
   if (reset || !eraSporco || cambiaSettimana) S.sel = new Set(S.saved);
   if (!primo && S.bloccati !== eraBloccato) {
     if (!S.bloccati) toast("I turni sono stati sbloccati", "ok");
-    else if (sporco()) { S.sel = new Set(S.saved); toast("I turni sono stati bloccati: le modifiche non inviate sono annullate", "err"); }
+    else if (sporco()) { S.sel = new Set(S.saved); toast("Turni bloccati. Modifiche non salvate annullate.", "err"); }
     else toast("I turni sono stati bloccati");
   }
   S.pronto = true;
@@ -1976,7 +1976,7 @@ function togliPersi(extra) {
   persi.forEach((k) => S.sel.delete(k));
   if (persi.length) {
     persi.sort((a, b) => ordine(a) - ordine(b));
-    toast((persi.length === 1 ? "Appena preso da un altro: " : "Appena presi da altri: ") + persi.map(etichetta).join(", "), "err");
+    toast((persi.length === 1 ? "Turno non più disponibile: " : "Turni non più disponibili: ") + persi.map(etichetta).join(", "), "err");
   }
 }
 
@@ -2086,15 +2086,15 @@ function disegnaGiorni() {
 
 function disegnaHint() {
   const h = $("hint");
-  if (S.bloccati) h.textContent = S.volontario ? "Ciao " + titolo(S.volontario) + "! I turni sono bloccati: qui sotto vedi i tuoi, ma non si possono più modificare." : "I turni sono bloccati: puoi solo consultarli. Scegli il tuo nome per vedere i tuoi.";
-  else if (!S.volontario) h.textContent = "Scegli prima il tuo nome per vedere i posti liberi.";
-  else h.textContent = "Ciao " + titolo(S.volontario) + "! Tocca i turni che vuoi fare: ogni turno ha " + S.cap + " posti.";
+  if (S.bloccati) h.textContent = S.volontario ? "I tuoi turni sono consultabili in sola lettura." : "I turni sono in sola lettura. Seleziona il tuo profilo.";
+  else if (!S.volontario) h.textContent = "Seleziona il tuo profilo per consultare le disponibilità.";
+  else h.textContent = "Seleziona i turni disponibili. Capienza per turno: " + S.cap + " posti.";
 }
 
 function disegnaRiepilogo() {
   const box = $("legenda");
   if (!S.volontario) {
-    box.innerHTML = "<p>Il riepilogo dei tuoi turni comparirà qui.</p>";
+    box.innerHTML = "<p>Nessun turno selezionato.</p>";
     return;
   }
   const giorni = (t) => [...S.sel].filter((k) => k.endsWith("-" + t)).sort((a, b) => ordine(a) - ordine(b)).map((k) => GIORNI[+k.split("-")[0]]);
@@ -2108,7 +2108,7 @@ function disegnaBar() {
   const btn = $("invia");
   if (S.bloccati) {
     $("t1").textContent = "Turni bloccati";
-    $("t2").textContent = S.volontario && n ? [...S.sel].sort((a, b) => ordine(a) - ordine(b)).map(breve).join(", ") : "Non si possono più modificare";
+    $("t2").textContent = S.volontario && n ? [...S.sel].sort((a, b) => ordine(a) - ordine(b)).map(breve).join(", ") : "Modifiche non disponibili";
     btn.textContent = "Bloccati";
     btn.disabled = true;
     return;
@@ -2121,7 +2121,7 @@ function disegnaBar() {
     return;
   }
   $("t1").textContent = n === 0 ? "Nessun turno scelto" : n + (n === 1 ? " turno scelto" : " turni scelti");
-  $("t2").textContent = [...S.sel].sort((a, b) => ordine(a) - ordine(b)).map(breve).join(", ") || (haRiga() ? "Hai già inviato dei turni" : "");
+  $("t2").textContent = [...S.sel].sort((a, b) => ordine(a) - ordine(b)).map(breve).join(", ") || (haRiga() ? "Turni già registrati" : "");
   btn.textContent = S.invio ? "Invio…" : (n === 0 && haRiga() ? "Rimuovi i miei turni" : (haRiga() ? "Aggiorna turni" : "Invia turni"));
   btn.disabled = S.invio || S.caricando || !sporco();
 }
@@ -2237,7 +2237,7 @@ async function invia() {
     const r = await postTurni(S.volontario, [...S.sel]);
     if (r.ok) {
       applica(r, true);
-      toast(S.sel.size ? "Turni salvati. Grazie " + titolo(S.volontario) + "!" : "Turni rimossi", "ok");
+      toast(S.sel.size ? "Turni salvati" : "Turni rimossi", "ok");
     } else if (r.bloccati) {
       // Nel frattempo i turni sono stati bloccati: il server non ha salvato nulla
       applica(r, false);
@@ -2295,7 +2295,7 @@ async function avvia() {
     const st = await getStato(ospite()||senzaIdentita()?null:localIdentity);
     const roster=(st.volontari||[]).map(x=>x.nome).filter(n=>typeof n==="string"&&n);
     if(!ospite()&&!senzaIdentita()&&!roster.includes(localIdentity)){localIdentity="";try{localStorage.removeItem(ID_KEY);}catch(e){}syncIdentity();}
-    if(senzaIdentita()){renderIdentityNames(roster);$("identity-status").textContent=roster.length?"La scelta verrà ricordata su questo dispositivo.":"Nessun volontario disponibile. Puoi entrare come ospite.";}
+    if(senzaIdentita()){renderIdentityNames(roster);$("identity-status").textContent=roster.length?"La scelta verrà ricordata su questo dispositivo.":"Nessun profilo disponibile. Puoi entrare come ospite.";}
     S.volontario=ospite()||senzaIdentita()?null:localIdentity;
     if(S.volontario){$("sez-turni").classList.add("visibile");$("legenda").classList.add("visibile");rivelato=true;}
     applica(st, true);
@@ -2524,7 +2524,7 @@ function disegnaAvvisi() {
     return;
   }
   if (!S.avvisi.length) {
-    box.innerHTML = '<div class="vuoto">' + SVG_CAMPANA + "<strong>Nessun avviso</strong><p>Scrivi il primo con il pulsante in basso.</p></div>";
+    box.innerHTML = '<div class="vuoto">' + SVG_CAMPANA + "<strong>Nessun avviso</strong><p>Non ci sono comunicazioni da mostrare.</p></div>";
   } else {
     box.innerHTML = S.avvisi.map(cardAvviso).join("");
     S.avvisi.forEach((a) => S.idRend.add(a.id));
@@ -2646,7 +2646,7 @@ function apriScrivi(id) {
 function chiudiScrivi(forza) {
   const el = $("scrivi");
   if (!el.classList.contains("aperta") || el.classList.contains("chiude")) return;
-  if (!forza && sporcoScrivi() && !confirm("Scartare quello che hai scritto?")) return;
+  if (!forza && sporcoScrivi() && !confirm("Scartare le modifiche non salvate?")) return;
   el.classList.add("chiude");
   setTimeout(() => {
     el.classList.remove("aperta", "chiude");
@@ -2837,8 +2837,8 @@ function disegnaStato() {
   $("stato-ico").innerHTML = b ? SVG_LUC_CHIUSO : SVG_LUC_APERTO;
   $("stato-titolo").textContent = b ? "Turni bloccati" : "Turni sbloccati";
   $("stato-sotto").textContent = b
-    ? "Le scelte sono chiuse" + (S.bloccoQuando ? " da " + quandoBreve(S.bloccoQuando) : "") + ". Puoi solo consultarli."
-    : "Puoi scegliere e modificare i tuoi turni.";
+    ? "Modifiche sospese" + (S.bloccoQuando ? " da " + quandoBreve(S.bloccoQuando) : "") + ". Puoi solo consultarli."
+    : "Selezione e modifica disponibili.";
   $("stato-btn").innerHTML = (b ? SVG_LUC_APERTO : SVG_LUC_CHIUSO) + (b ? "Sblocca" : "Blocca");
   $("stato-btn").setAttribute("aria-label", b ? "Sblocca i turni con il PIN" : "Blocca i turni con il PIN");
   $("tab-lock").innerHTML = b ? SVG_LUC_CHIUSO : "";
@@ -2876,8 +2876,8 @@ function apriPin(azione) {
     pinAzione = S.bloccati ? "turni_sblocca" : "turni_blocca";
     $("pin-titolo").textContent = S.bloccati ? "Sblocca i turni" : "Blocca i turni";
     $("pin-info").textContent = S.bloccati
-      ? "Tutti potranno di nuovo scegliere e modificare i turni. Serve il PIN."
-      : "Nessuno potrà più cambiare i turni finché non li sblocchi con lo stesso PIN. Gli avvisi restano liberi.";
+      ? "Consenti nuovamente la selezione e la modifica dei turni."
+      : "Sospendi le modifiche ai turni fino allo sblocco. Gli avvisi restano disponibili.";
     $("pin-conferma").textContent = S.bloccati ? "Sblocca" : "Blocca";
   }
   $("pin-master-wrap").hidden = !["ore_reset","cc_annuncio"].includes(pinAzione);
@@ -2931,7 +2931,7 @@ async function confermaPin() {
   $("pin-conferma").disabled = true;
   $("pin-annulla").disabled = true;
   const etichetta = $("pin-conferma").textContent;
-  $("pin-conferma").textContent = "Verifico…";
+  $("pin-conferma").textContent = "Verifica…";
   try {
     const azione = pinAzione;
     const r = await bloccoApi(azione, pin, azione === "ore_reset" ? { mese: ore.mese, passwordMaster } : azione === "cc_annuncio" ? { settimana:S.settimana, annuncio:"", annuncioPriorita:"info", passwordMaster } : undefined);
@@ -2990,7 +2990,7 @@ function disegnaVistaBloccata() {
   $("sez-settimana").hidden = !b;
   $("sez-richieste").hidden = !b||ospite();
   $("stato-rich").hidden = !b||ospite();
-  $("week-caption").textContent=ospite()?(S.bloccati?"Programma definitivo · Sola lettura":"Programma provvisorio · Sola lettura"):"I turni sono bloccati: questo è il programma. Chi ha una richiesta in attesa ha il contorno arancione.";
+  $("week-caption").textContent=ospite()?(S.bloccati?"Programma definitivo · Sola lettura":"Programma provvisorio · Sola lettura"):"Il contorno arancione indica una richiesta di variazione in attesa.";
   aggiornaBarra();
   if (b) { disegnaSettimana(); if(!ospite())disegnaRichieste(); }
 }
@@ -3036,7 +3036,7 @@ function disegnaRichieste() {
   const lista = S.richieste;
   const aperte = lista ? lista.filter((r) => r.stato === "aperta").length : 0;
   $("ric-conta").textContent = aperte ? aperte + " da gestire" : "";
-  $("lista-richieste").innerHTML = !lista ? "" : (lista.length ? lista.map(cardRichiesta).join("") : '<p class="ric-vuoto">Nessuna richiesta. Se ti serve un permesso o uno spostamento, usa il pulsante qui sopra.</p>');
+  $("lista-richieste").innerHTML = !lista ? "" : (lista.length ? lista.map(cardRichiesta).join("") : '<p class="ric-vuoto">Nessuna richiesta registrata.</p>');
 }
 
 function impostaRichieste(lista, silenzioso) {
@@ -3121,7 +3121,7 @@ function apriGiornoMenu(d){
   giornoMenu={d,settimana:S.settimana};
   $("giorno-menu-title").textContent=GIORNI[d]+(S.settimana?" "+dataIT(spostaData(S.settimana,d)):"");
   $("giorno-menu-servizio").disabled=!S.serviziDisponibili;
-  $("giorno-menu-servizio").querySelector("small").textContent=S.serviziDisponibili?"Orario e volontari partecipanti.":"Richiede aggiornamento Apps Script.";
+  $("giorno-menu-servizio").querySelector("small").textContent=S.serviziDisponibili?"Indica orario e partecipanti.":"Richiede aggiornamento Apps Script.";
   apriOverlay("giorno-menu","giorno-menu-foglio","giorno-menu-richiesta");
 }
 function chiudiGiornoMenu(){giornoMenu=null;chiudiOverlay("giorno-menu","giorno-menu-foglio");}
@@ -3335,7 +3335,7 @@ async function confermaSposta() {
   $("sp-conferma").disabled = true;
   $("sp-annulla").disabled = true;
   const etichettaBtn = $("sp-conferma").textContent;
-  $("sp-conferma").textContent = "Verifico…";
+  $("sp-conferma").textContent = "Verifica…";
   try {
     const modificato = sp.sel.size !== sp.iniz.size || [...sp.sel].some((k) => !sp.iniz.has(k));
     const nome = titolo(sp.r.volontario);
@@ -3408,7 +3408,7 @@ function costruisciOre() {
 
 function paintOre() {
   if (!ore.righe || !ore.mesi.length) {
-    $("ore-lista").innerHTML = '<p class="ore-info">Il conteggio ore non è ancora attivo: aggiorna la distribuzione di Apps Script con i file nuovi.</p>';
+    $("ore-lista").innerHTML = '<p class="ore-info">Conteggio ore non disponibile. È necessario aggiornare il backend.</p>';
     ore.costruita = false;
     ore.selezione = false;
     return;
@@ -3422,7 +3422,7 @@ function paintOre() {
   $("ore-prec").disabled = i <= 0;
   $("ore-succ").disabled = i >= ore.mesi.length - 1;
   $("ore-obiettivo").innerHTML = "<strong>" + fmtOre(ore.sett) + " ore a settimana</strong><span>" + etichettaMese(ore.mese) + ": riferimento " + fmtOre(calc.riferimento) + " h (" + calc.intere + " settimane intere)</span>";
-  $("ore-info").textContent = "Le ore mensili sono il totale effettivo. Il riferimento della barra considera soltanto le settimane intere; le settimane a cavallo dei mesi non hanno una quota giornaliera fissa. Il riposo può variare. Il totale mensile non dimostra il rispetto delle " + ore.sett + " ore in ogni settimana.";
+  $("ore-info").textContent = "Il totale mensile riporta le ore registrate. Il riferimento considera solo le settimane intere; non è una verifica delle " + ore.sett + " ore previste per ciascuna settimana.";
   $("ore-reset").textContent = "Azzera " + etichettaMese(ore.mese).toLowerCase();
   $("ore-lista").querySelectorAll(".ore-riga").forEach((riga) => {
     const n = riga.dataset.n;
@@ -3636,7 +3636,7 @@ function apriAdmin(pin) {
   if(ccBusy||!/^\d{4,8}$/.test(pin||""))return;
   ccPin=pin;++ccSession;clearTimeout(ccExpiry);ccExpiry=setTimeout(()=>{if($("admin").classList.contains("aperta"))chiudiAdmin();},10*60*1000);
   $("admin").scrollTop=0;ccSetPriorita("info");
-  ccLoaded=false;$("cc-status").textContent="Caricamento automatico della configurazione…";
+  ccLoaded=false;$("cc-status").textContent="Caricamento configurazione…";
   ccKpi();
   $("cc-vol").replaceChildren(...S.volontari.map(v=>new Option(titolo(v.nome),v.nome)));
   ccChecks("cc-override",turniDi($("cc-vol").value));
@@ -3662,7 +3662,7 @@ function chiudiAdmin() {
   $("apri-tenda").focus({ preventScroll: true });
 }
 function apriTenda() {
-  if (!S.pronto) { toast("Sto ancora caricando…"); return; }
+  if (!S.pronto) { toast("Caricamento in corso…"); return; }
   $("tenda-pannello").scrollTop = 0;
   apriOverlay("tenda", "tenda-pannello", "tenda-chiudi");
 }
@@ -3756,15 +3756,15 @@ async function pushRefresh(){
       pushMessage("Non disponibile","Su iPhone installa l’app nella schermata Home e usa iOS 16.4 o successivo.");return;
     }
     const registration=await navigator.serviceWorker.getRegistration();
-    if(!registration||!registration.active){pushMessage("Service Worker non pronto","Riapri l’app e riprova.");return;}
+    if(!registration||!registration.active){pushMessage("Notifiche non ancora disponibili","Riapri l’app e riprova.");return;}
     pushReg=registration;pushSub=await pushReg.pushManager.getSubscription();pushLocalToken=pushToken(false);
-    if(!S.pushDisponibili||DEMO){pushMessage("Configurazione server necessaria","Installa Push.gs e aggiorna Apps Script.");return;}
+    if(!S.pushDisponibili||DEMO){pushMessage("Notifiche non configurate","La configurazione del server deve essere completata.");return;}
     pushAvailable=true;
     if(pushLocalToken){const r=await pushApi("push_status");pushRegistered=!!r.registrato;}
     if(Notification.permission==="denied")pushMessage("Permesso negato","Modifica le autorizzazioni nelle impostazioni del dispositivo.");
-    else if(pushRegistered&&pushSub)pushMessage("Notifiche attive","Questo dispositivo è registrato.");
-    else if(pushRegistered&&!pushSub){await pushApi("push_unregister");pushRegistered=false;pushMessage("Da riattivare","La sottoscrizione del browser non è più disponibile.");}
-    else pushMessage("Non registrato","Attiva le notifiche per ricevere gli aggiornamenti.");
+    else if(pushRegistered&&pushSub)pushMessage("Notifiche attive","Attive su questo dispositivo.");
+    else if(pushRegistered&&!pushSub){await pushApi("push_unregister");pushRegistered=false;pushMessage("Da riattivare","Registrazione del dispositivo scaduta o rimossa.");}
+    else pushMessage("Notifiche non attive","Attiva le notifiche per ricevere gli aggiornamenti.");
     pushChecked=true;
   }catch(e){pushMessage("Verifica non riuscita","Controlla la connessione e riapri la schermata.");pushFail(e);}
   finally{pushChecked=true;pushPaint();}
@@ -3788,13 +3788,13 @@ async function pushEnable(){
     if(!sub)sub=await pushReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKeyBytes(PUSH_PUBLIC)});
     pushSub=sub;
     await pushApi("push_register",{subscription:sub.toJSON()});
-    pushRegistered=true;pushMessage("Notifiche attive","Questo dispositivo è registrato.");toast("Notifiche attivate","ok");
+    pushRegistered=true;pushMessage("Notifiche attive","Attive su questo dispositivo.");toast("Notifiche attivate","ok");
   }catch(e){pushFail(e);}
   finally{pushBusy=false;pushPaint();}
 }
 async function pushDisable(){
   if(pushBusy)return;pushBusy=true;pushPaint();$("push-error").textContent="";
-  try{if(pushSub){await pushSub.unsubscribe();pushSub=null;}if(pushLocalToken&&S.pushDisponibili)await pushApi("push_unregister");pushRegistered=false;pushExplicitOff=true;localStorage.removeItem("turni-push-device");pushLocalToken="";pushMessage("Notifiche disattivate","Puoi riattivarle in qualsiasi momento.");toast("Notifiche disattivate","ok");}
+  try{if(pushSub){await pushSub.unsubscribe();pushSub=null;}if(pushLocalToken&&S.pushDisponibili)await pushApi("push_unregister");pushRegistered=false;pushExplicitOff=true;localStorage.removeItem("turni-push-device");pushLocalToken="";pushMessage("Notifiche disattivate","Disattivate su questo dispositivo.");toast("Notifiche disattivate","ok");}
   catch(e){pushFail(e);}finally{pushBusy=false;pushPaint();}
 }
 
@@ -3834,7 +3834,7 @@ async function caricaStampaSede() {
   liberaStampa();
   $("stampa-azioni").hidden = true;
   $("stampa-riprova").hidden = true;
-  $("stampa-stato").textContent = "Generazione del documento aggiornato…";
+  $("stampa-stato").textContent = "Preparazione PDF…";
   try {
     if (DEMO) throw new Error("La stampa richiede il Google Sheet collegato.");
     const r = await fetchJson(URL_SCRIPT + "?azione=stampa_sede_pdf&_=" + Date.now());
@@ -3855,7 +3855,7 @@ async function caricaStampaSede() {
     let condivisibile = false;
     try { condivisibile = !!(stampaFile && navigator.share && navigator.canShare && navigator.canShare({files:[stampaFile]})); } catch (_) {}
     $("stampa-condividi").hidden = !condivisibile;
-    $("stampa-stato").textContent = condivisibile ? "Documento pronto. Apri il menu di sistema e scegli Stampa, se disponibile." : "Documento pronto. Apri il PDF e usa la funzione di stampa del visualizzatore, oppure scaricalo.";
+    $("stampa-stato").textContent = condivisibile ? "PDF pronto. Seleziona Stampa nel menu di sistema, se disponibile." : "PDF pronto. Aprilo per stampare oppure scaricalo.";
     $("stampa-azioni").hidden = false;
   } catch (e) {
     if (seq !== stampaSeq) return;
@@ -4063,8 +4063,8 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=60;
-const APP_BUILD="1.60.20261201.r0060";
+const APP_VERSION=61;
+const APP_BUILD="1.61.20261201.r0061";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
@@ -4204,14 +4204,14 @@ function calPaint(){
   const rows=calRows.filter(e=>e.data===calDate&&calFilters.has(e.categoria)).sort((a,b)=>(a.modalita==="all"?"":a.ora||"99:99").localeCompare(b.modalita==="all"?"":b.ora||"99:99"));
   $("cal-count").textContent=calReady?rows.length+(rows.length===1?" evento":" eventi"):"";
   const list=$("cal-events"),agendaKey=JSON.stringify([calDate,calReady,localIdentity,rows]);if(agendaKey===calPaintedAgenda)return;calPaintedAgenda=agendaKey;list.replaceChildren();
-  if(!rows.length){const p=document.createElement("div");p.className="card cal-empty";p.textContent=calReady?"Nessun evento programmato":"Eventi non ancora disponibili";list.append(p);}
-  rows.forEach(e=>{const c=document.createElement("article");c.className="card cal-event";c.style.setProperty("--cat",CAL_CATS[e.categoria][1]);const top=document.createElement("div");top.className="cal-event-top";const lab=document.createElement("b");lab.textContent="● "+CAL_CATS[e.categoria][0];const time=document.createElement("span");time.textContent=e.modalita==="all"?"Tutto il giorno":e.ora||"Orario non specificato";top.append(lab,time);const h=document.createElement("h3");h.textContent=e.titolo;c.append(top,h);if(e.descrizione){const p=document.createElement("p");p.textContent=e.descrizione;c.append(p);}const by=document.createElement("small");by.className="cal-event-top";by.textContent="Aggiunto da "+titolo(e.autore);c.append(by);if(e.autore===localIdentity){const actions=document.createElement("div");actions.className="cal-event-actions";for(const [label,fn] of [["Modifica",()=>calEdit(e)],["Elimina",()=>calDelete(e)]]){const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=fn;actions.append(b);}c.append(actions);}list.append(c);});
+  if(!rows.length){const p=document.createElement("div");p.className="card cal-empty";p.textContent=calReady?"Nessun evento programmato":"Eventi non disponibili";list.append(p);}
+  rows.forEach(e=>{const c=document.createElement("article");c.className="card cal-event";c.style.setProperty("--cat",CAL_CATS[e.categoria][1]);const top=document.createElement("div");top.className="cal-event-top";const lab=document.createElement("b");lab.textContent="● "+CAL_CATS[e.categoria][0];const time=document.createElement("span");time.textContent=e.modalita==="all"?"Tutto il giorno":e.ora||"Orario da definire";top.append(lab,time);const h=document.createElement("h3");h.textContent=e.titolo;c.append(top,h);if(e.descrizione){const p=document.createElement("p");p.textContent=e.descrizione;c.append(p);}const by=document.createElement("small");by.className="cal-event-top";by.textContent="Aggiunto da "+titolo(e.autore);c.append(by);if(e.autore===localIdentity){const actions=document.createElement("div");actions.className="cal-event-actions";for(const [label,fn] of [["Modifica",()=>calEdit(e)],["Elimina",()=>calDelete(e)]]){const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=fn;actions.append(b);}c.append(actions);}list.append(c);});
   [...list.children].forEach((el,i)=>{el.classList.add("cal-agenda-motion");el.style.setProperty("--cal-delay",Math.min(i,5)*28+"ms");});
 }
 function calValid(rows){return rows.filter(e=>e&&typeof e.data==="string"&&Object.hasOwn(CAL_CATS,e.categoria)&&typeof e.titolo==="string"&&typeof e.autore==="string");}
 async function calLoad(){
   const month=calMonth,seq=++calSeq;calRows=calCache.get(month)||[];calReady=calCache.has(month);$("cal-status").dataset.loading="true";$("cal-status").textContent="Caricamento eventi…";$("cal-retry").hidden=true;calPaint();
-  try{const j=DEMO?{ok:true,eventi:calRows}:await fetchJson(URL_SCRIPT+"?"+new URLSearchParams({azione:"calendario_lista",mese:month,volontario:localIdentity,_:Date.now()}));if(!j.ok||!Array.isArray(j.eventi))throw Error(j.errore||"Calendario non ancora attivo sul server.");const rows=calValid(j.eventi);if(seq!==calSeq)return;calCache.set(month,rows);calRows=rows;calReady=true;$("cal-status").dataset.loading="false";$("cal-status").textContent="";calPaint();}
+  try{const j=DEMO?{ok:true,eventi:calRows}:await fetchJson(URL_SCRIPT+"?"+new URLSearchParams({azione:"calendario_lista",mese:month,volontario:localIdentity,_:Date.now()}));if(!j.ok||!Array.isArray(j.eventi))throw Error(j.errore||"Calendario non disponibile sul server.");const rows=calValid(j.eventi);if(seq!==calSeq)return;calCache.set(month,rows);calRows=rows;calReady=true;$("cal-status").dataset.loading="false";$("cal-status").textContent="";calPaint();}
   catch(e){if(seq!==calSeq)return;$("cal-status").dataset.loading="false";$("cal-status").textContent=e.message;$("cal-retry").hidden=false;}
 }
 function calOpen(){if(!ospite()&&!senzaIdentita())calLoad();}
@@ -4236,7 +4236,7 @@ function calMove(delta){const [y,m]=calMonth.split("-").map(Number),d=new Date(D
 function calControls(){for(const b of $("cal-modes").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.mode===calMode));const time=$("cal-time"),showTime=calMode==="time";if(time.hidden&&showTime){time.classList.remove("cal-time-in");time.hidden=false;void time.offsetWidth;time.classList.add("cal-time-in");}else time.hidden=!showTime;$("cal-time").required=calMode==="time";for(const b of $("cal-categories").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.cat===calCat));}
 function calEdit(e){if(calBusy||ospite()||senzaIdentita())return;calId=e?e.id:"";calMode=e?e.modalita:"none";calCat=e?e.categoria:"altro";$("cal-modal-title").textContent=e?"Modifica evento":"Nuovo evento";$("cal-input-date").value=e?e.data:calDate;$("cal-title").value=e?e.titolo:"";$("cal-desc").value=e?e.descrizione:"";$("cal-time").value=e?e.ora:"";$("cal-error").textContent="";calControls();apriOverlay("cal-modal","cal-sheet",null);}
 function calClose(){if(!calBusy)chiudiOverlay("cal-modal","cal-sheet");}
-async function calWrite(payload){if(DEMO){let rows=[...calCache.values()].flat();if(payload.id)rows=rows.filter(e=>e.id!==payload.id);if(payload.azione!=="calendario_elimina")rows.push(Object.assign({},payload,{id:payload.id||String(Date.now()),autore:localIdentity}));for(const m of new Set([calMonth,...rows.map(e=>e.data.slice(0,7)),...calCache.keys()]))calCache.set(m,rows.filter(e=>e.data.startsWith(m)));return {ok:true};}const j=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});if(!j.ok||j.calendario!==true)throw Error(j.errore||"Calendario non ancora attivo sul server.");return j;}
+async function calWrite(payload){if(DEMO){let rows=[...calCache.values()].flat();if(payload.id)rows=rows.filter(e=>e.id!==payload.id);if(payload.azione!=="calendario_elimina")rows.push(Object.assign({},payload,{id:payload.id||String(Date.now()),autore:localIdentity}));for(const m of new Set([calMonth,...rows.map(e=>e.data.slice(0,7)),...calCache.keys()]))calCache.set(m,rows.filter(e=>e.data.startsWith(m)));return {ok:true};}const j=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});if(!j.ok||j.calendario!==true)throw Error(j.errore||"Calendario non disponibile sul server.");return j;}
 async function calSave(ev){ev.preventDefault();if(calBusy)return;const data=$("cal-input-date").value,t=$("cal-title").value.trim();if(!t)return;$("cal-error").textContent="";calBusy=true;S.salvando=true;$("cal-save").disabled=true;$("cal-save").setAttribute("aria-busy","true");$("cal-cancel").disabled=true;try{await calWrite({azione:calId?"calendario_modifica":"calendario_crea",id:calId,volontario:localIdentity,data,titolo:t,descrizione:$("cal-desc").value.trim(),modalita:calMode,ora:calMode==="time"?$("cal-time").value:"",categoria:calCat});if(!DEMO)calCache.clear();calDate=data;calMonth=data.slice(0,7);calBusy=false;calClose();toast("Evento salvato","ok");await calLoad();}catch(e){$("cal-error").textContent=e.message;}finally{calBusy=false;S.salvando=false;$("cal-save").disabled=false;$("cal-save").removeAttribute("aria-busy");$("cal-cancel").disabled=false;}}
 async function calDelete(e){if(calBusy||!confirm("Eliminare questo evento?"))return;calBusy=true;S.salvando=true;try{await calWrite({azione:"calendario_elimina",id:e.id,volontario:localIdentity});if(!DEMO)calCache.clear();await calLoad();toast("Evento eliminato","ok");}catch(err){toast(err.message,"err");}finally{calBusy=false;S.salvando=false;}}
 for(const [key,[name,color]] of Object.entries(CAL_CATS)){const b=document.createElement("button");b.type="button";b.dataset.cat=key;b.style.setProperty("--cat",color);b.textContent=name;b.onclick=()=>{calCat=key;calControls();};$("cal-categories").append(b);const l=document.createElement("button");l.type="button";l.style.setProperty("--cat",color);l.setAttribute("aria-pressed","true");const dot=document.createElement("b");l.append(dot,document.createTextNode(name));l.onclick=()=>{if(calFilters.has(key))calFilters.delete(key);else calFilters.add(key);l.setAttribute("aria-pressed",String(calFilters.has(key)));calPaint();};$("cal-legend").append(l);}
