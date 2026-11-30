@@ -276,7 +276,8 @@
   .tabs { position: relative; display: grid; grid-template-columns: repeat(var(--numero-tab, 2), minmax(0, 1fr)); padding: 8px 16px; background: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); }
   .tab-ind { position: absolute; top: 8px; bottom: 8px; left: 16px; width: calc((100% - 32px) / var(--numero-tab, 2)); border-radius: var(--radius-md); background: var(--sel); box-shadow: var(--shadow-raised); transition: transform var(--motion-nav) var(--ease-out); }
   .tabs[data-attiva="avvisi"] .tab-ind { transform: translateX(100%); }
-  .tabs[data-attiva="ore"] .tab-ind { transform: translateX(200%); }
+  .tabs[data-attiva="calendario"] .tab-ind { transform: translateX(200%); }
+  .tabs[data-attiva="ore"] .tab-ind { transform: translateX(300%); }
   .tab { position: relative; z-index: 1; height:var(--control-md); border: 0; border-radius: var(--radius-md); background: none; color: var(--muted); font: inherit; font-weight: 800; font-size: var(--font-body); display: flex; align-items: center; justify-content: center; gap: var(--space-2); cursor: pointer; transition: color var(--motion-normal); }
   .tab[hidden] { display: none; }
   .tab svg { width:var(--icon-sm); height:var(--icon-sm); }
@@ -928,6 +929,46 @@ html[data-identity="guest"] .testata{position:relative;transform:none}
 html[data-identity="guest"] #pannello-turni{padding-bottom:24px}
 #guest-login{display:none}html[data-identity="guest"] #guest-login{display:flex;margin-top:16px}
 #pill{display:none}
+#pannello-calendario{padding-bottom:120px}
+html[data-identity="guest"] #pannello-calendario{display:none!important}
+#tab-calendario{gap:4px}
+.cal-card{padding:14px}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;text-align:center}
+.cal-nav h2,.cal-heading h2{margin:0;font-size:var(--font-title);color:var(--ink);text-transform:capitalize}
+.cal-nav .mini{font-size:26px;line-height:1;min-width:40px}
+#cal-today{background:none;border:0;color:var(--brand);font:inherit;font-size:var(--font-xs);padding:5px;cursor:pointer}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal-weekday{text-align:center;color:var(--muted);font-size:var(--font-xs);padding:3px 0}
+.cal-day{position:relative;min-width:0;min-height:40px;aspect-ratio:1/1.05;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;padding:0}
+.cal-day.has-events{border:2px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--cal-gradient) border-box}
+.cal-day[aria-pressed=true]{background:color-mix(in srgb,var(--brand) 23%,var(--card));border-color:var(--brand)}
+.cal-day.has-events[aria-pressed=true]{border-color:transparent;background:linear-gradient(color-mix(in srgb,var(--brand) 23%,var(--card)),color-mix(in srgb,var(--brand) 23%,var(--card))) padding-box,var(--cal-gradient) border-box}
+.cal-day[aria-current=date]::after{content:"";position:absolute;bottom:4px;left:calc(50% - 2px);width:4px;height:4px;border-radius:50%;background:var(--brand)}
+.cal-day i{position:absolute;right:2px;top:2px;min-width:14px;height:14px;border-radius:10px;padding:0 2px;background:var(--ink);color:var(--card);font-style:normal;font-size:9px;display:grid;place-items:center}
+.cal-legend,.cal-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.cal-legend button,.cal-chips button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:var(--radius-pill);font:inherit;font-size:var(--font-xs);font-weight:700;padding:7px 10px;cursor:pointer}
+.cal-legend button[aria-pressed=false]{opacity:.45}
+.cal-legend b{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--cat)}
+.cal-chips button[aria-pressed=true]{border-color:var(--cat,var(--brand));background:color-mix(in srgb,var(--cat,var(--brand)) 18%,var(--card))}
+#cal-status,.cal-heading small{font-size:var(--font-xs);color:var(--muted)}
+#cal-status:empty{display:none}
+#cal-retry[hidden],#cal-time[hidden]{display:none}
+.cal-heading{margin:18px 0 12px}
+#cal-events{display:grid;gap:9px}
+.cal-event{border-left:4px solid var(--cat);padding:12px 14px;display:grid;gap:5px;overflow-wrap:anywhere}
+.cal-event-top{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:var(--font-xs)}
+.cal-event-top b{color:var(--ink);font-weight:700}
+.cal-event h3{margin:0;font-size:var(--font-body)}
+.cal-event p{margin:0;color:var(--muted);font-size:var(--font-sm);white-space:pre-wrap}
+.cal-event-actions{display:flex;gap:8px;margin-top:4px}
+.cal-event-actions button{background:var(--action-secondary);border:1px solid var(--line);border-radius:var(--radius-sm);color:var(--ink);padding:6px 10px;font:inherit;font-size:var(--font-xs);cursor:pointer}
+.cal-empty{text-align:center;padding:24px;color:var(--muted)}
+#cal-modal{position:fixed;inset:0;z-index:26;display:none;align-items:flex-end;justify-content:center;background:#0009}
+#cal-modal.aperta{display:flex;animation:sfondo .25s ease both}
+#cal-modal.chiude{animation:sfondoOut .23s ease both}
+#cal-modal.chiude .sh-foglio{animation:scende .23s ease both}
+@media(min-width:768px){.cal-card,.cal-agenda{max-width:620px;margin-inline:auto}.cal-day{aspect-ratio:1.35}}
+@media(max-width:390px){#tab-calendario{font-size:12px}#tab-calendario svg{width:16px}}
 html[data-identity="unset"] #identity-view{position:relative;isolation:isolate;gap:24px;max-width:520px}
 #identity-view>.splash-atmosphere{position:fixed;z-index:-1;inset:0}
 #identity-view .id-brand{display:flex;flex-direction:column;align-items:center;gap:4px}
@@ -1051,6 +1092,7 @@ html[data-identity="unset"] #identity-view{position:relative;isolation:isolate;g
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
       Avvisi <span class="badge" id="badge-avvisi" hidden>0</span>
     </button>
+    <button type="button" class="tab" role="tab" id="tab-calendario" aria-selected="false" aria-controls="pannello-calendario" tabindex="-1" data-tab="calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4m-9 7h3m4 0h3m-10 4h3"/></svg>Calendario</button>
     <button type="button" class="tab" role="tab" id="tab-ore" hidden aria-selected="false" aria-controls="pannello-ore" tabindex="-1" data-tab="ore">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
       Ore
@@ -1122,6 +1164,14 @@ html[data-identity="unset"] #identity-view{position:relative;isolation:isolate;g
     <div class="avvisi" id="lista-avvisi"></div>
   </main>
 
+  <main id="pannello-calendario" role="tabpanel" aria-labelledby="tab-calendario" hidden>
+    <section class="card cal-card" aria-label="Calendario mensile">
+      <div class="cal-nav"><button type="button" class="mini" id="cal-prev" aria-label="Mese precedente">‹</button><div><h2 id="cal-month"></h2><button type="button" id="cal-today">Torna a oggi</button></div><button type="button" class="mini" id="cal-next" aria-label="Mese successivo">›</button></div>
+      <div class="cal-grid" id="cal-grid"></div><div class="cal-legend" id="cal-legend"></div>
+      <p id="cal-status" role="status"></p><button class="id-secondary" id="cal-retry" type="button" hidden>Riprova</button>
+    </section>
+    <section class="cal-agenda"><div class="cal-heading"><h2 id="cal-date"></h2><small id="cal-count"></small></div><div id="cal-events"></div></section>
+  </main>
   <main id="pannello-ore" role="tabpanel" aria-labelledby="tab-ore" hidden>
     <section class="card" aria-labelledby="t-ore">
       <div class="head"><h2 id="t-ore">Conteggio ore</h2></div>
@@ -1176,6 +1226,15 @@ html[data-identity="unset"] #identity-view{position:relative;isolation:isolate;g
   Scrivi
 </button>
 
+<div id="cal-modal" role="dialog" aria-modal="true" aria-labelledby="cal-modal-title"><div class="sh-foglio" id="cal-sheet">
+  <div class="sh-maniglia" id="cal-handle" aria-hidden="true"><span></span></div><h2 id="cal-modal-title">Nuovo evento</h2>
+  <form id="cal-form"><label class="sh-campo"><span>Data</span><input id="cal-input-date" type="date" required></label>
+  <label class="sh-campo"><span>Nome evento</span><input id="cal-title" maxlength="100" required></label>
+  <label class="sh-campo"><span>Descrizione <em>(facoltativa)</em></span><textarea id="cal-desc" maxlength="1000" rows="3"></textarea></label>
+  <div class="sh-campo"><span>Orario</span><div class="cal-chips" id="cal-modes"><button type="button" data-mode="none" aria-pressed="true">Non specificato</button><button type="button" data-mode="all" aria-pressed="false">Tutto il giorno</button><button type="button" data-mode="time" aria-pressed="false">Ora specifica</button></div><input id="cal-time" type="time" hidden></div>
+  <div class="sh-campo"><span>Categoria</span><div class="cal-chips" id="cal-categories"></div></div>
+  <p class="sh-info">Agenda condivisa · Nessuna notifica push</p><p class="sh-errore" id="cal-error" role="alert"></p>
+  <div class="sh-azioni"><button class="sec" type="button" id="cal-cancel">Chiudi</button><button class="min-primary" id="cal-save" type="submit">Salva evento</button></div></form></div></div>
 <div id="scrivi" role="dialog" aria-modal="true" aria-labelledby="scrivi-titolo">
   <div class="sh-foglio" id="sh-foglio">
     <div class="sh-maniglia" id="sh-maniglia" aria-hidden="true"><span></span></div>
@@ -1455,7 +1514,7 @@ html[data-identity="unset"] #identity-view{position:relative;isolation:isolate;g
 const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbyVMMcLLAaol0tvtMpiTwzKh7b3xdjA1gjBGd8dj2gkuhvPlwlrjHMFskU1JCoseD4S/exec";
 const GIORNI = ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"];
 let ORE_ABILITATE = false; // true per riattivare la sezione Ore
-let TAB_ATTIVE = ORE_ABILITATE ? ["turni", "avvisi", "ore"] : ["turni", "avvisi"];
+let TAB_ATTIVE = ORE_ABILITATE ? ["turni", "avvisi", "calendario", "ore"] : ["turni", "avvisi", "calendario"];
 const POLL_MS = 15000; // ogni quanto aggiornare i posti liberi
 // Capienza, volontari e turni non disponibili si impostano in Code.gs
 // ==================================================
@@ -1776,7 +1835,7 @@ function disegnaAnnuncio(st) {
 function applica(st, reset) {
   if (typeof st.oreAbilitate === "boolean") {
     ORE_ABILITATE = st.oreAbilitate;
-    TAB_ATTIVE = ORE_ABILITATE ? ["turni","avvisi","ore"] : ["turni","avvisi"];
+    TAB_ATTIVE = ORE_ABILITATE ? ["turni","avvisi","calendario","ore"] : ["turni","avvisi","calendario"];
     if (!ORE_ABILITATE && S.tab === "ore") vaiTab("turni");
     $("tab-ore").hidden = !ORE_ABILITATE;
     $("tabs").style.setProperty("--numero-tab",TAB_ATTIVE.length);
@@ -2633,7 +2692,7 @@ function vaiTab(nome) {
   S.tab = nome;
   S.confermaId = null;
   $("tabs").dataset.attiva = nome;
-  ["turni", "avvisi", "ore"].forEach((n) => {
+  ["turni", "avvisi", "calendario", "ore"].forEach((n) => {
     const attivo = n === nome;
     $("tab-" + n).setAttribute("aria-selected", attivo ? "true" : "false");
     $("tab-" + n).tabIndex = attivo ? 0 : -1;
@@ -2643,7 +2702,10 @@ function vaiTab(nome) {
   pannello.classList.remove("entra-tab");
   void pannello.offsetWidth; // riavvia l'animazione
   pannello.classList.add("entra-tab");
-  $("fab").hidden = nome !== "avvisi";
+  $("fab").hidden = nome !== "avvisi" && nome !== "calendario";
+  $("fab").innerHTML=nome==="calendario"?CAL_PLUS+" Evento":calFabOriginal;
+  $("fab").setAttribute("aria-label",nome==="calendario"?"Aggiungi evento":"Scrivi un avviso");
+  if(nome==="calendario")calOpen();
   aggiornaBarra();
   aggiornaPill();
   window.scrollTo(0, 0);
@@ -2669,7 +2731,8 @@ let pinInCorso = false;
 
 function aggiornaPill() {
   const p = $("pill");
-  if (S.tab === "avvisi" || S.tab === "ore") { p.textContent = S.tab === "ore" ? "Conteggio ore" : "Bacheca avvisi"; p.classList.remove("bloccata"); }
+  if(S.tab==="calendario"){p.textContent="Calendario";p.classList.remove("bloccata");}
+  else if (S.tab === "avvisi" || S.tab === "ore") { p.textContent = S.tab === "ore" ? "Conteggio ore" : "Bacheca avvisi"; p.classList.remove("bloccata"); }
   else if (S.bloccati) { p.innerHTML = SVG_LUC_CHIUSO + "Turni bloccati"; p.classList.add("bloccata"); }
   else { p.textContent = "Scegli i tuoi turni"; p.classList.remove("bloccata"); }
 }
@@ -3769,7 +3832,7 @@ window.addEventListener("touchcancel", fineToccoHeader, { passive: true });
 window.addEventListener("wheel", () => { annullaSnapHeader(); programmaSnapHeader(); }, { passive:true });
 if("onscrollend" in document)document.addEventListener("scrollend",()=>{if(!toccoHeader&&!frameSnapHeader&&scrollSnapAtteso===null)snapHeader();},{passive:true});
 window.addEventListener("resize", () => { annullaSnapHeader(); misuraTestata(); programmaSnapHeader(); });
-$("fab").addEventListener("click", () => apriScrivi(null));
+$("fab").addEventListener("click", () => S.tab==="calendario"?calEdit():apriScrivi(null));
 $("lista-avvisi").addEventListener("click", (e) => {
   if (e.target.closest("#av-riprova")) { avvia(); return; }
   const btn = e.target.closest("[data-az]");
@@ -3909,13 +3972,13 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=53;
-const APP_BUILD="1.53.20261130.r0053";
+const APP_VERSION=54;
+const APP_BUILD="1.54.20261130.r0054";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
   return !$("startup-splash").hidden||sporco()||S.invio||S.caricando||ccBusy||pinInCorso||
-    ["admin","pin","scrivi","richiesta","sposta","stampa-sede","vista","giorno-menu","servizio","push-panel"].some(id=>$(id).classList.contains("aperta"))||
+    ["admin","pin","scrivi","richiesta","sposta","stampa-sede","vista","giorno-menu","servizio","push-panel","cal-modal"].some(id=>$(id).classList.contains("aperta"))||
     !$("cc-master-dialog").hidden;
 }
 function updateReload(){
@@ -4018,6 +4081,53 @@ window.addEventListener("beforeunload", (e) => { if (sporco()) { e.preventDefaul
 misuraTestata();
 if (window.ResizeObserver) new ResizeObserver(misuraTestata).observe(document.querySelector("header.top"));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(misuraTestata);
+
+/* Agenda: dedicated API, never invokes notification functions. */
+const CAL_PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+const calFabOriginal=$("fab").innerHTML;
+const CAL_CATS={convivialita:["Convivialità","#c084fc"],formazione:["Formazione","#60a5fa"],ente:["Ente","#eab308"],volontari:["Volontari","#34d399"],altro:["Altro","#94a3b8"]};
+let calDate=giornoRoma(),calMonth=calDate.slice(0,7),calRows=[],calSeq=0,calMode="none",calCat="altro",calId="",calBusy=false,calReady=false;
+const calCache=new Map(),calFilters=new Set(Object.keys(CAL_CATS));
+const calFmt=(d,opt)=>new Intl.DateTimeFormat("it-IT",Object.assign({timeZone:"UTC"},opt)).format(new Date(d+"T12:00:00Z"));
+const calKey=(y,m,d)=>String(y).padStart(4,"0")+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+function calPaint(){
+  $("cal-month").textContent=calFmt(calMonth+"-01",{month:"long",year:"numeric"});
+  const [y,m]=calMonth.split("-").map(Number),first=(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7,n=new Date(Date.UTC(y,m,0)).getUTCDate();
+  const grid=$("cal-grid");grid.replaceChildren();
+  ["Lun","Mar","Mer","Gio","Ven","Sab","Dom"].forEach(v=>{const el=document.createElement("span");el.className="cal-weekday";el.textContent=v;grid.append(el);});
+  for(let i=0;i<first;i++)grid.append(document.createElement("span"));
+  for(let d=1;d<=n;d++){
+    const date=calKey(y,m,d),rows=calRows.filter(e=>e.data===date&&calFilters.has(e.categoria)),b=document.createElement("button");b.type="button";b.className="cal-day";b.textContent=d;b.setAttribute("aria-pressed",String(date===calDate));b.setAttribute("aria-label",calFmt(date,{day:"numeric",month:"long"})+", "+rows.length+" eventi");
+    if(date===giornoRoma())b.setAttribute("aria-current","date");
+    if(rows.length){const colors=[...new Set(rows.map(e=>CAL_CATS[e.categoria][1]))];b.classList.add("has-events");b.style.setProperty("--cal-gradient","linear-gradient(135deg,"+(colors.length===1?[colors[0],colors[0]]:colors).join(",")+")");const count=document.createElement("i");count.textContent=rows.length;b.append(count);}
+    b.onclick=()=>{calDate=date;calPaint();};grid.append(b);
+  }
+  $("cal-date").textContent=calFmt(calDate,{weekday:"long",day:"numeric",month:"long"});
+  const rows=calRows.filter(e=>e.data===calDate&&calFilters.has(e.categoria)).sort((a,b)=>(a.modalita==="all"?"":a.ora||"99:99").localeCompare(b.modalita==="all"?"":b.ora||"99:99"));
+  $("cal-count").textContent=calReady?rows.length+(rows.length===1?" evento":" eventi"):"";
+  const list=$("cal-events");list.replaceChildren();
+  if(!rows.length){const p=document.createElement("div");p.className="card cal-empty";p.textContent=calReady?"Nessun evento programmato":"Eventi non ancora disponibili";list.append(p);}
+  rows.forEach(e=>{const c=document.createElement("article");c.className="card cal-event";c.style.setProperty("--cat",CAL_CATS[e.categoria][1]);const top=document.createElement("div");top.className="cal-event-top";const lab=document.createElement("b");lab.textContent="● "+CAL_CATS[e.categoria][0];const time=document.createElement("span");time.textContent=e.modalita==="all"?"Tutto il giorno":e.ora||"Orario non specificato";top.append(lab,time);const h=document.createElement("h3");h.textContent=e.titolo;c.append(top,h);if(e.descrizione){const p=document.createElement("p");p.textContent=e.descrizione;c.append(p);}const by=document.createElement("small");by.className="cal-event-top";by.textContent="Aggiunto da "+titolo(e.autore);c.append(by);if(e.autore===localIdentity){const actions=document.createElement("div");actions.className="cal-event-actions";for(const [label,fn] of [["Modifica",()=>calEdit(e)],["Elimina",()=>calDelete(e)]]){const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=fn;actions.append(b);}c.append(actions);}list.append(c);});
+}
+function calValid(rows){return rows.filter(e=>e&&typeof e.data==="string"&&Object.hasOwn(CAL_CATS,e.categoria)&&typeof e.titolo==="string"&&typeof e.autore==="string");}
+async function calLoad(){
+  const month=calMonth,seq=++calSeq;calRows=calCache.get(month)||[];calReady=calCache.has(month);$("cal-status").textContent="Caricamento eventi…";$("cal-retry").hidden=true;calPaint();
+  try{const j=DEMO?{ok:true,eventi:calRows}:await fetchJson(URL_SCRIPT+"?"+new URLSearchParams({azione:"calendario_lista",mese:month,volontario:localIdentity,_:Date.now()}));if(!j.ok||!Array.isArray(j.eventi))throw Error(j.errore||"Calendario non ancora attivo sul server.");const rows=calValid(j.eventi);if(seq!==calSeq)return;calCache.set(month,rows);calRows=rows;calReady=true;$("cal-status").textContent="";calPaint();}
+  catch(e){if(seq!==calSeq)return;$("cal-status").textContent=e.message;$("cal-retry").hidden=false;}
+}
+function calOpen(){if(!ospite()&&!senzaIdentita())calLoad();}
+function calMove(delta){const [y,m]=calMonth.split("-").map(Number),d=new Date(Date.UTC(y,m-1+delta,1));calMonth=calKey(d.getUTCFullYear(),d.getUTCMonth()+1,1).slice(0,7);calDate=calMonth+"-01";calLoad();}
+function calControls(){for(const b of $("cal-modes").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.mode===calMode));$("cal-time").hidden=calMode!=="time";$("cal-time").required=calMode==="time";for(const b of $("cal-categories").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.cat===calCat));}
+function calEdit(e){if(calBusy||ospite()||senzaIdentita())return;calId=e?e.id:"";calMode=e?e.modalita:"none";calCat=e?e.categoria:"altro";$("cal-modal-title").textContent=e?"Modifica evento":"Nuovo evento";$("cal-input-date").value=e?e.data:calDate;$("cal-title").value=e?e.titolo:"";$("cal-desc").value=e?e.descrizione:"";$("cal-time").value=e?e.ora:"";$("cal-error").textContent="";calControls();apriOverlay("cal-modal","cal-sheet",null);}
+function calClose(){if(!calBusy)chiudiOverlay("cal-modal","cal-sheet");}
+async function calWrite(payload){if(DEMO){let rows=[...calCache.values()].flat();if(payload.id)rows=rows.filter(e=>e.id!==payload.id);if(payload.azione!=="calendario_elimina")rows.push(Object.assign({},payload,{id:payload.id||String(Date.now()),autore:localIdentity}));for(const m of new Set([calMonth,...rows.map(e=>e.data.slice(0,7)),...calCache.keys()]))calCache.set(m,rows.filter(e=>e.data.startsWith(m)));return {ok:true};}const j=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});if(!j.ok||j.calendario!==true)throw Error(j.errore||"Calendario non ancora attivo sul server.");return j;}
+async function calSave(ev){ev.preventDefault();if(calBusy)return;const data=$("cal-input-date").value,t=$("cal-title").value.trim();if(!t)return;$("cal-error").textContent="";calBusy=true;S.salvando=true;$("cal-save").disabled=true;$("cal-cancel").disabled=true;try{await calWrite({azione:calId?"calendario_modifica":"calendario_crea",id:calId,volontario:localIdentity,data,titolo:t,descrizione:$("cal-desc").value.trim(),modalita:calMode,ora:calMode==="time"?$("cal-time").value:"",categoria:calCat});if(!DEMO)calCache.clear();calDate=data;calMonth=data.slice(0,7);calBusy=false;calClose();toast("Evento salvato","ok");await calLoad();}catch(e){$("cal-error").textContent=e.message;}finally{calBusy=false;S.salvando=false;$("cal-save").disabled=false;$("cal-cancel").disabled=false;}}
+async function calDelete(e){if(calBusy||!confirm("Eliminare questo evento?"))return;calBusy=true;S.salvando=true;try{await calWrite({azione:"calendario_elimina",id:e.id,volontario:localIdentity});if(!DEMO)calCache.clear();await calLoad();toast("Evento eliminato","ok");}catch(err){toast(err.message,"err");}finally{calBusy=false;S.salvando=false;}}
+for(const [key,[name,color]] of Object.entries(CAL_CATS)){const b=document.createElement("button");b.type="button";b.dataset.cat=key;b.style.setProperty("--cat",color);b.textContent=name;b.onclick=()=>{calCat=key;calControls();};$("cal-categories").append(b);const l=document.createElement("button");l.type="button";l.style.setProperty("--cat",color);l.setAttribute("aria-pressed","true");const dot=document.createElement("b");l.append(dot,document.createTextNode(name));l.onclick=()=>{if(calFilters.has(key))calFilters.delete(key);else calFilters.add(key);l.setAttribute("aria-pressed",String(calFilters.has(key)));calPaint();};$("cal-legend").append(l);}
+$("cal-modes").onclick=e=>{const b=e.target.closest("[data-mode]");if(b){calMode=b.dataset.mode;calControls();}};
+$("cal-prev").onclick=()=>calMove(-1);$("cal-next").onclick=()=>calMove(1);$("cal-today").onclick=()=>{calDate=giornoRoma();calMonth=calDate.slice(0,7);calLoad();};$("cal-retry").onclick=calLoad;
+$("cal-form").addEventListener("submit",calSave);$("cal-cancel").onclick=calClose;$("cal-modal").onclick=e=>{if(e.target===$("cal-modal"))calClose();};abilitaTrascina($("cal-handle"),$("cal-sheet"),$("cal-modal"),calClose);
+
 if (TAB_ATTIVE.includes(location.hash.slice(1))) vaiTab(location.hash.slice(1));
 else if (location.hash === "#ore") { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* ambienti senza history */ } }
 $("min-exit").addEventListener("click",()=>impostaMinimal(false));
