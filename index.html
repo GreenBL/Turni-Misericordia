@@ -748,6 +748,31 @@
     .sg[data-day]:hover { border-color:var(--brand); }
     .ut-testa:hover { background:color-mix(in srgb,var(--brand) 16%,var(--card)); }
   }
+  /* Services are separate from regular shift assignment and capacity. */
+  :root { --service:#ff6257; --service-ink:#ff8b82; }
+  :root[data-tema="light"] { --service:#e34c42; --service-ink:#a92e28; }
+  .srv-line { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:8px 12px; }
+  .srv-line + .srv-line { padding-top:0; }
+  .giorno .srv-line { padding:0 0 8px; }
+  .srv-chip,.srv-person { display:inline-flex; align-items:center; gap:5px; max-width:100%; overflow-wrap:anywhere; font-size:var(--font-xs); font-weight:800; border-radius:var(--radius-pill); color:var(--service-ink); background:color-mix(in srgb,var(--service) 16%,var(--card)); padding:4px 9px; }
+  .srv-chip { border:1px solid var(--service); }
+  .srv-mark { display:inline-flex; align-items:center; justify-content:center; width:15px; height:15px; border-radius:50%; background:var(--service); color:#20100e; font-size:11px; font-weight:800; flex:none; margin-right:4px; }
+  .sg-nome.servizio { background:color-mix(in srgb,var(--service) 20%,var(--card)); color:var(--service-ink); }
+  .slot .srv-inline { color:var(--service-ink); background:color-mix(in srgb,var(--service) 15%,var(--card)); border-radius:4px; padding:0 3px; font-weight:800; }
+  .slot .srv-inline .srv-mark { width:12px; height:12px; font-size:9px; margin-right:2px; }
+  #servizio { position:fixed; inset:0; z-index:26; display:none; align-items:flex-end; justify-content:center; background:rgba(0,0,0,.55); }
+  #servizio.aperta { display:flex; animation:sfondo .25s ease both; }
+  #servizio.chiude { animation:sfondoOut .23s ease both; }
+  #servizio.chiude .sh-foglio { animation:scende .23s cubic-bezier(.4,0,1,1) both; }
+  #srv-vol { display:flex; flex-wrap:wrap; gap:8px; }
+  #srv-vol .opz[aria-pressed="true"] { background:color-mix(in srgb,var(--service) 18%,var(--card)); border-color:var(--service); color:var(--service-ink); }
+  #srv-list { display:grid; gap:8px; margin-top:12px; }
+  #srv-list:empty { display:none; }
+  .srv-edit { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:10px; border:1px solid var(--line); border-radius:var(--radius-md); background:var(--bg); }
+  .srv-edit span { flex:1; min-width:100px; font-size:var(--font-sm); overflow-wrap:anywhere; }
+  .srv-edit button { min-height:36px; border:1px solid var(--line); border-radius:var(--radius-sm); color:var(--ink); background:var(--card); padding:6px 10px; font:inherit; font-size:var(--font-xs); cursor:pointer; }
+  #srv-save { background:var(--service); color:#20100e; }
+  #srv-save:disabled { opacity:.5; }
 </style>
 </head>
 <body>
@@ -978,7 +1003,7 @@
     <section class="ut">
       <button type="button" class="ut-testa" id="ut-update">
         <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M4.6 8a8 8 0 0 1 13-3L20 8M4 16l2.4 3a8 8 0 0 0 13-3"/></svg></span>
-        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 35 · Controlla e ricarica dalla rete</small></span>
+        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 36 · Controlla e ricarica dalla rete</small></span>
       </button>
     </section>
     <div class="tenda-maniglia" id="tenda-maniglia" aria-hidden="true"><span></span></div>
@@ -1074,10 +1099,24 @@
     <h2 id="giorno-menu-title">Azioni del giorno</h2>
     <p class="sh-info">Scegli cosa vuoi fare per questa giornata.</p>
     <div class="day-actions">
-      <button type="button" class="day-action" disabled><span class="day-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="day-action-copy"><strong>Aggiungi servizio</strong><small>Prossimamente disponibile</small></span></button>
+      <button type="button" class="day-action" id="giorno-menu-servizio"><span class="day-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="day-action-copy"><strong>Aggiungi servizio</strong><small>Orario e volontari partecipanti.</small></span></button>
       <button type="button" class="day-action" id="giorno-menu-richiesta"><span class="day-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-12 5h8m-3-3 3 3-3 3"/></svg></span><span class="day-action-copy"><strong>Richiedi spostamento o permesso</strong><small>Invia una richiesta per il giorno selezionato.</small></span></button>
     </div>
     <div class="sh-azioni"><button type="button" class="sec" id="giorno-menu-annulla">Chiudi</button></div>
+  </div>
+</div>
+
+<div id="servizio" role="dialog" aria-modal="true" aria-labelledby="srv-title">
+  <div class="sh-foglio" id="srv-foglio">
+    <div class="sh-maniglia" id="srv-maniglia" aria-hidden="true"><span></span></div>
+    <h2 id="srv-title">Aggiungi servizio</h2>
+    <p class="sh-info" id="srv-date"></p>
+    <div id="srv-list"></div>
+    <label class="sh-campo"><span>Ora del servizio</span><input id="srv-ora" type="time" required></label>
+    <div class="sh-campo"><span>Volontari partecipanti</span><div id="srv-vol" role="group" aria-label="Partecipanti"></div></div>
+    <label class="sh-campo"><span>PIN amministratore</span><input id="srv-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></label>
+    <p class="sh-errore" id="srv-error" role="alert"></p>
+    <div class="sh-azioni"><button type="button" class="sec" id="srv-cancel">Chiudi</button><button type="button" id="srv-save">Salva servizio</button></div>
   </div>
 </div>
 
@@ -1172,6 +1211,8 @@ const S = {
   cap: 2,
   nonDisp: [],
   slot: {},           // "0-M" -> [nomi]
+  servizi: [],
+  serviziDisponibili: false,
   saved: new Set(),   // turni già salvati sul foglio
   sel: new Set(),     // selezione corrente
   settimana: "",      // lunedì del programma attivo, dal server
@@ -1213,6 +1254,15 @@ function settimanaValida(iso) {
 const dataIT = (iso) => iso.split("-").reverse().join("/");
 const periodoSettimana = (iso) => settimanaValida(iso) ? dataIT(iso) + " – " + dataIT(spostaData(iso, 6)) : "Settimana non impostata";
 function giornoPassato(d) { return Number.isInteger(d) && d>=0 && d<=6 && !!S.settimana && spostaData(S.settimana,d)<giornoRoma(); }
+function normalizzaServizi(lista) {
+  return lista.filter(x=>x&&typeof x.id==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x.data)&&x.data>=giornoRoma()&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x.ora)&&Array.isArray(x.volontari)).map(x=>({id:x.id,data:x.data,ora:x.ora,volontari:[...new Set(x.volontari.filter(n=>typeof n==="string"))]})).sort((a,b)=>(a.data+a.ora).localeCompare(b.data+b.ora));
+}
+function serviziGiorno(d) { return S.settimana&&!giornoPassato(d)?S.servizi.filter(x=>x.data===spostaData(S.settimana,d)):[]; }
+function partecipaServizio(n,d) { return serviziGiorno(d).some(x=>x.volontari.includes(n)); }
+const srvMark='<span class="srv-mark" aria-label="Partecipa a un servizio">!</span>';
+function serviziHTML(d) {
+  return serviziGiorno(d).map(x=>'<div class="srv-line"><span class="srv-chip">Servizio · '+esc(x.ora)+'</span>'+x.volontari.map(n=>'<span class="srv-person">'+srvMark+esc(titolo(n))+'</span>').join("")+'</div>').join("");
+}
 function disegnaPeriodo() {
   $("top-settimana").textContent=S.settimana?periodoSettimana(S.settimana):"Settimana attiva";
   ["settimana-scelta", "settimana-programma"].forEach(id => {
@@ -1226,6 +1276,7 @@ function disegnaPeriodo() {
     el.closest(".giorno").classList.toggle("passato",passato);
     if(btn){btn.firstChild.textContent=label;btn.disabled=passato;btn.setAttribute("aria-label",passato?label+", trascorso":"Azioni per "+label);}
     else el.textContent=label;
+    el.closest(".giorno").querySelector(".srv-giorno").innerHTML=serviziHTML(i);
   });
   if ($("admin").classList.contains("aperta")) $("admin-settimana-attiva").textContent = periodoSettimana(S.settimana);
 }
@@ -1436,6 +1487,7 @@ function applica(st, reset) {
   const nuovaSettimana = settimanaValida(st.settimana) ? st.settimana : S.settimana;
   const cambiaSettimana = !!S.settimana && nuovaSettimana !== S.settimana;
   S.settimana = nuovaSettimana;
+  if(Array.isArray(st.servizi)){S.serviziDisponibili=true;S.servizi=normalizzaServizi(st.servizi);}
   const primo = !S.pronto;
   const eraBloccato = S.bloccati;
   S.cap = st.capacita;
@@ -1523,7 +1575,7 @@ function costruisciGiorni() {
       slotRefs[k] = { b, dots: b.querySelector(".dots"), st: b.querySelector(".st"), nomi: b.querySelector(".nomi") };
       riga.appendChild(b);
     });
-    sec.append(h, riga);
+    const servizi=document.createElement("div");servizi.className="srv-giorno";sec.append(h, servizi, riga);
     box.appendChild(sec);
   });
 }
@@ -1570,7 +1622,8 @@ function disegnaSlot(k) {
   else { const l = S.cap - altri.length; testo = l + (l === 1 ? " posto libero" : " posti liberi"); }
   r.st.textContent = testo;
   const nomi = altri.map(titolo).join(", ");
-  r.nomi.textContent = nomi;
+  const d=Number(k.split("-")[0]);
+  r.nomi.innerHTML = altri.map(n=>partecipaServizio(n,d)?'<span class="srv-inline">'+srvMark+esc(titolo(n))+'</span>':esc(titolo(n))).join(", ");
   r.b.setAttribute("aria-label", etichetta(k) + ": " + testo + (nomi ? ", con " + nomi : ""));
 }
 
@@ -2427,11 +2480,11 @@ function disegnaSettimana() {
       const nomi = nomiTurno(k);
       const chiuso = S.nonDisp.includes(k);
       const corpo = chiuso ? '<span class="sg-vuoto">Chiuso</span>'
-        : (nomi.length ? nomi.map((n) => '<span class="sg-nome' + (rich.has(n + "|" + d) ? " rich" : "") + '">' + esc(titolo(n)) + "</span>").join("") : '<span class="sg-vuoto">Nessuno</span>');
+        : (nomi.length ? nomi.map((n) => '<span class="sg-nome' + (rich.has(n + "|" + d) ? " rich" : "") + (partecipaServizio(n,d) ? " servizio" : "") + '">' + (partecipaServizio(n,d)?srvMark:"") + esc(titolo(n)) + "</span>").join("") : '<span class="sg-vuoto">Nessuno</span>');
       return '<div class="sg-c' + (nomi.length > S.cap ? " strao" : "") + '"><div class="sg-e"><span class="sg-ico">' + (t === "M" ? SVG_SOLE : SVG_TRAMONTO) + "</span>" +
         (t === "M" ? "Mattina" : "Pomeriggio") + (chiuso ? "" : "<i>" + nomi.length + "/" + S.cap + "</i>") + '</div><div class="sg-n">' + corpo + "</div></div>";
     }).join("");
-    return '<div class="sg' + (passato ? " passato" : d === oggi ? " oggi" : d === domani ? " domani" : "") + '"' + (passato ? ' aria-label="' + g + ', trascorso"' : ' data-day="' + d + '" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Azioni per ' + g + '"') + '><div class="sg-g"><strong>' + g + (date[d] ? " " + dataIT(date[d]).slice(0, 5) : "") + "</strong>" + (d === oggi ? '<span class="oggi-pill">Oggi</span>' : d === domani ? '<span class="domani-pill">Domani</span>' : "") + '<svg class="giorno-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' + '</div><div class="sg-t">' + celle + "</div></div>";
+    return '<div class="sg' + (passato ? " passato" : d === oggi ? " oggi" : d === domani ? " domani" : "") + '"' + (passato ? ' aria-label="' + g + ', trascorso"' : ' data-day="' + d + '" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Azioni per ' + g + '"') + '><div class="sg-g"><strong>' + g + (date[d] ? " " + dataIT(date[d]).slice(0, 5) : "") + "</strong>" + (d === oggi ? '<span class="oggi-pill">Oggi</span>' : d === domani ? '<span class="domani-pill">Domani</span>' : "") + '<svg class="giorno-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' + '</div>' + serviziHTML(d) + '<div class="sg-t">' + celle + "</div></div>";
   }).join("");
 }
 
@@ -2536,6 +2589,8 @@ function apriGiornoMenu(d){
   if(!S.pronto||!Number.isInteger(d)||d<0||d>6||giornoPassato(d))return;
   giornoMenu={d,settimana:S.settimana};
   $("giorno-menu-title").textContent=GIORNI[d]+(S.settimana?" "+dataIT(spostaData(S.settimana,d)):"");
+  $("giorno-menu-servizio").disabled=!S.serviziDisponibili;
+  $("giorno-menu-servizio").querySelector("small").textContent=S.serviziDisponibili?"Orario e volontari partecipanti.":"Richiede aggiornamento Apps Script.";
   apriOverlay("giorno-menu","giorno-menu-foglio","giorno-menu-richiesta");
 }
 function chiudiGiornoMenu(){giornoMenu=null;chiudiOverlay("giorno-menu","giorno-menu-foglio");}
@@ -2547,6 +2602,52 @@ function richiestaDaGiorno(){
   if(g.settimana!==S.settimana){document.body.style.overflow="";$("app").inert=false;$("fab").inert=false;toast("La settimana è cambiata. Seleziona nuovamente il giorno.","err");return;}
   if(giornoPassato(g.d)){document.body.style.overflow="";$("app").inert=false;$("fab").inert=false;toast("La giornata è già trascorsa.","err");return;}
   apriRichiesta(g.d);
+}
+let srv={giorno:null,settimana:"",id:"",busy:false,vol:new Set()};
+function srvPaint(){
+  $("srv-vol").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(srv.vol.has(b.dataset.v))));
+  $("srv-save").disabled=srv.busy||!srv.vol.size||!$("srv-ora").value;
+  $("srv-save").textContent=srv.busy?"Attendi…":srv.id?"Salva modifiche":"Salva servizio";
+  $("srv-cancel").disabled=srv.busy;
+}
+function srvLista(){
+  const box=$("srv-list");box.replaceChildren();
+  serviziGiorno(srv.giorno).forEach(s=>{
+    const row=document.createElement("div"),label=document.createElement("span");
+    row.className="srv-edit";label.textContent=s.ora+" · "+s.volontari.map(titolo).join(", ");
+    const edit=document.createElement("button"),del=document.createElement("button");
+    edit.type=del.type="button";edit.textContent="Modifica";del.textContent="Elimina";edit.disabled=del.disabled=srv.busy;
+    edit.addEventListener("click",()=>{srv.id=s.id;srv.vol=new Set(s.volontari);$("srv-ora").value=s.ora;$("srv-error").textContent="";srvPaint();});
+    del.addEventListener("click",()=>{if(confirm("Eliminare il servizio delle "+s.ora+"?"))salvaServizio(s.id);});
+    row.append(label,edit,del);box.append(row);
+  });
+}
+function apriServizio(){
+  const g=giornoMenu;if(!g||!S.serviziDisponibili||g.settimana!==S.settimana||giornoPassato(g.d))return;
+  giornoMenu=null;$("giorno-menu").classList.remove("aperta","chiude");$("giorno-menu-foglio").style.transform="";
+  srv={giorno:g.d,settimana:g.settimana,id:"",busy:false,vol:new Set()};
+  $("srv-title").textContent="Aggiungi servizio";$("srv-date").textContent=GIORNI[g.d]+" · "+dataIT(spostaData(g.settimana,g.d));
+  $("srv-ora").value="";$("srv-pin").value="";$("srv-error").textContent="";
+  const box=$("srv-vol");box.replaceChildren();
+  S.volontari.forEach(v=>{const b=document.createElement("button");b.type="button";b.className="opz";b.dataset.v=v.nome;b.textContent=titolo(v.nome);b.addEventListener("click",()=>{if(srv.busy)return;if(srv.vol.has(v.nome))srv.vol.delete(v.nome);else srv.vol.add(v.nome);srvPaint();});box.append(b);});
+  srvLista();srvPaint();apriOverlay("servizio","srv-foglio",null);
+}
+function chiudiServizio(){if(srv.busy)return;$("srv-pin").value="";chiudiOverlay("servizio","srv-foglio");}
+async function salvaServizio(elimina=""){
+  if(srv.busy)return;
+  const err=$("srv-error"),pin=$("srv-pin").value.trim(),ora=$("srv-ora").value;
+  if(srv.settimana!==S.settimana||giornoPassato(srv.giorno)){err.textContent="La giornata non è più disponibile.";return;}
+  if(!/^\d{4,8}$/.test(pin)){err.textContent="Inserisci il PIN (4–8 cifre).";$("srv-pin").focus();return;}
+  if(!elimina&&(!/^([01]\d|2[0-3]):[0-5]\d$/.test(ora)||!srv.vol.size)){err.textContent="Specifica l’ora e almeno un volontario.";return;}
+  srv.busy=true;err.textContent="";$("srv-pin").value="";srvPaint();srvLista();
+  try{
+    if(DEMO)throw Error("Servizi disponibili solo con il backend reale.");
+    const r=await bloccoApi(elimina?"servizio_elimina":"servizio_salva",pin,{settimana:srv.settimana,data:spostaData(srv.settimana,srv.giorno),id:elimina||srv.id,ora,volontari:[...srv.vol]});
+    if(!Array.isArray(r.servizi))throw Error("Risposta servizi non valida.");
+    S.seq++;S.servizi=normalizzaServizi(r.servizi);disegnaTutto();
+    srv.busy=false;chiudiServizio();toast(elimina?"Servizio eliminato":"Servizio salvato","ok");aggiorna();
+  }catch(e){err.textContent=e.message;toast(e.message,"err");}
+  finally{srv.busy=false;srvPaint();srvLista();}
 }
 const rq = { vol: null, giorno: null, tipo: "Spostamento", invio: false };
 const chiudiRichiesta = () => chiudiOverlay("richiesta", "rq-foglio");
@@ -3201,6 +3302,12 @@ $("stato-btn").addEventListener("click", () => apriPin());
 $("stato-rich").addEventListener("click",()=>apriRichiesta());
 $("settimana").addEventListener("click",e=>{const el=e.target.closest("[data-day]");if(el)apriGiornoMenu(Number(el.dataset.day));});
 $("settimana").addEventListener("keydown",e=>{const el=e.target.closest("[data-day]");if(el&&(e.key==="Enter"||e.key===" ")){e.preventDefault();apriGiornoMenu(Number(el.dataset.day));}});
+$("giorno-menu-servizio").addEventListener("click",apriServizio);
+$("srv-cancel").addEventListener("click",chiudiServizio);
+$("srv-save").addEventListener("click",()=>salvaServizio());
+$("srv-ora").addEventListener("input",srvPaint);
+$("servizio").addEventListener("click",e=>{if(e.target===$("servizio"))chiudiServizio();});
+abilitaTrascina($("srv-maniglia"),$("srv-foglio"),$("servizio"),chiudiServizio);
 $("giorno-menu-richiesta").addEventListener("click",richiestaDaGiorno);
 $("giorno-menu-annulla").addEventListener("click",chiudiGiornoMenu);
 $("giorno-menu").addEventListener("click",e=>{if(e.target===$("giorno-menu"))chiudiGiornoMenu();});
@@ -3294,12 +3401,12 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=35;
+const APP_VERSION=36;
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
   return sporco()||S.invio||S.caricando||ccBusy||pinInCorso||
-    ["admin","pin","scrivi","richiesta","sposta","stampa-sede","vista","giorno-menu"].some(id=>$(id).classList.contains("aperta"))||
+    ["admin","pin","scrivi","richiesta","sposta","stampa-sede","vista","giorno-menu","servizio"].some(id=>$(id).classList.contains("aperta"))||
     !$("cc-master-dialog").hidden;
 }
 function updateReload(){
@@ -3370,6 +3477,7 @@ document.addEventListener("keydown", (e) => {
   if (!$("cc-master-dialog").hidden) {ccMasterClose(null);return;}
   if ($("sposta").classList.contains("aperta")) chiudiSposta();
   else if ($("richiesta").classList.contains("aperta")) chiudiRichiesta();
+  else if ($("servizio").classList.contains("aperta")) chiudiServizio();
   else if ($("giorno-menu").classList.contains("aperta")) chiudiGiornoMenu();
   else if ($("pin").classList.contains("aperta")) chiudiPin();
   else if ($("scrivi").classList.contains("aperta")) chiudiScrivi(false);
