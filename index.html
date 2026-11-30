@@ -1018,7 +1018,7 @@
     <section class="ut">
       <button type="button" class="ut-testa" id="ut-update">
         <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M4.6 8a8 8 0 0 1 13-3L20 8M4 16l2.4 3a8 8 0 0 0 13-3"/></svg></span>
-        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 39 · Controlla e ricarica dalla rete</small></span>
+        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 40 · Controlla e ricarica dalla rete</small></span>
       </button>
     </section>
     <div class="tenda-maniglia" id="tenda-maniglia" aria-hidden="true"><span></span></div>
@@ -1034,11 +1034,9 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>
       <div><strong id="push-state">Verifica in corso…</strong><small id="push-detail"></small></div>
     </div>
-    <label class="sh-campo" id="push-pin-wrap" hidden><span>PIN amministratore (solo registrazione)</span><input id="push-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></label>
     <p class="sh-errore" id="push-error" role="alert"></p>
     <div class="push-buttons">
       <button type="button" id="push-enable" hidden>Attiva notifiche</button>
-      <button type="button" id="push-test" hidden>Invia notifica di prova</button>
       <button type="button" id="push-disable" hidden>Disattiva notifiche</button>
       <button type="button" id="push-close">Chiudi</button>
     </div>
@@ -3236,10 +3234,8 @@ async function pushApi(azione,extra={}){
 function pushPaint(){
   const denied=typeof Notification!=="undefined"&&Notification.permission==="denied";
   $("push-enable").hidden=!pushChecked||!pushAvailable||denied||pushRegistered;
-  $("push-pin-wrap").hidden=$("push-enable").hidden;
-  $("push-test").hidden=!pushAvailable||!pushRegistered||!pushSub;
   $("push-disable").hidden=!pushChecked||(!pushSub&&!pushRegistered);
-  ["push-enable","push-test","push-disable","push-close","push-pin"].forEach(id=>$(id).disabled=pushBusy);
+  ["push-enable","push-disable","push-close"].forEach(id=>$(id).disabled=pushBusy);
 }
 function pushMessage(title,detail=""){$("push-state").textContent=title;$("push-detail").textContent=detail;}
 function pushFail(e){$("push-error").textContent=e.message||"Errore notifiche.";toast(e.message||"Errore notifiche.","err");}
@@ -3257,25 +3253,23 @@ async function pushRefresh(){
     pushAvailable=true;
     if(pushLocalToken){const r=await pushApi("push_status");pushRegistered=!!r.registrato;}
     if(Notification.permission==="denied")pushMessage("Permesso negato","Modifica le autorizzazioni nelle impostazioni del dispositivo.");
-    else if(pushRegistered&&pushSub)pushMessage("Notifiche attive","Questo dispositivo è registrato. Puoi inviare una prova.");
+    else if(pushRegistered&&pushSub)pushMessage("Notifiche attive","Questo dispositivo è registrato.");
     else if(pushRegistered&&!pushSub){await pushApi("push_unregister");pushRegistered=false;pushMessage("Da riattivare","La sottoscrizione del browser non è più disponibile.");}
-    else pushMessage("Non registrato","Inserisci il PIN e attiva le notifiche.");
+    else pushMessage("Non registrato","Attiva le notifiche per ricevere gli aggiornamenti.");
     pushChecked=true;
   }catch(e){pushMessage("Verifica non riuscita","Controlla la connessione e riapri la schermata.");pushFail(e);}
   finally{pushChecked=true;pushPaint();}
 }
 function apriPush(){
   pushPromptShown=true;
-  $("push-error").textContent="";$("push-pin").value="";pushBusy=true;pushPaint();
+  $("push-error").textContent="";pushBusy=true;pushPaint();
   apriOverlay("push-panel","push-sheet",null);
   pushRefresh().finally(()=>{pushBusy=false;pushPaint();});
 }
-function chiudiPush(){if(pushBusy)return;$("push-pin").value="";chiudiOverlay("push-panel","push-sheet");}
+function chiudiPush(){if(pushBusy)return;chiudiOverlay("push-panel","push-sheet");}
 async function pushEnable(){
   if(pushBusy||!pushAvailable||!pushReg)return;
-  const pin=$("push-pin").value.trim();
-  if(!/^\d{4,8}$/.test(pin)){pushFail(Error("Inserisci il PIN (4–8 cifre)."));return;}
-  pushBusy=true;pushPaint();$("push-error").textContent="";$("push-pin").value="";
+  pushBusy=true;pushPaint();$("push-error").textContent="";
   try{
     const permission=await Notification.requestPermission();
     if(permission!=="granted")throw Error("Permesso notifiche non concesso.");
@@ -3283,15 +3277,10 @@ async function pushEnable(){
     let sub=await pushReg.pushManager.getSubscription();
     if(!sub)sub=await pushReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKeyBytes(PUSH_PUBLIC)});
     pushSub=sub;
-    await pushApi("push_register",{pin,subscription:sub.toJSON()});
+    await pushApi("push_register",{subscription:sub.toJSON()});
     pushRegistered=true;pushMessage("Notifiche attive","Questo dispositivo è registrato.");toast("Notifiche attivate","ok");
   }catch(e){pushFail(e);}
   finally{pushBusy=false;pushPaint();}
-}
-async function pushTest(){
-  if(pushBusy||!pushRegistered)return;pushBusy=true;pushPaint();$("push-error").textContent="";
-  try{const r=await pushApi("push_test");if(r.scaduto){if(pushSub)await pushSub.unsubscribe();pushSub=null;pushRegistered=false;pushMessage("Sottoscrizione scaduta","Attiva nuovamente le notifiche.");throw Error("Sottoscrizione scaduta.");}if(!r.inviato)throw Error("Invio non confermato.");toast("Notifica di prova inviata","ok");}
-  catch(e){pushFail(e);}finally{pushBusy=false;pushPaint();}
 }
 async function pushDisable(){
   if(pushBusy)return;pushBusy=true;pushPaint();$("push-error").textContent="";
@@ -3564,7 +3553,7 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=39;
+const APP_VERSION=40;
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
@@ -3605,7 +3594,6 @@ async function updateCheck(manual=false){
   }finally{updateBusy=false;btn.disabled=false;}
 }
 $("push-enable").addEventListener("click",pushEnable);
-$("push-test").addEventListener("click",pushTest);
 $("push-disable").addEventListener("click",pushDisable);
 $("push-close").addEventListener("click",chiudiPush);
 $("push-panel").addEventListener("click",e=>{if(e.target===$("push-panel"))chiudiPush();});
