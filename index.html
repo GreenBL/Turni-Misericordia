@@ -969,7 +969,50 @@ html[data-identity="guest"] #pannello-calendario{display:none!important}
 #cal-modal.aperta{display:flex;animation:sfondo .25s ease both}
 #cal-modal.chiude{animation:sfondoOut .23s ease both}
 #cal-modal.chiude .sh-foglio{animation:scende .23s ease both}
-@media(min-width:768px){.cal-card,.cal-agenda{max-width:620px;margin-inline:auto}.cal-day{aspect-ratio:1.35}}
+/* Calendar workspace: full-width on phones, adaptive split view on larger screens. */
+#pannello-calendario{grid-template-columns:minmax(0,1fr);align-items:start}
+#pannello-calendario > *{width:100%;min-width:0;max-width:none;box-sizing:border-box}
+.cal-card{padding:clamp(10px,3vw,20px)}
+.cal-grid{gap:clamp(3px,1vw,8px)}
+.cal-day{aspect-ratio:auto;min-height:clamp(36px,11vw,56px);font-size:clamp(12px,3.8vw,16px)}
+.cal-weekday{min-width:0;font-size:clamp(10px,3vw,12px)}
+.cal-nav h2,.cal-heading h2{overflow-wrap:anywhere}
+.cal-event-top{flex-wrap:wrap}
+.cal-event-top>*{min-width:0;overflow-wrap:anywhere}
+.cal-heading{margin:0 0 12px}
+#cal-sheet{width:100%;box-sizing:border-box}
+#cal-form{min-width:0}
+@media(max-width:360px){
+  #pannello-calendario{padding-inline:10px}
+  .cal-card{padding:9px}
+  .cal-grid{gap:3px}
+  .cal-day{min-height:36px}
+  .cal-day i{top:1px;right:1px;min-width:12px;height:12px;font-size:8px}
+  .cal-legend,.cal-chips{gap:5px}
+  .cal-legend button,.cal-chips button{padding-inline:7px}
+}
+@media(min-width:768px) and (min-height:500px){
+  #pannello-calendario{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+  .cal-card{padding:20px}
+  .cal-day{min-height:48px;aspect-ratio:1.15;font-size:16px}
+  .cal-weekday{font-size:12px}
+  .cal-agenda{padding-top:4px}
+  .cal-heading{margin:0 0 14px}
+  .cal-event{padding:14px 16px}
+  #cal-sheet{max-width:600px}
+}
+@media(min-width:1200px) and (min-height:500px){
+  #pannello-calendario{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;max-width:1500px;margin-inline:auto}
+  .cal-grid{gap:8px}
+  .cal-day{min-height:60px;aspect-ratio:1.45}
+  .cal-card{padding:24px}
+}
+@media(min-width:600px) and (max-height:499px){
+  #pannello-calendario{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+  .cal-day{min-height:36px;aspect-ratio:auto}
+  .cal-card{padding:12px}
+  #cal-sheet{max-height:calc(100% - 8px - var(--kb,0px))}
+}
 /* Motion: calendar feedback without reanimating unchanged content. */
 @keyframes cal-month-in{from{opacity:0;transform:translateX(var(--cal-enter,36px))}to{opacity:1;transform:none}}
 @keyframes cal-month-out{from{opacity:1;transform:none}to{opacity:0;transform:translateX(var(--cal-exit,-36px))}}
@@ -4020,8 +4063,8 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=59;
-const APP_BUILD="1.59.20261130.r0059";
+const APP_VERSION=60;
+const APP_BUILD="1.60.20261201.r0060";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
