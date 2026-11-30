@@ -788,6 +788,10 @@
   #push-panel #push-enable { background:var(--sel);color:#fff;border:0; }
   #push-panel #push-disable { color:var(--err); }
   #push-panel [hidden] { display:none!important; }
+#push-panel .push-privacy{display:flex;align-items:flex-start;gap:var(--space-3,12px);padding:var(--space-3,12px);border:1px solid var(--line);border-radius:var(--radius-md,16px);color:var(--muted);font-size:var(--font-xs,12px);line-height:1.5}
+#push-panel .push-privacy svg{width:20px;height:20px;flex:0 0 20px;margin-top:1px;color:var(--muted)}
+#push-panel .push-privacy strong{display:block;color:var(--ink);font-size:var(--font-sm,14px);margin-bottom:4px}
+#push-panel .push-privacy p{margin:0}
 </style>
 </head>
 <body>
@@ -1018,7 +1022,7 @@
     <section class="ut">
       <button type="button" class="ut-testa" id="ut-update">
         <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M4.6 8a8 8 0 0 1 13-3L20 8M4 16l2.4 3a8 8 0 0 0 13-3"/></svg></span>
-        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 40 · Controlla e ricarica dalla rete</small></span>
+        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 41 · Controlla e ricarica dalla rete</small></span>
       </button>
     </section>
     <div class="tenda-maniglia" id="tenda-maniglia" aria-hidden="true"><span></span></div>
@@ -1034,6 +1038,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>
       <div><strong id="push-state">Verifica in corso…</strong><small id="push-detail"></small></div>
     </div>
+    <div class="push-privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg><div><strong>Privacy delle anteprime</strong><p>Le notifiche possono mostrare il contenuto anche a schermo bloccato. Per nasconderlo, nelle impostazioni delle notifiche del dispositivo scegli le anteprime solo a dispositivo sbloccato (o nascondi i contenuti sensibili).</p></div></div>
     <p class="sh-errore" id="push-error" role="alert"></p>
     <div class="push-buttons">
       <button type="button" id="push-enable" hidden>Attiva notifiche</button>
@@ -3553,7 +3558,7 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=40;
+const APP_VERSION=41;
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
