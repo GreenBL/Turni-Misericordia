@@ -683,7 +683,7 @@
   /* Responsive workspace — deliberately opt in only at tablet widths.
      Keep the document as the scroll root, and preserve the phone layout. */
   @media (min-width:768px) and (min-height:500px) {
-    .app { --workspace-width:1120px; max-width:var(--workspace-width); }
+    .app { width:100%; max-width:none; }
     .top { padding-inline:24px; }
     .top .brand { gap:16px; }
     .top .marchio { width:52px; height:52px; }
@@ -708,8 +708,9 @@
     .sg-nome { font-size:14px; overflow-wrap:anywhere; max-width:100%; }
     .sg-g strong { overflow-wrap:anywhere; }
     .stato-rich { flex:0 1 auto; padding-inline:16px; }
-    .bar .in { max-width:calc(var(--workspace-width) - 48px); }
-    #fab { right:max(24px,calc((100vw - var(--workspace-width))/2 + 24px)); }
+    .bar { padding-inline:24px; }
+    .bar .in { max-width:none; width:100%; }
+    #fab { right:24px; }
     #pannello-avvisi .avvisi { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:16px; }
     #pannello-avvisi .avvisi > :not(.avviso):not(.sk-card) { grid-column:1/-1; }
     .avviso,.ric { min-width:0; overflow-wrap:anywhere; }
@@ -724,13 +725,17 @@
     .tenda-pannello { max-width:600px; }
   }
   @media (min-width:1200px) and (min-height:500px) {
-    .app { --workspace-width:1440px; }
     main { padding-inline:32px; }
     .top { padding-inline:32px; }
-    .bar .in { max-width:calc(var(--workspace-width) - 64px); }
-    #fab { right:max(32px,calc((100vw - var(--workspace-width))/2 + 32px)); }
-    #giorni,#settimana { grid-template-columns:repeat(3,minmax(0,1fr)); }
-    #pannello-avvisi .avvisi { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .bar { padding-inline:32px; }
+    #fab { right:32px; }
+    #giorni,#settimana { grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr)); }
+    #giorni > *,#settimana > * { min-width:0; }
+    .slot .riga1 { flex-wrap:wrap; }
+    .slot .dots { flex-wrap:wrap; }
+    .sg-e { flex-wrap:wrap; }
+    #pannello-avvisi .avvisi { grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr)); }
+    #lista-richieste { grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr)); }
     #admin .vista-in { max-width:860px; }
   }
   @media (min-width:768px) and (min-height:500px) and (hover:hover) and (pointer:fine) {
@@ -967,7 +972,7 @@
     <section class="ut">
       <button type="button" class="ut-testa" id="ut-update">
         <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M4.6 8a8 8 0 0 1 13-3L20 8M4 16l2.4 3a8 8 0 0 0 13-3"/></svg></span>
-        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 31 · Controlla e ricarica dalla rete</small></span>
+        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 32 · Controlla e ricarica dalla rete</small></span>
       </button>
     </section>
     <div class="tenda-maniglia" id="tenda-maniglia" aria-hidden="true"><span></span></div>
@@ -3249,7 +3254,7 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=31;
+const APP_VERSION=32;
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
