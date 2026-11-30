@@ -834,8 +834,6 @@ html[data-minimal="1"] #minimal-view{display:block;max-width:760px;margin:0 auto
 .min-head-copy{flex:1;min-width:0}
 .min-head h1{font-size:var(--font-heading);margin:0;font-weight:800;letter-spacing:-.02em}
 .min-kicker{font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--brand);text-transform:uppercase;margin-bottom:3px}
-.min-heading{font-size:var(--font-display);letter-spacing:-.035em;margin:0 0 5px}
-.min-sub{font-size:var(--font-sm);color:var(--muted);margin:0 0 18px}
 .min-status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:var(--font-xs);margin:0 0 16px}
 .min-status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--brand)}
 .min-status.definitivo::before{background:var(--ok)}
@@ -855,6 +853,29 @@ html[data-minimal="1"] #minimal-view{display:block;max-width:760px;margin:0 auto
 @keyframes min-skeleton{from{background-position:100% 0}to{background-position:-100% 0}}
 @media(min-width:700px){#min-days{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.min-footer{max-width:420px;margin:28px auto 0}}
 @media(prefers-reduced-motion:reduce){.min-sk{animation:none}}
+/* Settings: native-style iOS switches and shared design tokens. */
+#settings-panel{position:fixed;inset:0;z-index:24;display:none;background:rgba(0,0,0,.55)}
+#settings-panel.aperta{display:block;animation:sfondo .25s ease both}
+#settings-panel.chiude{animation:sfondoOut .26s ease both}
+#settings-panel.chiude .tenda-pannello{animation:saleTenda .26s cubic-bezier(.4,0,1,1) both}
+.settings-section{margin:20px 4px 8px;color:var(--muted);font-size:var(--font-xs);font-weight:700;text-transform:uppercase;letter-spacing:.07em}
+.settings-group{border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;background:var(--bg)}
+.settings-row{display:flex;align-items:center;gap:12px;padding:14px 12px;min-height:68px;cursor:pointer}
+.settings-row+.settings-row{border-top:1px solid var(--line)}
+.settings-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;background:color-mix(in srgb,var(--brand) 15%,var(--card));color:var(--brand)}
+.settings-icon svg{width:20px;height:20px}
+.settings-copy{flex:1;min-width:0}
+.settings-copy strong{display:block;font-size:var(--font-sm);font-weight:800}
+.settings-copy small{display:block;color:var(--muted);font-size:var(--font-xs);margin-top:3px;line-height:1.35}
+.ios-switch{appearance:none;-webkit-appearance:none;position:relative;flex:0 0 51px;width:51px;height:31px;margin:0;border:0;border-radius:999px;background:color-mix(in srgb,var(--muted) 32%,var(--card));cursor:pointer;transition:background .22s ease;outline-offset:3px}
+.ios-switch::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px #0003;transition:transform .23s cubic-bezier(.2,.8,.2,1)}
+.ios-switch:checked{background:#34c759}
+.ios-switch:checked::after{transform:translateX(20px)}
+.ios-switch:focus-visible{outline:2px solid var(--brand)}
+.settings-note{font-size:var(--font-xs);color:var(--muted);margin:16px 4px 8px;line-height:1.45}
+#settings-panel .ut{margin-top:0}
+.min-settings{border:1px solid var(--line);background:var(--card);flex:none}
+@media(prefers-reduced-motion:reduce){.ios-switch,.ios-switch::after{transition:none}}
 </style>
 </head>
 <body>
@@ -884,8 +905,7 @@ html[data-minimal="1"] #minimal-view{display:block;max-width:760px;margin:0 auto
   </div>
 </div>
 <section id="minimal-view" aria-label="Modalità Minimal">
-  <header class="min-head"><img src="misericordialogo3.png" alt=""><div class="min-head-copy"><div class="min-kicker">Misericordia di Marineo</div><h1>Servizio Civile</h1></div></header>
-  <h2 class="min-heading">I prossimi turni</h2><p class="min-sub">Oggi e domani, a colpo d’occhio.</p>
+  <header class="min-head"><img src="misericordialogo3.png" alt=""><div class="min-head-copy"><div class="min-kicker">Misericordia di Marineo</div><h1>Servizio Civile</h1></div><button type="button" class="mini min-settings" id="min-settings" aria-label="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m9.5 3-.6 2.4-2 .9-2.2-1.2-2 3.4 1.8 1.7v2.5l-1.8 1.7 2 3.4 2.2-1.2 2 .9.6 2.5h5l.6-2.5 2-.9 2.2 1.2 2-3.4-1.8-1.7v-2.5l1.8-1.7-2-3.4-2.2 1.2-2-.9-.6-2.4z" transform="translate(0 1)"/></svg></button></header>
   <p class="min-status" id="min-status" role="status">Caricamento programma…</p>
   <div id="min-days" aria-busy="true"><div class="sg"><div class="sg-g"><span class="min-sk short"></span></div><div class="sg-t"><div class="sg-c"><span class="min-sk short"></span><span class="min-sk name"></span><span class="min-sk name"></span></div><div class="sg-c"><span class="min-sk short"></span><span class="min-sk name"></span><span class="min-sk name"></span></div></div></div><div class="sg"><div class="sg-g"><span class="min-sk short"></span></div><div class="sg-t"><div class="sg-c"><span class="min-sk short"></span><span class="min-sk name"></span><span class="min-sk name"></span></div><div class="sg-c"><span class="min-sk short"></span><span class="min-sk name"></span><span class="min-sk name"></span></div></div></div></div>
   <footer class="min-footer"><button type="button" class="min-primary" id="min-exit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Torna all’app completa</button><p class="min-updated" id="min-updated">Modalità Minimal · Sola lettura</p></footer>
@@ -911,10 +931,7 @@ html[data-minimal="1"] #minimal-view{display:block;max-width:760px;margin:0 auto
         <button type="button" class="icona" id="apri-push" aria-label="Notifiche push" title="Notifiche push">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
         </button>
-        <button type="button" class="icona" id="tema" aria-label="Passa al tema chiaro" title="Cambia tema">
-          <svg class="sole" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-          <svg class="luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-        </button>
+        <button type="button" class="icona" id="apri-impostazioni" aria-label="Impostazioni" title="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m9.5 3-.6 2.4-2 .9-2.2-1.2-2 3.4 1.8 1.7v2.5l-1.8 1.7 2 3.4 2.2-1.2 2 .9.6 2.5h5l.6-2.5 2-.9 2.2 1.2 2-3.4-1.8-1.7v-2.5l1.8-1.7-2-3.4-2.2 1.2-2-.9-.6-2.4z" transform="translate(0 1)"/></svg></button>
         <button type="button" class="icona" id="apri-tenda" aria-label="Utilità" title="Utilità">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
         </button>
@@ -1090,12 +1107,7 @@ html[data-minimal="1"] #minimal-view{display:block;max-width:760px;margin:0 auto
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
-    <section class="ut">
-      <button type="button" class="ut-testa" id="ut-minimal">
-        <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
-        <span class="ut-nome">Modalità Minimal<small>Solo i turni di oggi e domani · Avvio rapido</small></span>
-      </button>
-    </section>
+
     <section class="ut">
       <button type="button" class="ut-testa" id="ut-vista">
         <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg></span>
@@ -1120,13 +1132,28 @@ html[data-minimal="1"] #minimal-view{display:block;max-width:760px;margin:0 auto
         <span class="ut-nome">Area riservata<small>Accesso amministratore</small></span>
       </button>
     </section>
+
+    <div class="tenda-maniglia" id="tenda-maniglia" aria-hidden="true"><span></span></div>
+  </div>
+</div>
+
+<div id="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+  <div class="tenda-pannello" id="settings-sheet">
+    <div class="tenda-testa"><h2 id="settings-title">Impostazioni</h2><button class="mini" type="button" id="settings-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="settings-section">Aspetto</p>
+    <div class="settings-group">
+      <label class="settings-row"><span class="settings-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><span class="settings-copy"><strong>Modalità scura</strong><small>Passa tra tema chiaro e scuro</small></span><input type="checkbox" role="switch" class="ios-switch" id="settings-dark"></label>
+      <label class="settings-row"><span class="settings-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span class="settings-copy"><strong>Modalità Minimal</strong><small>Solo oggi e domani, senza splash</small></span><input type="checkbox" role="switch" class="ios-switch" id="settings-minimal"></label>
+    </div>
+    <p class="settings-section">Applicazione</p>
     <section class="ut">
       <button type="button" class="ut-testa" id="ut-update">
         <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M4.6 8a8 8 0 0 1 13-3L20 8M4 16l2.4 3a8 8 0 0 0 13-3"/></svg></span>
-        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 47 · Controlla e ricarica dalla rete</small></span>
+        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 48 · Controlla e ricarica dalla rete</small></span>
       </button>
     </section>
-    <div class="tenda-maniglia" id="tenda-maniglia" aria-hidden="true"><span></span></div>
+    <p class="settings-note">Le preferenze vengono salvate su questo dispositivo.</p>
+    <div class="tenda-maniglia" id="settings-handle" aria-hidden="true"><span></span></div>
   </div>
 </div>
 
@@ -1849,7 +1876,6 @@ function impostaMinimal(attiva){
   try{localStorage.setItem("turni-minimal",attiva?"1":"0");}catch(e){toast("Preferenza non salvabile su questo dispositivo.","err");}
   if(attiva){
     document.documentElement.dataset.minimal="1";
-    chiudiTenda();
     clearTimeout(pushPromptTimer);
     disegnaMinimal();
   }else{
@@ -1860,6 +1886,7 @@ function impostaMinimal(attiva){
     disegnaTutto();mostraTestata();misuraTestata();
     if(S.pushDisponibili)schedulePushPrompt();
   }
+  $("settings-minimal").checked=minimalAttiva();
   window.scrollTo(0,0);
 }
 function disegnaTutto() { disegnaPeriodo(); disegnaChips(); disegnaGiorni(); disegnaHint(); disegnaBar(); disegnaStato(); disegnaVistaBloccata(); disegnaVista(); disegnaMinimal(); }
@@ -2080,7 +2107,7 @@ async function copiaTesto() {
 // ---------- tema ----------
 function impostaTema(t, salva) {
   document.documentElement.dataset.tema = t;
-  $("tema").setAttribute("aria-label", t === "light" ? "Passa al tema scuro" : "Passa al tema chiaro");
+  $("settings-dark").checked=t!=="light";
   if (salva) { try { localStorage.setItem("turni-tema", t); } catch (e) { /* tema non salvato */ } }
 }
 
@@ -3340,6 +3367,18 @@ function apriTenda() {
   apriOverlay("tenda", "tenda-pannello", "tenda-chiudi");
 }
 function chiudiTenda() { chiudiOverlay("tenda", "tenda-pannello"); }
+function apriImpostazioni(){
+  $("settings-dark").checked=document.documentElement.dataset.tema!=="light";
+  $("settings-minimal").checked=minimalAttiva();
+  $("settings-sheet").scrollTop=0;
+  apriOverlay("settings-panel","settings-sheet","settings-close");
+  $("minimal-view").inert=true;
+}
+function chiudiImpostazioni(){
+  if(!$("settings-panel").classList.contains("aperta")||$("settings-panel").classList.contains("chiude"))return;
+  chiudiOverlay("settings-panel","settings-sheet");
+  setTimeout(()=>{$("minimal-view").inert=false;$(minimalAttiva()?"min-settings":"apri-impostazioni").focus({preventScroll:true});},240);
+}
 
 // Web Push: local capability token, no credential or secret in public source.
 const PUSH_PUBLIC="BJu3swxYJO0zToGkMtStJYOeZO-naU6aOTE6-_ym3rp73NWWXc2glCVIq0EuzuHU9b72K9tbeLB_m0TFISQVBiY";
@@ -3347,7 +3386,7 @@ let pushBusy=false,pushReg=null,pushSub=null,pushRegistered=false,pushLocalToken
 let pushPromptShown=false,pushPromptChecking=false,pushPromptTimer=0,pushHiddenAt=0,pushExplicitOff=false;
 function pushPromptBlocked(){
   return minimalAttiva()||document.hidden||!$("startup-splash").hidden||!S.pronto||!S.pushDisponibili||DEMO||pushBusy||updateReloading||updateAvailable||updateBusy||updateBlocked()||
-    ["tenda","guida"].some(id=>$(id).classList.contains("aperta"))||
+    ["tenda","guida","settings-panel"].some(id=>$(id).classList.contains("aperta"))||
     ["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName);
 }
 function schedulePushPrompt(delay=1800){
@@ -3723,7 +3762,7 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=47;
+const APP_VERSION=48;
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
@@ -3813,10 +3852,17 @@ document.addEventListener("keydown", (e) => {
   else if ($("vista").classList.contains("aperta")) chiudiVista();
   else if ($("stampa-sede").classList.contains("aperta")) chiudiStampaSede();
   else if ($("admin").classList.contains("aperta")) chiudiAdmin();
+  else if ($("settings-panel").classList.contains("aperta")) chiudiImpostazioni();
   else if ($("tenda").classList.contains("aperta")) chiudiTenda();
 });
 impostaTema(document.documentElement.dataset.tema === "light" ? "light" : "dark", false);
-$("tema").addEventListener("click", () => impostaTema(document.documentElement.dataset.tema === "light" ? "dark" : "light", true));
+$("apri-impostazioni").addEventListener("click",apriImpostazioni);
+$("min-settings").addEventListener("click",apriImpostazioni);
+$("settings-close").addEventListener("click",chiudiImpostazioni);
+$("settings-panel").addEventListener("click",e=>{if(e.target===$("settings-panel"))chiudiImpostazioni();});
+abilitaTrascinaSu($("settings-handle"),$("settings-sheet"),chiudiImpostazioni);
+$("settings-dark").addEventListener("change",e=>impostaTema(e.target.checked?"dark":"light",true));
+$("settings-minimal").addEventListener("change",e=>{impostaMinimal(e.target.checked);e.target.checked=minimalAttiva();});
 document.addEventListener("visibilitychange", () => { if (!document.hidden) aggiorna(); });
 setInterval(aggiorna, POLL_MS);
 window.addEventListener("beforeunload", (e) => { if (sporco()) { e.preventDefault(); e.returnValue = ""; } });
@@ -3825,7 +3871,6 @@ if (window.ResizeObserver) new ResizeObserver(misuraTestata).observe(document.qu
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(misuraTestata);
 if (TAB_ATTIVE.includes(location.hash.slice(1))) vaiTab(location.hash.slice(1));
 else if (location.hash === "#ore") { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* ambienti senza history */ } }
-$("ut-minimal").addEventListener("click",()=>impostaMinimal(true));
 $("min-exit").addEventListener("click",()=>impostaMinimal(false));
 if(minimalAttiva()){$("startup-splash").hidden=true;document.documentElement.classList.add("startup-ready");}
 avvia();
