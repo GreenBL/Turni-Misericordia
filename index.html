@@ -753,12 +753,15 @@
   /* Services are separate from regular shift assignment and capacity. */
   :root { --service:#ff6257; --service-ink:#ff8b82; }
   :root[data-tema="light"] { --service:#e34c42; --service-ink:#a92e28; }
-  .srv-line { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:8px 12px; }
-  .srv-line + .srv-line { padding-top:0; }
-  .giorno .srv-line { padding:0 0 8px; }
-  .srv-chip,.srv-person { display:inline-flex; align-items:center; gap:5px; max-width:100%; overflow-wrap:anywhere; font-size:var(--font-xs); font-weight:800; border-radius:var(--radius-pill); color:var(--service-ink); background:color-mix(in srgb,var(--service) 16%,var(--card)); padding:4px 9px; }
-  .srv-chip { border:1px solid var(--service); }
-  .srv-mark { display:inline-flex; align-items:center; justify-content:center; width:15px; height:15px; border-radius:50%; background:var(--service); color:#20100e; font-size:11px; font-weight:800; flex:none; margin-right:4px; }
+  .srv-line { display:grid; gap:5px; margin:0 12px 8px; padding:8px; border:1px solid color-mix(in srgb,var(--service) 36%,var(--line)); border-radius:var(--radius-md); background:color-mix(in srgb,var(--service) 9%,var(--card)); }
+  .giorno .srv-line { margin:0 0 8px; }
+  .srv-head { display:flex; align-items:center; gap:6px; color:var(--service-ink); font-size:var(--font-sm); font-weight:800; line-height:1.2; }
+  .srv-time { margin-left:auto; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .srv-people { display:flex; flex-wrap:wrap; gap:4px; }
+  .srv-person { display:inline-flex; align-items:center; max-width:100%; overflow-wrap:anywhere; font-size:var(--font-xs); font-weight:700; border-radius:var(--radius-sm); color:var(--service-ink); background:color-mix(in srgb,var(--service) 10%,var(--card)); padding:2px 7px; }
+  .srv-mark { display:inline-flex; align-items:center; justify-content:center; width:15px; height:15px; color:var(--service-ink); flex:none; margin-right:4px; vertical-align:middle; }
+  .srv-mark svg { display:block; width:100%; height:100%; }
+  .srv-head .srv-mark { width:17px; height:17px; margin:0; }
   .sg-nome.servizio { background:color-mix(in srgb,var(--service) 20%,var(--card)); color:var(--service-ink); }
   .slot .srv-inline { color:var(--service-ink); background:color-mix(in srgb,var(--service) 15%,var(--card)); border-radius:4px; padding:0 3px; font-weight:800; }
   .slot .srv-inline .srv-mark { width:12px; height:12px; font-size:9px; margin-right:2px; }
@@ -1555,9 +1558,10 @@ function normalizzaServizi(lista) {
 }
 function serviziGiorno(d) { return S.settimana&&!giornoPassato(d)?S.servizi.filter(x=>x.data===spostaData(S.settimana,d)):[]; }
 function partecipaServizio(n,d) { return serviziGiorno(d).some(x=>x.volontari.includes(n)); }
-const srvMark='<span class="srv-mark" aria-label="Partecipa a un servizio">!</span>';
+const srvIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17V6a1 1 0 0 1 1-1h11v12M15 9h3l3 4v4h-2M3 17h2m4 0h6M8 8v5m-2.5-2.5h5"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>';
+const srvMark='<span class="srv-mark" role="img" aria-label="Partecipa a un servizio">'+srvIcon+'</span>';
 function serviziHTML(d) {
-  return serviziGiorno(d).map(x=>'<div class="srv-line"><span class="srv-chip">Servizio · '+esc(x.ora)+'</span>'+x.volontari.map(n=>'<span class="srv-person">'+srvMark+esc(titolo(n))+'</span>').join("")+'</div>').join("");
+  return serviziGiorno(d).map(x=>'<div class="srv-line"><div class="srv-head"><span class="srv-mark" aria-hidden="true">'+srvIcon+'</span><span>Servizio</span><span class="srv-time">'+esc(x.ora)+'</span></div><div class="srv-people">'+x.volontari.map(n=>'<span class="srv-person">'+esc(titolo(n))+'</span>').join("")+'</div></div>').join("");
 }
 function disegnaPeriodo() {
   $("top-settimana").textContent=S.settimana?periodoSettimana(S.settimana):"Settimana attiva";
@@ -3905,8 +3909,8 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=51;
-const APP_BUILD="1.51.20261130.r0051";
+const APP_VERSION=52;
+const APP_BUILD="1.52.20261130.r0052";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
