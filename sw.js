@@ -1,5 +1,5 @@
 // Versionamento e aggiornamenti PWA. Cache esclusiva di questa applicazione.
-const CACHE="turni-v36";
+const CACHE="turni-v37";
 const SCOPE=new URL(self.registration.scope);
 const HOME=new URL("index.html",SCOPE).href;
 const FILE=["index.html","manifest.json","icon-192.png","icon-512.png","misericordialogo3.png"];
@@ -50,5 +50,22 @@ self.addEventListener("fetch",e=>{
       if(res.ok&&FILE.some(name=>new URL(name,SCOPE).pathname===url.pathname)&&!url.search)await c.put(req,res.clone());
       return res;
     }catch(err){return (await c.match(req))||Response.error();}
+  })());
+});
+
+self.addEventListener("push",e=>{
+  let d={};try{d=e.data?e.data.json():{};}catch(err){}
+  const title=typeof d.title==="string"?d.title.slice(0,100):"Turni Misericordia";
+  const body=typeof d.body==="string"?d.body.slice(0,500):"È disponibile un aggiornamento.";
+  e.waitUntil(self.registration.showNotification(title,{body,icon:new URL("icon-192.png",SCOPE).href,badge:new URL("icon-192.png",SCOPE).href,tag:typeof d.tag==="string"?d.tag.slice(0,80):"turni",data:{tab:d.tab==="avvisi"?"avvisi":"turni"}}));
+});
+self.addEventListener("notificationclick",e=>{
+  e.notification.close();
+  const url=new URL("./",SCOPE);if(e.notification.data?.tab==="avvisi")url.hash="avvisi";
+  e.waitUntil((async()=>{
+    const clients=await self.clients.matchAll({type:"window",includeUncontrolled:true});
+    const client=clients.find(c=>{const u=new URL(c.url);return u.origin===SCOPE.origin&&u.pathname.startsWith(SCOPE.pathname);});
+    if(client){try{await client.focus();return;}catch(err){}}
+    await self.clients.openWindow(url.href);
   })());
 });

@@ -773,6 +773,21 @@
   .srv-edit button { min-height:36px; border:1px solid var(--line); border-radius:var(--radius-sm); color:var(--ink); background:var(--card); padding:6px 10px; font:inherit; font-size:var(--font-xs); cursor:pointer; }
   #srv-save { background:var(--service); color:#20100e; }
   #srv-save:disabled { opacity:.5; }
+  #push-panel { position:fixed;inset:0;z-index:26;display:none;align-items:flex-end;justify-content:center;background:#0009; }
+  #push-panel.aperta { display:flex;animation:sfondo .25s ease both; }
+  #push-panel.chiude { animation:sfondoOut .23s ease both; }
+  #push-panel.chiude .sh-foglio { animation:scende .23s cubic-bezier(.4,0,1,1) both; }
+  #push-panel .push-state { display:flex;align-items:center;gap:12px;padding:12px;margin:16px 0 0;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-md); }
+  #push-panel .push-state svg { width:24px;height:24px;flex:none;color:var(--brand); }
+  #push-panel .push-state strong { display:block;font-size:var(--font-sm); }
+  #push-panel .push-state small { display:block;color:var(--muted);font-size:var(--font-xs);margin-top:4px; }
+  #push-panel .push-buttons { display:grid;gap:8px;margin-top:16px; }
+  #push-panel .push-buttons button { min-height:var(--control-lg);border:1px solid var(--line);border-radius:var(--radius-md);background:var(--bg);color:var(--ink);font:inherit;font-weight:800;cursor:pointer;transition:transform var(--motion-press); }
+  #push-panel .push-buttons button:active:not(:disabled) { transform:scale(var(--press-scale)); }
+  #push-panel .push-buttons button:disabled { opacity:.5;cursor:default; }
+  #push-panel #push-enable { background:var(--sel);color:#fff;border:0; }
+  #push-panel #push-disable { color:var(--err); }
+  #push-panel [hidden] { display:none!important; }
 </style>
 </head>
 <body>
@@ -1001,12 +1016,38 @@
       </button>
     </section>
     <section class="ut">
+      <button type="button" class="ut-testa" id="ut-push">
+        <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span>
+        <span class="ut-nome">Notifiche push<small>Attivazione e prova su questo dispositivo</small></span>
+      </button>
+    </section>
+    <section class="ut">
       <button type="button" class="ut-testa" id="ut-update">
         <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M4.6 8a8 8 0 0 1 13-3L20 8M4 16l2.4 3a8 8 0 0 0 13-3"/></svg></span>
-        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 36 · Controlla e ricarica dalla rete</small></span>
+        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 37 · Controlla e ricarica dalla rete</small></span>
       </button>
     </section>
     <div class="tenda-maniglia" id="tenda-maniglia" aria-hidden="true"><span></span></div>
+  </div>
+</div>
+
+<div id="push-panel" role="dialog" aria-modal="true" aria-labelledby="push-title">
+  <div class="sh-foglio" id="push-sheet">
+    <div class="sh-maniglia" id="push-handle" aria-hidden="true"><span></span></div>
+    <h2 id="push-title">Notifiche push</h2>
+    <p class="sh-info">Ricevi gli aggiornamenti anche quando l’app è chiusa. Questa configurazione vale solo per il dispositivo in uso.</p>
+    <div class="push-state" role="status" aria-live="polite">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>
+      <div><strong id="push-state">Verifica in corso…</strong><small id="push-detail"></small></div>
+    </div>
+    <label class="sh-campo" id="push-pin-wrap" hidden><span>PIN amministratore (solo registrazione)</span><input id="push-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></label>
+    <p class="sh-errore" id="push-error" role="alert"></p>
+    <div class="push-buttons">
+      <button type="button" id="push-enable" hidden>Attiva notifiche</button>
+      <button type="button" id="push-test" hidden>Invia notifica di prova</button>
+      <button type="button" id="push-disable" hidden>Disattiva notifiche</button>
+      <button type="button" id="push-close">Chiudi</button>
+    </div>
   </div>
 </div>
 
@@ -1213,6 +1254,7 @@ const S = {
   slot: {},           // "0-M" -> [nomi]
   servizi: [],
   serviziDisponibili: false,
+  pushDisponibili: false,
   saved: new Set(),   // turni già salvati sul foglio
   sel: new Set(),     // selezione corrente
   settimana: "",      // lunedì del programma attivo, dal server
@@ -1487,6 +1529,7 @@ function applica(st, reset) {
   const nuovaSettimana = settimanaValida(st.settimana) ? st.settimana : S.settimana;
   const cambiaSettimana = !!S.settimana && nuovaSettimana !== S.settimana;
   S.settimana = nuovaSettimana;
+  if(typeof st.pushAbilitate==="boolean")S.pushDisponibili=st.pushAbilitate;
   if(Array.isArray(st.servizi)){S.serviziDisponibili=true;S.servizi=normalizzaServizi(st.servizi);}
   const primo = !S.pronto;
   const eraBloccato = S.bloccati;
@@ -3136,6 +3179,86 @@ function apriTenda() {
 }
 function chiudiTenda() { chiudiOverlay("tenda", "tenda-pannello"); }
 
+// Web Push: local capability token, no credential or secret in public source.
+const PUSH_PUBLIC="BJu3swxYJO0zToGkMtStJYOeZO-naU6aOTE6-_ym3rp73NWWXc2glCVIq0EuzuHU9b72K9tbeLB_m0TFISQVBiY";
+let pushBusy=false,pushReg=null,pushSub=null,pushRegistered=false,pushLocalToken="",pushAvailable=false,pushChecked=false;
+function pushKeyBytes(s){return Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));}
+function pushToken(create=false){
+  let token=localStorage.getItem("turni-push-device")||"";
+  if(!/^[a-f0-9]{64}$/.test(token)&&create){token=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,"0")).join("");localStorage.setItem("turni-push-device",token);}
+  return /^[a-f0-9]{64}$/.test(token)?token:"";
+}
+async function pushApi(azione,extra={}){
+  if(!pushLocalToken)throw Error("Identificativo dispositivo assente.");
+  const r=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({azione,deviceToken:pushLocalToken,...extra})});
+  if(!r.ok)throw Error(r.errore||"Operazione non riuscita.");
+  return r;
+}
+function pushPaint(){
+  const denied=typeof Notification!=="undefined"&&Notification.permission==="denied";
+  $("push-enable").hidden=!pushChecked||!pushAvailable||denied||pushRegistered;
+  $("push-pin-wrap").hidden=$("push-enable").hidden;
+  $("push-test").hidden=!pushAvailable||!pushRegistered||!pushSub;
+  $("push-disable").hidden=!pushChecked||(!pushSub&&!pushRegistered);
+  ["push-enable","push-test","push-disable","push-close","push-pin"].forEach(id=>$(id).disabled=pushBusy);
+}
+function pushMessage(title,detail=""){$("push-state").textContent=title;$("push-detail").textContent=detail;}
+function pushFail(e){$("push-error").textContent=e.message||"Errore notifiche.";toast(e.message||"Errore notifiche.","err");}
+async function pushRefresh(){
+  pushAvailable=false;pushChecked=false;pushRegistered=false;pushSub=null;pushReg=null;
+  pushPaint();pushMessage("Verifica in corso…");
+  try{
+    if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){
+      pushMessage("Non disponibile","Su iPhone installa l’app nella schermata Home e usa iOS 16.4 o successivo.");return;
+    }
+    const registration=await navigator.serviceWorker.getRegistration();
+    if(!registration||!registration.active){pushMessage("Service Worker non pronto","Riapri l’app e riprova.");return;}
+    pushReg=registration;pushSub=await pushReg.pushManager.getSubscription();pushLocalToken=pushToken(false);
+    if(!S.pushDisponibili||DEMO){pushMessage("Configurazione server necessaria","Installa Push.gs e aggiorna Apps Script.");return;}
+    pushAvailable=true;
+    if(pushLocalToken){const r=await pushApi("push_status");pushRegistered=!!r.registrato;}
+    if(Notification.permission==="denied")pushMessage("Permesso negato","Modifica le autorizzazioni nelle impostazioni del dispositivo.");
+    else if(pushRegistered&&pushSub)pushMessage("Notifiche attive","Questo dispositivo è registrato. Puoi inviare una prova.");
+    else if(pushRegistered&&!pushSub){await pushApi("push_unregister");pushRegistered=false;pushMessage("Da riattivare","La sottoscrizione del browser non è più disponibile.");}
+    else pushMessage("Non registrato","Inserisci il PIN e attiva le notifiche.");
+    pushChecked=true;
+  }catch(e){pushMessage("Verifica non riuscita","Controlla la connessione e riapri la schermata.");pushFail(e);}
+  finally{pushChecked=true;pushPaint();}
+}
+function apriPush(){
+  $("push-error").textContent="";$("push-pin").value="";pushBusy=true;pushPaint();
+  apriOverlay("push-panel","push-sheet",null);
+  pushRefresh().finally(()=>{pushBusy=false;pushPaint();});
+}
+function chiudiPush(){if(pushBusy)return;$("push-pin").value="";chiudiOverlay("push-panel","push-sheet");}
+async function pushEnable(){
+  if(pushBusy||!pushAvailable||!pushReg)return;
+  const pin=$("push-pin").value.trim();
+  if(!/^\d{4,8}$/.test(pin)){pushFail(Error("Inserisci il PIN (4–8 cifre)."));return;}
+  pushBusy=true;pushPaint();$("push-error").textContent="";$("push-pin").value="";
+  try{
+    const permission=await Notification.requestPermission();
+    if(permission!=="granted")throw Error("Permesso notifiche non concesso.");
+    pushLocalToken=pushToken(true);
+    let sub=await pushReg.pushManager.getSubscription();
+    if(!sub)sub=await pushReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKeyBytes(PUSH_PUBLIC)});
+    pushSub=sub;
+    await pushApi("push_register",{pin,subscription:sub.toJSON()});
+    pushRegistered=true;pushMessage("Notifiche attive","Questo dispositivo è registrato.");toast("Notifiche attivate","ok");
+  }catch(e){pushFail(e);}
+  finally{pushBusy=false;pushPaint();}
+}
+async function pushTest(){
+  if(pushBusy||!pushRegistered)return;pushBusy=true;pushPaint();$("push-error").textContent="";
+  try{const r=await pushApi("push_test");if(r.scaduto){if(pushSub)await pushSub.unsubscribe();pushSub=null;pushRegistered=false;pushMessage("Sottoscrizione scaduta","Attiva nuovamente le notifiche.");throw Error("Sottoscrizione scaduta.");}if(!r.inviato)throw Error("Invio non confermato.");toast("Notifica di prova inviata","ok");}
+  catch(e){pushFail(e);}finally{pushBusy=false;pushPaint();}
+}
+async function pushDisable(){
+  if(pushBusy)return;pushBusy=true;pushPaint();$("push-error").textContent="";
+  try{if(pushSub){await pushSub.unsubscribe();pushSub=null;}if(pushLocalToken&&S.pushDisponibili)await pushApi("push_unregister");pushRegistered=false;localStorage.removeItem("turni-push-device");pushLocalToken="";pushMessage("Notifiche disattivate","Puoi riattivarle in qualsiasi momento.");toast("Notifiche disattivate","ok");}
+  catch(e){pushFail(e);}finally{pushBusy=false;pushPaint();}
+}
+
 // Stampa del foglio originale: il backend restituisce il PDF, non l'intero spreadsheet.
 let stampaSeq = 0, stampaFile = null, stampaUrl = null;
 const stampaUrls = new Set();
@@ -3401,12 +3524,12 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=36;
+const APP_VERSION=37;
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
   return sporco()||S.invio||S.caricando||ccBusy||pinInCorso||
-    ["admin","pin","scrivi","richiesta","sposta","stampa-sede","vista","giorno-menu","servizio"].some(id=>$(id).classList.contains("aperta"))||
+    ["admin","pin","scrivi","richiesta","sposta","stampa-sede","vista","giorno-menu","servizio","push-panel"].some(id=>$(id).classList.contains("aperta"))||
     !$("cc-master-dialog").hidden;
 }
 function updateReload(){
@@ -3441,6 +3564,13 @@ async function updateCheck(manual=false){
     if(manual)toast("Aggiornamento non riuscito. Controlla la connessione e riprova.","err");
   }finally{updateBusy=false;btn.disabled=false;}
 }
+$("ut-push").addEventListener("click",()=>{chiudiTenda();setTimeout(apriPush,320);});
+$("push-enable").addEventListener("click",pushEnable);
+$("push-test").addEventListener("click",pushTest);
+$("push-disable").addEventListener("click",pushDisable);
+$("push-close").addEventListener("click",chiudiPush);
+$("push-panel").addEventListener("click",e=>{if(e.target===$("push-panel"))chiudiPush();});
+abilitaTrascina($("push-handle"),$("push-sheet"),$("push-panel"),chiudiPush);
 $("ut-update").addEventListener("click",()=>updateCheck(true));
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
   navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{
@@ -3477,6 +3607,7 @@ document.addEventListener("keydown", (e) => {
   if (!$("cc-master-dialog").hidden) {ccMasterClose(null);return;}
   if ($("sposta").classList.contains("aperta")) chiudiSposta();
   else if ($("richiesta").classList.contains("aperta")) chiudiRichiesta();
+  else if ($("push-panel").classList.contains("aperta")) chiudiPush();
   else if ($("servizio").classList.contains("aperta")) chiudiServizio();
   else if ($("giorno-menu").classList.contains("aperta")) chiudiGiornoMenu();
   else if ($("pin").classList.contains("aperta")) chiudiPin();
