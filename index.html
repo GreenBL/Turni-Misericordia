@@ -925,6 +925,31 @@ html[data-identity="guest"] .testata{position:relative;transform:none}
 html[data-identity="guest"] #pannello-turni{padding-bottom:24px}
 #guest-login{display:none}html[data-identity="guest"] #guest-login{display:flex;margin-top:16px}
 #pill{display:none}
+html[data-identity="unset"] #identity-view{position:relative;isolation:isolate;gap:24px;max-width:520px}
+#identity-view>.splash-atmosphere{position:fixed;z-index:-1;inset:0}
+#identity-view .id-brand{display:flex;flex-direction:column;align-items:center;gap:4px}
+#identity-view .splash-emblem{width:clamp(86px,25vw,120px);animation:none}
+#identity-view .id-brand img{width:100%;height:100%}
+#identity-view .splash-logo-glint{animation-delay:0ms}
+#identity-view .id-brand h1{color:#22d3ee;font-size:clamp(22px,6vw,28px);margin:8px 0 0}
+#identity-view .id-brand small{color:#ffd60a;font-size:11px;letter-spacing:.12em}
+:root[data-tema="light"] #identity-view .id-brand h1{color:#007eaa}
+:root[data-tema="light"] #identity-view .id-brand small{color:#8a6500}
+#identity-view .id-card{padding:clamp(18px,5vw,26px);border:1px solid color-mix(in srgb,var(--brand) 25%,var(--line));border-radius:24px;background:color-mix(in srgb,var(--card) 94%,transparent);box-shadow:0 12px 40px #0002;gap:14px}
+#identity-view .id-card h2{font-size:24px}
+#identity-view .id-choice{min-height:54px;padding:10px;transition:background .18s,border-color .18s}
+#identity-view .id-choice span:last-child{min-width:0;overflow-wrap:anywhere}
+.id-loading{grid-column:1/-1;display:flex;align-items:center;gap:10px;color:var(--ink);font-size:var(--font-sm);font-weight:700;padding:4px 0}
+.id-spinner{width:18px;height:18px;border:2px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:id-spin .8s linear infinite;flex:none}
+@keyframes id-spin{to{transform:rotate(360deg)}}
+.id-skeleton{min-height:54px;display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--card)}
+.id-skeleton i,.id-skeleton b{display:block;background:color-mix(in srgb,var(--muted) 18%,var(--card));animation:id-pulse 1.3s ease-in-out infinite alternate}
+.id-skeleton i{width:30px;height:30px;border-radius:50%;flex:none}.id-skeleton b{width:58%;height:11px;border-radius:6px}
+@keyframes id-pulse{to{opacity:.42}}
+#identity-names>.id-secondary,#identity-names>.id-empty{grid-column:1/-1}
+#identity-view .id-foot{line-height:1.45}
+@media(prefers-reduced-motion:reduce){.id-spinner,.id-skeleton i,.id-skeleton b{animation:none}}
+@media(max-height:650px){html[data-identity="unset"] #identity-view{justify-content:flex-start;gap:16px}}
 </style>
 </head>
 <body>
@@ -954,8 +979,25 @@ html[data-identity="guest"] #pannello-turni{padding-bottom:24px}
   </div>
 </div>
 <section id="identity-view" aria-label="Scegli identità">
-  <div class="id-brand"><img src="misericordialogo3.png" alt=""><h1>Servizio Civile</h1><small>Misericordia di Marineo</small></div>
-  <div class="card id-card"><h2>Chi sei?</h2><p>Seleziona il tuo cognome per continuare.</p><div id="identity-names" role="group" aria-label="Volontario"></div><button type="button" class="min-primary" id="identity-continue" disabled>Continua</button><button type="button" class="id-secondary" id="identity-guest">Entra come ospite</button><p class="id-foot" id="identity-status" role="status">La scelta verrà ricordata su questo dispositivo.</p></div>
+  <div class="splash-atmosphere" aria-hidden="true">
+    <svg class="splash-ribbons" viewBox="0 0 480 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" focusable="false">
+      <defs>
+        <linearGradient id="id-sp-cyan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00b8ed" stop-opacity=".04"/><stop offset=".38" stop-color="#20d9ff" stop-opacity=".35"/><stop offset=".65" stop-color="#078dd1" stop-opacity=".16"/><stop offset="1" stop-color="#b6f6ff" stop-opacity=".06"/></linearGradient>
+        <linearGradient id="id-sp-gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe56b" stop-opacity=".05"/><stop offset=".43" stop-color="#ffd60a" stop-opacity=".33"/><stop offset=".72" stop-color="#eeb900" stop-opacity=".12"/><stop offset="1" stop-color="#fff5a8" stop-opacity=".05"/></linearGradient>
+        <linearGradient id="id-sp-rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff" stop-opacity="0"/><stop offset=".35" stop-color="#ffffff" stop-opacity=".42"/><stop offset=".68" stop-color="#ffffff" stop-opacity=".07"/><stop offset="1" stop-color="#ffffff" stop-opacity=".25"/></linearGradient>
+        <linearGradient id="id-sp-glint" gradientUnits="userSpaceOnUse" x1="-260" y1="0" x2="0" y2="170"><stop stop-color="white" stop-opacity="0"/><stop offset=".5" stop-color="white" stop-opacity=".26"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+        <path id="id-sp-wave-a" d="M-180 70 C20 -75 175 240 350 138 S610 -35 690 76 L690 160 C560 50 490 260 316 230 S12 55 -180 170 Z"/>
+        <path id="id-sp-wave-b" d="M-180 166 C10 28 178 322 348 212 S550 40 690 158 L690 203 C546 108 480 285 326 277 S12 118 -180 222 Z"/>
+        <path id="id-sp-wave-c" d="M-160 730 C14 570 150 890 322 766 S570 590 680 730 L680 832 C540 690 480 930 300 860 S20 685 -160 830 Z"/>
+        <path id="id-sp-wave-d" d="M-160 817 C20 660 170 958 330 845 S540 688 680 807 L680 865 C540 750 480 1000 300 927 S20 758 -160 880 Z"/>
+        <clipPath id="id-sp-wave-clip"><use href="#id-sp-wave-a"/><use href="#id-sp-wave-b"/><use href="#id-sp-wave-c"/><use href="#id-sp-wave-d"/></clipPath>
+      </defs>
+      <g class="sp-wave-upper"><use href="#id-sp-wave-a" fill="url(#id-sp-cyan)" stroke="url(#id-sp-rim)" stroke-width="1"/><use href="#id-sp-wave-b" fill="url(#id-sp-gold)" stroke="url(#id-sp-rim)" stroke-width=".8"/></g>
+      <g class="sp-wave-lower"><use href="#id-sp-wave-c" fill="url(#id-sp-gold)" stroke="url(#id-sp-rim)" stroke-width="1"/><use href="#id-sp-wave-d" fill="url(#id-sp-cyan)" stroke="url(#id-sp-rim)" stroke-width="1"/></g>
+      <g clip-path="url(#id-sp-wave-clip)"><rect class="sp-wave-glint" x="-280" y="-180" width="300" height="1260" fill="url(#id-sp-glint)"/></g>
+    </svg>
+  </div><div class="id-brand"><div class="splash-emblem"><img src="misericordialogo3.png" alt="" fetchpriority="high"><svg class="splash-shine" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><mask id="identity-logo-alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" style="mask-type:alpha"><image href="misericordialogo3.png" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid meet"/></mask><linearGradient id="identity-logo-beam" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g mask="url(#identity-logo-alpha)"><g class="splash-logo-glint"><rect x="28" y="-35" width="44" height="170" transform="rotate(-35 50 50)" fill="url(#identity-logo-beam)"/></g></g></svg></div><h1>Servizio Civile</h1><small>Misericordia di Marineo</small></div>
+  <div class="card id-card"><h2>Chi sei?</h2><p>Seleziona il tuo cognome per continuare.</p><div id="identity-names" role="group" aria-label="Volontario" aria-busy="true"><div class="id-loading"><span class="id-spinner" aria-hidden="true"></span><span>Caricamento volontari…</span></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div></div><button type="button" class="min-primary" id="identity-continue" disabled>Continua</button><button type="button" class="id-secondary" id="identity-guest">Entra come ospite</button><p class="id-foot" id="identity-status" role="status">Attendi il recupero della lista oppure entra come ospite.</p></div>
 </section>
 <section id="minimal-view" aria-label="Modalità Minimal">
   <header class="min-head"><img src="misericordialogo3.png" alt=""><div class="min-head-copy"><div class="min-kicker">Misericordia di Marineo</div><h1>Servizio Civile</h1></div><button type="button" class="mini min-settings" id="min-settings" aria-label="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m9.5 3-.6 2.4-2 .9-2.2-1.2-2 3.4 1.8 1.7v2.5l-1.8 1.7 2 3.4 2.2-1.2 2 .9.6 2.5h5l.6-2.5 2-.9 2.2 1.2 2-3.4-1.8-1.7v-2.5l1.8-1.7-2-3.4-2.2 1.2-2-.9-.6-2.4z" transform="translate(0 1)"/></svg></button></header>
@@ -1424,8 +1466,11 @@ const ospite=()=>localIdentity==="guest";
 const senzaIdentita=()=>!localIdentity;
 function syncIdentity(){document.documentElement.dataset.identity=ospite()?"guest":senzaIdentita()?"unset":"member";const name=ospite()?"Ospite":localIdentity?localIdentity.charAt(0)+localIdentity.slice(1).toLowerCase():"Profilo";for(const id of ["header-profile","min-profile"]){$(id).querySelector(".profile-name").textContent=name;$(id).querySelector(".id-avatar").textContent=ospite()?"–":name[0];}}
 let identityChoice="";
+const identityLoadingHTML=$("identity-names").innerHTML;
+function identityLoading(){const box=$("identity-names");box.setAttribute("aria-busy","true");box.innerHTML=identityLoadingHTML;identityChoice="";$("identity-continue").disabled=true;$("identity-continue").textContent="Continua";$("identity-status").textContent="Attendi il recupero della lista oppure entra come ospite.";}
 function renderIdentityNames(names){
-  const box=$("identity-names");box.replaceChildren();identityChoice="";
+  const box=$("identity-names");box.setAttribute("aria-busy","false");box.replaceChildren();identityChoice="";
+  if(!names.length){const empty=document.createElement("p");empty.className="id-empty";empty.textContent="Nessun volontario disponibile.";box.append(empty);}
   $("identity-continue").disabled=true;$("identity-continue").textContent="Continua";
   names.forEach(n=>{const b=document.createElement("button");b.type="button";b.className="id-choice";b.setAttribute("aria-pressed","false");const a=document.createElement("span");a.className="id-avatar";a.textContent=n[0];const label=document.createElement("span");label.textContent=titolo(n);b.append(a,label);b.onclick=()=>{identityChoice=n;box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));$("identity-continue").disabled=false;$("identity-continue").textContent="Continua come "+titolo(n);};box.append(b);});
 }
@@ -2090,6 +2135,7 @@ function terminaSplash(errore=false){
   },Math.max(0,min-(performance.now()-splashStart)));
 }
 async function avvia() {
+  if(senzaIdentita())identityLoading();
   $("errore").classList.remove("show");
   try {
     const st = await getStato(ospite()||senzaIdentita()?null:localIdentity);
@@ -2106,7 +2152,7 @@ async function avvia() {
     $("errore-msg").textContent = e.message;
     $("errore").classList.add("show");
     S.errore = true;
-    if(senzaIdentita()){$("identity-status").textContent="Connessione non disponibile. Riprova.";const retry=document.createElement("button");retry.className="id-secondary";retry.textContent="Riprova";retry.onclick=()=>{retry.remove();avvia();};$("identity-names").replaceChildren(retry);}
+    if(senzaIdentita()){$("identity-names").setAttribute("aria-busy","false");identityChoice="";$("identity-continue").disabled=true;$("identity-continue").textContent="Continua";$("identity-status").textContent="Impossibile caricare i volontari. Riprova o entra come ospite.";const retry=document.createElement("button");retry.className="id-secondary";retry.textContent="Riprova";retry.onclick=()=>{retry.remove();avvia();};$("identity-names").replaceChildren(retry);}
     if(!ospite()&&!senzaIdentita())disegnaAvvisi();
     disegnaMinimal();
   }
@@ -3859,8 +3905,8 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=50;
-const APP_BUILD="1.50.20261130.r0050";
+const APP_VERSION=51;
+const APP_BUILD="1.51.20261130.r0051";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
