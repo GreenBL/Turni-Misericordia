@@ -793,6 +793,18 @@
 #push-panel .push-privacy strong{display:block;color:var(--ink);font-size:var(--font-sm,14px);margin-bottom:4px}
 #push-panel .push-privacy p{margin:0}
 /* Splash iniziale: animazione indipendente dalla velocità del backend. */
+.splash-atmosphere{position:absolute;inset:0;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 12% 8%,rgba(0,190,235,.10),transparent 44%),radial-gradient(ellipse at 90% 94%,rgba(255,214,10,.08),transparent 44%);animation:sp-atmosphere-in 700ms ease both}
+.splash-ribbons{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+.sp-wave-upper,.sp-wave-lower{transform-box:fill-box;transform-origin:center}
+.sp-wave-upper{animation:sp-wave-drift 7s ease-in-out infinite alternate}
+.sp-wave-lower{animation:sp-wave-drift 8s ease-in-out -2s infinite alternate-reverse}
+.sp-wave-glint{animation:sp-ribbon-shine 4s 300ms ease-in-out infinite}
+.splash-content{position:relative;z-index:1}
+:root[data-tema="light"] .splash-atmosphere{background:radial-gradient(ellipse at 12% 8%,rgba(0,165,220,.13),transparent 44%),radial-gradient(ellipse at 90% 94%,rgba(255,197,0,.12),transparent 44%)}
+@keyframes sp-atmosphere-in{from{opacity:0}to{opacity:1}}
+@keyframes sp-wave-drift{from{transform:translate(-8px,-5px) rotate(-1deg)}to{transform:translate(8px,7px) rotate(1deg)}}
+@keyframes sp-ribbon-shine{0%{transform:translateX(0);opacity:0}12%{opacity:1}72%{opacity:.8}85%,100%{transform:translateX(1060px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.splash-atmosphere,.sp-wave-upper,.sp-wave-lower,.sp-wave-glint{animation:none}.sp-wave-glint{display:none}}
 #startup-splash{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:hidden;padding:env(safe-area-inset-top,0px) 24px env(safe-area-inset-bottom,0px);background:var(--bg);color:var(--ink);opacity:1;transition:opacity 380ms cubic-bezier(.22,1,.36,1);touch-action:none}
 #startup-splash[hidden]{display:none}
 #startup-splash.splash-exit{opacity:0;pointer-events:none}
@@ -811,6 +823,24 @@
 </head>
 <body>
 <div id="startup-splash" role="status" aria-live="polite" aria-label="Caricamento turni">
+  <div class="splash-atmosphere" aria-hidden="true">
+    <svg class="splash-ribbons" viewBox="0 0 480 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" focusable="false">
+      <defs>
+        <linearGradient id="sp-cyan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00b8ed" stop-opacity=".04"/><stop offset=".38" stop-color="#20d9ff" stop-opacity=".35"/><stop offset=".65" stop-color="#078dd1" stop-opacity=".16"/><stop offset="1" stop-color="#b6f6ff" stop-opacity=".06"/></linearGradient>
+        <linearGradient id="sp-gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe56b" stop-opacity=".05"/><stop offset=".43" stop-color="#ffd60a" stop-opacity=".33"/><stop offset=".72" stop-color="#eeb900" stop-opacity=".12"/><stop offset="1" stop-color="#fff5a8" stop-opacity=".05"/></linearGradient>
+        <linearGradient id="sp-rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff" stop-opacity="0"/><stop offset=".35" stop-color="#ffffff" stop-opacity=".42"/><stop offset=".68" stop-color="#ffffff" stop-opacity=".07"/><stop offset="1" stop-color="#ffffff" stop-opacity=".25"/></linearGradient>
+        <linearGradient id="sp-glint" gradientUnits="userSpaceOnUse" x1="-260" y1="0" x2="0" y2="170"><stop stop-color="white" stop-opacity="0"/><stop offset=".5" stop-color="white" stop-opacity=".26"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+        <path id="sp-wave-a" d="M-180 70 C20 -75 175 240 350 138 S610 -35 690 76 L690 160 C560 50 490 260 316 230 S12 55 -180 170 Z"/>
+        <path id="sp-wave-b" d="M-180 166 C10 28 178 322 348 212 S550 40 690 158 L690 203 C546 108 480 285 326 277 S12 118 -180 222 Z"/>
+        <path id="sp-wave-c" d="M-160 730 C14 570 150 890 322 766 S570 590 680 730 L680 832 C540 690 480 930 300 860 S20 685 -160 830 Z"/>
+        <path id="sp-wave-d" d="M-160 817 C20 660 170 958 330 845 S540 688 680 807 L680 865 C540 750 480 1000 300 927 S20 758 -160 880 Z"/>
+        <clipPath id="sp-wave-clip"><use href="#sp-wave-a"/><use href="#sp-wave-b"/><use href="#sp-wave-c"/><use href="#sp-wave-d"/></clipPath>
+      </defs>
+      <g class="sp-wave-upper"><use href="#sp-wave-a" fill="url(#sp-cyan)" stroke="url(#sp-rim)" stroke-width="1"/><use href="#sp-wave-b" fill="url(#sp-gold)" stroke="url(#sp-rim)" stroke-width=".8"/></g>
+      <g class="sp-wave-lower"><use href="#sp-wave-c" fill="url(#sp-gold)" stroke="url(#sp-rim)" stroke-width="1"/><use href="#sp-wave-d" fill="url(#sp-cyan)" stroke="url(#sp-rim)" stroke-width="1"/></g>
+      <g clip-path="url(#sp-wave-clip)"><rect class="sp-wave-glint" x="-280" y="-180" width="300" height="1260" fill="url(#sp-glint)"/></g>
+    </svg>
+  </div>
   <div class="splash-content">
     <div class="splash-emblem"><img src="misericordialogo3.png" alt="" fetchpriority="high"><span class="splash-shine" aria-hidden="true"></span></div>
     <div class="splash-title">Turni servizio civile</div>
@@ -1044,7 +1074,7 @@
     <section class="ut">
       <button type="button" class="ut-testa" id="ut-update">
         <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M4.6 8a8 8 0 0 1 13-3L20 8M4 16l2.4 3a8 8 0 0 0 13-3"/></svg></span>
-        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 42 · Controlla e ricarica dalla rete</small></span>
+        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 43 · Controlla e ricarica dalla rete</small></span>
       </button>
     </section>
     <div class="tenda-maniglia" id="tenda-maniglia" aria-hidden="true"><span></span></div>
@@ -3595,7 +3625,7 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=42;
+const APP_VERSION=43;
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
