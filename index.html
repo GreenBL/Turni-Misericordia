@@ -606,6 +606,12 @@
   #admin .cc-preview,#cc-banner { padding:var(--space-4); border-radius: var(--radius-md); border:1px solid var(--priority,var(--brand)); background:color-mix(in srgb,var(--priority,var(--brand)) 9%,var(--card)); }
   #admin .cc-preview strong,#cc-banner strong { color:var(--priority,var(--brand)); font-size: var(--font-sm); display:block; }
   #cc-banner p { margin:var(--space-1) 0 0; overflow-wrap:anywhere; white-space:pre-wrap; }
+  #cc-banner .cc-banner-head { display:flex; align-items:center; justify-content:space-between; gap:var(--space-2); min-width:0; }
+  #cc-banner-remove { flex:none; width:var(--control-md); height:var(--control-md); margin:-8px -8px -8px 0; display:grid; place-items:center; background:transparent; color:var(--muted); border:0; border-radius:var(--radius-sm); cursor:pointer; transition:background var(--motion-fast),color var(--motion-fast),transform var(--motion-press); }
+  #cc-banner-remove svg { width:var(--icon-sm); height:var(--icon-sm); }
+  #cc-banner-remove:hover { background:color-mix(in srgb,var(--err) 12%,transparent); color:var(--err); }
+  #cc-banner-remove:active { transform:scale(var(--press-scale)); }
+  #cc-banner-remove:focus-visible { outline:2px solid var(--priority,var(--brand)); outline-offset:2px; }
 
 
 
@@ -972,7 +978,7 @@
     <section class="ut">
       <button type="button" class="ut-testa" id="ut-update">
         <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M4.6 8a8 8 0 0 1 13-3L20 8M4 16l2.4 3a8 8 0 0 0 13-3"/></svg></span>
-        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 34 · Controlla e ricarica dalla rete</small></span>
+        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 35 · Controlla e ricarica dalla rete</small></span>
       </button>
     </section>
     <div class="tenda-maniglia" id="tenda-maniglia" aria-hidden="true"><span></span></div>
@@ -1326,7 +1332,7 @@ const demoAvviso = (c) => new Promise((res, rej) => setTimeout(() => {
 const demoBloccoStato = { bloccati: false, quando: "" };
 const demoBlocco = (azione, pin, extra) => new Promise((res, rej) => setTimeout(() => {
   if (pin !== "1234") return rej(new Error("PIN non corretto."));
-  if (azione === "admin_settimana" || azione === "ore_reset") return rej(new Error("Operazione Master disponibile solo con il backend reale."));
+  if (azione === "admin_settimana" || azione === "ore_reset" || azione === "cc_annuncio") return rej(new Error("Operazione Master disponibile solo con il backend reale."));
   if (azione === "admin_accesso") return res({ ok: true, admin: true, settimana: demoSettimana });
   if (azione === "admin_settimana") { if (!settimanaValida(extra.settimana)) return rej(new Error("Seleziona un lunedì.")); demoSettimana = extra.settimana; return res({ ok: true, settimana: demoSettimana }); }
   if (azione === "ore_reset") { ORE_ORDINE.forEach((n) => { delete demoOre[n + "|" + (extra && extra.mese)]; }); return res(Object.assign({ ok: true }, demoOreStato())); }
@@ -1394,6 +1400,28 @@ function info(k) {
   return { altri, mio, tot, straord: tot > S.cap, piena: altri.length >= S.cap, nd: S.nonDisp.includes(k) };
 }
 
+function disegnaAnnuncio(st) {
+  const banner=$("cc-banner"), messaggio=typeof st.annuncio==="string"?st.annuncio:"";
+  const priorita=ccPrioritaValida(st.annuncioPriorita);
+  banner.replaceChildren();banner.dataset.priority=st.manutenzione?"importante":priorita;
+  if(st.manutenzione||messaggio){
+    const head=document.createElement("div"),title=document.createElement("strong"),body=document.createElement("p");
+    head.className="cc-banner-head";
+    title.textContent=st.manutenzione?"Manutenzione":CC_PRIORITA[priorita];
+    head.append(title);
+    if(messaggio){
+      const remove=document.createElement("button");
+      remove.type="button";remove.id="cc-banner-remove";remove.setAttribute("aria-label","Rimuovi annuncio");remove.title="Rimuovi annuncio";
+      remove.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+      remove.addEventListener("click",()=>apriPin("cc_annuncio"));
+      head.append(remove);
+    }
+    body.textContent=[st.manutenzione?"Sistema in manutenzione: modifiche sospese.":"",messaggio].filter(Boolean).join("\n");
+    banner.append(head,body);
+  }
+  banner.hidden=!st.manutenzione&&!messaggio;
+}
+
 function applica(st, reset) {
   if (typeof st.oreAbilitate === "boolean") {
     ORE_ABILITATE = st.oreAbilitate;
@@ -1403,11 +1431,7 @@ function applica(st, reset) {
     $("tabs").style.setProperty("--numero-tab",TAB_ATTIVE.length);
   }
   S.versione = st.versione || "";
-  const banner=$("cc-banner"), messaggio=typeof st.annuncio==="string"?st.annuncio:"";
-  const priorita=ccPrioritaValida(st.annuncioPriorita);
-  banner.replaceChildren();banner.dataset.priority=st.manutenzione?"importante":priorita;
-  if(st.manutenzione||messaggio){const title=document.createElement("strong"),body=document.createElement("p");title.textContent=st.manutenzione?"Manutenzione":CC_PRIORITA[priorita];body.textContent=[st.manutenzione?"Sistema in manutenzione: modifiche sospese.":"",messaggio].filter(Boolean).join("\n");banner.append(title,body);}
-  banner.hidden=!st.manutenzione&&!messaggio;
+  disegnaAnnuncio(st);
   const eraSporco = sporco();
   const nuovaSettimana = settimanaValida(st.settimana) ? st.settimana : S.settimana;
   const cambiaSettimana = !!S.settimana && nuovaSettimana !== S.settimana;
@@ -2250,8 +2274,13 @@ async function bloccoApi(azione, pin, extra) {
 }
 
 function apriPin(azione) {
-  if (!S.pronto) return;
-  if (azione === "admin_accesso") {
+  if (!S.pronto || pinInCorso || $("pin").classList.contains("aperta")) return;
+  if (azione === "cc_annuncio") {
+    pinAzione = "cc_annuncio";
+    $("pin-titolo").textContent = "Rimuovi annuncio";
+    $("pin-info").textContent = "Inserisci PIN e password Master per rimuovere l’annuncio per tutti.";
+    $("pin-conferma").textContent = "Rimuovi";
+  } else if (azione === "admin_accesso") {
     pinAzione = "admin_accesso";
     $("pin-titolo").textContent = "Area riservata";
     $("pin-info").textContent = "Inserisci il PIN amministratore.";
@@ -2269,7 +2298,7 @@ function apriPin(azione) {
       : "Nessuno potrà più cambiare i turni finché non li sblocchi con lo stesso PIN. Gli avvisi restano liberi.";
     $("pin-conferma").textContent = S.bloccati ? "Sblocca" : "Blocca";
   }
-  $("pin-master-wrap").hidden = pinAzione !== "ore_reset";
+  $("pin-master-wrap").hidden = !["ore_reset","cc_annuncio"].includes(pinAzione);
   $("pin-master").value = "";
   $("pin-campo").value = "";
   $("pin-errore").textContent = "";
@@ -2314,7 +2343,7 @@ async function confermaPin() {
     return;
   }
   const passwordMaster = $("pin-master").value;
-  if (pinAzione === "ore_reset" && (passwordMaster.length < 16 || passwordMaster.length > 128)) { err.textContent = "Inserisci la password Master."; return; }
+  if (["ore_reset","cc_annuncio"].includes(pinAzione) && (passwordMaster.length < 16 || passwordMaster.length > 128)) { err.textContent = "Inserisci la password Master."; return; }
   $("pin-master").value = "";
   pinInCorso = true;
   $("pin-conferma").disabled = true;
@@ -2322,7 +2351,17 @@ async function confermaPin() {
   const etichetta = $("pin-conferma").textContent;
   $("pin-conferma").textContent = "Verifico…";
   try {
-    const r = await bloccoApi(pinAzione, pin, pinAzione === "ore_reset" ? { mese: ore.mese, passwordMaster } : undefined);
+    const azione = pinAzione;
+    const r = await bloccoApi(azione, pin, azione === "ore_reset" ? { mese: ore.mese, passwordMaster } : azione === "cc_annuncio" ? { settimana:S.settimana, annuncio:"", annuncioPriorita:"info", passwordMaster } : undefined);
+    if (azione === "cc_annuncio") {
+      if (!r.config || typeof r.config.annuncio !== "string" || r.config.annuncio.trim()) throw new Error("Rimozione non confermata dal server.");
+      ++S.seq;
+      disegnaAnnuncio(r.config);
+      chiudiPin();
+      toast("Annuncio rimosso","ok");
+      aggiorna();
+      return;
+    }
     if (pinAzione === "admin_accesso") {
       if (r.admin !== true) throw new Error("Accesso non autorizzato.");
       if (!$("pin").classList.contains("aperta") || $("pin").classList.contains("chiude")) return;
@@ -3236,7 +3275,8 @@ $("lista-richieste").addEventListener("click", (e) => {
 $("pin-annulla").addEventListener("click", chiudiPin);
 $("pin-conferma").addEventListener("click", confermaPin);
 $("pin").addEventListener("click", (e) => { if (e.target === $("pin")) chiudiPin(); });
-$("pin-campo").addEventListener("keydown", (e) => { if (e.key === "Enter") confermaPin(); });
+$("pin-campo").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); if (!$("pin-master-wrap").hidden && !$("pin-master").value) $("pin-master").focus(); else confermaPin(); } });
+$("pin-master").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); confermaPin(); } });
 $("pin-campo").addEventListener("input", () => { $("pin-campo").value = $("pin-campo").value.replace(/\D/g, ""); $("pin-errore").textContent = ""; });
 // la tastiera del telefono non deve coprire il cassetto
 if (window.visualViewport) {
@@ -3254,7 +3294,7 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=34;
+const APP_VERSION=35;
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
