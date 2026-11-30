@@ -968,7 +968,8 @@ html[data-identity="guest"] #pannello-calendario{display:none!important}
 #cal-modal.chiude .sh-foglio{animation:scende .23s ease both}
 @media(min-width:768px){.cal-card,.cal-agenda{max-width:620px;margin-inline:auto}.cal-day{aspect-ratio:1.35}}
 /* Motion: calendar feedback without reanimating unchanged content. */
-@keyframes cal-month-in{from{opacity:.35;transform:translateX(var(--cal-enter,10px))}to{opacity:1;transform:none}}
+@keyframes cal-month-in{from{opacity:0;transform:translateX(var(--cal-enter,36px))}to{opacity:1;transform:none}}
+@keyframes cal-month-out{from{opacity:1;transform:none}to{opacity:0;transform:translateX(var(--cal-exit,-36px))}}
 @keyframes cal-agenda-in{from{opacity:.3;transform:translateY(7px)}to{opacity:1;transform:none}}
 @keyframes cal-select{0%{scale:.91}65%{scale:1.035}100%{scale:1}}
 @keyframes cal-spin{to{transform:rotate(360deg)}}
@@ -976,7 +977,11 @@ html[data-identity="guest"] #pannello-calendario{display:none!important}
 .cal-day:active,.cal-legend button:active,.cal-chips button:active,.cal-event-actions button:active,#cal-today:active,.tab:active{transform:scale(.94)}
 .cal-day[aria-pressed=true]{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brand) 35%,transparent)}
 .cal-day.cal-selected{animation:cal-select 220ms var(--ease-out)}
-.cal-month-motion{animation:cal-month-in 240ms var(--ease-out) both}
+.cal-card{overflow:hidden}
+.cal-month-motion{animation:cal-month-in 160ms cubic-bezier(.16,1,.3,1) both}
+.cal-month-leave{animation:cal-month-out 110ms cubic-bezier(.4,0,1,1) both;pointer-events:none}
+#cal-prev:disabled,#cal-next:disabled,#cal-today:disabled{opacity:.55;cursor:default}
+@media(prefers-reduced-motion:reduce){.cal-month-leave{animation:none!important}}
 .cal-agenda-motion{animation:cal-agenda-in 220ms var(--ease-out) both;animation-delay:var(--cal-delay,0ms)}
 #cal-status[data-loading=true]::before,#cal-save[aria-busy=true]::before{content:"";display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-2px;margin-right:7px;animation:cal-spin .75s linear infinite}
 #cal-time:not([hidden]).cal-time-in{animation:cal-agenda-in 180ms var(--ease-out) both}
@@ -4010,8 +4015,8 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=57;
-const APP_BUILD="1.57.20261130.r0057";
+const APP_VERSION=58;
+const APP_BUILD="1.58.20261130.r0058";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
@@ -4140,12 +4145,12 @@ function calPaint(){
     const date=calKey(y,m,d),rows=calRows.filter(e=>e.data===date&&calFilters.has(e.categoria)),b=document.createElement("button");b.type="button";b.className="cal-day";b.textContent=d;b.setAttribute("aria-pressed",String(date===calDate));b.setAttribute("aria-label",calFmt(date,{day:"numeric",month:"long"})+", "+rows.length+" eventi");
     if(date===giornoRoma())b.setAttribute("aria-current","date");
     if(rows.length){const colors=[...new Set(rows.map(e=>CAL_CATS[e.categoria][1]))];b.classList.add("has-events");b.style.setProperty("--cal-gradient","linear-gradient(135deg,"+(colors.length===1?[colors[0],colors[0]]:colors).join(",")+")");const count=document.createElement("i");count.textContent=rows.length;b.append(count);}
-    b.dataset.date=date;b.onclick=()=>{if(calDate===date)return;calDate=date;calPaint();};grid.append(b);
+    b.dataset.date=date;b.onclick=()=>{if(calMoving||calDate===date)return;calDate=date;calPaint();};grid.append(b);
   }
   calPaintedGrid=gridKey;
   }
   for(const b of grid.querySelectorAll(".cal-day")){const selected=b.dataset.date===calDate;b.setAttribute("aria-pressed",String(selected));b.classList.toggle("cal-selected",selected&&dateChanged&&!monthChanged);}
-  if(monthChanged){grid.style.setProperty("--cal-enter",calPaintedMonth&&calMonth<calPaintedMonth?"-10px":"10px");grid.classList.remove("cal-month-motion");void grid.offsetWidth;grid.classList.add("cal-month-motion");}
+  if(monthChanged){const dir=calPaintedMonth&&calMonth<calPaintedMonth?-1:1;for(const el of [grid,$("cal-month")]){el.style.setProperty("--cal-enter",dir*36+"px");el.classList.remove("cal-month-leave","cal-month-motion");void el.offsetWidth;el.classList.add("cal-month-motion");}}
   calPaintedMonth=calMonth;calPaintedDate=calDate;
   $("cal-date").textContent=calFmt(calDate,{weekday:"long",day:"numeric",month:"long"});
   const rows=calRows.filter(e=>e.data===calDate&&calFilters.has(e.categoria)).sort((a,b)=>(a.modalita==="all"?"":a.ora||"99:99").localeCompare(b.modalita==="all"?"":b.ora||"99:99"));
@@ -4162,7 +4167,24 @@ async function calLoad(){
   catch(e){if(seq!==calSeq)return;$("cal-status").dataset.loading="false";$("cal-status").textContent=e.message;$("cal-retry").hidden=false;}
 }
 function calOpen(){if(!ospite()&&!senzaIdentita())calLoad();}
-function calMove(delta){const [y,m]=calMonth.split("-").map(Number),d=new Date(Date.UTC(y,m-1+delta,1));calMonth=calKey(d.getUTCFullYear(),d.getUTCMonth()+1,1).slice(0,7);calDate=calMonth+"-01";calLoad();}
+let calMoving=false;
+const calMotionWait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function calNavigate(date){
+  if(calMoving)return;
+  const month=date.slice(0,7);
+  if(month===calMonth){calDate=date;calLoad();return;}
+  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const controls=[$("cal-prev"),$("cal-next"),$("cal-today")],parts=[$("cal-grid"),$("cal-month")];
+  const dir=month>calMonth?1:-1;
+  calMoving=true;controls.forEach(b=>b.disabled=true);
+  try{
+    if(!reduced){for(const el of parts){el.style.setProperty("--cal-exit",-dir*36+"px");el.classList.remove("cal-month-motion");void el.offsetWidth;el.classList.add("cal-month-leave");}await calMotionWait(110);}
+    calMonth=month;calDate=date;
+    calLoad();
+    if(!reduced)await calMotionWait(160);
+  }finally{parts.forEach(el=>el.classList.remove("cal-month-leave","cal-month-motion"));controls.forEach(b=>b.disabled=false);calMoving=false;}
+}
+function calMove(delta){const [y,m]=calMonth.split("-").map(Number),d=new Date(Date.UTC(y,m-1+delta,1));return calNavigate(calKey(d.getUTCFullYear(),d.getUTCMonth()+1,1));}
 function calControls(){for(const b of $("cal-modes").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.mode===calMode));const time=$("cal-time"),showTime=calMode==="time";if(time.hidden&&showTime){time.classList.remove("cal-time-in");time.hidden=false;void time.offsetWidth;time.classList.add("cal-time-in");}else time.hidden=!showTime;$("cal-time").required=calMode==="time";for(const b of $("cal-categories").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.cat===calCat));}
 function calEdit(e){if(calBusy||ospite()||senzaIdentita())return;calId=e?e.id:"";calMode=e?e.modalita:"none";calCat=e?e.categoria:"altro";$("cal-modal-title").textContent=e?"Modifica evento":"Nuovo evento";$("cal-input-date").value=e?e.data:calDate;$("cal-title").value=e?e.titolo:"";$("cal-desc").value=e?e.descrizione:"";$("cal-time").value=e?e.ora:"";$("cal-error").textContent="";calControls();apriOverlay("cal-modal","cal-sheet",null);}
 function calClose(){if(!calBusy)chiudiOverlay("cal-modal","cal-sheet");}
@@ -4171,7 +4193,7 @@ async function calSave(ev){ev.preventDefault();if(calBusy)return;const data=$("c
 async function calDelete(e){if(calBusy||!confirm("Eliminare questo evento?"))return;calBusy=true;S.salvando=true;try{await calWrite({azione:"calendario_elimina",id:e.id,volontario:localIdentity});if(!DEMO)calCache.clear();await calLoad();toast("Evento eliminato","ok");}catch(err){toast(err.message,"err");}finally{calBusy=false;S.salvando=false;}}
 for(const [key,[name,color]] of Object.entries(CAL_CATS)){const b=document.createElement("button");b.type="button";b.dataset.cat=key;b.style.setProperty("--cat",color);b.textContent=name;b.onclick=()=>{calCat=key;calControls();};$("cal-categories").append(b);const l=document.createElement("button");l.type="button";l.style.setProperty("--cat",color);l.setAttribute("aria-pressed","true");const dot=document.createElement("b");l.append(dot,document.createTextNode(name));l.onclick=()=>{if(calFilters.has(key))calFilters.delete(key);else calFilters.add(key);l.setAttribute("aria-pressed",String(calFilters.has(key)));calPaint();};$("cal-legend").append(l);}
 $("cal-modes").onclick=e=>{const b=e.target.closest("[data-mode]");if(b){calMode=b.dataset.mode;calControls();}};
-$("cal-prev").onclick=()=>calMove(-1);$("cal-next").onclick=()=>calMove(1);$("cal-today").onclick=()=>{calDate=giornoRoma();calMonth=calDate.slice(0,7);calLoad();};$("cal-retry").onclick=calLoad;
+$("cal-prev").onclick=()=>calMove(-1);$("cal-next").onclick=()=>calMove(1);$("cal-today").onclick=()=>calNavigate(giornoRoma());$("cal-retry").onclick=calLoad;
 $("cal-form").addEventListener("submit",calSave);$("cal-cancel").onclick=calClose;$("cal-modal").onclick=e=>{if(e.target===$("cal-modal"))calClose();};abilitaTrascina($("cal-handle"),$("cal-sheet"),$("cal-modal"),calClose);
 
 if (TAB_ATTIVE.includes(location.hash.slice(1))) vaiTab(location.hash.slice(1));
