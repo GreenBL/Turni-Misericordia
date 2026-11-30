@@ -1534,7 +1534,7 @@ html[data-identity="unset"] #identity-view{position:relative;isolation:isolate;g
 <script>
 "use strict";
 // ================= CONFIGURAZIONE =================
-const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbyVMMcLLAaol0tvtMpiTwzKh7b3xdjA1gjBGd8dj2gkuhvPlwlrjHMFskU1JCoseD4S/exec";
+const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbwVHZPAAeVCNfInfLYgGzEf0-zmQDCssTAPpu5ufv80CAoQsyQ-xp7nwH0ZSwYPd9jQ/exec";
 const GIORNI = ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"];
 let ORE_ABILITATE = false; // true per riattivare la sezione Ore
 let TAB_ATTIVE = ORE_ABILITATE ? ["turni", "avvisi", "calendario", "ore"] : ["turni", "avvisi", "calendario"];
@@ -3995,8 +3995,8 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=55;
-const APP_BUILD="1.55.20261130.r0055";
+const APP_VERSION=56;
+const APP_BUILD="1.56.20261130.r0056";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
