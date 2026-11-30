@@ -8,6 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-startup-image" href="startup/1170x2532-black.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Turni SC">
@@ -813,15 +814,16 @@
 .splash-content{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;width:100%;transition:transform 380ms cubic-bezier(.22,1,.36,1),opacity 380ms ease}
 .splash-exit .splash-content{transform:scale(.97) translateY(-8px);opacity:0}
 .splash-emblem{position:relative;width:clamp(112px,34vw,170px);aspect-ratio:1;isolation:isolate;animation:splash-arrive 1100ms cubic-bezier(.16,1,.3,1) both}
-.splash-emblem img{display:block;width:100%;height:100%;object-fit:contain;animation:splash-focus 1100ms cubic-bezier(.16,1,.3,1) both}
-.splash-shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,transparent 35%,rgba(255,255,255,.1) 43%,rgba(255,255,255,.78) 50%,rgba(255,255,255,.1) 57%,transparent 65%);background-size:300% 300%;background-repeat:no-repeat;opacity:0;-webkit-mask:url("misericordialogo3.png") center/contain no-repeat;mask:url("misericordialogo3.png") center/contain no-repeat;animation:splash-shine 1050ms 1050ms ease-in-out infinite}
+.splash-emblem::before{content:"";position:absolute;inset:-12%;z-index:-1;background:radial-gradient(ellipse at 50% 46%,rgba(59,210,255,.13),rgba(255,214,10,.045) 48%,transparent 72%);pointer-events:none}
+.splash-emblem img{display:block;width:100%;height:100%;object-fit:contain;animation:splash-focus 320ms ease-out both}
+.splash-shine{display:none}
+
 .splash-title{margin-top:12px;font-family:Cinzel,Georgia,serif;font-weight:700;font-size:clamp(18px,5.2vw,26px);letter-spacing:.025em;animation:splash-copy 650ms 720ms cubic-bezier(.22,1,.36,1) both}
 .splash-subtitle{color:var(--muted);font-size:var(--font-xs);letter-spacing:.12em;text-transform:uppercase;animation:splash-copy 650ms 900ms cubic-bezier(.22,1,.36,1) both}
 @keyframes splash-arrive{from{transform:scale(4.5);opacity:0}to{transform:scale(1);opacity:1}}
-@keyframes splash-focus{from{filter:blur(12px) drop-shadow(0 0 0 transparent)}to{filter:blur(0) drop-shadow(0 0 8px rgba(70,211,255,.26)) drop-shadow(0 0 16px rgba(255,214,10,.12)) drop-shadow(0 7px 10px rgba(0,0,0,.24))}}
-.splash-emblem img{filter:drop-shadow(0 0 8px rgba(70,211,255,.26)) drop-shadow(0 0 16px rgba(255,214,10,.12)) drop-shadow(0 7px 10px rgba(0,0,0,.24))}
+@keyframes splash-focus{from{filter:blur(1px)}to{filter:none}}
 @media(prefers-reduced-motion:reduce){#startup-splash::before{animation:none}}
-@keyframes splash-shine{0%{background-position:100% 100%;opacity:0}12%{opacity:1}78%{opacity:1}90%,100%{background-position:0 0;opacity:0}}
+
 @keyframes splash-copy{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.splash-emblem,.splash-emblem img,.splash-title,.splash-subtitle{animation:none}.splash-shine{display:none}#startup-splash,.splash-content{transition:none}}
 </style>
@@ -847,7 +849,7 @@
     </svg>
   </div>
   <div class="splash-content">
-    <div class="splash-emblem"><img src="misericordialogo3.png" alt="" fetchpriority="high"><span class="splash-shine" aria-hidden="true"></span></div>
+    <div class="splash-emblem"><img src="misericordialogo3.png" alt="" fetchpriority="high"></div>
     <div class="splash-title">Turni servizio civile</div>
     <div class="splash-subtitle">Misericordia di Marineo</div>
   </div>
@@ -1079,7 +1081,7 @@
     <section class="ut">
       <button type="button" class="ut-testa" id="ut-update">
         <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M4.6 8a8 8 0 0 1 13-3L20 8M4 16l2.4 3a8 8 0 0 0 13-3"/></svg></span>
-        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 45 · Controlla e ricarica dalla rete</small></span>
+        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Versione 46 · Controlla e ricarica dalla rete</small></span>
       </button>
     </section>
     <div class="tenda-maniglia" id="tenda-maniglia" aria-hidden="true"><span></span></div>
@@ -3631,7 +3633,7 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=45;
+const APP_VERSION=46;
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
