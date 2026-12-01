@@ -964,6 +964,10 @@ html[data-identity="guest"] #ut-admin{display:none!important}html[data-identity=
 html[data-identity="guest"] .sg .giorno-chevron{display:none}
 html[data-identity="guest"] #stato-blocco{display:none!important}
 html[data-identity="guest"] .testata{position:relative;transform:none}
+/* iOS status-bar blur trial: sticky top edge must not move via transform. */
+html[data-ios-sticky="1"] .testata{position:sticky;top:0;transform:none}
+html[data-ios-sticky="1"] .testata .top{position:sticky;top:0}
+
 html[data-identity="guest"] #pannello-turni{padding-bottom:24px}
 #guest-login{display:none}html[data-identity="guest"] #guest-login{display:flex;margin-top:16px}
 #pill{display:none}
@@ -2475,6 +2479,7 @@ const SVG_CONDIVIDI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor
 const UA = navigator.userAgent;
 // iPadOS si presenta come "Macintosh" ma ha lo schermo touch
 const IN_IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+if(IN_IOS)document.documentElement.dataset.iosSticky="1";
 const IN_MAC_SAFARI = !IN_IOS && /Macintosh/.test(UA) && /Safari/.test(UA) && !/Chrome|Chromium|Edg|OPR|Firefox|FxiOS|CriOS/.test(UA);
 let promptInstall = null; // evento di Chrome / Edge / Android / Samsung Internet
 let guidaDa = null;
@@ -2778,11 +2783,13 @@ function resetMotoHeader(){
 }
 function programmaSnapHeader(){
   clearTimeout(timerSnapHeader);
+  if(IN_IOS)return;
   if(toccoHeader||frameSnapHeader||offsetHeader<=.5||offsetHeader>=altezzaHeader-.5)return;
   timerSnapHeader=setTimeout(snapHeader,HEADER_IDLE);
 }
 function snapHeader(){
   clearTimeout(timerSnapHeader);timerSnapHeader=0;
+  if(IN_IOS)return;
   if(toccoHeader||frameSnapHeader||!altezzaHeader)return;
   const max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
   const partenza=offsetHeader;
@@ -2819,7 +2826,7 @@ function posizioneScroll(){
   return Math.max(0,Math.min(window.scrollY,max));
 }
 function impostaOffsetHeader(offset){
-  offsetHeader=Math.max(0,Math.min(offset,altezzaHeader,posizioneScroll()));
+  offsetHeader=IN_IOS?0:Math.max(0,Math.min(offset,altezzaHeader,posizioneScroll()));
   const testata=$("testata");
   testata.style.setProperty("--offset-header",offsetHeader+"px");
   testata.classList.toggle("chiusa",altezzaHeader>0&&offsetHeader>=altezzaHeader-.5);
@@ -2833,6 +2840,7 @@ function misuraTestata(){
 function mostraTestata(){annullaSnapHeader();resetMotoHeader();impostaOffsetHeader(0);}
 function suScroll(){
   const y=posizioneScroll(),delta=y-ultimoY;
+  if(IN_IOS){ultimoY=y;return;}
   // Gli eventi prodotti dallo snap stesso non devono interrompere l'animazione.
   if(scrollSnapAtteso!==null&&Math.abs(y-scrollSnapAtteso)<2){ultimoY=y;return;}
   if(Math.abs(delta)<.01)return;
@@ -4145,8 +4153,8 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=62;
-const APP_BUILD="1.62.20261201.r0062";
+const APP_VERSION=63;
+const APP_BUILD="1.63.20261201.r0063";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
