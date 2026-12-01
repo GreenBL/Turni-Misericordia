@@ -1007,6 +1007,26 @@ html[data-identity="unset"] body{background:var(--bg)!important}
 .min-profile-line{display:flex;justify-content:flex-end;margin:-12px 0 16px}
 #profile-panel{position:fixed;inset:0;z-index:25;display:none;background:var(--bg);color:var(--ink);overflow:hidden;overscroll-behavior:none}
 #profile-panel.aperta{display:flex;flex-direction:column}
+#profile-panel.profile-enter #profile-nav{animation:profile-nav-in 340ms cubic-bezier(.16,1,.3,1) both}
+#profile-panel.profile-enter #profile-page-content{animation:profile-open-in 420ms cubic-bezier(.16,1,.3,1) both}
+#profile-panel.profile-forward #profile-page-content{animation:profile-forward-in 300ms cubic-bezier(.16,1,.3,1) both}
+#profile-panel.profile-backward #profile-page-content{animation:profile-backward-in 300ms cubic-bezier(.16,1,.3,1) both}
+#profile-panel.profile-forward #profile-title,#profile-panel.profile-backward #profile-title{animation:profile-title-in 200ms ease-out both}
+#profile-panel.profile-tab-forward .prof-member-card{animation:profile-tab-in 230ms cubic-bezier(.16,1,.3,1) both}
+#profile-panel.profile-tab-backward .prof-member-card{animation:profile-tab-back-in 230ms cubic-bezier(.16,1,.3,1) both}
+#profile-panel.profile-exit #profile-page-content{animation:profile-close-out 175ms cubic-bezier(.4,0,1,1) both;pointer-events:none}
+#profile-panel.profile-exit #profile-nav{animation:profile-nav-out 175ms ease-in both;pointer-events:none}
+@keyframes profile-open-in{from{opacity:0;transform:scale(.965) translate3d(0,10px,0);filter:blur(7px)}to{opacity:1;transform:none;filter:none}}
+@keyframes profile-nav-in{from{opacity:0;transform:translate3d(0,-6px,0)}to{opacity:1;transform:none}}
+@keyframes profile-forward-in{from{opacity:0;transform:translate3d(32px,0,0) scale(.99);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+@keyframes profile-backward-in{from{opacity:0;transform:translate3d(-24px,0,0) scale(.99);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+@keyframes profile-title-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+@keyframes profile-tab-in{from{opacity:.55;transform:translate3d(10px,0,0)}to{opacity:1;transform:none}}
+@keyframes profile-tab-back-in{from{opacity:.55;transform:translate3d(-10px,0,0)}to{opacity:1;transform:none}}
+@keyframes profile-close-out{from{opacity:1;transform:none;filter:none}to{opacity:0;transform:scale(.98) translate3d(0,5px,0);filter:blur(3px)}}
+@keyframes profile-nav-out{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){#profile-panel #profile-nav,#profile-panel #profile-page-content,#profile-panel #profile-title,#profile-panel .prof-member-card{animation:none!important}}
+
 #profile-nav{flex:none;padding-top:env(safe-area-inset-top,0px);background:var(--card);border-bottom:1px solid var(--line)}
 #profile-nav-inner{box-sizing:border-box;display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;min-height:56px;max-width:760px;margin:auto;padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px))}
 #profile-title{margin:0;text-align:center;font-size:17px;font-weight:800;line-height:1.3}
@@ -1049,6 +1069,18 @@ html[data-identity="unset"] body{background:var(--bg)!important}
 .prof-podium button{display:grid;gap:5px;text-align:center;align-content:end;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--bg);color:var(--ink);font:inherit;padding:9px 4px;overflow-wrap:anywhere;min-width:0}
 .prof-podium strong{font-size:20px}
 .prof-next{padding:10px;border-radius:var(--radius-sm);background:color-mix(in srgb,var(--service) 14%,var(--card));color:var(--service-ink);font-size:var(--font-sm);font-weight:700}
+#profile-panel .prof-next{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:15px 13px 15px 16px;min-height:84px;overflow:hidden;border:1px solid color-mix(in srgb,var(--brand) 40%,var(--line));border-left:5px solid var(--accent);border-radius:var(--radius-md);background:linear-gradient(115deg,color-mix(in srgb,var(--brand) 27%,var(--card)),color-mix(in srgb,var(--brand-2) 12%,var(--card)));color:var(--ink);box-shadow:none}
+#profile-panel .prof-next-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--brand) 22%,var(--card));color:var(--brand-2)}
+#profile-panel .prof-next-icon svg{width:26px;height:26px}
+#profile-panel .prof-next-copy{display:grid;gap:4px;min-width:0}
+#profile-panel .prof-next-label{font-size:var(--font-xs);font-weight:800;color:var(--ink);opacity:.78}
+#profile-panel .prof-next-date{font-size:var(--font-body);font-weight:800;line-height:1.3}
+#profile-panel .prof-next-time{padding:7px 10px;border-radius:9px;background:color-mix(in srgb,var(--brand) 18%,var(--card));color:var(--ink);font-size:var(--font-body);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+#profile-panel .prof-next-empty{grid-template-columns:44px minmax(0,1fr)}
+#profile-panel .prof-next-empty .prof-next-date{font-size:var(--font-sm);font-weight:650}
+:root[data-tema="light"] #profile-panel .prof-next-icon{color:var(--brand)}
+@media(max-width:360px){#profile-panel .prof-next{gap:8px;grid-template-columns:36px minmax(0,1fr) auto;padding:12px 9px 12px 12px}#profile-panel .prof-next-icon{width:36px;height:36px}#profile-panel .prof-next-icon svg{width:22px;height:22px}#profile-panel .prof-next-time{padding:6px;font-size:var(--font-sm)}#profile-panel .prof-next-empty{grid-template-columns:36px minmax(0,1fr)}}
+
 .prof-fields{display:grid;gap:8px}
 .prof-fields label{display:grid;gap:4px;font-size:var(--font-sm)}
 .prof-fields input,.prof-fields select{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--bg);color:var(--ink);font:inherit}
@@ -1880,15 +1912,27 @@ function apriProfilo(){
   profMemberPage="home";panel.classList.remove("prof-subview");$("profile-title").textContent=ospite()?"Profilo ospite":"Il tuo profilo";
   panel.classList.add("aperta");panel.setAttribute("aria-hidden","false");
   document.body.style.overflow="hidden";$("app").inert=true;$("fab").inert=true;$("minimal-view").inert=true;
-  $("profile-sheet").scrollTop=0;profMenuOpen();$("profile-back").focus({preventScroll:true});
+  $("profile-sheet").scrollTop=0;profMenuOpen();profileAnimate("profile-enter",430);$("profile-back").focus({preventScroll:true});
 }
-let profileReturnFocus=null,profilePreviousOverflow="";
+let profileReturnFocus=null,profilePreviousOverflow="",profileMotionTimer=0,profileClosing=false;
+const profileMotionClasses=["profile-enter","profile-forward","profile-backward","profile-tab-forward","profile-tab-backward","profile-exit"];
+function profileAnimate(cls,duration){
+  const panel=$("profile-panel");clearTimeout(profileMotionTimer);panel.classList.remove(...profileMotionClasses);
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  void panel.offsetWidth;panel.classList.add(cls);
+  profileMotionTimer=setTimeout(()=>panel.classList.remove(cls),duration);
+}
 function chiudiProfilo(){
-  const panel=$("profile-panel");if(!panel.classList.contains("aperta"))return;
-  profMemberEpoch++;panel.classList.remove("aperta","prof-subview");
-  document.body.style.overflow=profilePreviousOverflow;$("app").inert=false;$("fab").inert=false;$("minimal-view").inert=false;
-  if(profileReturnFocus?.isConnected)profileReturnFocus.focus({preventScroll:true});
-  panel.setAttribute("aria-hidden","true");profileReturnFocus=null;
+  const panel=$("profile-panel");if(!panel.classList.contains("aperta")||profileClosing)return;
+  profileClosing=true;profMemberEpoch++;
+  const finish=()=>{
+    clearTimeout(profileMotionTimer);panel.classList.remove("aperta","prof-subview",...profileMotionClasses);
+    document.body.style.overflow=profilePreviousOverflow;$("app").inert=false;$("fab").inert=false;$("minimal-view").inert=false;
+    if(profileReturnFocus?.isConnected)profileReturnFocus.focus({preventScroll:true});
+    panel.setAttribute("aria-hidden","true");profileReturnFocus=null;profileClosing=false;
+  };
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){finish();return;}
+  profileAnimate("profile-exit",190);setTimeout(finish,175);
 }
 
 
@@ -2655,7 +2699,7 @@ async function aggiorna() {
     if (seq !== S.seq || S.invio || S.caricando) return;
     applica(st, false);
     togliPersi();
-    disegnaTutto();
+    disegnaTutto();profRefreshNext();
   } catch (e) { /* aggiornamento silenzioso: riproverà al prossimo giro */ }
 }
 
@@ -4506,8 +4550,7 @@ function profMenuOpen(){
   if($("profile-stats").hidden)return;
   if(authMode==="secure"){profMemberPage="home";profMemberName=localIdentity;$("profile-panel").classList.remove("prof-subview");$("profile-title").textContent="Il tuo profilo";profMemberLoad();return;}
   $("profile-panel").classList.remove("prof-subview");$("profile-title").textContent="Il tuo profilo";
-  const upcoming=(S.servizi||[]).filter(s=>s.volontari.includes(localIdentity)&&s.data>=giornoRoma()).sort((a,b)=>(a.data+a.ora).localeCompare(b.data+b.ora))[0];
-  $("prof-content").innerHTML=(upcoming?'<div class="prof-next">'+srvMark+' Prossimo servizio · '+esc(dataIT(upcoming.data))+' · '+esc(upcoming.ora)+'</div>':'<div class="prof-note">Nessun servizio in programma.</div>')+'<p class="prof-note">Storico e classifica disponibili nell’Area riservata. L’accesso personale sarà attivato con l’autenticazione.</p>';
+  const view=$("prof-content");view.replaceChildren(profNextCard(profNextService(localIdentity)),profMake("p","prof-note","Storico e classifica disponibili nell’Area riservata. L’accesso personale sarà attivato con l’autenticazione."));
 }
 function profResetAdmin(){
   profData=null;profEditId="";profMode="own";profSelected="";profBusy=false;
@@ -4618,16 +4661,18 @@ const profChevron=profSvg('<path d="m9 18 6-6-6-6"/>');
 const profHistoryIcon=profSvg('<path d="M3 12a9 9 0 1 1 3 6.7M3 3v9h9m0-5v5l4 2"/>');
 const profUsersIcon=profSvg('<circle cx="9" cy="8" r="3"/><path d="M3 21v-2a6 6 0 0 1 12 0v2m1-16a3 3 0 0 1 0 6m5 10v-2a6 6 0 0 0-4-5"/>');
 const profCalIcon=profSvg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>');
-function profMemberPageSet(page){
+function profMemberPageSet(page,direction="forward"){
+  if(profileClosing||page===profMemberPage)return;
   profMemberPage=page;$("profile-panel").classList.toggle("prof-subview",page!=="home");
   $("profile-title").textContent=page==="home"?"Il tuo profilo":page==="history"||page==="detailHistory"?"Storico servizi":page==="people"?"Altri volontari":"Profilo volontario";
-  $("profile-sheet").scrollTop=0;profMemberRender();
+  $("profile-sheet").scrollTop=0;profMemberRender();profileAnimate(direction==="backward"?"profile-backward":"profile-forward",310);
 }
 function profMemberBack(){
+  if(profileClosing)return;
   if(profMemberPage==="home"){chiudiProfilo();return;}
-  if(profMemberPage==="detailHistory")profMemberPageSet("detail");
-  else if(profMemberPage==="detail")profMemberPageSet("people");
-  else profMemberPageSet("home");
+  if(profMemberPage==="detailHistory")profMemberPageSet("detail","backward");
+  else if(profMemberPage==="detail")profMemberPageSet("people","backward");
+  else profMemberPageSet("home","backward");
 }
 $("profile-back").onclick=profMemberBack;
 async function profMemberLoad(force=false){
@@ -4649,13 +4694,45 @@ function profMake(tag,cls,txt){const el=document.createElement(tag);if(cls)el.cl
 function profMemberLink(label,ico,onClick){
   const b=profMake("button","prof-link");b.type="button";b.innerHTML=ico+'<span>'+esc(label)+'</span>'+profChevron;b.onclick=onClick;return b;
 }
+// The weekly schedule keeps today's elapsed entries visible. Filter by Rome local start time only for the next-service card.
+const profRomeClock=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+function profNowKey(now=new Date()){
+  const p=Object.fromEntries(profRomeClock.formatToParts(now).map(x=>[x.type,x.value]));
+  return p.year+"-"+p.month+"-"+p.day+"T"+p.hour+":"+p.minute;
+}
+function profNextService(nome,fallback=null,now=new Date(),services=S.servizi,ready=S.serviziDisponibili){
+  const current=profNowKey(now);
+  const candidates=ready&&Array.isArray(services)?services.filter(x=>Array.isArray(x.volontari)&&x.volontari.includes(nome)):(fallback?[fallback]:[]);
+  return candidates.filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.data)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x.ora)&&(x.data+"T"+x.ora)>current).sort((a,b)=>(a.data+a.ora).localeCompare(b.data+b.ora))[0]||null;
+}
+function profNextCard(service){
+  const next=profMake("div","prof-next"+(service?"":" prof-next-empty"));next.setAttribute("data-prof-next","");
+  const ico=profMake("span","prof-next-icon");ico.innerHTML=srvIcon;
+  const copy=profMake("div","prof-next-copy");
+  copy.append(profMake("span","prof-next-label","Prossimo servizio"));
+  let label="Nessun servizio in programma";
+  if(service){
+    const today=giornoRoma(),tomorrow=spostaData(today,1);
+    const date=new Intl.DateTimeFormat("it-IT",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"}).format(new Date(service.data+"T12:00:00Z"));
+    label=service.data===today?"Oggi":service.data===tomorrow?"Domani, "+date.split(" ").slice(1).join(" "):date.charAt(0).toUpperCase()+date.slice(1);
+  }
+  copy.append(profMake("strong","prof-next-date",label));next.append(ico,copy);
+  if(service)next.append(profMake("span","prof-next-time",service.ora));
+  return next;
+}
+function profRefreshNext(){
+  if(profileClosing||!$("profile-panel").classList.contains("aperta")||ospite())return;
+  const old=$("prof-content").querySelector("[data-prof-next]");if(!old)return;
+  const name=profMemberPage==="detail"?profMemberName:localIdentity,p=profMemberCache?.profili.find(x=>x.nome===name);
+  const next=profNextCard(profNextService(name,p?.prossimo));
+  if(old.textContent!==next.textContent)old.replaceWith(next);
+}
 function profMemberStats(p,card){
   const grid=profMake("div","profile-stat-grid");
   for(const [v,label,ico,c] of [[p.totale,"Servizi totali",srvIcon,"var(--service-ink)"],[p.mese,"Questo mese",profCalIcon,"var(--brand)"]]){
     const stat=profMake("div","profile-stat"),icon=profMake("span","prof-stat-icon");icon.style.color=c;icon.innerHTML=ico;stat.append(icon,profMake("strong","",Number(v)||0),profMake("small","",label));grid.append(stat);
   }card.append(grid);
-  const next=profMake("div","prof-next");next.innerHTML=srvIcon+'<span>Prossimo servizio</span>';next.style.display="grid";next.style.gridTemplateColumns="22px 1fr";next.style.gap="6px";next.querySelector("svg").style.width="22px";
-  const detail=profMake("strong","",p.prossimo?dataIT(p.prossimo.data)+" · "+p.prossimo.ora:"Nessun servizio in programma");detail.style.gridColumn="2";next.append(detail);card.append(next);
+  card.append(profNextCard(profNextService(p.nome,p.prossimo)));
   card.append(profMake("h3","","Attività mensile"));
   const chart=profMake("div","prof-chart"),months=[],now=giornoRoma().slice(0,7),d=new Date(now+"-01T12:00:00Z");
   for(let i=5;i>=0;i--){const a=new Date(d);a.setUTCMonth(d.getUTCMonth()-i);const k=a.toISOString().slice(0,7);months.push([k,Number(p.mesi?.[k])||0]);}
@@ -4679,7 +4756,7 @@ function profMemberRender(){
     const rows=p.storico.filter(e=>!profMemberMonth||e.data.startsWith(profMemberMonth));for(const e of rows){const row=profMake("div","prof-row");const ic=profMake("span","prof-stat-icon");ic.innerHTML=srvIcon;ic.style.color="var(--service-ink)";row.append(ic,profMake("strong","",dataIT(e.data)+(e.ora?" · "+e.ora:"")));card.append(row);}if(!rows.length)card.append(profMake("p","prof-note","Nessun servizio nel periodo selezionato."));
   }else{
     const nav=profMake("div","prof-nav");
-    for(const [k,l] of [["people","Volontari"],["rank","Classifica"]]){const b=profMake("button","",l);b.type="button";b.setAttribute("aria-pressed",String(k===profMemberTab));b.onclick=()=>{profMemberTab=k;profMemberRender();};nav.append(b);}card.append(nav);
+    for(const [k,l] of [["people","Volontari"],["rank","Classifica"]]){const b=profMake("button","",l);b.type="button";b.setAttribute("aria-pressed",String(k===profMemberTab));b.onclick=()=>{if(profMemberTab===k||profileClosing)return;profMemberTab=k;profMemberRender();profileAnimate(k==="rank"?"profile-tab-forward":"profile-tab-backward",240);};nav.append(b);}card.append(nav);
     const value=p=>Number(profMemberPeriod==="month"?p.mese:p.totale)||0,ranked=[...people].sort((a,b)=>value(b)-value(a)||a.nome.localeCompare(b.nome,"it")),open=p=>{profMemberName=p.nome;profMemberPageSet("detail");};
     if(profMemberTab==="rank"){
       const filter=profMake("div","prof-nav");for(const [k,l] of [["all","Complessiva"],["month","Questo mese"]]){const b=profMake("button","",l);b.type="button";b.setAttribute("aria-pressed",String(profMemberPeriod===k));b.onclick=()=>{profMemberPeriod=k;profMemberRender();};filter.append(b);}card.append(filter);
@@ -4721,8 +4798,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccPin)return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=78;
-const APP_BUILD="1.78.20261201.r0078";
+const APP_VERSION=79;
+const APP_BUILD="1.79.20261201.r0079";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
