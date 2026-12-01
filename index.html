@@ -1013,6 +1013,17 @@ html[data-identity="guest"] #pannello-calendario{display:none!important}
 .cal-event-actions{display:flex;gap:8px;margin-top:4px}
 .cal-event-actions button{background:var(--action-secondary);border:1px solid var(--line);border-radius:var(--radius-sm);color:var(--ink);padding:6px 10px;font:inherit;font-size:var(--font-xs);cursor:pointer}
 .cal-empty{text-align:center;padding:24px;color:var(--muted)}
+/* Loading placeholders use the same responsive geometry as the real month. */
+.cal-sk-cell.cal-day{cursor:default;border:1px solid var(--line);background:var(--card);pointer-events:none;display:grid;place-items:center;overflow:hidden}
+.cal-sk-cell::before,.cal-sk-line{content:"";display:block;border-radius:var(--radius-sm);background:linear-gradient(90deg,var(--line) 25%,color-mix(in srgb,var(--line) 40%,var(--card)) 50%,var(--line) 75%);background-size:200% 100%;animation:shimmer 1.2s linear infinite}
+.cal-sk-cell::before{width:42%;height:13px;border-radius:5px}
+.cal-sk-event{display:grid;gap:12px;padding:16px;border-left:4px solid var(--line);min-height:108px;pointer-events:none}
+.cal-sk-line{height:10px;width:100%}
+.cal-sk-line:nth-child(1){width:34%}
+.cal-sk-line:nth-child(2){height:15px;width:72%}
+.cal-sk-line:nth-child(3){width:54%}
+.cal-sk-line:nth-child(4){width:29%;height:8px}
+@media(prefers-reduced-motion:reduce){.cal-sk-cell::before,.cal-sk-line{animation:none}}
 #cal-modal{position:fixed;inset:0;z-index:26;display:none;align-items:flex-end;justify-content:center;background:#0009}
 #cal-modal.aperta{display:flex;animation:sfondo .25s ease both}
 #cal-modal.chiude{animation:sfondoOut .23s ease both}
@@ -4177,8 +4188,8 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=67;
-const APP_BUILD="1.67.20261201.r0067";
+const APP_VERSION=68;
+const APP_BUILD="1.68.20261201.r0068";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
@@ -4296,7 +4307,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(misuraTest
 const CAL_PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 const calFabOriginal=$("fab").innerHTML;
 const CAL_CATS={convivialita:["Convivialità","#c084fc"],formazione:["Formazione","#60a5fa"],ente:["Ente","#eab308"],volontari:["Volontari","#34d399"],altro:["Altro","#94a3b8"]};
-let calDate=giornoRoma(),calMonth=calDate.slice(0,7),calRows=[],calSeq=0,calMode="none",calCat="altro",calId="",calBusy=false,calReady=false;
+let calDate=giornoRoma(),calMonth=calDate.slice(0,7),calRows=[],calSeq=0,calMode="none",calCat="altro",calId="",calBusy=false,calReady=false,calLoading=false;
 const calCache=new Map(),calFilters=new Set(Object.keys(CAL_CATS));
 const calFmt=(d,opt)=>new Intl.DateTimeFormat("it-IT",Object.assign({timeZone:"UTC"},opt)).format(new Date(d+"T12:00:00Z"));
 const calKey=(y,m,d)=>String(y).padStart(4,"0")+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");
@@ -4304,34 +4315,37 @@ let calPaintedMonth="",calPaintedDate="",calPaintedGrid="",calPaintedAgenda="";
 function calPaint(){
   $("cal-month").textContent=calFmt(calMonth+"-01",{month:"long",year:"numeric"});
   const [y,m]=calMonth.split("-").map(Number),first=(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7,n=new Date(Date.UTC(y,m,0)).getUTCDate();
-  const grid=$("cal-grid"),monthChanged=calPaintedMonth!==calMonth,dateChanged=calPaintedDate!==calDate,gridKey=JSON.stringify([calMonth,calRows.map(e=>[e.data,e.categoria]),[...calFilters]]),gridChanged=gridKey!==calPaintedGrid;
-  if(gridChanged){grid.replaceChildren();
-  ["Lun","Mar","Mer","Gio","Ven","Sab","Dom"].forEach(v=>{const el=document.createElement("span");el.className="cal-weekday";el.textContent=v;grid.append(el);});
-  for(let i=0;i<first;i++)grid.append(document.createElement("span"));
+  const grid=$("cal-grid"),monthChanged=calPaintedMonth!==calMonth,dateChanged=calPaintedDate!==calDate,pending=calLoading&&!calReady,gridKey=JSON.stringify([calMonth,pending,calReady,calRows.map(e=>[e.data,e.categoria]),[...calFilters]]),gridChanged=gridKey!==calPaintedGrid;
+  grid.setAttribute("aria-busy",String(pending));$("cal-events").setAttribute("aria-busy",String(pending));
+  if(gridChanged){const fragment=document.createDocumentFragment();
+  ["Lun","Mar","Mer","Gio","Ven","Sab","Dom"].forEach(v=>{const el=document.createElement("span");el.className="cal-weekday";el.textContent=v;fragment.append(el);});
+  for(let i=0;i<first;i++)fragment.append(document.createElement("span"));
   for(let d=1;d<=n;d++){
-    const date=calKey(y,m,d),rows=calRows.filter(e=>e.data===date&&calFilters.has(e.categoria)),b=document.createElement("button");b.type="button";b.className="cal-day";b.textContent=d;b.setAttribute("aria-pressed",String(date===calDate));b.setAttribute("aria-label",calFmt(date,{day:"numeric",month:"long"})+", "+rows.length+" eventi");
+    if(pending){const sk=document.createElement("span");sk.className="cal-day cal-sk-cell";sk.setAttribute("aria-hidden","true");fragment.append(sk);continue;}
+    const date=calKey(y,m,d),rows=calRows.filter(e=>e.data===date&&calFilters.has(e.categoria)),b=document.createElement("button");b.type="button";b.className="cal-day";b.textContent=d;b.setAttribute("aria-pressed",String(date===calDate));b.setAttribute("aria-label",calFmt(date,{day:"numeric",month:"long"})+(calReady?", "+rows.length+" eventi":", eventi non disponibili"));
     if(date===giornoRoma())b.setAttribute("aria-current","date");
     if(rows.length){const colors=[...new Set(rows.map(e=>CAL_CATS[e.categoria][1]))];b.classList.add("has-events");b.style.setProperty("--cal-gradient","linear-gradient(135deg,"+(colors.length===1?[colors[0],colors[0]]:colors).join(",")+")");const count=document.createElement("i");count.textContent=rows.length;b.append(count);}
-    b.dataset.date=date;b.onclick=()=>{if(calMoving||calDate===date)return;calDate=date;calPaint();};grid.append(b);
+    b.dataset.date=date;b.onclick=()=>{if(calMoving||calDate===date)return;calDate=date;calPaint();};fragment.append(b);
   }
-  calPaintedGrid=gridKey;
+  grid.replaceChildren(fragment);calPaintedGrid=gridKey;
   }
-  for(const b of grid.querySelectorAll(".cal-day")){const selected=b.dataset.date===calDate;b.setAttribute("aria-pressed",String(selected));b.classList.toggle("cal-selected",selected&&dateChanged&&!monthChanged);}
+  for(const b of grid.querySelectorAll("button.cal-day")){const selected=b.dataset.date===calDate;b.setAttribute("aria-pressed",String(selected));b.classList.toggle("cal-selected",selected&&dateChanged&&!monthChanged);}
   if(monthChanged){const dir=calPaintedMonth&&calMonth<calPaintedMonth?-1:1;for(const el of [grid,$("cal-month")]){el.style.setProperty("--cal-enter",dir*36+"px");el.classList.remove("cal-month-leave","cal-month-motion");void el.offsetWidth;el.classList.add("cal-month-motion");}}
   calPaintedMonth=calMonth;calPaintedDate=calDate;
   $("cal-date").textContent=calFmt(calDate,{weekday:"long",day:"numeric",month:"long"});
   const rows=calRows.filter(e=>e.data===calDate&&calFilters.has(e.categoria)).sort((a,b)=>(a.modalita==="all"?"":a.ora||"99:99").localeCompare(b.modalita==="all"?"":b.ora||"99:99"));
   $("cal-count").textContent=calReady?rows.length+(rows.length===1?" evento":" eventi"):"";
-  const list=$("cal-events"),agendaKey=JSON.stringify([calDate,calReady,localIdentity,rows]);if(agendaKey===calPaintedAgenda)return;calPaintedAgenda=agendaKey;list.replaceChildren();
+  const list=$("cal-events"),agendaKey=JSON.stringify([calDate,calReady,pending,localIdentity,rows]);if(agendaKey===calPaintedAgenda)return;calPaintedAgenda=agendaKey;list.replaceChildren();
+  if(pending){const fragment=document.createDocumentFragment();for(let i=0;i<2;i++){const card=document.createElement("div");card.className="card cal-sk-event";card.setAttribute("aria-hidden","true");for(let j=0;j<4;j++){const line=document.createElement("span");line.className="cal-sk-line";card.append(line);}fragment.append(card);}list.append(fragment);return;}
   if(!rows.length){const p=document.createElement("div");p.className="card cal-empty";p.textContent=calReady?"Nessun evento programmato":"Eventi non disponibili";list.append(p);}
   rows.forEach(e=>{const c=document.createElement("article");c.className="card cal-event";c.style.setProperty("--cat",CAL_CATS[e.categoria][1]);const top=document.createElement("div");top.className="cal-event-top";const lab=document.createElement("b");lab.textContent="● "+CAL_CATS[e.categoria][0];const time=document.createElement("span");time.textContent=e.modalita==="all"?"Tutto il giorno":e.ora||"Orario da definire";top.append(lab,time);const h=document.createElement("h3");h.textContent=e.titolo;c.append(top,h);if(e.descrizione){const p=document.createElement("p");p.textContent=e.descrizione;c.append(p);}const by=document.createElement("small");by.className="cal-event-top";by.textContent="Aggiunto da "+titolo(e.autore);c.append(by);if(e.autore===localIdentity){const actions=document.createElement("div");actions.className="cal-event-actions";for(const [label,fn] of [["Modifica",()=>calEdit(e)],["Elimina",()=>calDelete(e)]]){const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=fn;actions.append(b);}c.append(actions);}list.append(c);});
   [...list.children].forEach((el,i)=>{el.classList.add("cal-agenda-motion");el.style.setProperty("--cal-delay",Math.min(i,5)*28+"ms");});
 }
 function calValid(rows){return rows.filter(e=>e&&typeof e.data==="string"&&Object.hasOwn(CAL_CATS,e.categoria)&&typeof e.titolo==="string"&&typeof e.autore==="string");}
 async function calLoad(){
-  const month=calMonth,seq=++calSeq;calRows=calCache.get(month)||[];calReady=calCache.has(month);$("cal-status").dataset.loading="true";$("cal-status").textContent="Caricamento eventi…";$("cal-retry").hidden=true;calPaint();
-  try{const j=DEMO?{ok:true,eventi:calRows}:await fetchJson(URL_SCRIPT+"?"+new URLSearchParams({azione:"calendario_lista",mese:month,volontario:localIdentity,_:Date.now()}));if(!j.ok||!Array.isArray(j.eventi))throw Error(j.errore||"Calendario non disponibile sul server.");const rows=calValid(j.eventi);if(seq!==calSeq)return;calCache.set(month,rows);calRows=rows;calReady=true;$("cal-status").dataset.loading="false";$("cal-status").textContent="";calPaint();}
-  catch(e){if(seq!==calSeq)return;$("cal-status").dataset.loading="false";$("cal-status").textContent=e.message;$("cal-retry").hidden=false;}
+  const month=calMonth,seq=++calSeq;calRows=calCache.get(month)||[];calReady=calCache.has(month);calLoading=true;$("cal-status").dataset.loading="true";$("cal-status").textContent="Caricamento eventi…";$("cal-retry").hidden=true;calPaint();
+  try{const j=DEMO?{ok:true,eventi:calRows}:await fetchJson(URL_SCRIPT+"?"+new URLSearchParams({azione:"calendario_lista",mese:month,volontario:localIdentity,_:Date.now()}));if(!j.ok||!Array.isArray(j.eventi))throw Error(j.errore||"Calendario non disponibile sul server.");const rows=calValid(j.eventi);if(seq!==calSeq)return;calCache.set(month,rows);calRows=rows;calReady=true;calLoading=false;$("cal-status").dataset.loading="false";$("cal-status").textContent="";calPaint();}
+  catch(e){if(seq!==calSeq)return;calLoading=false;$("cal-status").dataset.loading="false";$("cal-status").textContent=e.message;$("cal-retry").hidden=false;calPaint();}
 }
 function calOpen(){if(!ospite()&&!senzaIdentita())calLoad();}
 let calMoving=false;
