@@ -17,14 +17,15 @@ function profArchivia_(services){
   if(add.length){const range=sh.getRange(sh.getLastRow()+1,1,add.length,5);range.setNumberFormat("@");range.setValues(add);}
 }
 function profSnapshot_(){
-  const attivi=serviziLeggiSottoLock_(),oggi=serviziOggi_(),mese=oggi.slice(0,7);
+  const attivi=serviziLeggiSottoLock_(),adesso=Utilities.formatDate(new Date(),"Europe/Rome","yyyy-MM-dd'T'HH:mm"),oggi=adesso.slice(0,10),mese=oggi.slice(0,7);
+  const futuri=attivi.filter(s=>(s.data+"T"+s.ora)>adesso).sort((a,b)=>(a.data+a.ora).localeCompare(b.data+b.ora));
   const storico=profRows_(profStorico_(),5).map(profDecode_);
   const saldi=Object.create(null);for(const r of profRows_(profSaldi_(),2))saldi[String(r[0])]=Math.max(0,Number(r[1])||0);
   const nomi=ccConfig_().volontari;
   const profili=nomi.map(nome=>{
     const eventi=storico.filter(s=>s.volontari.includes(nome)).sort((a,b)=>(b.data+b.ora).localeCompare(a.data+a.ora));
     const mesi={};for(const e of eventi){const k=e.data.slice(0,7);mesi[k]=(mesi[k]||0)+1;}
-    return {nome,totale:eventi.length+(saldi[nome]||0),mese:mesi[mese]||0,saldo:saldi[nome]||0,mesi,prossimo:attivi.find(s=>s.volontari.includes(nome))||null,storico:eventi.map(s=>({id:s.id,data:s.data,ora:s.ora}))};
+    return {nome,totale:eventi.length+(saldi[nome]||0),mese:mesi[mese]||0,saldo:saldi[nome]||0,mesi,prossimo:futuri.find(s=>s.volontari.includes(nome))||null,storico:eventi.map(s=>({id:s.id,data:s.data,ora:s.ora}))};
   });
   return {ok:true,profili,storico,saldi,oggi};
 }
