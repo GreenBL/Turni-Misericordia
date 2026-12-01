@@ -4,7 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#076aa3">
-<style>html{background:#000}html:not(.startup-ready):not([data-minimal="1"]) body{background:#000!important}html[data-minimal="1"]{background:#0b131a}html[data-minimal="1"][data-tema="light"]{background:#eef5fa}html[data-minimal="1"] #startup-splash,html[data-minimal="1"] #app,html[data-minimal="1"] #fab{display:none!important}</style>
+<style>html{background:#000}html:not(.startup-ready):not([data-minimal="1"]) body{background:#000!important}html[data-minimal="1"]{background:#0b131a}html[data-minimal="1"][data-tema="light"]{background:#eef5fa}html[data-minimal="1"] #startup-splash,html[data-minimal="1"] #app,html[data-minimal="1"] #fab{display:none!important}
+/* Isolated visual prototype: no credential submission or persistence. */
+#auth-test[hidden]{display:none}
+#auth-test{position:fixed;inset:0;z-index:60;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:var(--bg);color:var(--ink);isolation:isolate;animation:sfondo .22s ease both}
+#auth-test>.splash-atmosphere{position:fixed;inset:0;z-index:-1}
+.auth-test-page{width:100%;max-width:520px;min-height:100dvh;margin:auto;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:24px;padding:calc(68px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px));position:relative}
+.auth-test-toolbar{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:20px;right:20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.auth-test-toolbar span{font-size:var(--font-xs);color:var(--muted);font-weight:700}
+#auth-test-close{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--card);color:var(--ink);font:inherit;font-size:var(--font-sm);font-weight:700;cursor:pointer}
+#auth-test-close svg{width:16px;height:16px}
+#auth-test .id-brand{display:flex;flex-direction:column;align-items:center;gap:4px}
+#auth-test .splash-emblem{width:clamp(86px,25vw,120px);animation:none}
+#auth-test .id-brand img{width:100%;height:100%}
+#auth-test .splash-logo-glint{animation-delay:0ms}
+#auth-test .id-brand h1{color:#22d3ee;font-size:clamp(22px,6vw,28px);margin:8px 0 0}
+#auth-test .id-brand small{color:#ffd60a;font-size:11px;letter-spacing:.12em}
+:root[data-tema="light"] #auth-test .id-brand h1{color:#007eaa}
+:root[data-tema="light"] #auth-test .id-brand small{color:#8a6500}
+#auth-test .id-card{padding:clamp(18px,5vw,26px);border:1px solid color-mix(in srgb,var(--brand) 25%,var(--line));border-radius:24px;background:color-mix(in srgb,var(--card) 94%,transparent);box-shadow:0 12px 40px #0002;gap:16px;min-width:0}
+.auth-test-heading{display:flex;align-items:center;gap:12px;min-width:0}
+.auth-test-icon{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:var(--radius-md);background:color-mix(in srgb,var(--brand) 15%,var(--card));color:var(--brand)}
+.auth-test-icon svg{width:23px;height:23px}
+#auth-test .id-card h2{font-size:clamp(18px,5vw,22px);line-height:1.2}
+.auth-test-heading small{color:var(--muted);font-size:var(--font-xs)}
+.auth-test-field{display:grid;gap:7px;min-width:0;font-size:var(--font-sm);font-weight:700}
+.auth-test-field input{width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:var(--radius-md);padding:14px 10px;min-height:var(--control-lg);font:600 clamp(12px,3.2vw,15px)/1.4 ui-monospace,monospace;text-align:center;letter-spacing:.02em}
+.auth-test-field input::placeholder{color:var(--muted);opacity:1}
+#auth-test .auth-test-submit{width:100%;opacity:1;cursor:default;display:flex;align-items:center;justify-content:center;gap:8px}
+.auth-test-submit svg{width:16px;height:16px}
+.auth-test-help{display:flex;gap:8px;align-items:center;padding-top:12px;border-top:1px solid var(--line)}
+.auth-test-help svg,.auth-test-foot svg{width:16px;height:16px;flex:none;color:var(--muted)}
+.auth-test-foot{display:flex;justify-content:center;align-items:center;gap:7px;color:var(--muted);font-size:var(--font-xs)}
+@media(max-height:650px){.auth-test-page{justify-content:flex-start;gap:16px}}
+@media(max-width:350px){.auth-test-page{padding-inline:12px}#auth-test .id-card{padding:15px}.auth-test-field input{letter-spacing:0}}
+
+</style>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1472,10 +1507,44 @@ html[data-identity="unset"] #identity-view{position:relative;isolation:isolate;g
     <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6c0-5 18-5 18 0v12c0 5-18 5-18 0zM3 6c0 5 18 5 18 0M3 12c0 5 18 5 18 0"/></svg></span><span class="cc-copy"><strong>Snapshot e ripristino</strong><small>Salva o ripristina una copia dello stato corrente.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><button data-cc="cc_snapshot">Crea snapshot</button><select id="cc-snapshot"></select><button data-cc="cc_restore">Ripristina snapshot</button></div></details>
     <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5m4-2v6l4 2"/></svg></span><span class="cc-copy"><strong>Registro amministrativo</strong><small>Consulta le ultime operazioni eseguite.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><pre class="cc-log" id="cc-log">Caricamento del registro…</pre></div></details>
     <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg></span><span class="cc-copy"><strong>Diagnostica</strong><small>Controlla versione e risposta del backend.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><p id="cc-diagnostica"></p><button data-cc="cc_read">Verifica backend</button></div></details>
+    <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v7l-6 10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1l-6-10V3M7 16h10"/></svg></span><span class="cc-copy"><strong>Test</strong><small>Anteprime delle interfacce in sviluppo.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><button type="button" class="id-secondary" id="auth-test-open">Anteprima primo accesso</button><p>Solo interfaccia. Nessuna modifica all'accesso attuale.</p></div></details>
     <details class="card cc-danger"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20zM12 9v5m0 3v1"/></svg></span><span class="cc-copy"><strong>Danger Zone</strong><small>Operazioni che modificano o azzerano il programma.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><p>Prima di ogni operazione viene salvata una copia dello stato. La generazione automatica richiede un programma vuoto e considera solo i turni aperti.</p><button data-cc="cc_newweek">Inizializza nuova settimana (+7 giorni)</button><button data-cc="cc_generate">Genera turni automaticamente</button><button data-cc="cc_reset">Azzera turni e richieste</button></div></details>
   </div>
 </div>
 
+<section id="auth-test" role="dialog" aria-modal="true" aria-labelledby="auth-test-title" hidden>
+  <div class="splash-atmosphere" aria-hidden="true">
+    <svg class="splash-ribbons" viewBox="0 0 480 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" focusable="false">
+      <defs>
+        <linearGradient id="test-id-sp-cyan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00b8ed" stop-opacity=".04"/><stop offset=".38" stop-color="#20d9ff" stop-opacity=".35"/><stop offset=".65" stop-color="#078dd1" stop-opacity=".16"/><stop offset="1" stop-color="#b6f6ff" stop-opacity=".06"/></linearGradient>
+        <linearGradient id="test-id-sp-gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe56b" stop-opacity=".05"/><stop offset=".43" stop-color="#ffd60a" stop-opacity=".33"/><stop offset=".72" stop-color="#eeb900" stop-opacity=".12"/><stop offset="1" stop-color="#fff5a8" stop-opacity=".05"/></linearGradient>
+        <linearGradient id="test-id-sp-rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff" stop-opacity="0"/><stop offset=".35" stop-color="#ffffff" stop-opacity=".42"/><stop offset=".68" stop-color="#ffffff" stop-opacity=".07"/><stop offset="1" stop-color="#ffffff" stop-opacity=".25"/></linearGradient>
+        <linearGradient id="test-id-sp-glint" gradientUnits="userSpaceOnUse" x1="-260" y1="0" x2="0" y2="170"><stop stop-color="white" stop-opacity="0"/><stop offset=".5" stop-color="white" stop-opacity=".26"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+        <path id="test-id-sp-wave-a" d="M-180 70 C20 -75 175 240 350 138 S610 -35 690 76 L690 160 C560 50 490 260 316 230 S12 55 -180 170 Z"/>
+        <path id="test-id-sp-wave-b" d="M-180 166 C10 28 178 322 348 212 S550 40 690 158 L690 203 C546 108 480 285 326 277 S12 118 -180 222 Z"/>
+        <path id="test-id-sp-wave-c" d="M-160 730 C14 570 150 890 322 766 S570 590 680 730 L680 832 C540 690 480 930 300 860 S20 685 -160 830 Z"/>
+        <path id="test-id-sp-wave-d" d="M-160 817 C20 660 170 958 330 845 S540 688 680 807 L680 865 C540 750 480 1000 300 927 S20 758 -160 880 Z"/>
+        <clipPath id="test-id-sp-wave-clip"><use href="#test-id-sp-wave-a"/><use href="#test-id-sp-wave-b"/><use href="#test-id-sp-wave-c"/><use href="#test-id-sp-wave-d"/></clipPath>
+      </defs>
+      <g class="sp-wave-upper"><use href="#test-id-sp-wave-a" fill="url(#test-id-sp-cyan)" stroke="url(#test-id-sp-rim)" stroke-width="1"/><use href="#test-id-sp-wave-b" fill="url(#test-id-sp-gold)" stroke="url(#test-id-sp-rim)" stroke-width=".8"/></g>
+      <g class="sp-wave-lower"><use href="#test-id-sp-wave-c" fill="url(#test-id-sp-gold)" stroke="url(#test-id-sp-rim)" stroke-width="1"/><use href="#test-id-sp-wave-d" fill="url(#test-id-sp-cyan)" stroke="url(#test-id-sp-rim)" stroke-width="1"/></g>
+      <g clip-path="url(#test-id-sp-wave-clip)"><rect class="sp-wave-glint" x="-280" y="-180" width="300" height="1260" fill="url(#test-id-sp-glint)"/></g>
+    </svg>
+  </div>
+<div class="auth-test-page">
+  <div class="auth-test-toolbar"><button type="button" id="auth-test-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Indietro</button><span>Anteprima · Test</span></div>
+<div class="id-brand"><div class="splash-emblem"><img src="misericordialogo3.png" alt="" fetchpriority="high"><svg class="splash-shine" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><mask id="test-identity-logo-alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" style="mask-type:alpha"><image href="misericordialogo3.png" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid meet"/></mask><linearGradient id="test-identity-logo-beam" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g mask="url(#test-identity-logo-alpha)"><g class="splash-logo-glint"><rect x="28" y="-35" width="44" height="170" transform="rotate(-35 50 50)" fill="url(#test-identity-logo-beam)"/></g></g></svg></div><h1>Servizio Civile</h1><small>Misericordia di Marineo</small></div>
+
+  <div class="card id-card">
+    <div class="auth-test-heading"><span class="auth-test-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="5"/><path d="m11.5 11.5 8-8 2 2-2 2 1.5 1.5-2 2-1.5-1.5-3 3"/></svg></span><div><h2 id="auth-test-title">Attivazione dispositivo</h2><small>Primo accesso</small></div></div>
+    <p>Inserisci la chiave di attivazione fornita dall’amministratore.</p>
+    <label class="auth-test-field" for="auth-test-key">Chiave di attivazione<input id="auth-test-key" type="text" placeholder="MS-XXXX-XXXX-XXXX-XXXX-XXXX" readonly tabindex="-1" autocomplete="off" aria-describedby="auth-test-note"></label>
+    <button class="min-primary auth-test-submit" type="button" disabled>Attiva dispositivo<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+    <div class="auth-test-help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><p>Non hai una chiave? Contatta l’amministratore.</p></div>
+  </div>
+  <div class="auth-test-foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Accesso riservato</div>
+  <p class="id-foot" id="auth-test-note">Anteprima grafica · Attivazione non disponibile</p>
+</div></section>
 <div id="cc-master-dialog" role="dialog" aria-modal="true" aria-labelledby="cc-master-title" hidden>
   <form id="cc-master-form" class="cc-master-sheet">
     <div class="cc-master-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4M12 14v3"/></svg></div>
@@ -3632,6 +3701,18 @@ async function ccAction(azione,button){
   await ccExecute(azione,d,button);
 }
 
+function apriAuthTest(){
+  if(!$("admin").classList.contains("aperta")||!ccPin||ccBusy||!$("cc-master-dialog").hidden)return;
+  $("auth-test").hidden=false;$("auth-test").scrollTop=0;$("admin").inert=true;
+  $("auth-test-close").focus({preventScroll:true});
+}
+function chiudiAuthTest(restoreFocus=true){
+  if($("auth-test").hidden)return;
+  $("auth-test").hidden=true;$("admin").inert=false;
+  if(restoreFocus&&$("admin").classList.contains("aperta"))$("auth-test-open").focus({preventScroll:true});
+}
+$("auth-test-open").addEventListener("click",apriAuthTest);
+$("auth-test-close").addEventListener("click",()=>chiudiAuthTest());
 function apriAdmin(pin) {
   if(ccBusy||!/^\d{4,8}$/.test(pin||""))return;
   ccPin=pin;++ccSession;clearTimeout(ccExpiry);ccExpiry=setTimeout(()=>{if($("admin").classList.contains("aperta"))chiudiAdmin();},10*60*1000);
@@ -3653,6 +3734,7 @@ function apriAdmin(pin) {
   ccExecute("cc_read",{},null);
 }
 function chiudiAdmin() {
+  chiudiAuthTest(false);
   document.body.classList.remove("cc-open");clearTimeout(tt);$("toast").className="";
   ccPin="";++ccSession;clearTimeout(ccExpiry);ccLoaded=false;ccMasterClose(null);
   $("admin").classList.remove("aperta");
@@ -4063,8 +4145,8 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=61;
-const APP_BUILD="1.61.20261201.r0061";
+const APP_VERSION=62;
+const APP_BUILD="1.62.20261201.r0062";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
@@ -4142,6 +4224,7 @@ $("vista-pulito").addEventListener("click", (e) => {
 $("vista").addEventListener("click", () => { $("vista").classList.remove("pulita"); });
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
+  if (!$("auth-test").hidden){chiudiAuthTest();return;}
   if (!$("cc-master-dialog").hidden) {ccMasterClose(null);return;}
   if ($("sposta").classList.contains("aperta")) chiudiSposta();
   else if ($("richiesta").classList.contains("aperta")) chiudiRichiesta();
