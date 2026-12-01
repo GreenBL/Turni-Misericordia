@@ -257,7 +257,7 @@
   @keyframes entra { from { opacity: 0; transform: scale(1.2); filter: blur(8px); } to { opacity: 1; transform: scale(1); filter: blur(0); } }
 
   /* Vista completa (per screenshot e condivisione) */
-  #vista { position: fixed; inset: 0; z-index: 20; display: none; overflow-y: auto; overscroll-behavior: none; background: var(--bg); padding: calc(6px + env(safe-area-inset-top, 0px)) max(6px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px)); }
+  #vista { position: fixed; inset: 0; z-index: 20; display: none; overflow-y: auto; overscroll-behavior: none; background: var(--bg); padding: calc(6px + env(safe-area-inset-top, 0px)) 0 calc(6px + env(safe-area-inset-bottom, 0px)); }
   #vista.aperta { display: block; animation: apri .4s cubic-bezier(.16, 1, .3, 1) both; }
   @keyframes apri { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }
   .vista-in { width: 100%; max-width: 1000px; margin: 0 auto; height: 100%; display: flex; flex-direction: column; gap: var(--space-2); }
@@ -266,6 +266,9 @@
   .vista-barra .tasto { height: 36px; padding: 0 10px; border-radius: var(--radius-sm); border: var(--border-width) solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-weight: 700; font-size: clamp(11px, 3.2vw, 14px); cursor: pointer; white-space: nowrap; }
   .vista-barra .tasto:active { transform:scale(var(--press-scale)); }
   #vista.pulita .vista-barra { display: none; }
+  #vista .vista-in { max-width:none; }
+  #vista .vista-barra { padding-inline:max(6px,env(safe-area-inset-left,0px)) max(6px,env(safe-area-inset-right,0px)); }
+  #vista .foglio { border-radius:0; border-inline:0; width:100%; }
   #vista[data-vista-tema="dark"] { --bg:#0b131a;--card:#131f29;--ink:#eaf2f8;--muted:#93a6b6;--line:#243543;--brand:#2aa7e6;--shadow:0 1px 2px #0006,0 8px 24px #0005;color-scheme:dark;color:var(--ink); }
   #vista[data-vista-tema="light"] { --bg:#eef5fa;--card:#fff;--ink:#0f1d2a;--muted:#5a6b7a;--line:#d9e5ee;--brand:#0b8fd0;--shadow:0 1px 2px #0f1d2a0f,0 8px 24px #0f1d2a0f;color-scheme:light;color:var(--ink); }
   #vista .vista-barra .tasto{width:44px;height:40px;padding:0;display:grid;place-items:center;flex:none;transition:background var(--motion-fast),transform var(--motion-fast);touch-action:manipulation}
@@ -774,7 +777,7 @@
     #lista-richieste { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
     #lista-richieste > :not(.ric) { grid-column:1/-1; }
     #pannello-ore .ore-lista { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-    #vista .vista-in { max-width:1040px; }
+    #vista .vista-in { max-width:none; }
     #vista .foglio { flex:1 0 auto; }
     #admin .vista-in { max-width:720px; }
     #stampa-sede .vista-in { max-width:640px; }
@@ -4221,8 +4224,8 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=70;
-const APP_BUILD="1.70.20261201.r0070";
+const APP_VERSION=71;
+const APP_BUILD="1.71.20261201.r0071";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
