@@ -964,28 +964,19 @@ html[data-identity="guest"] #ut-admin{display:none!important}html[data-identity=
 html[data-identity="guest"] .sg .giorno-chevron{display:none}
 html[data-identity="guest"] #stato-blocco{display:none!important}
 html[data-identity="guest"] .testata{position:relative;transform:none}
-/* iOS: stable sticky shell; compositor-only movement of the header and tabs. */
+/* iOS: native sticky positioning on the async scrolling path. No frame-by-frame JS. */
 html[data-ios-sticky="1"][data-identity="member"] .testata{
-  position:sticky;top:0;transform:none;pointer-events:none;
+  position:sticky;top:calc(-1 * var(--header-native-travel,0px));transform:none;
 }
 html[data-ios-sticky="1"][data-identity="member"] .testata::before{
-  content:"";position:absolute;inset:0 0 auto;height:env(safe-area-inset-top,0px);
+  content:"";position:fixed;top:0;left:50%;width:min(100%,520px);
+  margin-left:calc(-1 * min(50%,260px));height:env(safe-area-inset-top,0px);
   background:linear-gradient(115deg,#073b59 0%,#075d85 55%,#078fb7 100%);
   z-index:3;pointer-events:none;
 }
-html[data-ios-sticky="1"][data-identity="member"] .header-collapse{
-  pointer-events:none;position:relative;
+@media(min-width:768px){
+  html[data-ios-sticky="1"][data-identity="member"] .testata::before{left:0;width:100%;margin-left:0}
 }
-html[data-ios-sticky="1"][data-identity="member"] .header-collapse .top{
-  pointer-events:auto;transform:translate3d(0,calc(-1 * var(--offset-header,0px)),0);
-  will-change:transform;
-}
-html[data-ios-sticky="1"][data-identity="member"] .testata .tabs{
-  pointer-events:auto;transform:translate3d(0,calc(-1 * var(--offset-header,0px)),0);
-  will-change:transform;
-}
-html[data-ios-sticky="1"][data-identity="member"] .testata.chiusa .header-collapse .top{pointer-events:none}
-
 html[data-identity="guest"] #pannello-turni{padding-bottom:24px}
 #guest-login{display:none}html[data-identity="guest"] #guest-login{display:flex;margin-top:16px}
 #pill{display:none}
@@ -2804,11 +2795,13 @@ function resetMotoHeader(){
 }
 function programmaSnapHeader(){
   clearTimeout(timerSnapHeader);
+  if(IN_IOS)return;
   if(toccoHeader||frameSnapHeader||offsetHeader<=.5||offsetHeader>=altezzaHeader-.5)return;
   timerSnapHeader=setTimeout(snapHeader,HEADER_IDLE);
 }
 function snapHeader(){
   clearTimeout(timerSnapHeader);timerSnapHeader=0;
+  if(IN_IOS)return;
   if(toccoHeader||frameSnapHeader||!altezzaHeader)return;
   const max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
   const partenza=offsetHeader;
@@ -2849,12 +2842,11 @@ function misuraScrollHeader(){
   headerScrollMeasured=true;
 }
 function impostaOffsetHeader(offset){
-  offsetHeader=ospite()||senzaIdentita()?0:Math.max(0,Math.min(offset,altezzaHeader,posizioneScroll()));
+  offsetHeader=IN_IOS||ospite()||senzaIdentita()?0:Math.max(0,Math.min(offset,altezzaHeader,posizioneScroll()));
   const testata=$("testata");
   const chiusa=altezzaHeader>0&&offsetHeader>=altezzaHeader-.5;
   testata.style.setProperty("--offset-header",offsetHeader+"px");
   if(testata.classList.contains("chiusa")!==chiusa){
-    if(IN_IOS)document.querySelector(".header-collapse").inert=chiusa;
     testata.classList.toggle("chiusa",chiusa);
   }
 }
@@ -2863,13 +2855,14 @@ function misuraTestata(){
   misuraScrollHeader();
   const safe=Math.max(0,(parseFloat(getComputedStyle(h).paddingTop)||16)-16);
   altezzaHeader=Math.max(0,h.offsetHeight-safe);
+  if(IN_IOS&&h.offsetHeight>0)$("testata").style.setProperty("--header-native-travel",altezzaHeader+"px");
 
   impostaOffsetHeader(offsetHeader);ultimoY=posizioneScroll();
 }
 function mostraTestata(){annullaSnapHeader();resetMotoHeader();impostaOffsetHeader(0);}
 function suScroll(){
   const y=posizioneScroll(),delta=y-ultimoY;
-  if(ospite()||senzaIdentita()||minimalAttiva()){ultimoY=y;return;}
+  if(IN_IOS||ospite()||senzaIdentita()||minimalAttiva()){ultimoY=y;return;}
   // Gli eventi prodotti dallo snap stesso non devono interrompere l'animazione.
   if(scrollSnapAtteso!==null&&Math.abs(y-scrollSnapAtteso)<2){ultimoY=y;return;}
   if(Math.abs(delta)<.01)return;
@@ -4027,6 +4020,7 @@ $("tabs").addEventListener("keydown", (e) => {
   $("tab-" + nome).focus();
   e.preventDefault();
 });
+if(!IN_IOS){
 window.addEventListener("scroll", () => {
   if (scrollInAttesa) return;
   scrollInAttesa = true;
@@ -4041,6 +4035,7 @@ window.addEventListener("touchend", fineToccoHeader, { passive: true });
 window.addEventListener("touchcancel", fineToccoHeader, { passive: true });
 window.addEventListener("wheel", () => { annullaSnapHeader(); programmaSnapHeader(); }, { passive:true });
 if("onscrollend" in document)document.addEventListener("scrollend",()=>{if(!toccoHeader&&!frameSnapHeader&&scrollSnapAtteso===null)snapHeader();},{passive:true});
+}
 window.addEventListener("resize", () => { annullaSnapHeader(); misuraTestata(); programmaSnapHeader(); });
 $("fab").addEventListener("click", () => S.tab==="calendario"?calEdit():apriScrivi(null));
 $("lista-avvisi").addEventListener("click", (e) => {
@@ -4182,8 +4177,8 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=66;
-const APP_BUILD="1.66.20261201.r0066";
+const APP_VERSION=67;
+const APP_BUILD="1.67.20261201.r0067";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
