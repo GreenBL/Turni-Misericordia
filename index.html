@@ -266,6 +266,16 @@
   .vista-barra .tasto { height: 36px; padding: 0 10px; border-radius: var(--radius-sm); border: var(--border-width) solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-weight: 700; font-size: clamp(11px, 3.2vw, 14px); cursor: pointer; white-space: nowrap; }
   .vista-barra .tasto:active { transform:scale(var(--press-scale)); }
   #vista.pulita .vista-barra { display: none; }
+  #vista[data-vista-tema="dark"] { --bg:#0b131a;--card:#131f29;--ink:#eaf2f8;--muted:#93a6b6;--line:#243543;--brand:#2aa7e6;--shadow:0 1px 2px #0006,0 8px 24px #0005;color-scheme:dark;color:var(--ink); }
+  #vista[data-vista-tema="light"] { --bg:#eef5fa;--card:#fff;--ink:#0f1d2a;--muted:#5a6b7a;--line:#d9e5ee;--brand:#0b8fd0;--shadow:0 1px 2px #0f1d2a0f,0 8px 24px #0f1d2a0f;color-scheme:light;color:var(--ink); }
+  #vista .vista-barra .tasto{width:44px;height:40px;padding:0;display:grid;place-items:center;flex:none;transition:background var(--motion-fast),transform var(--motion-fast);touch-action:manipulation}
+  #vista .vista-barra .tasto svg{width:21px;height:21px;display:block}
+  #vista .vista-barra .tasto svg[hidden]{display:none}
+  #vista .vista-barra .tasto:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  #vista .vista-barra .tasto:hover{border-color:var(--brand)}
+  #vista #vista-tema{color:var(--brand)}
+  @media(max-height:550px){#vista .vista-barra .tasto{height:34px;width:40px}}
+
   .foglio { flex: 1 0 auto; min-height: 0; display: flex; flex-direction: column; background: var(--card); border: var(--border-width) solid var(--line); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); }
   .foglio-testa { flex: none; padding: clamp(6px, 1.4dvh, 14px) 12px; background: linear-gradient(105deg, #076aa3 0%, #0b8fd0 60%, #2bb7f0 100%); border-bottom: 4px solid var(--accent); color: #fff; }
   #vista .foglio-testa { display:flex; align-items:center; justify-content:center; gap:10px; text-align:left; padding:7px 10px; border-bottom-width:3px; }
@@ -1362,10 +1372,11 @@ html[data-identity="unset"] #identity-view{position:relative;isolation:isolate;g
 <div id="vista" role="dialog" aria-modal="true" aria-labelledby="vista-titolo">
   <div class="vista-in">
     <div class="vista-barra">
-      <button type="button" class="tasto" id="vista-chiudi">Chiudi</button>
+      <button type="button" class="tasto" id="vista-chiudi" aria-label="Indietro" title="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m15 18-6-6 6-6"/></svg></button>
       <span class="spazio"></span>
-      <button type="button" class="tasto" id="vista-copia">Copia testo</button>
-      <button type="button" class="tasto" id="vista-pulito">Screenshot</button>
+      <button type="button" class="tasto" id="vista-copia" aria-label="Copia testo" title="Copia testo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>
+      <button type="button" class="tasto" id="vista-tema" aria-label="Tema chiaro" title="Tema chiaro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" id="vista-sole"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" id="vista-luna" hidden><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z"/></svg></button>
+      <button type="button" class="tasto" id="vista-pulito" aria-label="Nascondi barra per screenshot" title="Nascondi barra per screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
     </div>
     <div class="foglio">
       <div class="foglio-testa">
@@ -2449,11 +2460,20 @@ function disegnaVista() {
   $("tabella").innerHTML = h;
 }
 
+function impostaTemaVista(tema){
+  const light=tema==="light";
+  $("vista").dataset.vistaTema=light?"light":"dark";
+  $("vista-sole").hidden=light;
+  $("vista-luna").hidden=!light;
+  const label=light?"Passa al tema scuro":"Passa al tema chiaro";
+  $("vista-tema").setAttribute("aria-label",label);$("vista-tema").title=label;
+}
 function apriVista() {
   if (!S.pronto) { toast("Sto ancora caricando i turni…"); return; }
   apertoDa = document.activeElement;
   const vista = $("vista");
   vista.classList.remove("pulita");
+  impostaTemaVista(document.documentElement.dataset.tema==="light"?"light":"dark");
   vista.classList.add("aperta");
   vista.scrollTop = 0;
   document.body.style.overflow = "hidden";
@@ -4201,8 +4221,8 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=69;
-const APP_BUILD="1.69.20261201.r0069";
+const APP_VERSION=70;
+const APP_BUILD="1.70.20261201.r0070";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
@@ -4272,6 +4292,7 @@ if(new URL(location.href).searchParams.has("_app")){
 }
 $("vista-chiudi").addEventListener("click", chiudiVista);
 $("vista-copia").addEventListener("click", copiaTesto);
+$("vista-tema").addEventListener("click",()=>impostaTemaVista($("vista").dataset.vistaTema==="light"?"dark":"light"));
 $("vista-pulito").addEventListener("click", (e) => {
   e.stopPropagation();
   $("vista").classList.add("pulita");
