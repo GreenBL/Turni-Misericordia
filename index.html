@@ -981,6 +981,39 @@ html[data-identity="unset"] body{background:var(--bg)!important}
 .profile-summary{display:flex;align-items:center;gap:14px;padding:20px 4px}
 .profile-summary .id-avatar{width:56px;height:56px;font-size:25px;background:var(--action-primary);color:white}
 .profile-summary strong{display:block;font-size:20px}.profile-summary small{color:var(--muted);font-size:12px}
+.profile-stats{display:grid;gap:12px;margin:12px 0}
+.profile-stats[hidden]{display:none}
+.profile-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.profile-stat{display:grid;gap:5px;padding:13px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--bg);min-width:0}
+.profile-stat strong{font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.profile-stat small,.prof-note{font-size:var(--font-xs);color:var(--muted)}
+.prof-nav{display:flex;gap:6px;flex-wrap:wrap}
+.prof-nav button{flex:1;min-width:90px;padding:9px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--card);color:var(--ink);font:inherit;font-size:var(--font-sm);font-weight:700}
+.prof-nav button[aria-pressed=true]{background:var(--sel);color:#fff;border-color:transparent}
+.prof-chart{display:flex;gap:6px;align-items:end;overflow-x:auto;padding:8px 0}
+.prof-chart-col{display:grid;gap:5px;text-align:center;min-width:36px;flex:1;font-size:var(--font-xs);color:var(--muted)}
+.prof-chart-col i{display:block;width:70%;margin:auto;border-radius:5px;background:var(--service)}
+.prof-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}
+.prof-row:last-child{border-bottom:0}
+.prof-row button{font:inherit;cursor:pointer}
+.prof-person{flex:1;min-width:0;display:grid;gap:5px;text-align:left;background:none;border:0;color:var(--ink);padding:0;font:inherit;font-weight:700;overflow-wrap:anywhere}
+.prof-meter{display:block;height:4px;background:var(--line);border-radius:9px;overflow:hidden}
+.prof-meter i{display:block;height:100%;background:var(--brand);border-radius:9px}
+.prof-rank{min-width:25px;font-weight:800;font-variant-numeric:tabular-nums}
+.prof-row.mine{background:color-mix(in srgb,var(--brand) 8%,transparent);border-radius:8px;padding-inline:8px}
+.prof-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px}
+.prof-podium button{display:grid;gap:5px;text-align:center;align-content:end;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--bg);color:var(--ink);font:inherit;padding:9px 4px;overflow-wrap:anywhere;min-width:0}
+.prof-podium strong{font-size:20px}
+.prof-next{padding:10px;border-radius:var(--radius-sm);background:color-mix(in srgb,var(--service) 14%,var(--card));color:var(--service-ink);font-size:var(--font-sm);font-weight:700}
+.prof-fields{display:grid;gap:8px}
+.prof-fields label{display:grid;gap:4px;font-size:var(--font-sm)}
+.prof-fields input,.prof-fields select{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--bg);color:var(--ink);font:inherit}
+.prof-checks{display:flex;flex-wrap:wrap;gap:6px}
+.prof-checks label{display:flex;align-items:center;gap:5px;padding:7px;border:1px solid var(--line);border-radius:var(--radius-sm);font-size:var(--font-xs)}
+.prof-checks input{width:auto}
+#prof-admin-list{max-height:360px;overflow:auto}
+.prof-sk{height:80px;border-radius:var(--radius-md);background:linear-gradient(90deg,var(--card) 25%,var(--line) 50%,var(--card) 75%);background-size:200% 100%;animation:shimmer 1.2s linear infinite}
+@media(prefers-reduced-motion:reduce){.prof-sk{animation:none}}
 .profile-actions{display:grid;gap:10px}.profile-logout{color:var(--err);background:color-mix(in srgb,var(--err) 10%,var(--card));border-color:color-mix(in srgb,var(--err) 25%,var(--line))}
 html[data-identity="member"] #sez-chi{display:none!important}
 html[data-identity="guest"] :is(#tabs,#apri-push,#sez-chi,#sez-turni,#legenda,#barra-turni,#stato-btn,#stato-rich,#sez-richieste,#pannello-avvisi,#pannello-ore,#fab,#cc-banner,#ut-admin){display:none!important}
@@ -1470,7 +1503,7 @@ html[data-identity="unset"] #identity-view{position:relative;isolation:isolate;g
   </div>
 </div>
 
-<div id="profile-panel" role="dialog" aria-modal="true" aria-labelledby="profile-title"><div class="tenda-pannello" id="profile-sheet"><div class="tenda-testa"><h2 id="profile-title">Il tuo profilo</h2><button type="button" class="mini" id="profile-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="profile-summary"><span class="id-avatar" id="profile-avatar">?</span><div><strong id="profile-name"></strong><small id="profile-description"></small></div></div><div class="profile-actions"><button type="button" class="min-primary" id="profile-change">Cambia volontario</button><button type="button" class="id-secondary profile-logout" id="profile-logout">Esci dal profilo</button></div><p class="settings-note">Le preferenze del dispositivo restano invariate.</p><div class="tenda-maniglia" id="profile-handle"><span></span></div></div></div>
+<div id="profile-panel" role="dialog" aria-modal="true" aria-labelledby="profile-title"><div class="tenda-pannello" id="profile-sheet"><div class="tenda-testa"><h2 id="profile-title">Il tuo profilo</h2><button type="button" class="mini" id="profile-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="profile-summary"><span class="id-avatar" id="profile-avatar">?</span><div><strong id="profile-name"></strong><small id="profile-description"></small></div></div><div id="profile-stats" class="profile-stats" hidden><div id="prof-content"></div></div><div class="profile-actions"><button type="button" class="min-primary" id="profile-change">Cambia volontario</button><button type="button" class="id-secondary profile-logout" id="profile-logout">Esci dal profilo</button></div><p class="settings-note">Le preferenze del dispositivo restano invariate.</p><div class="tenda-maniglia" id="profile-handle"><span></span></div></div></div>
 <div id="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
   <div class="tenda-pannello" id="settings-sheet">
     <div class="tenda-testa"><h2 id="settings-title">Impostazioni</h2><button class="mini" type="button" id="settings-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -1559,6 +1592,7 @@ html[data-identity="unset"] #identity-view{position:relative;isolation:isolate;g
     <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5m4-2v6l4 2"/></svg></span><span class="cc-copy"><strong>Registro amministrativo</strong><small>Consulta le ultime operazioni eseguite.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><pre class="cc-log" id="cc-log">Caricamento del registro…</pre></div></details>
     <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg></span><span class="cc-copy"><strong>Diagnostica</strong><small>Controlla versione e risposta del backend.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><p id="cc-diagnostica"></p><button data-cc="cc_read">Verifica backend</button></div></details>
     <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v7l-6 10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1l-6-10V3M7 16h10"/></svg></span><span class="cc-copy"><strong>Test</strong><small>Anteprime delle interfacce in sviluppo.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><button type="button" class="id-secondary" id="auth-test-open">Anteprima primo accesso</button><p>Solo interfaccia. Nessuna modifica all'accesso attuale.</p></div></details>
+    <details class="card" id="prof-admin"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17V6h12v11m0-8h3l3 4v4h-2M3 17h2m4 0h6M8 8v5m-2.5-2.5h5"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><span class="cc-copy"><strong>Gestione servizi</strong><small>Archivio, profili e saldi iniziali.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><button type="button" id="prof-admin-load">Apri archivio e statistiche</button><div id="prof-admin-status" role="status" class="prof-note"></div><div id="prof-admin-tools" hidden><div class="prof-nav"><button type="button" id="prof-admin-profiles">Profili e classifica</button><button type="button" id="prof-admin-new">Registra servizio passato</button></div><div class="prof-fields"><label>Data<input id="prof-admin-date" type="date"></label><label>Ora (facoltativa)<input id="prof-admin-time" type="time"></label><div id="prof-admin-names" class="prof-checks"></div><button type="button" id="prof-admin-save">Salva servizio</button><button type="button" id="prof-admin-cancel">Annulla modifica</button><label>Volontario<select id="prof-admin-name"></select></label><label>Saldo iniziale (solo servizi non registrati)<input id="prof-admin-balance" type="number" min="0" max="10000" step="1"></label><button type="button" id="prof-admin-balance-save">Imposta saldo</button><label>Filtra archivio per mese<input type="month" id="prof-admin-month"></label></div><div id="prof-admin-list"></div><div id="prof-admin-view"></div></div></div></details>
     <details class="card cc-danger"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20zM12 9v5m0 3v1"/></svg></span><span class="cc-copy"><strong>Danger Zone</strong><small>Operazioni che modificano o azzerano il programma.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><p>Prima di ogni operazione viene salvata una copia dello stato. La generazione automatica richiede un programma vuoto e considera solo i turni aperti.</p><button data-cc="cc_newweek">Inizializza nuova settimana (+7 giorni)</button><button data-cc="cc_generate">Genera turni automaticamente</button><button data-cc="cc_reset">Azzera turni e richieste</button></div></details>
   </div>
 </div>
@@ -1759,6 +1793,7 @@ function apriProfilo(){
   $("profile-change").textContent=ospite()?"Accedi come volontario":"Cambia volontario";
   $("profile-logout").hidden=ospite();
   apriOverlay("profile-panel","profile-sheet","profile-close");$("minimal-view").inert=true;
+  profMenuOpen();
 }
 function chiudiProfilo(){if(!$("profile-panel").classList.contains("aperta")||$("profile-panel").classList.contains("chiude"))return;chiudiOverlay("profile-panel","profile-sheet");setTimeout(()=>{$("minimal-view").inert=false;},240);}
 
@@ -3811,6 +3846,7 @@ function apriAdmin(pin) {
   ccExecute("cc_read",{},null);
 }
 function chiudiAdmin() {
+  profResetAdmin();
   chiudiAuthTest(false);
   document.body.classList.remove("cc-open");clearTimeout(tt);$("toast").className="";
   ccPin="";++ccSession;clearTimeout(ccExpiry);ccLoaded=false;ccMasterClose(null);
@@ -4224,8 +4260,120 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=71;
-const APP_BUILD="1.71.20261201.r0071";
+
+/* Service statistics. Private until server-side member authentication exists. */
+let profData=null,profEditId="",profMode="own",profPeriod="all",profSelected="",profBusy=false;
+function profMenuOpen(){
+  $("profile-stats").hidden=ospite()||senzaIdentita();
+  if($("profile-stats").hidden)return;
+  const next=serviziGiorno(0); // Active services already belong to the existing state.
+  const upcoming=(S.servizi||[]).filter(s=>s.volontari.includes(localIdentity)&&s.data>=giornoRoma()).sort((a,b)=>(a.data+a.ora).localeCompare(b.data+b.ora))[0];
+  $("prof-content").innerHTML=(upcoming?'<div class="prof-next">'+srvMark+' Prossimo servizio · '+esc(dataIT(upcoming.data))+' · '+esc(upcoming.ora)+'</div>':'<div class="prof-note">Nessun servizio in programma.</div>')+'<p class="prof-note">Storico e classifica disponibili nell’Area riservata. L’accesso personale sarà attivato con l’autenticazione.</p>';
+}
+function profResetAdmin(){
+  profData=null;profEditId="";profMode="own";profSelected="";profBusy=false;
+  $("prof-admin-tools").hidden=true;$("prof-admin-list").replaceChildren();$("prof-admin-view").replaceChildren();$("prof-admin-status").textContent="";
+}
+function profSetStatus(t){$("prof-admin-status").textContent=t;}
+async function profRequest(azione,extra={}){
+  if(profBusy||ccBusy||!ccPin)return;
+  if(DEMO){profSetStatus("Archivio non disponibile in modalità demo.");return;}
+  const session=ccSession,pin=ccPin;profBusy=true;
+  const button=$("prof-admin-load");button.disabled=true;
+  try{
+    const master=await ccMasterPopup(azione==="profili_read"?"Apri archivio servizi":"Conferma modifica archivio");
+    if(master===null||session!==ccSession)return;
+    profSetStatus("Caricamento…");
+    if(!profData)$("prof-admin-view").innerHTML='<div class="prof-sk" aria-hidden="true"></div>';
+    const result=await bloccoApi(azione,pin,Object.assign({},extra,{passwordMaster:master}));
+    if(session!==ccSession)return;
+    if(!Array.isArray(result.profili)||!Array.isArray(result.storico))throw Error("Aggiorna il backend Apps Script per attivare i profili.");
+    profData=result;profRenderAdmin();profSetStatus(azione==="profili_read"?"Archivio aggiornato.":"Operazione completata.");
+  }catch(e){if(session===ccSession){profSetStatus(e.message);if(!profData)$("prof-admin-view").replaceChildren();}}
+  finally{if(session===ccSession){profBusy=false;button.disabled=false;}}
+}
+function profResetForm(){
+  profEditId="";$("prof-admin-date").value="";$("prof-admin-time").value="";
+  $("prof-admin-names").querySelectorAll("input").forEach(i=>i.checked=false);
+  $("prof-admin-save").textContent="Salva servizio";
+}
+function profRenderAdmin(){
+  $("prof-admin-tools").hidden=false;
+  const names=$("prof-admin-names"),select=$("prof-admin-name"),old=select.value;
+  names.replaceChildren();select.replaceChildren();
+  for(const p of profData.profili){
+    const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.value=p.nome;l.append(c,document.createTextNode(titolo(p.nome)));names.append(l);
+    select.add(new Option(titolo(p.nome),p.nome));
+  }
+  if(profData.profili.some(p=>p.nome===old))select.value=old;
+  $("prof-admin-date").max=spostaData(giornoRoma(),-1);
+  profResetForm();profBalance();profArchive();profRenderView();
+}
+function profBalance(){$("prof-admin-balance").value=profData?.saldi?.[$("prof-admin-name").value]||0;}
+function profArchive(){
+  if(!profData)return;
+  const month=$("prof-admin-month").value,list=$("prof-admin-list");list.replaceChildren();
+  const rows=profData.storico.filter(e=>!month||e.data.startsWith(month)).sort((a,b)=>(b.data+b.ora).localeCompare(a.data+a.ora));
+  if(!rows.length){list.textContent="Nessun servizio archiviato.";return;}
+  for(const e of rows){
+    const row=document.createElement("div");row.className="prof-row";
+    const text=document.createElement("div");text.className="prof-person";text.textContent=dataIT(e.data)+(e.ora?" · "+e.ora:"")+" — "+e.volontari.map(titolo).join(", ");
+    const edit=document.createElement("button");edit.type="button";edit.textContent="Modifica";edit.onclick=()=>{
+      profEditId=e.id;$("prof-admin-date").value=e.data;$("prof-admin-time").value=e.ora;
+      $("prof-admin-names").querySelectorAll("input").forEach(i=>i.checked=e.volontari.includes(i.value));
+      $("prof-admin-save").textContent="Aggiorna servizio";$("prof-admin-date").focus();
+    };
+    const del=document.createElement("button");del.type="button";del.textContent="Elimina";del.onclick=()=>{if(confirm("Eliminare il servizio dallo storico?"))profRequest("profili_elimina",{id:e.id});};
+    row.append(text,edit,del);list.append(row);
+  }
+}
+function profRenderView(){
+  const view=$("prof-admin-view");view.replaceChildren();if(!profData)return;
+  const nav=document.createElement("div");nav.className="prof-nav";
+  for(const [mode,label] of [["own","Profilo"],["people","Altri volontari"],["rank","Classifica"]]){
+    const b=document.createElement("button");b.type="button";b.textContent=label;b.setAttribute("aria-pressed",String(profMode===mode));b.onclick=()=>{profMode=mode;if(mode==="own")profSelected=localIdentity;profRenderView();};nav.append(b);
+  }view.append(nav);
+  const stats=profData.profili;
+  if(profMode==="rank"||profMode==="people"){
+    const value=p=>profPeriod==="month"?p.mese:p.totale;
+    const ranked=[...stats].sort((a,b)=>value(b)-value(a)||a.nome.localeCompare(b.nome,"it"));
+    if(profMode==="rank"){
+      const filters=document.createElement("div");filters.className="prof-nav";
+      for(const [k,l] of [["all","Complessiva"],["month","Questo mese"]]){const b=document.createElement("button");b.type="button";b.textContent=l;b.setAttribute("aria-pressed",String(k===profPeriod));b.onclick=()=>{profPeriod=k;profRenderView();};filters.append(b);}view.append(filters);
+      const top=ranked.filter(p=>value(p)>0).slice(0,3);
+      if(top.length===3&&value(top[0])>value(top[1])&&value(top[1])>value(top[2])&&(!ranked[3]||value(top[2])>value(ranked[3])){const podium=document.createElement("div");podium.className="prof-podium";for(const i of [1,0,2]){const p=top[i],b=document.createElement("button");b.type="button";b.style.minHeight=[110,88,70][i]+"px";b.innerHTML='<strong style="color:'+["#e9b949","#aab8c5","#bb8057"][i]+'">'+(i+1)+'°</strong><span>'+esc(titolo(p.nome))+'</span><small>'+value(p)+' servizi</small>';b.onclick=()=>{profSelected=p.nome;profMode="detail";profRenderView();};podium.append(b);}view.append(podium);}
+    }
+    const items=profMode==="rank"?ranked:[...stats].sort((a,b)=>a.nome.localeCompare(b.nome,"it"));const max=Math.max(1,...ranked.map(value));
+    items.forEach((p,i)=>{
+      const row=document.createElement("div");row.className="prof-row"+(p.nome===localIdentity?" mine":"");
+      if(profMode==="rank"){const rank=document.createElement("span");rank.className="prof-rank";rank.textContent=(ranked.findIndex(x=>value(x)===value(p))+1)+"°";row.append(rank);}
+      const b=document.createElement("button");b.type="button";b.className="prof-person";b.textContent=titolo(p.nome)+(p.nome===localIdentity?" · Tu":"");if(profMode==="rank"){const bar=document.createElement("span");bar.className="prof-meter";const fill=document.createElement("i");fill.style.width=100*value(p)/max+"%";bar.append(fill);b.append(bar);}b.onclick=()=>{profSelected=p.nome;profMode="detail";profRenderView();};
+      const count=document.createElement("strong");count.textContent=profMode==="rank"?value(p):p.totale;row.append(b,count);view.append(row);
+    });
+  }else{
+    const p=stats.find(x=>x.nome===(profSelected||localIdentity))||stats[0];if(!p)return;
+    const h=document.createElement("h3");h.textContent=titolo(p.nome);view.append(h);
+    const k=document.createElement("div");k.className="profile-stat-grid";for(const [v,l] of [[p.totale,"Servizi totali"],[p.mese,"Questo mese"]]){const c=document.createElement("div");c.className="profile-stat";c.innerHTML='<strong>'+Number(v)+'</strong><small>'+l+'</small>';k.append(c);}view.append(k);
+    if(p.prossimo){const n=document.createElement("div");n.className="prof-next";n.textContent="Prossimo servizio · "+dataIT(p.prossimo.data)+" · "+p.prossimo.ora;view.append(n);}
+    const months=Object.entries(p.mesi).sort((a,b)=>a[0].localeCompare(b[0]));if(months.length){const chart=document.createElement("div");chart.className="prof-chart";const max=Math.max(1,...months.map(x=>x[1]));for(const [m,v] of months){const c=document.createElement("div");c.className="prof-chart-col";c.innerHTML='<span>'+Number(v)+'</span><i style="height:'+Math.max(3,60*v/max)+'px"></i><span>'+esc(m.slice(5)+"/"+m.slice(2,4))+'</span>';chart.append(c);}view.append(chart);}
+    const title=document.createElement("h4");title.textContent="Storico servizi";view.append(title);
+    if(p.saldo){const note=document.createElement("p");note.className="prof-note";note.textContent="Saldo iniziale: "+p.saldo+" servizi senza data.";view.append(note);}
+    for(const e of p.storico){const row=document.createElement("div");row.className="prof-row";row.textContent=dataIT(e.data)+(e.ora?" · "+e.ora:"");view.append(row);}
+    if(!p.storico.length){const n=document.createElement("p");n.className="prof-note";n.textContent="Nessun servizio dettagliato.";view.append(n);}
+  }
+  const note=document.createElement("p");note.className="prof-note";note.textContent="Servizi assegnati e trascorsi; non costituisce un'attestazione di presenza.";view.append(note);
+}
+$("prof-admin-load").onclick=()=>profRequest("profili_read");
+$("prof-admin-new").onclick=()=>{profResetForm();$("prof-admin-date").focus();};
+$("prof-admin-cancel").onclick=profResetForm;
+$("prof-admin-save").onclick=()=>profRequest("profili_salva",{id:profEditId,data:$("prof-admin-date").value,ora:$("prof-admin-time").value,volontari:[...$("prof-admin-names").querySelectorAll("input:checked")].map(i=>i.value)});
+$("prof-admin-name").onchange=profBalance;
+$("prof-admin-balance-save").onclick=()=>{if($("prof-admin-balance").value!==""&&confirm("Impostare il saldo solo per servizi non già registrati?"))profRequest("profili_saldo",{nome:$("prof-admin-name").value,valore:Number($("prof-admin-balance").value)});};
+$("prof-admin-month").onchange=profArchive;
+$("prof-admin-profiles").onclick=()=>{profMode="own";profSelected=localIdentity;profRenderView();$("prof-admin-view").scrollIntoView({block:"start",behavior:"smooth"});};
+
+const APP_VERSION=72;
+const APP_BUILD="1.72.20261201.r0072";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
