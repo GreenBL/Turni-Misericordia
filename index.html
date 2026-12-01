@@ -4341,7 +4341,7 @@ function profRenderView(){
       const filters=document.createElement("div");filters.className="prof-nav";
       for(const [k,l] of [["all","Complessiva"],["month","Questo mese"]]){const b=document.createElement("button");b.type="button";b.textContent=l;b.setAttribute("aria-pressed",String(k===profPeriod));b.onclick=()=>{profPeriod=k;profRenderView();};filters.append(b);}view.append(filters);
       const top=ranked.filter(p=>value(p)>0).slice(0,3);
-      if(top.length===3&&value(top[0])>value(top[1])&&value(top[1])>value(top[2])&&(!ranked[3]||value(top[2])>value(ranked[3])){const podium=document.createElement("div");podium.className="prof-podium";for(const i of [1,0,2]){const p=top[i],b=document.createElement("button");b.type="button";b.style.minHeight=[110,88,70][i]+"px";b.innerHTML='<strong style="color:'+["#e9b949","#aab8c5","#bb8057"][i]+'">'+(i+1)+'°</strong><span>'+esc(titolo(p.nome))+'</span><small>'+value(p)+' servizi</small>';b.onclick=()=>{profSelected=p.nome;profMode="detail";profRenderView();};podium.append(b);}view.append(podium);}
+      if(top.length===3&&value(top[0])>value(top[1])&&value(top[1])>value(top[2])&&(!ranked[3]||value(top[2])>value(ranked[3]))){const podium=document.createElement("div");podium.className="prof-podium";for(const i of [1,0,2]){const p=top[i],b=document.createElement("button");b.type="button";b.style.minHeight=[110,88,70][i]+"px";b.innerHTML='<strong style="color:'+["#e9b949","#aab8c5","#bb8057"][i]+'">'+(i+1)+'°</strong><span>'+esc(titolo(p.nome))+'</span><small>'+value(p)+' servizi</small>';b.onclick=()=>{profSelected=p.nome;profMode="detail";profRenderView();};podium.append(b);}view.append(podium);}
     }
     const items=profMode==="rank"?ranked:[...stats].sort((a,b)=>a.nome.localeCompare(b.nome,"it"));const max=Math.max(1,...ranked.map(value));
     items.forEach((p,i)=>{
@@ -4372,8 +4372,8 @@ $("prof-admin-balance-save").onclick=()=>{if($("prof-admin-balance").value!==""&
 $("prof-admin-month").onchange=profArchive;
 $("prof-admin-profiles").onclick=()=>{profMode="own";profSelected=localIdentity;profRenderView();$("prof-admin-view").scrollIntoView({block:"start",behavior:"smooth"});};
 
-const APP_VERSION=72;
-const APP_BUILD="1.72.20261201.r0072";
+const APP_VERSION=73;
+const APP_BUILD="1.73.20261201.r0073";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
