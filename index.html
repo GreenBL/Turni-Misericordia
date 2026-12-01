@@ -52,7 +52,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script>try{if(localStorage.getItem("turni-tema")==="light")document.documentElement.dataset.tema="light";if(localStorage.getItem("turni-minimal")==="1")document.documentElement.dataset.minimal="1";const p=localStorage.getItem("turni-identita");document.documentElement.dataset.identity=p==="guest"?"guest":p?"member":"unset"}catch(e){}</script>
+<script>try{if(localStorage.getItem("turni-tema")==="light")document.documentElement.dataset.tema="light";if(localStorage.getItem("turni-minimal")==="1")document.documentElement.dataset.minimal="1";const p=localStorage.getItem("turni-identita");document.documentElement.dataset.auth="pending";document.documentElement.dataset.identity=p==="guest"?"guest":p?"member":"unset"}catch(e){}</script>
 <style>
   /* Tema scuro di default; il chiaro si attiva con l'interruttore in alto */
   :root {
@@ -958,6 +958,37 @@ html[data-minimal="1"] #minimal-view{display:block;max-width:760px;margin:0 auto
 :root[data-tema="light"] .splash-subtitle{color:#9a7100}
 /* Local profile selection: no authentication or credentials. */
 #identity-view{display:none}
+#identity-legacy[hidden],#auth-activation[hidden],#auth-boot-card[hidden]{display:none!important}
+#auth-activation{gap:16px}
+#auth-key{width:100%;min-width:0;padding:14px 10px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--bg);color:var(--ink);font:600 clamp(12px,3.2vw,15px)/1.4 ui-monospace,monospace;text-align:center;text-transform:uppercase}
+#auth-activation .auth-test-heading{margin-bottom:2px}
+#auth-activation label{display:grid;gap:7px;font-size:var(--font-sm);font-weight:700}
+#auth-activation .id-foot{text-align:left}
+#identity-view[data-access-pending] #identity-legacy{display:none}
+#profile-back[hidden],#profile-change[hidden],#profile-logout[hidden]{display:none!important}
+#profile-panel.prof-subview .profile-summary,#profile-panel.prof-subview .profile-actions,#profile-panel.prof-subview .settings-note{display:none}
+#prof-content{display:grid;gap:12px;min-width:0}
+.prof-member-card{display:grid;gap:15px;padding:14px;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--card);min-width:0}
+.prof-member-card h3,.prof-member-card h4{margin:0;font-size:var(--font-body)}
+.prof-stat-icon{display:inline-flex;color:var(--brand);width:22px;height:22px}
+.prof-stat-icon svg,.prof-link svg{width:20px;height:20px;flex:none}
+.prof-link{display:flex;align-items:center;gap:9px;text-align:left;width:100%;padding:12px 0;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.prof-link svg{color:var(--brand)}
+.prof-link span{flex:1}
+.prof-link svg:last-child{color:var(--muted);width:16px;height:16px}
+.prof-member-card .prof-chart{margin:0;min-height:110px}
+.prof-history-filter{width:100%;min-width:0;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:10px;border-radius:var(--radius-sm);font:inherit}
+.prof-avatar{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:color-mix(in srgb,var(--brand) 20%,var(--card));font-weight:800;color:var(--brand)}
+#auth-admin-output{display:grid;gap:10px}
+#auth-admin-output[hidden]{display:none}
+#auth-admin-key[hidden]{display:none}
+#auth-admin-key{padding:10px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--bg)}
+#auth-admin-key input{width:100%;font:600 13px ui-monospace,monospace;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px}
+#auth-admin-who{width:100%;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:10px;border-radius:8px;font:inherit}
+.auth-admin-entry{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.auth-admin-entry>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.auth-admin-entry small{display:block;color:var(--muted)}
+
 html[data-identity="unset"] #app,html[data-identity="unset"] #minimal-view,html[data-identity="unset"] #fab{display:none!important}
 html[data-identity="unset"] #identity-view{display:flex;flex-direction:column;justify-content:center;max-width:480px;min-height:100dvh;margin:auto;padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px));gap:18px}
 html[data-identity="unset"] body{background:var(--bg)!important}
@@ -1246,7 +1277,15 @@ html[data-identity="unset"] #identity-view{position:relative;isolation:isolate;g
       <g clip-path="url(#id-sp-wave-clip)"><rect class="sp-wave-glint" x="-280" y="-180" width="300" height="1260" fill="url(#id-sp-glint)"/></g>
     </svg>
   </div><div class="id-brand"><div class="splash-emblem"><img src="misericordialogo3.png" alt="" fetchpriority="high"><svg class="splash-shine" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><mask id="identity-logo-alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" style="mask-type:alpha"><image href="misericordialogo3.png" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid meet"/></mask><linearGradient id="identity-logo-beam" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g mask="url(#identity-logo-alpha)"><g class="splash-logo-glint"><rect x="28" y="-35" width="44" height="170" transform="rotate(-35 50 50)" fill="url(#identity-logo-beam)"/></g></g></svg></div><h1>Servizio Civile</h1><small>Misericordia di Marineo</small></div>
-  <div class="card id-card"><h2>Seleziona profilo</h2><p>Scegli il tuo profilo dall’elenco.</p><div id="identity-names" role="group" aria-label="Volontario" aria-busy="true"><div class="id-loading"><span class="id-spinner" aria-hidden="true"></span><span>Caricamento elenco…</span></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div></div><button type="button" class="min-primary" id="identity-continue" disabled>Continua</button><button type="button" class="id-secondary" id="identity-guest">Entra come ospite</button><p class="id-foot" id="identity-status" role="status">Puoi consultare i turni anche come ospite.</p></div>
+  <div class="card id-card" id="identity-legacy"><h2>Seleziona profilo</h2><p>Scegli il tuo profilo dall’elenco.</p><div id="identity-names" role="group" aria-label="Volontario" aria-busy="true"><div class="id-loading"><span class="id-spinner" aria-hidden="true"></span><span>Caricamento elenco…</span></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div></div><button type="button" class="min-primary" id="identity-continue" disabled>Continua</button><button type="button" class="id-secondary" id="identity-guest">Entra come ospite</button><p class="id-foot" id="identity-status" role="status">Puoi consultare i turni anche come ospite.</p></div>
+  <div class="card id-card" id="auth-boot-card" hidden><h2>Verifica accesso</h2><p id="auth-boot-status" role="status">Connessione al server…</p><button class="id-secondary" type="button" id="auth-boot-retry" hidden>Riprova</button></div>
+  <form class="card id-card" id="auth-activation" hidden>
+    <div class="auth-test-heading"><span class="auth-test-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="5"/><path d="m11.5 11.5 8-8 2 2-2 2 1.5 1.5-2 2-1.5-1.5-3 3"/></svg></span><div><h2>Attivazione dispositivo</h2><small>Accesso riservato ai volontari</small></div></div>
+    <p>Inserisci la chiave personale ricevuta dall'amministratore. Il tuo profilo verrà attivato automaticamente.</p>
+    <label for="auth-key">Chiave di attivazione<input id="auth-key" type="text" placeholder="MS-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="64" required></label>
+    <button class="min-primary" id="auth-activate" type="submit">Attiva dispositivo</button>
+    <p class="id-foot" id="auth-status" role="status">Non hai una chiave? Contatta l'amministratore.</p>
+  </form>
 </section>
 <section id="minimal-view" aria-label="Modalità Minimal">
   <header class="min-head"><img src="misericordialogo3.png" alt=""><div class="min-head-copy"><div class="min-kicker">Misericordia di Marineo</div><h1>Servizio Civile</h1></div><button type="button" class="mini min-settings" id="min-settings" aria-label="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m9.5 3-.6 2.4-2 .9-2.2-1.2-2 3.4 1.8 1.7v2.5l-1.8 1.7 2 3.4 2.2-1.2 2 .9.6 2.5h5l.6-2.5 2-.9 2.2 1.2 2-3.4-1.8-1.7v-2.5l1.8-1.7-2-3.4-2.2 1.2-2-.9-.6-2.4z" transform="translate(0 1)"/></svg></button></header>
@@ -1503,7 +1542,7 @@ html[data-identity="unset"] #identity-view{position:relative;isolation:isolate;g
   </div>
 </div>
 
-<div id="profile-panel" role="dialog" aria-modal="true" aria-labelledby="profile-title"><div class="tenda-pannello" id="profile-sheet"><div class="tenda-testa"><h2 id="profile-title">Il tuo profilo</h2><button type="button" class="mini" id="profile-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="profile-summary"><span class="id-avatar" id="profile-avatar">?</span><div><strong id="profile-name"></strong><small id="profile-description"></small></div></div><div id="profile-stats" class="profile-stats" hidden><div id="prof-content"></div></div><div class="profile-actions"><button type="button" class="min-primary" id="profile-change">Cambia volontario</button><button type="button" class="id-secondary profile-logout" id="profile-logout">Esci dal profilo</button></div><p class="settings-note">Le preferenze del dispositivo restano invariate.</p><div class="tenda-maniglia" id="profile-handle"><span></span></div></div></div>
+<div id="profile-panel" role="dialog" aria-modal="true" aria-labelledby="profile-title"><div class="tenda-pannello" id="profile-sheet"><div class="tenda-testa"><button type="button" class="mini" id="profile-back" aria-label="Indietro" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><h2 id="profile-title">Il tuo profilo</h2><button type="button" class="mini" id="profile-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="profile-summary"><span class="id-avatar" id="profile-avatar">?</span><div><strong id="profile-name"></strong><small id="profile-description"></small></div></div><div id="profile-stats" class="profile-stats" hidden><div id="prof-content"></div></div><div class="profile-actions"><button type="button" class="min-primary" id="profile-change">Cambia volontario</button><button type="button" class="id-secondary profile-logout" id="profile-logout">Esci dal profilo</button></div><p class="settings-note">Le preferenze del dispositivo restano invariate.</p><div class="tenda-maniglia" id="profile-handle"><span></span></div></div></div>
 <div id="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
   <div class="tenda-pannello" id="settings-sheet">
     <div class="tenda-testa"><h2 id="settings-title">Impostazioni</h2><button class="mini" type="button" id="settings-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -1592,6 +1631,7 @@ html[data-identity="unset"] #identity-view{position:relative;isolation:isolate;g
     <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5m4-2v6l4 2"/></svg></span><span class="cc-copy"><strong>Registro amministrativo</strong><small>Consulta le ultime operazioni eseguite.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><pre class="cc-log" id="cc-log">Caricamento del registro…</pre></div></details>
     <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg></span><span class="cc-copy"><strong>Diagnostica</strong><small>Controlla versione e risposta del backend.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><p id="cc-diagnostica"></p><button data-cc="cc_read">Verifica backend</button></div></details>
     <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v7l-6 10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1l-6-10V3M7 16h10"/></svg></span><span class="cc-copy"><strong>Test</strong><small>Anteprime delle interfacce in sviluppo.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><button type="button" class="id-secondary" id="auth-test-open">Anteprima primo accesso</button><p>Solo interfaccia. Nessuna modifica all'accesso attuale.</p></div></details>
+    <details class="card" id="auth-admin"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="5"/><path d="m11.5 11.5 8-8 2 2-2 2 1.5 1.5-2 2-1.5-1.5-3 3"/></svg></span><span class="cc-copy"><strong>Licenze dispositivi</strong><small>Genera chiavi personali e revoca gli accessi.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><p id="auth-admin-status" role="status">Carica le licenze per gestire gli accessi.</p><button type="button" id="auth-admin-load">Carica licenze</button><div id="auth-admin-output" hidden><label for="auth-admin-who">Volontario</label><select id="auth-admin-who"></select><button type="button" id="auth-admin-generate">Genera chiave</button><div id="auth-admin-key" hidden><p>Chiave visibile solo ora · valida 24 ore</p><input id="auth-admin-key-text" readonly aria-label="Chiave generata"><button type="button" id="auth-admin-copy">Copia chiave</button></div><strong>Chiavi in attesa</strong><div id="auth-admin-keys"></div><strong>Dispositivi attivi</strong><div id="auth-admin-sessions"></div></div></div></details>
     <details class="card" id="prof-admin"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17V6h12v11m0-8h3l3 4v4h-2M3 17h2m4 0h6M8 8v5m-2.5-2.5h5"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><span class="cc-copy"><strong>Gestione servizi</strong><small>Archivio, profili e saldi iniziali.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><button type="button" id="prof-admin-load">Apri archivio e statistiche</button><div id="prof-admin-status" role="status" class="prof-note"></div><div id="prof-admin-tools" hidden><div class="prof-nav"><button type="button" id="prof-admin-profiles">Profili e classifica</button><button type="button" id="prof-admin-new">Registra servizio passato</button></div><div class="prof-fields"><label>Data<input id="prof-admin-date" type="date"></label><label>Ora (facoltativa)<input id="prof-admin-time" type="time"></label><div id="prof-admin-names" class="prof-checks"></div><button type="button" id="prof-admin-save">Salva servizio</button><button type="button" id="prof-admin-cancel">Annulla modifica</button><label>Volontario<select id="prof-admin-name"></select></label><label>Saldo iniziale (solo servizi non registrati)<input id="prof-admin-balance" type="number" min="0" max="10000" step="1"></label><button type="button" id="prof-admin-balance-save">Imposta saldo</button><label>Filtra archivio per mese<input type="month" id="prof-admin-month"></label></div><div id="prof-admin-list"></div><div id="prof-admin-view"></div></div></div></details>
     <details class="card cc-danger"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20zM12 9v5m0 3v1"/></svg></span><span class="cc-copy"><strong>Danger Zone</strong><small>Operazioni che modificano o azzerano il programma.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><p>Prima di ogni operazione viene salvata una copia dello stato. La generazione automatica richiede un programma vuoto e considera solo i turni aperti.</p><button data-cc="cc_newweek">Inizializza nuova settimana (+7 giorni)</button><button data-cc="cc_generate">Genera turni automaticamente</button><button data-cc="cc_reset">Azzera turni e richieste</button></div></details>
   </div>
@@ -1764,7 +1804,10 @@ const POLL_MS = 15000; // ogni quanto aggiornare i posti liberi
 
 const DEMO = URL_SCRIPT.startsWith("INCOLLA");
 const $ = (id) => document.getElementById(id);
-const ID_KEY="turni-identita";
+const ID_KEY="turni-identita", AUTH_TOKEN_KEY="turni-auth-session", AUTH_PROTOCOL_KEY="turni-auth-protocol";
+let authMode="pending",authToken="",authPinned=false,authPendingToken="",authActivating=false,authEnding=false;
+try{authToken=localStorage.getItem(AUTH_TOKEN_KEY)||"";authPinned=localStorage.getItem(AUTH_PROTOCOL_KEY)==="1";}catch(e){}
+if(!/^[a-f0-9]{64}$/.test(authToken))authToken="";
 let localIdentity="";
 try{localIdentity=localStorage.getItem(ID_KEY)||"";}catch(e){}
 const ospite=()=>localIdentity==="guest";
@@ -1779,9 +1822,10 @@ function renderIdentityNames(names){
   $("identity-continue").disabled=true;$("identity-continue").textContent="Continua";
   names.forEach(n=>{const b=document.createElement("button");b.type="button";b.className="id-choice";b.setAttribute("aria-pressed","false");const a=document.createElement("span");a.className="id-avatar";a.textContent=n[0];const label=document.createElement("span");label.textContent=titolo(n);b.append(a,label);b.onclick=()=>{identityChoice=n;box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));$("identity-continue").disabled=false;$("identity-continue").textContent="Continua come "+titolo(n);};box.append(b);});
 }
-function changeIdentity(value){
+async function changeIdentity(value){
   if(S.invio||S.caricando||S.salvando||ccBusy||pinInCorso){toast("Completa prima l’operazione in corso.","err");return;}
   if(sporco()&&!confirm("Le modifiche non inviate andranno perse. Continuare?"))return;
+  if(authMode==="secure"){if(!value)await authLogout();return;}
   try{if(value)localStorage.setItem(ID_KEY,value);else localStorage.removeItem(ID_KEY);}catch(e){toast("Impossibile salvare la scelta sul dispositivo.","err");return;}
   S.sel=new Set(S.saved);
   const url=new URL(location.href);url.hash="";location.replace(url.href);
@@ -1792,10 +1836,11 @@ function apriProfilo(){
   $("profile-description").textContent=ospite()?"Consultazione · Sola lettura":"Volontario del Servizio Civile";
   $("profile-change").textContent=ospite()?"Accedi come volontario":"Cambia volontario";
   $("profile-logout").hidden=ospite();
+  $("profile-change").hidden=authMode==="secure";$("profile-logout").textContent=authMode==="secure"?"Disattiva dispositivo":"Esci dal profilo";
   apriOverlay("profile-panel","profile-sheet","profile-close");$("minimal-view").inert=true;
   profMenuOpen();
 }
-function chiudiProfilo(){if(!$("profile-panel").classList.contains("aperta")||$("profile-panel").classList.contains("chiude"))return;chiudiOverlay("profile-panel","profile-sheet");setTimeout(()=>{$("minimal-view").inert=false;},240);}
+function chiudiProfilo(){if(!$("profile-panel").classList.contains("aperta")||$("profile-panel").classList.contains("chiude"))return;profMemberEpoch++;chiudiOverlay("profile-panel","profile-sheet");setTimeout(()=>{$("minimal-view").inert=false;},240);}
 
 
 const SVG_SOLE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
@@ -1911,17 +1956,96 @@ function toast(msg, tipo) {
 
 // ---------- rete ----------
 async function fetchJson(url, opts) {
-  const c = new AbortController();
-  const t = setTimeout(() => c.abort(), 20000);
-  try {
-    const r = await fetch(url, Object.assign({ signal: c.signal, cache: "no-store" }, opts || {}));
-    return await r.json();
-  } catch (e) {
-    throw new Error(e.name === "AbortError" ? "Connessione troppo lenta." : "Impossibile contattare il server.");
-  } finally {
-    clearTimeout(t);
-  }
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
+  try{
+    let request=Object.assign({signal:c.signal,cache:"no-store"},opts||{}),target=url;
+    const u=new URL(url,location.href),backend=new URL(URL_SCRIPT),isBackend=u.origin===backend.origin&&u.pathname===backend.pathname;
+    const probe=isBackend&&u.searchParams.get("azione")==="auth_status"&&(!request.method||request.method==="GET");
+    if(isBackend&&!probe&&!DEMO){
+      if(authMode==="pending")throw Error("Verifica accesso non completata.");
+      if(authMode==="secure"){
+        let payload;
+        if(!request.method||request.method==="GET")payload={azione:"auth_read",route:u.searchParams.get("azione")||"state",mese:u.searchParams.get("mese")||""};
+        else payload=JSON.parse(request.body||"{}");
+        if(payload.azione!=="auth_activate"){
+          if(!authToken)throw Error("Attivazione richiesta.");
+          payload.sessionToken=authToken;
+        }
+        target=URL_SCRIPT;request=Object.assign({},request,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+      }
+    }
+    const response=await fetch(target,request);
+    const j=await response.json();
+    if(isBackend&&!probe&&authMode==="secure"){
+      if(j.authProtocol!==1)throw Error("Backend non compatibile. Contatta l'amministratore.");
+      if(j.authRequired===true&&authToken){authForget(true);throw Error(j.errore||"Sessione scaduta.");}
+    }
+    return j;
+  }catch(e){if(e.name==="AbortError")throw Error("Connessione troppo lenta.");if(e instanceof SyntaxError||e instanceof TypeError)throw Error("Impossibile contattare il server.");throw e;}
+  finally{clearTimeout(t);}
 }
+
+function authForget(reload){
+  authToken="";localIdentity="";
+  try{localStorage.removeItem(AUTH_TOKEN_KEY);localStorage.removeItem(ID_KEY);localStorage.removeItem("turni-push-device");}catch(e){}
+  syncIdentity();document.documentElement.dataset.auth="secure";
+  if(reload&&!authEnding){authEnding=true;location.replace(location.href.split("#")[0]);}
+}
+function authScreen(kind,msg){
+  $("identity-legacy").hidden=true;$("auth-boot-card").hidden=kind!=="boot";$("auth-activation").hidden=kind!=="activate";
+  if(kind==="boot"){$("auth-boot-status").textContent=msg||"Verifica accesso…";$("auth-boot-retry").hidden=!msg;}
+  else $("auth-status").textContent=msg||"Non hai una chiave? Contatta l'amministratore.";
+}
+async function authBootstrap(){
+  if(DEMO){authMode="legacy";document.documentElement.dataset.auth="legacy";return true;}
+  if(authMode==="pending"){
+    if(senzaIdentita())authScreen("boot");
+    try{
+      const j=await fetchJson(URL_SCRIPT+"?azione=auth_status&_="+Date.now());
+      if(j.authProtocol===1&&j.authReady===true){
+        authMode="secure";authPinned=true;try{localStorage.setItem(AUTH_PROTOCOL_KEY,"1");}catch(e){}
+      }else if(!authPinned&&j.ok===true&&Array.isArray(j.volontari)&&j.slot&&j.authProtocol===undefined){
+        // Compatibility only until the protected backend is deployed; never downgrade an activated device.
+        authMode="legacy";
+      }else throw Error("Backend di autenticazione non disponibile. Riprova.");
+    }catch(e){localIdentity="";syncIdentity();authScreen("boot",e.message);terminaSplash(true);return false;}
+    document.documentElement.dataset.auth=authMode;
+  }
+  if(authMode==="legacy"){$("identity-legacy").hidden=false;$("auth-boot-card").hidden=true;$("auth-activation").hidden=true;return true;}
+  if(!authToken){localIdentity="";try{localStorage.removeItem(ID_KEY);}catch(e){}syncIdentity();authScreen("activate");terminaSplash(true);return false;}
+  return true;
+}
+function authRandomToken(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("");}
+function authRandomCode(){const abc="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";return "MS-"+Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>abc[b&31]).join("").match(/.{4}/g).join("-");}
+async function authActivate(ev){
+  ev.preventDefault();if(authActivating||authMode!=="secure")return;
+  const key=$("auth-key").value.trim().toUpperCase(),raw=key.replace(/[\s-]/g,""),canon=raw.length===26&&raw.startsWith("MS")?raw.slice(2):raw;
+  if(!/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{24}$/.test(canon)){$("auth-status").textContent="Inserisci una chiave valida (24 caratteri).";return;}
+  authActivating=true;$("auth-activate").disabled=true;$("auth-activate").textContent="Attivazione…";$("auth-status").textContent="Verifica della chiave…";
+  try{
+    if(!authPendingToken)authPendingToken=authRandomToken();
+    // Check persistent storage before consuming a one-time code.
+    localStorage.setItem(AUTH_TOKEN_KEY,authPendingToken);
+    const j=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({azione:"auth_activate",key,sessionToken:authPendingToken})});
+    if(!j.ok||typeof j.nome!=="string"||!j.nome)throw Error(j.errore||"Attivazione non riuscita.");
+    authToken=authPendingToken;localStorage.setItem(ID_KEY,j.nome);localStorage.setItem(AUTH_PROTOCOL_KEY,"1");$("auth-key").value="";
+    location.replace(location.href.split("#")[0]);
+  }catch(e){if(!authToken){try{localStorage.removeItem(AUTH_TOKEN_KEY);}catch(_){}}
+    $("auth-status").textContent=e.message;
+  }finally{authActivating=false;$("auth-activate").disabled=false;$("auth-activate").textContent="Attiva dispositivo";}
+}
+async function authLogout(){
+  if(authEnding||!authToken)return;
+  if(!confirm("Disattivare questo dispositivo? Per rientrare servirà una nuova chiave."))return;
+  try{
+    const j=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({azione:"auth_logout"})});
+    if(!j.ok)throw Error(j.errore||"Disattivazione non riuscita.");
+    try{const reg=await navigator.serviceWorker?.getRegistration();const sub=await reg?.pushManager.getSubscription();if(sub)await sub.unsubscribe();}catch(e){}
+    authForget(true);
+  }catch(e){toast(e.message,"err");}
+}
+$("auth-activation").addEventListener("submit",authActivate);
+$("auth-boot-retry").onclick=()=>location.reload();
 
 async function getStato(nome) {
   if (DEMO) return demoStato(nome);
@@ -2446,13 +2570,19 @@ function terminaSplash(errore=false){
   },Math.max(0,min-(performance.now()-splashStart)));
 }
 async function avvia() {
-  if(senzaIdentita())identityLoading();
+  if(!await authBootstrap())return;
+  if(senzaIdentita()&&authMode!=="secure")identityLoading();
   $("errore").classList.remove("show");
   try {
     const st = await getStato(ospite()||senzaIdentita()?null:localIdentity);
+    if(authMode==="secure"){
+      if(typeof st.authNome!=="string"||!st.authNome)throw Error("Identità del server non valida.");
+      localIdentity=st.authNome;try{localStorage.setItem(ID_KEY,localIdentity);}catch(e){}syncIdentity();
+      $("auth-activation").hidden=true;$("auth-boot-card").hidden=true;
+    }
     const roster=(st.volontari||[]).map(x=>x.nome).filter(n=>typeof n==="string"&&n);
     if(!ospite()&&!senzaIdentita()&&!roster.includes(localIdentity)){localIdentity="";try{localStorage.removeItem(ID_KEY);}catch(e){}syncIdentity();}
-    if(senzaIdentita()){renderIdentityNames(roster);$("identity-status").textContent=roster.length?"La scelta verrà ricordata su questo dispositivo.":"Nessun profilo disponibile. Puoi entrare come ospite.";}
+    if(senzaIdentita()&&authMode!=="secure"){renderIdentityNames(roster);$("identity-status").textContent=roster.length?"La scelta verrà ricordata su questo dispositivo.":"Nessun profilo disponibile. Puoi entrare come ospite.";}
     S.volontario=ospite()||senzaIdentita()?null:localIdentity;
     if(S.volontario){$("sez-turni").classList.add("visibile");$("legenda").classList.add("visibile");rivelato=true;}
     applica(st, true);
@@ -2463,7 +2593,7 @@ async function avvia() {
     $("errore-msg").textContent = e.message;
     $("errore").classList.add("show");
     S.errore = true;
-    if(senzaIdentita()){$("identity-names").setAttribute("aria-busy","false");identityChoice="";$("identity-continue").disabled=true;$("identity-continue").textContent="Continua";$("identity-status").textContent="Impossibile caricare i volontari. Riprova o entra come ospite.";const retry=document.createElement("button");retry.className="id-secondary";retry.textContent="Riprova";retry.onclick=()=>{retry.remove();avvia();};$("identity-names").replaceChildren(retry);}
+    if(authMode==="secure"&&senzaIdentita()){authScreen("boot",e.message);}else if(senzaIdentita()){$("identity-names").setAttribute("aria-busy","false");identityChoice="";$("identity-continue").disabled=true;$("identity-continue").textContent="Continua";$("identity-status").textContent="Impossibile caricare i volontari. Riprova o entra come ospite.";const retry=document.createElement("button");retry.className="id-secondary";retry.textContent="Riprova";retry.onclick=()=>{retry.remove();avvia();};$("identity-names").replaceChildren(retry);}
     if(!ospite()&&!senzaIdentita())disegnaAvvisi();
     disegnaMinimal();
   }
@@ -2788,7 +2918,9 @@ function apriScrivi(id) {
   try { firma = localStorage.getItem("turni-firma") || ""; } catch (e) { /* niente firma salvata */ }
   $("scrivi-titolo").textContent = a ? "Modifica avviso" : "Nuovo avviso";
   $("sh-invia").textContent = a ? "Salva" : "Pubblica";
-  $("f-autore").value = a ? a.autore : (S.volontario ? titolo(S.volontario) : firma);
+  if(authMode==="secure"&&a&&String(a.autore||"").trim().toUpperCase()!==localIdentity){toast("Puoi modificare solo i tuoi avvisi.","err");return;}
+  $("f-autore").value = authMode==="secure"?titolo(localIdentity):a ? a.autore : (S.volontario ? titolo(S.volontario) : firma);
+  $("f-autore").readOnly=authMode==="secure";
   $("f-titolo").value = a ? a.titolo : "";
   $("f-testo").value = a ? a.testo : "";
   $("sh-errore").textContent = "";
@@ -3386,7 +3518,7 @@ function apriRichiesta(giorno = null) {
   rq.tipo = "Spostamento";
   $("rq-nota").value = "";
   $("rq-errore").textContent = "";
-  $("rq-chi").innerHTML = S.volontari.map((v) => '<button type="button" class="opz" data-v="' + esc(v.nome) + '" aria-pressed="false">' + esc(titolo(v.nome)) + "</button>").join("");
+  $("rq-chi").innerHTML = S.volontari.filter(v=>authMode!=="secure"||v.nome===localIdentity).map((v) => '<button type="button" class="opz" data-v="' + esc(v.nome) + '" aria-pressed="false">' + esc(titolo(v.nome)) + "</button>").join("");
   $("rq-giorno").innerHTML = GIORNI.map((g, d) => '<button type="button" class="opz" data-g="' + d + '" aria-pressed="false" aria-label="' + g + '">' + g.slice(0, 3) + '<i class="pt"></i></button>').join("");
   rqPaint();
   apriOverlay("richiesta", "rq-foglio", null);
@@ -3846,6 +3978,7 @@ function apriAdmin(pin) {
   ccExecute("cc_read",{},null);
 }
 function chiudiAdmin() {
+  authAdminReset();
   profResetAdmin();
   chiudiAuthTest(false);
   document.body.classList.remove("cc-open");clearTimeout(tt);$("toast").className="";
@@ -4266,7 +4399,8 @@ let profData=null,profEditId="",profMode="own",profPeriod="all",profSelected="",
 function profMenuOpen(){
   $("profile-stats").hidden=ospite()||senzaIdentita();
   if($("profile-stats").hidden)return;
-  const next=serviziGiorno(0); // Active services already belong to the existing state.
+  if(authMode==="secure"){profMemberPage="home";profMemberName=localIdentity;$("profile-panel").classList.remove("prof-subview");$("profile-back").hidden=true;$("profile-title").textContent="Il tuo profilo";profMemberLoad();return;}
+  $("profile-panel").classList.remove("prof-subview");$("profile-back").hidden=true;$("profile-title").textContent="Il tuo profilo";
   const upcoming=(S.servizi||[]).filter(s=>s.volontari.includes(localIdentity)&&s.data>=giornoRoma()).sort((a,b)=>(a.data+a.ora).localeCompare(b.data+b.ora))[0];
   $("prof-content").innerHTML=(upcoming?'<div class="prof-next">'+srvMark+' Prossimo servizio · '+esc(dataIT(upcoming.data))+' · '+esc(upcoming.ora)+'</div>':'<div class="prof-note">Nessun servizio in programma.</div>')+'<p class="prof-note">Storico e classifica disponibili nell’Area riservata. L’accesso personale sarà attivato con l’autenticazione.</p>';
 }
@@ -4372,8 +4506,117 @@ $("prof-admin-balance-save").onclick=()=>{if($("prof-admin-balance").value!==""&
 $("prof-admin-month").onchange=profArchive;
 $("prof-admin-profiles").onclick=()=>{profMode="own";profSelected=localIdentity;profRenderView();$("prof-admin-view").scrollIntoView({block:"start",behavior:"smooth"});};
 
-const APP_VERSION=73;
-const APP_BUILD="1.73.20261201.r0073";
+
+let profMemberCache=null,profMemberAt=0,profMemberEpoch=0,profMemberPage="home",profMemberTab="people",profMemberPeriod="all",profMemberName="",profMemberMonth="";
+const profSvg=(path)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
+const profChevron=profSvg('<path d="m9 18 6-6-6-6"/>');
+const profHistoryIcon=profSvg('<path d="M3 12a9 9 0 1 1 3 6.7M3 3v9h9m0-5v5l4 2"/>');
+const profUsersIcon=profSvg('<circle cx="9" cy="8" r="3"/><path d="M3 21v-2a6 6 0 0 1 12 0v2m1-16a3 3 0 0 1 0 6m5 10v-2a6 6 0 0 0-4-5"/>');
+const profCalIcon=profSvg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>');
+function profMemberPageSet(page){
+  profMemberPage=page;$("profile-panel").classList.toggle("prof-subview",page!=="home");$("profile-back").hidden=page==="home";
+  $("profile-title").textContent=page==="home"?"Il tuo profilo":page==="history"||page==="detailHistory"?"Storico servizi":page==="people"?"Altri volontari":"Profilo volontario";
+  $("profile-sheet").scrollTop=0;profMemberRender();
+}
+function profMemberBack(){
+  if(profMemberPage==="detailHistory")profMemberPageSet("detail");
+  else if(profMemberPage==="detail")profMemberPageSet("people");
+  else profMemberPageSet("home");
+}
+$("profile-back").onclick=profMemberBack;
+async function profMemberLoad(force=false){
+  const epoch=++profMemberEpoch,view=$("prof-content");
+  if(profMemberCache&&!force&&Date.now()-profMemberAt<60000){profMemberRender();return;}
+  view.innerHTML='<div class="profile-stat-grid"><div class="prof-sk"></div><div class="prof-sk"></div></div><div class="prof-sk"></div><div class="prof-sk"></div>';
+  try{
+    const j=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({azione:"profili_personali"})});
+    if(!j.ok||!Array.isArray(j.profili)||j.nome!==localIdentity)throw Error(j.errore||"Statistiche non disponibili.");
+    if(epoch!==profMemberEpoch)return;
+    profMemberCache=j;profMemberAt=Date.now();profMemberRender();
+  }catch(e){
+    if(epoch!==profMemberEpoch)return;
+    view.replaceChildren();const p=document.createElement("p");p.className="prof-note";p.textContent=e.message;view.append(p);
+    const b=document.createElement("button");b.type="button";b.className="id-secondary";b.textContent="Riprova";b.onclick=()=>profMemberLoad(true);view.append(b);
+  }
+}
+function profMake(tag,cls,txt){const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;}
+function profMemberLink(label,ico,onClick){
+  const b=profMake("button","prof-link");b.type="button";b.innerHTML=ico+'<span>'+esc(label)+'</span>'+profChevron;b.onclick=onClick;return b;
+}
+function profMemberStats(p,card){
+  const grid=profMake("div","profile-stat-grid");
+  for(const [v,label,ico,c] of [[p.totale,"Servizi totali",srvIcon,"var(--service-ink)"],[p.mese,"Questo mese",profCalIcon,"var(--brand)"]]){
+    const stat=profMake("div","profile-stat"),icon=profMake("span","prof-stat-icon");icon.style.color=c;icon.innerHTML=ico;stat.append(icon,profMake("strong","",Number(v)||0),profMake("small","",label));grid.append(stat);
+  }card.append(grid);
+  const next=profMake("div","prof-next");next.innerHTML=srvIcon+'<span>Prossimo servizio</span>';next.style.display="grid";next.style.gridTemplateColumns="22px 1fr";next.style.gap="6px";next.querySelector("svg").style.width="22px";
+  const detail=profMake("strong","",p.prossimo?dataIT(p.prossimo.data)+" · "+p.prossimo.ora:"Nessun servizio in programma");detail.style.gridColumn="2";next.append(detail);card.append(next);
+  card.append(profMake("h3","","Attività mensile"));
+  const chart=profMake("div","prof-chart"),months=[],now=giornoRoma().slice(0,7),d=new Date(now+"-01T12:00:00Z");
+  for(let i=5;i>=0;i--){const a=new Date(d);a.setUTCMonth(d.getUTCMonth()-i);const k=a.toISOString().slice(0,7);months.push([k,Number(p.mesi?.[k])||0]);}
+  const max=Math.max(1,...months.map(x=>x[1]));for(const [m,v] of months){const c=profMake("div","prof-chart-col"),bar=profMake("i");bar.style.height=Math.max(3,64*v/max)+"px";if(!v)bar.style.background="var(--line)";c.append(profMake("span","",v),bar,profMake("span","",new Intl.DateTimeFormat("it-IT",{month:"short",timeZone:"UTC"}).format(new Date(m+"-01T12:00:00Z"))));chart.append(c);}card.append(chart);
+}
+function profMemberRender(){
+  const view=$("prof-content");view.replaceChildren();if(!profMemberCache)return;
+  const people=profMemberCache.profili,p=people.find(x=>x.nome===(profMemberPage==="home"||profMemberPage==="history"?localIdentity:profMemberName));
+  const card=profMake("div","prof-member-card");
+  if(profMemberPage==="home"||profMemberPage==="detail"){
+    if(!p){view.append(profMake("p","prof-note","Profilo non disponibile."));return;}
+    if(profMemberPage==="detail"){const row=profMake("div","prof-row");row.append(profMake("span","prof-avatar",p.nome[0]),profMake("strong","",titolo(p.nome)));card.append(row);}
+    profMemberStats(p,card);
+    card.append(profMemberLink("Storico servizi",profHistoryIcon,()=>{profMemberMonth="";profMemberPageSet(profMemberPage==="home"?"history":"detailHistory");}));
+    if(profMemberPage==="home")card.append(profMemberLink("Altri volontari",profUsersIcon,()=>{profMemberTab="people";profMemberPeriod="all";profMemberPageSet("people");}));
+  }else if(profMemberPage==="history"||profMemberPage==="detailHistory"){
+    if(!p)return;
+    card.append(profMake("h3","",titolo(p.nome)));
+    const select=profMake("select","prof-history-filter");select.setAttribute("aria-label","Mese");select.add(new Option("Tutti i mesi",""));for(const m of Object.keys(p.mesi||{}).sort().reverse())select.add(new Option(m.slice(5)+"/"+m.slice(0,4),m));select.value=profMemberMonth;select.onchange=()=>{profMemberMonth=select.value;profMemberRender();};card.append(select);
+    if(p.saldo)card.append(profMake("p","prof-note",p.saldo+" servizi pregressi senza data (saldo iniziale)."));
+    const rows=p.storico.filter(e=>!profMemberMonth||e.data.startsWith(profMemberMonth));for(const e of rows){const row=profMake("div","prof-row");const ic=profMake("span","prof-stat-icon");ic.innerHTML=srvIcon;ic.style.color="var(--service-ink)";row.append(ic,profMake("strong","",dataIT(e.data)+(e.ora?" · "+e.ora:"")));card.append(row);}if(!rows.length)card.append(profMake("p","prof-note","Nessun servizio nel periodo selezionato."));
+  }else{
+    const nav=profMake("div","prof-nav");
+    for(const [k,l] of [["people","Volontari"],["rank","Classifica"]]){const b=profMake("button","",l);b.type="button";b.setAttribute("aria-pressed",String(k===profMemberTab));b.onclick=()=>{profMemberTab=k;profMemberRender();};nav.append(b);}card.append(nav);
+    const value=p=>Number(profMemberPeriod==="month"?p.mese:p.totale)||0,ranked=[...people].sort((a,b)=>value(b)-value(a)||a.nome.localeCompare(b.nome,"it")),open=p=>{profMemberName=p.nome;profMemberPageSet("detail");};
+    if(profMemberTab==="rank"){
+      const filter=profMake("div","prof-nav");for(const [k,l] of [["all","Complessiva"],["month","Questo mese"]]){const b=profMake("button","",l);b.type="button";b.setAttribute("aria-pressed",String(profMemberPeriod===k));b.onclick=()=>{profMemberPeriod=k;profMemberRender();};filter.append(b);}card.append(filter);
+      const top=ranked.filter(x=>value(x)>0).slice(0,3);
+      if(top.length===3&&value(top[0])>value(top[1])&&value(top[1])>value(top[2])&&(!ranked[3]||value(top[2])>value(ranked[3]))){const pod=profMake("div","prof-podium");for(const i of [1,0,2]){const x=top[i],b=profMake("button");b.type="button";b.style.minHeight=[110,88,70][i]+"px";const rank=profMake("strong","",(i+1)+"°");rank.style.color=["#e9b949","#aab8c5","#bb8057"][i];b.append(rank,profMake("span","",titolo(x.nome)),profMake("small","",value(x)+" servizi"));b.onclick=()=>open(x);pod.append(b);}card.append(pod);}
+    }
+    const list=profMemberTab==="rank"?ranked:[...people].sort((a,b)=>a.nome.localeCompare(b.nome,"it")),max=Math.max(1,...ranked.map(value));
+    for(const x of list){const row=profMake("div","prof-row"+(x.nome===localIdentity?" mine":""));if(profMemberTab==="rank")row.append(profMake("span","prof-rank",(ranked.findIndex(y=>value(y)===value(x))+1)+"°"));row.append(profMake("span","prof-avatar",x.nome[0]));const b=profMake("button","prof-person",titolo(x.nome)+(x.nome===localIdentity?" · Tu":""));b.type="button";b.onclick=()=>open(x);if(profMemberTab==="rank"){const bar=profMake("span","prof-meter"),fill=profMake("i");fill.style.width=100*value(x)/max+"%";bar.append(fill);b.append(bar);}row.append(b,profMake("strong","",profMemberTab==="rank"?value(x):Number(x.totale)||0));card.append(row);}
+  }
+  view.append(card,profMake("p","prof-note","Servizi assegnati e trascorsi. Non costituiscono un'attestazione di presenza."));
+}
+let authAdminData=null,authAdminBusy=false;
+function authAdminReset(){authAdminData=null;authAdminBusy=false;$("auth-admin-output").hidden=true;$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";$("auth-admin-keys").replaceChildren();$("auth-admin-sessions").replaceChildren();$("auth-admin-load").disabled=false;$("auth-admin-status").textContent="Carica le licenze per gestire gli accessi.";}
+function authAdminPaint(j){
+  authAdminData=j;$("auth-admin-output").hidden=false;const sel=$("auth-admin-who"),old=sel.value;sel.replaceChildren(...j.volontari.map(n=>new Option(titolo(n),n)));if(j.volontari.includes(old))sel.value=old;
+  const fmt=t=>new Date(t).toLocaleString("it-IT",{dateStyle:"short",timeStyle:"short"});
+  for(const [id,rows,act] of [["auth-admin-keys",j.keys,"auth_admin_revoke_key"],["auth-admin-sessions",j.sessions,"auth_admin_revoke_session"]]){
+    const box=$(id);box.replaceChildren();if(!rows.length){box.append(profMake("p","prof-note","Nessuna voce."));continue;}
+    for(const x of rows){const row=profMake("div","auth-admin-entry"),label=profMake("div");label.append(profMake("strong","",titolo(x.nome)),profMake("small","",id==="auth-admin-keys"?"Scadenza "+fmt(x.exp):"Ultimo accesso "+fmt(x.last)));const b=profMake("button","","Revoca");b.type="button";b.onclick=()=>{if(confirm("Revocare questo accesso?"))authAdminRequest(act,{id:x.id});};row.append(label,b);box.append(row);}
+  }
+}
+async function authAdminRequest(azione,extra={},key=""){
+  if(authMode!=="secure"){$("auth-admin-status").textContent="Autenticazione non ancora attiva: aggiorna Apps Script seguendo AUTH.md." ;return;}
+  if(authAdminBusy||ccBusy||!ccPin)return;
+  const epoch=ccSession,pin=ccPin;authAdminBusy=true;$("auth-admin-load").disabled=true;
+  try{
+    const master=await ccMasterPopup(azione==="auth_admin_list"?"Consulta licenze":"Gestisci licenze");
+    if(master===null||epoch!==ccSession)return;
+    $("auth-admin-status").textContent="Operazione in corso…";
+    const j=await bloccoApi(azione,pin,Object.assign({},extra,{passwordMaster:master}));
+    if(epoch!==ccSession)return;
+    if(!Array.isArray(j.volontari)||!Array.isArray(j.keys)||!Array.isArray(j.sessions))throw Error("Risposta licenze non valida.");
+    authAdminPaint(j);$("auth-admin-status").textContent="Operazione completata.";
+    if(key){$("auth-admin-key-text").value=key;$("auth-admin-key").hidden=false;}
+  }catch(e){if(epoch===ccSession)$("auth-admin-status").textContent=e.message;}
+  finally{if(epoch===ccSession){authAdminBusy=false;$("auth-admin-load").disabled=false;}}
+}
+$("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
+$("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccPin)return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
+$("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
+
+const APP_VERSION=74;
+const APP_BUILD="1.74.20261201.r0074";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
