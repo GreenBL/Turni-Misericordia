@@ -792,12 +792,23 @@
   /* Services are separate from regular shift assignment and capacity. */
   :root { --service:#ff6257; --service-ink:#ff8b82; }
   :root[data-tema="light"] { --service:#e34c42; --service-ink:#a92e28; }
-  .srv-line { display:grid; gap:5px; margin:8px 12px 8px; padding:8px; border:1px solid color-mix(in srgb,var(--service) 36%,var(--line)); border-radius:var(--radius-md); background:color-mix(in srgb,var(--service) 9%,var(--card)); }
-  .giorno .srv-line { margin:8px 0 8px; }
-  .srv-head { display:flex; align-items:center; gap:6px; color:var(--service-ink); font-size:var(--font-sm); font-weight:800; line-height:1.2; }
-  .srv-time { margin-left:auto; font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .srv-people { display:flex; flex-wrap:wrap; gap:4px; }
-  .srv-person { display:inline-flex; align-items:center; max-width:100%; overflow-wrap:anywhere; font-size:var(--font-xs); font-weight:700; border-radius:var(--radius-sm); color:var(--service-ink); background:color-mix(in srgb,var(--service) 10%,var(--card)); padding:2px 7px; }
+  .srv-band { --srv-row-a:color-mix(in srgb,var(--service) 21%,var(--card)); --srv-row-b:color-mix(in srgb,var(--service) 14%,var(--card)); --srv-chip:color-mix(in srgb,var(--service) 12%,var(--card)); display:grid; min-width:0; border-top:1px solid color-mix(in srgb,var(--service) 32%,var(--line)); background:var(--srv-row-a); }
+  :root[data-tema="light"] .srv-band { --srv-row-a:color-mix(in srgb,var(--service) 12%,var(--card)); --srv-row-b:color-mix(in srgb,var(--service) 19%,var(--card)); --srv-chip:color-mix(in srgb,var(--service) 5%,var(--card)); }
+  .srv-band-title { display:flex;align-items:center;gap:7px;padding:12px 14px 2px;color:var(--service-ink);font-size:var(--font-xs);font-weight:800;letter-spacing:.045em;text-transform:uppercase; }
+  .srv-line { display:grid;gap:9px;padding:12px 14px;min-width:0;background:var(--srv-row-a); }
+  .srv-line:nth-of-type(even) { background:var(--srv-row-b); }
+  .srv-line + .srv-line { border-top:1px solid color-mix(in srgb,var(--service) 15%,transparent); }
+  .srv-head { display:flex;align-items:center;flex-wrap:wrap;gap:6px;color:var(--ink);font-size:var(--font-sm);font-weight:800;line-height:1.3; }
+  .srv-time { margin-left:auto;color:var(--service-ink);font-variant-numeric:tabular-nums;white-space:nowrap; }
+  .srv-people { display:flex;flex-wrap:wrap;gap:6px;min-width:0; }
+  .srv-person { display:inline-flex;align-items:center;gap:5px;max-width:100%;min-width:0;overflow-wrap:anywhere;font-size:var(--font-sm);font-weight:700;line-height:1.3;border-radius:var(--radius-sm);border:1px solid color-mix(in srgb,var(--service) 25%,var(--line));color:var(--ink);background:var(--srv-chip);padding:5px 9px; }
+  .srv-person svg { width:13px;height:13px;flex:none;color:var(--service-ink); }
+  .srv-person span { min-width:0;overflow-wrap:anywhere; }
+  .srv-band-title .srv-mark { width:17px;height:17px;margin:0; }
+  .srv-giorno:empty { display:none; }
+  .giorno .srv-giorno:not(:empty) { margin-top:8px; }
+  .giorno .srv-band { border:1px solid color-mix(in srgb,var(--service) 32%,var(--line));border-radius:var(--radius-md);overflow:hidden; }
+  @media(max-width:350px){.srv-line{padding:10px}.srv-band-title{padding-inline:10px}.srv-person{padding:4px 7px}}
   .srv-mark { display:inline-flex; align-items:center; justify-content:center; width:15px; height:15px; color:var(--service-ink); flex:none; margin-right:4px; vertical-align:middle; }
   .srv-mark svg { display:block; width:100%; height:100%; }
   .srv-head .srv-mark { width:17px; height:17px; margin:0; }
@@ -1804,7 +1815,9 @@ function partecipaServizio(n,d) { return serviziGiorno(d).some(x=>x.volontari.in
 const srvIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17V6a1 1 0 0 1 1-1h11v12M15 9h3l3 4v4h-2M3 17h2m4 0h6M8 8v5m-2.5-2.5h5"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>';
 const srvMark='<span class="srv-mark" role="img" aria-label="Partecipa a un servizio">'+srvIcon+'</span>';
 function serviziHTML(d) {
-  return serviziGiorno(d).map(x=>'<div class="srv-line"><div class="srv-head"><span class="srv-mark" aria-hidden="true">'+srvIcon+'</span><span>Servizio</span><span class="srv-time">'+esc(x.ora)+'</span></div><div class="srv-people">'+x.volontari.map(n=>'<span class="srv-person">'+esc(titolo(n))+'</span>').join("")+'</div></div>').join("");
+  const rows=serviziGiorno(d);if(!rows.length)return "";
+  const personIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>';
+  return '<section class="srv-band" aria-label="Servizi della giornata"><header class="srv-band-title"><span class="srv-mark" aria-hidden="true">'+srvIcon+'</span><span>Servizi · '+rows.length+'</span></header>'+rows.map((x,i)=>'<div class="srv-line"><div class="srv-head"><span>Servizio'+(rows.length>1?' '+(i+1):'')+'</span><span class="srv-time">'+esc(x.ora)+'</span></div><div class="srv-people">'+x.volontari.map(n=>'<span class="srv-person">'+personIcon+'<span>'+esc(titolo(n))+'</span></span>').join("")+'</div></div>').join("")+'</section>';
 }
 function disegnaPeriodo() {
   $("top-settimana").textContent=S.settimana?periodoSettimana(S.settimana):"Settimana attiva";
@@ -2121,7 +2134,7 @@ function costruisciGiorni() {
       slotRefs[k] = { b, dots: b.querySelector(".dots"), st: b.querySelector(".st"), nomi: b.querySelector(".nomi") };
       riga.appendChild(b);
     });
-    const servizi=document.createElement("div");servizi.className="srv-giorno";sec.append(h, servizi, riga);
+    const servizi=document.createElement("div");servizi.className="srv-giorno";sec.append(h, riga, servizi);
     box.appendChild(sec);
   });
 }
@@ -2244,7 +2257,7 @@ function disegnaMinimal(){
       const corpo=chiuso?'<span class="sg-vuoto">Chiuso</span>':nomi.length?nomi.map(n=>'<span class="sg-nome'+(partecipaServizio(n,d)?' servizio':'')+'">'+(partecipaServizio(n,d)?srvMark:"")+esc(titolo(n))+'</span>').join(""):'<span class="sg-vuoto">Nessuno</span>';
       return '<div class="sg-c'+(!chiuso&&nomi.length>S.cap?' strao':'')+'"><div class="sg-e"><span class="sg-ico">'+(t==="M"?SVG_SOLE:SVG_TRAMONTO)+'</span>'+(t==="M"?"Mattina":"Pomeriggio")+(chiuso?"":'<i>'+nomi.length+'/'+S.cap+'</i>')+'</div><div class="sg-n">'+corpo+'</div></div>';
     }).join("");
-    return '<article class="sg '+cls+'">'+heading+serviziHTML(d)+'<div class="sg-t">'+celle+'</div></article>';
+    return '<article class="sg '+cls+'">'+heading+'<div class="sg-t">'+celle+'</div>'+serviziHTML(d)+'</article>';
   }).join("");
   $("min-updated").textContent="Aggiornato alle "+new Intl.DateTimeFormat("it-IT",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Rome"}).format(S.aggiornato||new Date())+" · Sola lettura";
 }
@@ -3124,7 +3137,7 @@ function disegnaSettimana() {
       return '<div class="sg-c' + (nomi.length > S.cap ? " strao" : "") + '"><div class="sg-e"><span class="sg-ico">' + (t === "M" ? SVG_SOLE : SVG_TRAMONTO) + "</span>" +
         (t === "M" ? "Mattina" : "Pomeriggio") + (chiuso ? "" : "<i>" + nomi.length + "/" + S.cap + "</i>") + '</div><div class="sg-n">' + corpo + "</div></div>";
     }).join("");
-    return '<div class="sg' + (passato ? " passato" : d === oggi ? " oggi" : d === domani ? " domani" : "") + '"' + (passato||ospite() ? ' aria-label="' + g + (passato?', trascorso':'')+'"' : ' data-day="' + d + '" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Azioni per ' + g + '"') + '><div class="sg-g"><strong>' + g + (date[d] ? " " + dataIT(date[d]).slice(0, 5) : "") + "</strong>" + (d === oggi ? '<span class="oggi-pill">Oggi</span>' : d === domani ? '<span class="domani-pill">Domani</span>' : "") + '<svg class="giorno-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' + '</div>' + serviziHTML(d) + '<div class="sg-t">' + celle + "</div></div>";
+    return '<div class="sg' + (passato ? " passato" : d === oggi ? " oggi" : d === domani ? " domani" : "") + '"' + (passato||ospite() ? ' aria-label="' + g + (passato?', trascorso':'')+'"' : ' data-day="' + d + '" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Azioni per ' + g + '"') + '><div class="sg-g"><strong>' + g + (date[d] ? " " + dataIT(date[d]).slice(0, 5) : "") + "</strong>" + (d === oggi ? '<span class="oggi-pill">Oggi</span>' : d === domani ? '<span class="domani-pill">Domani</span>' : "") + '<svg class="giorno-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' + '</div><div class="sg-t">' + celle + "</div>" + serviziHTML(d) + "</div>";
   }).join("");
 }
 
@@ -4188,8 +4201,8 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=68;
-const APP_BUILD="1.68.20261201.r0068";
+const APP_VERSION=69;
+const APP_BUILD="1.69.20261201.r0069";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
