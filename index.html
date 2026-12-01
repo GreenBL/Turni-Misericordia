@@ -983,7 +983,7 @@ html[data-ios-sticky="1"][data-identity="member"] .header-collapse .top{
   position:relative;transform:translateY(calc(-1 * var(--offset-header,0px)));
 }
 html[data-ios-sticky="1"][data-identity="member"] .testata .tabs{
-  pointer-events:auto;background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;
+  pointer-events:auto;
 }
 html[data-ios-sticky="1"][data-identity="member"] .testata.chiusa .header-collapse{pointer-events:none}
 
@@ -4175,8 +4175,8 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=64;
-const APP_BUILD="1.64.20261201.r0064";
+const APP_VERSION=65;
+const APP_BUILD="1.65.20261201.r0065";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
