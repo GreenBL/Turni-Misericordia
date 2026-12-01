@@ -1310,6 +1310,16 @@ html[data-identity="unset"] #identity-view{box-sizing:border-box;max-width:460px
 
 @media(prefers-reduced-motion:reduce){.id-spinner,.id-skeleton i,.id-skeleton b{animation:none}}
 @media(max-height:650px){html[data-identity="unset"] #identity-view{justify-content:flex-start;gap:16px}}
+
+/* Scroll edge: bounded progressive backdrop blur. Never intercept touches. */
+#scroll-edge{position:fixed;left:0;top:0;width:0;height:0;z-index:29;pointer-events:none;overflow:hidden;opacity:0;visibility:hidden;transition:opacity 140ms ease,visibility 140ms;isolation:isolate;--edge-surface:var(--bg)}
+#scroll-edge.edge-visible{visibility:visible;opacity:1}
+#scroll-edge>i{position:absolute;inset:0;pointer-events:none}
+#scroll-edge .edge-soft{-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 85%);mask-image:linear-gradient(to bottom,transparent,#000 85%)}
+#scroll-edge .edge-deep{-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);-webkit-mask-image:linear-gradient(to bottom,transparent 30%,#000 100%);mask-image:linear-gradient(to bottom,transparent 30%,#000 100%)}
+#scroll-edge .edge-fade{background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--edge-surface) 40%,transparent) 58%,var(--edge-surface) 100%)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#scroll-edge .edge-soft,#scroll-edge .edge-deep{display:none}}
+@media(prefers-reduced-motion:reduce){#scroll-edge{transition:none}}
 </style>
 </head>
 <body>
@@ -4798,8 +4808,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccPin)return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=79;
-const APP_BUILD="1.79.20261201.r0079";
+const APP_VERSION=80;
+const APP_BUILD="1.80.20261201.r0080";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
@@ -4999,6 +5009,67 @@ $("header-profile").onclick=apriProfilo;$("min-profile").onclick=apriProfilo;
 
 $("profile-change").onclick=()=>changeIdentity("");$("profile-logout").onclick=()=>changeIdentity("");
 $("guest-login").onclick=()=>changeIdentity("");
+// One edge overlay, observing only the visible page or active scroll surface.
+function initScrollEdge(){
+  const edge=document.createElement("div");edge.id="scroll-edge";edge.setAttribute("aria-hidden","true");edge.innerHTML='<i class="edge-soft"></i><i class="edge-deep"></i><i class="edge-fade"></i>';document.body.append(edge);
+  const routes=[["cc-master-dialog",null],["auth-test","auth-test"],["cal-modal","cal-sheet"],["servizio","srv-foglio"],["push-panel","push-sheet"],["scrivi","sh-foglio"],["pin","pin-foglio"],["richiesta","rq-foglio"],["sposta","sp-foglio"],["giorno-menu","giorno-menu-foglio"],["profile-panel","profile-sheet"],["guida",null],["settings-panel","settings-sheet"],["tenda","tenda-pannello"],["stampa-sede","stampa-sede"],["admin","admin"],["vista",null]];
+  const root=document.scrollingElement||document.documentElement;
+  let frame=0,active=null,last="",visible=false;
+  const shown=el=>!!el&&!el.hidden&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=="hidden";
+  function schedule(){if(!frame)frame=requestAnimationFrame(update);}
+  const resize=typeof ResizeObserver==="function"?new ResizeObserver(schedule):null;
+  function hide(){if(visible){edge.classList.remove("edge-visible");visible=false;}}
+  function update(){
+    frame=0;
+    if(shown($("startup-splash"))||document.hidden){hide();return;}
+    let scroller=root,host=null;
+    for(const [id,target] of routes){
+      const el=$(id);
+      if(!shown(el))continue;
+      host=el;
+      if(!target||el.classList.contains("chiude")||el.classList.contains("profile-exit")){hide();return;}
+      scroller=$(target);break;
+    }
+    if(!scroller||!shown(scroller)){hide();return;}
+    if(active!==scroller){
+      if(resize){resize.disconnect();resize.observe(scroller);if(scroller===root)resize.observe(document.body);else for(const c of scroller.children)resize.observe(c);}
+      active=scroller;
+    }
+    const vv=window.visualViewport;
+    // Keep the edge out of the way while the software keyboard is open.
+    if(vv&&window.innerHeight-vv.height>100){hide();return;}
+    const field=document.activeElement;
+    if(field&&/^(INPUT|TEXTAREA|SELECT)$/.test(field.tagName)&&host){hide();return;}
+    if(scroller.scrollHeight-scroller.clientHeight-scroller.scrollTop<=8){hide();return;}
+    const rect=scroller===root?{left:0,right:window.innerWidth,top:0,bottom:window.innerHeight}:scroller.getBoundingClientRect();
+    let bottom=Math.min(rect.bottom,window.innerHeight),left=Math.max(0,rect.left),right=Math.min(window.innerWidth,rect.right);
+    // Keep existing save toolbar and FAB above the effect, not under it.
+    if(!host){
+      if(document.documentElement.dataset.identity==="unset"){hide();return;}
+      const bar=$("barra-turni");if(shown(bar)){const b=bar.getBoundingClientRect();if(b.top<bottom&&b.bottom>0)bottom=b.top;}
+    }
+    const height=Math.min(60,Math.max(0,bottom-Math.max(0,rect.top)));
+    if(height<24||right-left<40){hide();return;}
+    const color=scroller===root?getComputedStyle(document.body).backgroundColor:getComputedStyle(scroller).backgroundColor;
+    const surface=color==="rgba(0, 0, 0, 0)"||color==="transparent"?getComputedStyle(host||document.body).backgroundColor:color;
+    // Root edge stays below fixed action controls; nested edges sit above their own content.
+    const z=host?29:4;
+    const key=[left,bottom-height,right-left,height,surface,z].join("|");
+    if(key!==last){last=key;Object.assign(edge.style,{left:left+"px",top:(bottom-height)+"px",width:(right-left)+"px",height:height+"px",zIndex:String(z)});edge.style.setProperty("--edge-surface",surface==="rgba(0, 0, 0, 0)"?"var(--bg)":surface);}
+    if(!visible){edge.classList.add("edge-visible");visible=true;}
+  }
+  window.addEventListener("scroll",schedule,{passive:true,capture:true});window.addEventListener("resize",schedule,{passive:true});
+  window.visualViewport?.addEventListener("resize",schedule,{passive:true});
+  document.addEventListener("focusin",schedule);document.addEventListener("focusout",schedule);
+  document.addEventListener("visibilitychange",schedule);
+  document.addEventListener("animationend",schedule);document.addEventListener("transitionend",schedule);
+  // Only watch visibility/layout changes and content insertion; ignore the edge's own updates.
+  const observer=new MutationObserver(records=>{if(records.some(r=>r.target!==edge&&!edge.contains(r.target)))schedule();});
+  observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden","class","aria-hidden","open"]});
+  observer.observe(document.documentElement,{attributes:true,attributeFilter:["data-tema","data-minimal","data-identity"]});
+  schedule();
+}
+initScrollEdge();
 if(minimalAttiva()||senzaIdentita()){$("startup-splash").hidden=true;document.documentElement.classList.add("startup-ready");}
 avvia();
 </script>
