@@ -2057,11 +2057,32 @@ function authFieldUpdate(){
   return valid;
 }
 function authFormatKey(){
-  const input=$("auth-key"),value=authCanonical(input.value);
-  if(/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{24}$/.test(value))input.value="MS-"+value.match(/.{4}/g).join("-");
-  authFieldUpdate();
+  const input=$("auth-key"),original=input.value,caret=input.selectionStart??original.length;
+  const explicit=/^\s*MS-/i.test(original),raw=original.toUpperCase().replace(/[\s-]/g,"");
+  const prefix=explicit||(raw.length===26&&raw.startsWith("MS"));
+  const body=prefix?raw.slice(2):raw;
+  const before=original.slice(0,caret).replace(/[\s-]/g,"").length;
+  const logical=Math.max(0,before-(prefix?2:0));
+  const formatted=body?("MS-"+(body.match(/.{1,4}/g)||[]).join("-")):"";
+  if(original!==formatted){
+    input.value=formatted;
+    let pos=body?3:0,count=0;
+    while(pos<formatted.length&&count<logical){if(formatted[pos]!=="-")count++;pos++;}
+    if(caret===original.length)pos=formatted.length;
+    try{input.setSelectionRange(pos,pos);}catch(e){}
+  }
+  return authFieldUpdate();
 }
-$("auth-key").addEventListener("input",authFieldUpdate);
+$("auth-key").addEventListener("input",authFormatKey);
+$("auth-key").addEventListener("keydown",ev=>{
+  const input=ev.currentTarget,pos=input.selectionStart,end=input.selectionEnd;
+  if(pos!==end)return;
+  if(ev.key==="Backspace"&&pos>3&&input.value[pos-1]==="-"){
+    ev.preventDefault();input.setRangeText("",pos-2,pos,"end");authFormatKey();
+  }else if(ev.key==="Delete"&&pos>=3&&input.value[pos]==="-"&&pos+1<input.value.length){
+    ev.preventDefault();input.setRangeText("",pos,pos+2,"end");authFormatKey();
+  }
+});
 $("auth-key").addEventListener("blur",()=>{if(!authActivating)authFormatKey();});
 $("auth-paste").addEventListener("click",async()=>{
   if(authActivating)return;
@@ -4671,8 +4692,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccPin)return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=76;
-const APP_BUILD="1.76.20261201.r0076";
+const APP_VERSION=77;
+const APP_BUILD="1.77.20261201.r0077";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
