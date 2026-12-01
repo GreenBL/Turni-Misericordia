@@ -964,10 +964,9 @@ html[data-identity="guest"] #ut-admin{display:none!important}html[data-identity=
 html[data-identity="guest"] .sg .giorno-chevron{display:none}
 html[data-identity="guest"] #stato-blocco{display:none!important}
 html[data-identity="guest"] .testata{position:relative;transform:none}
-/* iOS: stable sticky shell, constant flow footprint, independent safe-area cover. */
+/* iOS: stable sticky shell; compositor-only movement of the header and tabs. */
 html[data-ios-sticky="1"][data-identity="member"] .testata{
   position:sticky;top:0;transform:none;pointer-events:none;
-  padding-bottom:var(--offset-header,0px);
 }
 html[data-ios-sticky="1"][data-identity="member"] .testata::before{
   content:"";position:absolute;inset:0 0 auto;height:env(safe-area-inset-top,0px);
@@ -975,18 +974,17 @@ html[data-ios-sticky="1"][data-identity="member"] .testata::before{
   z-index:3;pointer-events:none;
 }
 html[data-ios-sticky="1"][data-identity="member"] .header-collapse{
-  height:calc(var(--header-full, 0px) - var(--offset-header,0px));
-  overflow:hidden;overflow:clip;pointer-events:auto;
+  pointer-events:none;position:relative;
 }
-html[data-ios-sticky="1"][data-identity="member"] .testata:not(.header-measured) .header-collapse{height:auto}
 html[data-ios-sticky="1"][data-identity="member"] .header-collapse .top{
-  position:relative;transform:translateY(calc(-1 * var(--offset-header,0px)));
+  pointer-events:auto;transform:translate3d(0,calc(-1 * var(--offset-header,0px)),0);
+  will-change:transform;
 }
 html[data-ios-sticky="1"][data-identity="member"] .testata .tabs{
-  pointer-events:auto;
+  pointer-events:auto;transform:translate3d(0,calc(-1 * var(--offset-header,0px)),0);
+  will-change:transform;
 }
-html[data-ios-sticky="1"][data-identity="member"] .testata.chiusa .header-collapse{pointer-events:none}
-
+html[data-ios-sticky="1"][data-identity="member"] .testata.chiusa .header-collapse .top{pointer-events:none}
 
 html[data-identity="guest"] #pannello-turni{padding-bottom:24px}
 #guest-login{display:none}html[data-identity="guest"] #guest-login{display:flex;margin-top:16px}
@@ -2795,6 +2793,7 @@ let altezzaHeader=0,offsetHeader=0,ultimoY=0;
 let scrollInAttesa=false,timerSnapHeader=0,frameSnapHeader=0,toccoHeader=false;
 let velocitaHeader=0,ultimoMovimentoHeader=0,direzioneHeader=0;
 let scrollSnapAtteso=null;
+let headerMaxScroll=0,headerScrollMeasured=false;
 const HEADER_IDLE=110,HEADER_FLING=.45;
 function annullaSnapHeader(){
   clearTimeout(timerSnapHeader);cancelAnimationFrame(frameSnapHeader);
@@ -2842,21 +2841,29 @@ function snapHeader(){
   frameSnapHeader=requestAnimationFrame(passo);
 }
 function posizioneScroll(){
-  const max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
+  const max=headerScrollMeasured?headerMaxScroll:Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
   return Math.max(0,Math.min(window.scrollY,max));
+}
+function misuraScrollHeader(){
+  headerMaxScroll=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
+  headerScrollMeasured=true;
 }
 function impostaOffsetHeader(offset){
   offsetHeader=ospite()||senzaIdentita()?0:Math.max(0,Math.min(offset,altezzaHeader,posizioneScroll()));
   const testata=$("testata");
+  const chiusa=altezzaHeader>0&&offsetHeader>=altezzaHeader-.5;
   testata.style.setProperty("--offset-header",offsetHeader+"px");
-  if(IN_IOS)document.querySelector(".header-collapse").inert=altezzaHeader>0&&offsetHeader>=altezzaHeader-.5;
-  testata.classList.toggle("chiusa",altezzaHeader>0&&offsetHeader>=altezzaHeader-.5);
+  if(testata.classList.contains("chiusa")!==chiusa){
+    if(IN_IOS)document.querySelector(".header-collapse").inert=chiusa;
+    testata.classList.toggle("chiusa",chiusa);
+  }
 }
 function misuraTestata(){
   const h=document.querySelector("header.top");if(!h)return;
+  misuraScrollHeader();
   const safe=Math.max(0,(parseFloat(getComputedStyle(h).paddingTop)||16)-16);
   altezzaHeader=Math.max(0,h.offsetHeight-safe);
-  if(h.offsetHeight>0){$("testata").style.setProperty("--header-full",h.offsetHeight+"px");$("testata").classList.add("header-measured");}
+
   impostaOffsetHeader(offsetHeader);ultimoY=posizioneScroll();
 }
 function mostraTestata(){annullaSnapHeader();resetMotoHeader();impostaOffsetHeader(0);}
@@ -4175,8 +4182,8 @@ $("guida").addEventListener("click", (e) => { if (e.target === $("guida")) chiud
 window.matchMedia("(display-mode: standalone)").addEventListener("change", aggiornaInstall);
 aggiornaInstall();
 // Aggiornamenti PWA: versione indipendente dal backend, controllo senza cache HTTP.
-const APP_VERSION=65;
-const APP_BUILD="1.65.20261201.r0065";
+const APP_VERSION=66;
+const APP_BUILD="1.66.20261201.r0066";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
@@ -4283,7 +4290,11 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) aggi
 setInterval(aggiorna, POLL_MS);
 window.addEventListener("beforeunload", (e) => { if (sporco()) { e.preventDefault(); e.returnValue = ""; } });
 misuraTestata();
-if (window.ResizeObserver) new ResizeObserver(misuraTestata).observe(document.querySelector("header.top"));
+if (window.ResizeObserver) {
+  new ResizeObserver(misuraTestata).observe(document.querySelector("header.top"));
+  new ResizeObserver(misuraScrollHeader).observe($("app"));
+  new ResizeObserver(misuraScrollHeader).observe(document.body);
+}
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(misuraTestata);
 
 /* Agenda: dedicated API, never invokes notification functions. */
