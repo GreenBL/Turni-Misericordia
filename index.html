@@ -1959,7 +1959,7 @@ async function fetchJson(url, opts) {
   const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
   try{
     let request=Object.assign({signal:c.signal,cache:"no-store"},opts||{}),target=url;
-    const u=new URL(url,location.href),backend=new URL(URL_SCRIPT),isBackend=u.origin===backend.origin&&u.pathname===backend.pathname;
+    const u=new URL(url,location.href),backend=new URL(URL_SCRIPT,location.href),isBackend=u.origin===backend.origin&&u.pathname===backend.pathname;
     const probe=isBackend&&u.searchParams.get("azione")==="auth_status"&&(!request.method||request.method==="GET");
     if(isBackend&&!probe&&!DEMO){
       if(authMode==="pending")throw Error("Verifica accesso non completata.");
