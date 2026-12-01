@@ -4,7 +4,7 @@ const AUTH_K_="AUTH_KEY_V1_", AUTH_S_="AUTH_SESSION_V1_";
 const AUTH_KEY_TTL_=86400000, AUTH_IDLE_=30*86400000, AUTH_DEVICES_=3;
 function authProps_(){return PropertiesService.getScriptProperties();}
 function authHash_(s){return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,String(s),Utilities.Charset.UTF_8)).replace(/=+$/,"");}
-function authCode_(v){return String(v||"").toUpperCase().replace(/[\s-]/g,"").replace(/^MS/,"");}
+function authCode_(v){const raw=String(v||"").toUpperCase().replace(/[\s-]/g,"");return raw.length===26&&raw.startsWith("MS")?raw.slice(2):raw;}
 function authValidCode_(v){return /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{24}$/.test(v);}
 function authHashId_(v){return /^[A-Za-z0-9_-]{43}$/.test(String(v||""));}
 function authReadRecord_(raw){if(!raw)return null;try{return JSON.parse(raw);}catch(e){return null;}}
