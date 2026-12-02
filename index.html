@@ -119,7 +119,7 @@
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { scroll-padding-top: env(safe-area-inset-top, 0px); }
-  html, body { overscroll-behavior: none; } /* niente effetto elastico né pull-to-refresh */
+  html, body { overscroll-behavior-x: auto; overscroll-behavior-y: none; } /* niente effetto elastico né pull-to-refresh */
   body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: var(--font-body); line-height: 1.4; }
   .app { max-width: 520px; margin: 0 auto; min-height: 100vh; }
 
@@ -1391,6 +1391,16 @@ html[data-booking-v2="1"] #legacy-week-controls,html[data-booking-v2="1"] #admin
 #booking-home[hidden],#booking-panel[hidden],#booking-admin[hidden],#booking-admin-target-label[hidden],#booking-danger-target-label[hidden]{display:none!important}
 #booking-panel{position:fixed;inset:0;z-index:45;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;isolation:isolate;animation:booking-enter .32s cubic-bezier(.16,1,.3,1) both}
 @keyframes booking-enter{from{opacity:0;transform:scale(.97);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+#booking-panel.booking-exit{animation:booking-exit .22s cubic-bezier(.4,0,1,1) both;pointer-events:none}
+@keyframes booking-exit{from{opacity:1;transform:none}to{opacity:0;transform:scale(.97) translateX(12px);filter:blur(3px)}}
+#booking-sticky{position:absolute;top:100%;left:0;right:0;padding:7px 16px 9px;background:color-mix(in srgb,var(--bg) 93%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);animation:booking-sticky-in .18s ease-out both}
+#booking-sticky[hidden]{display:none!important}
+#booking-sticky-cta{width:100%;min-height:42px;border:1px solid #58e49c;border-radius:var(--radius-sm);background:#128d55;color:#fff;font:inherit;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;position:relative;overflow:hidden;isolation:isolate}
+#booking-sticky-cta svg{width:18px;height:18px;flex:none}
+#booking-sticky-cta::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffffff22 50%,transparent 70%);pointer-events:none;animation:booking-cta-shimmer 5.5s linear infinite}
+#booking-sticky-cta[data-saved="1"]::after{display:none}
+@keyframes booking-sticky-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#booking-panel.booking-exit,#booking-sticky,#booking-sticky-cta::after{animation:none}}
 .booking-nav{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:var(--card);border-bottom:1px solid var(--line);flex:none}
 .booking-nav button{background:transparent;border:0;color:var(--brand);height:44px;display:grid;place-items:center;cursor:pointer}
 .booking-nav svg{width:25px;height:25px}
@@ -1548,6 +1558,7 @@ html[data-booking-v2="1"] #legacy-week-controls,html[data-booking-v2="1"] #admin
       Ore
     </button>
   </nav>
+  <div id="booking-sticky" hidden><button id="booking-sticky-cta" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg><span id="booking-sticky-label">Prenota prossima settimana</span></button></div>
   </div>
 
   <main id="pannello-turni" role="tabpanel" aria-labelledby="tab-turni">
@@ -2519,7 +2530,7 @@ function disegnaAnnuncio(st) {
 }
 
 
-let bookingDraft=null,bookingBusy=false,bookingRange=null,bookingPreviousOverflow="",bookingPreviousFocus=null;
+let bookingDraft=null,bookingBusy=false,bookingClosing=false,bookingRange=null,bookingPreviousOverflow="",bookingPreviousFocus=null;
 const bookingV2=()=>S.versione==="settimane-2";
 const MALE_VOLUNTEERS=new Set(["PARISI","CUTTITTA","VITRANO"]);
 const volunteerSex=name=>MALE_VOLUNTEERS.has(String(name).trim().toUpperCase())?"M":"F";
@@ -2534,7 +2545,7 @@ function bookingDirty(){return !!bookingDraft&&bookingFingerprint(bookingDraft.k
 function bookingFmt(n){return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");}
 function bookingParse(s){return Number(s.slice(0,2))*60+Number(s.slice(3,5));}
 function bookingOpen(){
-  if(!bookingV2()||ospite()||senzaIdentita()||!S.prenotazioni?.aperte)return;
+  if(bookingClosing||!$("booking-panel").hidden||!bookingV2()||ospite()||senzaIdentita()||!S.prenotazioni?.aperte)return;
   const p=S.prenotazioni,x=bookingSnapshot(p);
   bookingDraft={week:p.settimana,keys:new Set(x.keys),orari:x.orari,baseline:bookingFingerprint(x.keys,x.orari),remote:p,signature:JSON.stringify([p,S.cap,S.nonDisp])};
   bookingRange=null;bookingPreviousFocus=document.activeElement;bookingPreviousOverflow=document.body.style.overflow;
@@ -2542,9 +2553,12 @@ function bookingOpen(){
   $("booking-feedback").textContent="";bookingRender();$("booking-back").focus({preventScroll:true});
 }
 function bookingClose(force=false){
-  if($("booking-panel").hidden||bookingBusy)return;
+  if($("booking-panel").hidden||bookingBusy||bookingClosing)return;
   if(!force&&(bookingDirty()||bookingRange)&&!confirm("Uscire senza salvare le modifiche?"))return;
-  $("booking-panel").hidden=true;bookingDraft=null;bookingRange=null;document.body.style.overflow=bookingPreviousOverflow;$("app").inert=false;$("fab").inert=false;bookingPreviousFocus?.focus({preventScroll:true});
+  bookingClosing=true;const panel=$("booking-panel");panel.classList.add("booking-exit");panel.inert=true;
+  bookingDraft=null;bookingRange=null;
+  const finish=()=>{panel.hidden=true;panel.classList.remove("booking-exit");panel.inert=false;document.body.style.overflow=bookingPreviousOverflow;$("app").inert=false;$("fab").inert=false;bookingPreviousFocus?.focus({preventScroll:true});bookingClosing=false;};
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)finish();else setTimeout(finish,220);
 }
 function bookingFooter(){
   if(!bookingDraft)return;
@@ -3555,7 +3569,7 @@ function vaiTab(nome) {
     aggiornaBadge();
   }
   if (nome === "ore") paintOre();
-  try { history.replaceState(null, "", nome === "turni" ? location.pathname + location.search : "#" + nome); } catch (e) { /* ambienti senza history */ }
+  // The navigation controller owns browser history after initialization.
 }
 
 // ---------- blocco dei turni con PIN ----------
@@ -5169,8 +5183,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccPin)return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=202;
-const APP_BUILD="2.0.20261202.r0202";
+const APP_VERSION=203;
+const APP_BUILD="2.0.20261202.r0203";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
@@ -5432,6 +5446,93 @@ function initScrollEdge(){
   schedule();
 }
 initScrollEdge();
+// Keep the compact booking action attached to the existing collapsing header.
+function initBookingSticky(){
+  const sticky=$("booking-sticky"),source=$("booking-home-cta"),label=$("booking-sticky-label"),button=$("booking-sticky-cta");
+  let frame=0;
+  function paint(){
+    frame=0;
+    const live=S.tab==="turni"&&!minimalAttiva()&&!$("booking-home").hidden&&!ospite()&&!senzaIdentita()&&!!S.prenotazioni?.aperte;
+    const show=live&&source.getBoundingClientRect().bottom<=$("tabs").getBoundingClientRect().bottom+3;
+    if(sticky.hidden===show)sticky.hidden=!show;
+    const saved=source.dataset.saved==="1",copy=(saved?"Modifica":"Prenota")+" prossima settimana";
+    if(label.textContent!==copy)label.textContent=copy;
+    if(button.dataset.saved!==(saved?"1":"0"))button.dataset.saved=saved?"1":"0";
+  }
+  function schedule(){if(!frame)frame=requestAnimationFrame(paint);}
+  button.addEventListener("click",bookingOpen);
+  window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("resize",schedule,{passive:true});
+  const mo=new MutationObserver(schedule);
+  for(const el of [$("booking-home"),source,$("tabs"),$("testata"),document.documentElement])mo.observe(el,{attributes:true,attributeFilter:["hidden","data-saved","data-attiva","data-minimal","data-identity","style","class"]});
+  schedule();
+}
+// Track in-app views as real same-document browser history entries.
+function initSystemBack(){
+  const routes=[
+    ["tenda",chiudiTenda],["settings-panel",chiudiImpostazioni],["profile-panel",chiudiProfilo],
+    ["admin",chiudiAdmin],["vista",chiudiVista],["stampa-sede",chiudiStampaSede],["guida",chiudiGuida],
+    ["giorno-menu",chiudiGiornoMenu],["scrivi",()=>chiudiScrivi(false)],["richiesta",chiudiRichiesta],
+    ["sposta",chiudiSposta],["pin",chiudiPin],["push-panel",chiudiPush],["servizio",chiudiServizio],
+    ["cal-modal",calClose],["auth-test",()=>chiudiAuthTest()],["cc-master-dialog",()=>ccMasterClose(null)],["booking-panel",()=>bookingClose()]
+  ];
+  const close=new Map(routes);
+  const hiddenRoutes=new Set(["auth-test","cc-master-dialog","booking-panel"]);
+  const session=Date.now().toString(36)+Math.random().toString(36).slice(2);
+  let current=[],index=0,waiting=false,handling=false;
+  const visible=id=>{const el=$(id);return hiddenRoutes.has(id)?!el.hidden&&!(id==="booking-panel"&&bookingClosing):el.classList.contains("aperta")&&!el.classList.contains("chiude")&&!(id==="profile-panel"&&profileClosing);};
+  function snapshot(){
+    const active=routes.map(r=>r[0]).filter(visible);
+    // Retain opening order, not DOM order, for nested overlays.
+    const ordered=current.filter(k=>active.includes(k));for(const k of active)if(!ordered.includes(k))ordered.push(k);
+    if(active.includes("profile-panel")){
+      const chain={home:[],history:["history"],people:["people"],detail:["people","detail"],detailHistory:["people","detail","detailHistory"],bookings:["bookings"]}[profMemberPage]||[];
+      ordered.splice(ordered.indexOf("profile-panel")+1,0,...chain.map(k=>"profile:"+k));
+    }
+    return ["tab:"+S.tab,...ordered];
+  }
+  const equal=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+  const prefix=(a,b)=>a.length<=b.length&&a.every((x,i)=>x===b[i]);
+  const url=stack=>location.pathname+location.search+(stack[0]==="tab:turni"?"":"#"+stack[0].slice(4));
+  function write(stack,push){if(push)index++;history[push?"pushState":"replaceState"]({turniNav:session,index,stack},"",url(stack));current=stack;}
+  try{write(snapshot(),false);}catch(e){return;}
+  function sync(){
+    if(waiting||handling)return;
+    const next=snapshot();if(equal(current,next))return;
+    if(prefix(next,current)&&index>0){
+      const delta=Math.min(current.length-next.length,index);waiting=true;history.go(-delta);return;
+    }
+    write(next,true);
+  }
+  const observer=new MutationObserver(sync);
+  observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden","class","data-attiva"]});
+  window.addEventListener("popstate",e=>{
+    const state=e.state;
+    if(!state||state.turniNav!==session){return;}
+    const target=state.stack,previous=current,wasWaiting=waiting;waiting=false;handling=true;
+    const oldIndex=index;index=state.index;
+    try{
+      if(wasWaiting){const actual=snapshot();write(actual,false);return;}
+      if(prefix(target,previous)){
+        for(let i=previous.length-1;i>=target.length;i--){
+          const key=previous[i];
+          if(key.startsWith("profile:"))profMemberBack();else close.get(key)?.();
+          const actual=snapshot();
+          if(actual.includes(key)){ // Busy operation or discard confirmation declined.
+            current=actual;waiting=true;history.go(oldIndex-index);return;
+          }
+        }
+        write(snapshot(),false);
+      }else if(target.length===1&&previous.length===1){
+        vaiTab(target[0].slice(4));write(snapshot(),false);
+      }else{
+        // Forward navigation must not resurrect stale drafts or privileged dialogs.
+        write(snapshot(),false);
+      }
+    }finally{handling=false;}
+  });
+}
+initBookingSticky();
+initSystemBack();
 if(minimalAttiva()||senzaIdentita()){$("startup-splash").hidden=true;document.documentElement.classList.add("startup-ready");}
 avvia();
 </script>
