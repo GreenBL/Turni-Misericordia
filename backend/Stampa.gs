@@ -111,6 +111,11 @@ function esportaStampaSede_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sh = ss.getSheetByName("Stampa in Sede");
   if (!sh) throw new Error('Il foglio "Stampa in Sede" non esiste.');
+  // Avoid silently omitting custom-time bookings in a still-unmigrated known print formula.
+  if(Object.keys(leggiStato_(getFoglio_()).orari||{}).length){
+    const legacy=[sh,ss.getSheetByName("Stampa")].filter(Boolean).some(x=>stampaAnalisiV2_(x).some(y=>y.modifica));
+    if(legacy)throw Error("Formule di stampa da aggiornare. Esegui aggiornaFormuleStampaInSedeV2 dall’editor Apps Script.");
+  }
   SpreadsheetApp.flush();
   const url = "https://docs.google.com/spreadsheets/d/" + ss.getId() + "/export?format=pdf" +
     "&gid=" + sh.getSheetId() + "&size=A4&portrait=false&scale=4" +
@@ -135,12 +140,40 @@ function autorizzaStampaSede() {
   Logger.log("Esportazione riuscita: " + r.nome);
 }
 
-// Read-only diagnostic for the manually formatted "Stampa in Sede" sheet.
-// Run from the editor, then inspect the execution log; no cell values are exported.
+// Narrow migration: only the known FILTER(Turni!B...,Turni!C...="X") pattern.
+// Retains the original separators, layout, surrounding TEXTJOIN/SORT/PROPER and date formulas.
+function stampaFormulaV2_(formula){
+  return String(formula||"").replace(/\bFILTER\s*\(\s*((?:'Turni'|Turni)!\$?B\$?(\d+):\$?B(?:\$?\d+)?)\s*([;,])\s*((?:'Turni'|Turni)!\$?([C-P])\$?(\d+):\$?\5(?:\$?\d+)?)\s*=\s*"X"\s*\)/gi,
+    (match,nomi,row,sep,celle,col,cellRow)=>{
+      if(row!==cellRow)return match;
+      return 'FILTER(ARRAYFORMULA(PROPER('+nomi+')&IF('+celle+'="X"'+sep+'""'+sep+'" ("&'+celle+'&")"))'+sep+celle+'<>"")';
+    });
+}
+function stampaAnalisiV2_(sh){
+  const out=[];
+  sh.getDataRange().getFormulas().forEach((row,i)=>row.forEach((f,j)=>{
+    if(!f)return;
+    const nuovo=stampaFormulaV2_(f);
+    if(nuovo!==f||/Turni!/i.test(f)||/'Turni'!/i.test(f)||/["']X["']/i.test(f)||/\b(TODAY|OGGI|WEEKDAY|GIORNO\.SETTIMANA)\s*\(/i.test(f)){
+      out.push({foglio:sh.getName(),cella:lettera_(j+1)+(i+1),riga:i+1,colonna:j+1,formula:f,nuova:nuovo,modifica:nuovo!==f});
+    }
+  }));
+  return out;
+}
+// Read-only diagnostic: formulas only, no cell contents or changes.
 function diagnosticaStampaInSedeV2(){
-  const sh=SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Stampa in Sede");
-  if(!sh)throw Error('Il foglio "Stampa in Sede" non esiste.');
-  const formulas=sh.getDataRange().getFormulas(),out=[];
-  formulas.forEach((row,i)=>row.forEach((f,j)=>{if(f&&(/Turni!/i.test(f)||/'Turni'!/i.test(f)||/["']X["']/i.test(f)))out.push({cella:lettera_(j+1)+(i+1),formula:f});}));
+  const ss=SpreadsheetApp.getActiveSpreadsheet(),out=[];
+  ["Stampa","Stampa in Sede"].forEach(n=>{const sh=ss.getSheetByName(n);if(sh)out.push(...stampaAnalisiV2_(sh));});
   Logger.log(JSON.stringify(out));return out;
+}
+// Run once after copying all v2 sources. Does not recreate sheets or modify formatting.
+function aggiornaFormuleStampaInSedeV2(){
+  const lock=LockService.getScriptLock();lock.waitLock(20000);
+  try{
+    const ss=SpreadsheetApp.getActiveSpreadsheet(),out=[];
+    ["Stampa","Stampa in Sede"].forEach(n=>{const sh=ss.getSheetByName(n);if(!sh)return;
+      stampaAnalisiV2_(sh).filter(x=>x.modifica).forEach(x=>{sh.getRange(x.riga,x.colonna).setFormula(x.nuova);out.push({foglio:n,cella:x.cella});});
+    });
+    SpreadsheetApp.flush();Logger.log(JSON.stringify({aggiornate:out}));return out;
+  }finally{lock.releaseLock();}
 }
