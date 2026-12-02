@@ -1413,6 +1413,8 @@ html[data-booking-v2="1"] #legacy-week-controls,html[data-booking-v2="1"] #admin
 .booking-open-label[data-closed="1"]{color:var(--muted)}
 .booking-open-label[data-closed="1"] i{animation:none;background:var(--muted)}
 .booking-open-label i{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:booking-test-dot 2.8s ease-in-out infinite}
+#booking-suggestion{margin:0 0 12px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--brand) 35%,var(--line));border-radius:var(--radius-sm);background:color-mix(in srgb,var(--brand) 9%,var(--card));color:var(--ink);font-size:var(--font-sm);line-height:1.45}
+#booking-suggestion[hidden]{display:none!important}
 #booking-days{display:grid;gap:12px}
 .booking-day{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden}
 .booking-day h3{margin:0;padding:12px 14px;background:color-mix(in srgb,var(--brand) 12%,var(--card));font-size:var(--font-body)}
@@ -1858,7 +1860,7 @@ html[data-booking-v2="1"] #legacy-week-controls,html[data-booking-v2="1"] #admin
 
 <section id="booking-panel" role="dialog" aria-modal="true" aria-labelledby="booking-title" hidden>
 <header class="booking-nav"><button id="booking-back" type="button" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><strong id="booking-title">Prenotazione turni</strong><span></span></header>
-<div id="booking-scroll"><main class="booking-content"><div class="booking-heading"><div><h2 id="booking-period"></h2><p>Prossima settimana</p></div><span class="booking-open-label" id="booking-window"><i></i><span id="booking-window-label">Aperte</span></span></div><p class="booking-help">Scegli i turni. L'orologio permette di indicare un orario particolare, solo se necessario.</p><p class="booking-help"><span class="booking-male" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="15" r="6"/><path d="M13.25 10.75 21 3M15 3h6v6"/></svg></span> Almeno un volontario uomo nel turno.</p><div id="booking-days"></div></main></div>
+<div id="booking-scroll"><main class="booking-content"><div class="booking-heading"><div><h2 id="booking-period"></h2><p>Prossima settimana</p></div><span class="booking-open-label" id="booking-window"><i></i><span id="booking-window-label">Aperte</span></span></div><p class="booking-help">Scegli i turni. L'orologio permette di indicare un orario particolare, solo se necessario.</p><p class="booking-help"><span class="booking-male" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="15" r="6"/><path d="M13.25 10.75 21 3M15 3h6v6"/></svg></span> Almeno un volontario uomo nel turno.</p><p id="booking-suggestion" hidden role="status">Abbiamo preselezionato i turni della settimana attiva ancora disponibili. Puoi modificarli o confermarli.</p><div id="booking-days"></div></main></div>
 <footer class="booking-footer"><div id="booking-feedback" role="status" aria-live="polite"></div><div class="booking-footer-row"><div><strong id="booking-count"></strong><small id="booking-summary"></small></div><button id="booking-save" type="button">Salva turni</button></div></footer>
 </section>
 <section id="auth-test" role="dialog" aria-modal="true" aria-labelledby="auth-test-title" hidden>
@@ -2540,14 +2542,19 @@ const bookingClockSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor
 function bookingTimeLabel(k,n,orari=S.orari){return orari?.[k]?.[n]||"";}
 function bookingTimeHTML(k,n,orari=S.orari){const v=bookingTimeLabel(k,n,orari);return v?'<small class="shift-custom-time">'+esc(v)+'</small>':"";}
 function bookingSnapshot(p){const keys=(p?.miei||[]).slice().sort(),orari={};keys.forEach(k=>{const v=bookingTimeLabel(k,localIdentity,p?.orari);if(v)orari[k]=v;});return {keys,orari};}
+function bookingSuggested(p){
+  const keys=bookingKeys().filter(k=>S.slot[k]?.includes(localIdentity)&&!S.nonDisp.includes(k)&&(p.slot?.[k]||[]).filter(n=>n!==localIdentity).length<S.cap);
+  // Copy the weekly pattern only; exceptional hours are specific to their original dates.
+  return {keys,orari:{}};
+}
 function bookingFingerprint(keys,orari){return JSON.stringify([...keys].sort().map(k=>[k,orari[k]||""]));}
 function bookingDirty(){return !!bookingDraft&&bookingFingerprint(bookingDraft.keys,bookingDraft.orari)!==bookingDraft.baseline;}
 function bookingFmt(n){return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");}
 function bookingParse(s){return Number(s.slice(0,2))*60+Number(s.slice(3,5));}
 function bookingOpen(){
   if(bookingClosing||!$("booking-panel").hidden||!bookingV2()||ospite()||senzaIdentita()||!S.prenotazioni?.aperte)return;
-  const p=S.prenotazioni,x=bookingSnapshot(p);
-  bookingDraft={week:p.settimana,keys:new Set(x.keys),orari:x.orari,baseline:bookingFingerprint(x.keys,x.orari),remote:p,signature:JSON.stringify([p,S.cap,S.nonDisp])};
+  const p=S.prenotazioni,saved=bookingSnapshot(p),x=saved.keys.length?saved:bookingSuggested(p);
+  bookingDraft={week:p.settimana,keys:new Set(x.keys),orari:x.orari,baseline:bookingFingerprint(saved.keys,saved.orari),suggested:!saved.keys.length&&x.keys.length>0,remote:p,signature:JSON.stringify([p,S.cap,S.nonDisp])};
   bookingRange=null;bookingPreviousFocus=document.activeElement;bookingPreviousOverflow=document.body.style.overflow;
   $("booking-panel").hidden=false;$("booking-scroll").scrollTop=0;document.body.style.overflow="hidden";$("app").inert=true;$("fab").inert=true;
   $("booking-feedback").textContent="";bookingRender();$("booking-back").focus({preventScroll:true});
@@ -2567,7 +2574,8 @@ function bookingFooter(){
   $("booking-summary").textContent=[...d.keys].filter(k=>k.endsWith("M")).length+" mattine · "+[...d.keys].filter(k=>k.endsWith("P")).length+" pomeriggi";
   $("booking-window-label").textContent=valid?"Aperte":"Chiuse";$("booking-window").dataset.closed=valid?"0":"1";
   $("booking-save").disabled=bookingBusy||!valid||!bookingDirty()||!!bookingRange;
-  $("booking-save").textContent=bookingBusy?"Salvataggio…":"Salva turni";
+  $("booking-save").textContent=bookingBusy?"Salvataggio…":d.suggested?"Conferma turni":"Salva turni";
+  $("booking-suggestion").hidden=!d.suggested;
   if(!valid){$("booking-feedback").textContent="Le prenotazioni di questa settimana sono terminate.";document.querySelectorAll("#booking-days button,#booking-days input").forEach(el=>{el.disabled=true;});}
 }
 function bookingRender(){
@@ -2629,7 +2637,7 @@ function bookingRemoteUpdate(p){
   if(d.signature===signature)return;d.signature=signature;
   const dirty=bookingDirty()||!!bookingRange;
   d.remote=p;
-  if(!dirty){const x=bookingSnapshot(p);d.keys=new Set(x.keys);d.orari=x.orari;d.baseline=bookingFingerprint(x.keys,x.orari);}
+  if(!dirty){const x=bookingSnapshot(p);d.keys=new Set(x.keys);d.orari=x.orari;d.baseline=bookingFingerprint(x.keys,x.orari);d.suggested=false;}
   if(!bookingRange)bookingRender();else bookingFooter();
 }
 function bookingAdminRefresh(){
@@ -5183,8 +5191,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccPin)return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=203;
-const APP_BUILD="2.0.20261202.r0203";
+const APP_VERSION=204;
+const APP_BUILD="2.0.20261202.r0204";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
