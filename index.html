@@ -1320,6 +1320,26 @@ html[data-identity="unset"] #identity-view{box-sizing:border-box;max-width:460px
 #scroll-edge .edge-fade{background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--edge-surface) 40%,transparent) 58%,var(--edge-surface) 100%)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#scroll-edge .edge-soft,#scroll-edge .edge-deep{display:none}}
 @media(prefers-reduced-motion:reduce){#scroll-edge{transition:none}}
+
+/* Archived days: compact headings with a reversible, native-grid disclosure. */
+#giorni .past-day-body,#settimana .past-day-body{display:grid;grid-template-rows:1fr;min-width:0}
+#giorni .past-day-inner,#settimana .past-day-inner{min-height:0;min-width:0}
+#giorni .passato .past-day-body,#settimana .passato .past-day-body{transition:grid-template-rows 300ms cubic-bezier(.22,1,.36,1),opacity 220ms ease;opacity:1}
+#giorni .passato .past-day-inner,#settimana .passato .past-day-inner{overflow:hidden}
+#giorni .passato:not(.past-expanded) .past-day-body,#settimana .passato:not(.past-expanded) .past-day-body{grid-template-rows:0fr;opacity:0}
+#giorni .giorno.passato{align-self:start;opacity:.76}
+#giorni .giorno.passato h3{margin:0}
+#giorni .giorno.passato .giorno-menu-trigger{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--card);cursor:pointer}
+#giorni .giorno.passato.past-expanded .giorno-menu-trigger{margin-bottom:8px}
+#giorni .giorno.passato .giorno-menu-trigger svg,#settimana .sg.passato .past-day-trigger svg{display:block;visibility:visible;width:20px;height:20px;flex:none;color:var(--muted);transition:transform 300ms cubic-bezier(.22,1,.36,1)}
+#giorni .giorno.passato.past-expanded .giorno-menu-trigger svg,#settimana .sg.passato.past-expanded .past-day-trigger svg{transform:rotate(90deg)}
+#settimana .sg.passato{align-self:start;opacity:.76}
+#settimana .past-day-trigger{display:flex;width:100%;min-height:44px;align-items:center;gap:8px;justify-content:space-between;border:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
+#settimana .past-day-trigger strong{flex:1}
+#giorni .giorno.passato .giorno-menu-trigger:focus-visible,#settimana .past-day-trigger:focus-visible{outline:2px solid var(--muted);outline-offset:-3px}
+#giorni .past-day-body{flex:1}
+#giorni .past-day-inner{display:flex;flex-direction:column}
+@media(prefers-reduced-motion:reduce){#giorni .past-day-body,#settimana .past-day-body,#giorni .giorno-menu-trigger svg,#settimana .past-day-trigger svg{transition:none!important}}
 </style>
 </head>
 <body>
@@ -2016,7 +2036,30 @@ function serviziHTML(d) {
   const personIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>';
   return '<section class="srv-band" aria-label="Servizi della giornata"><header class="srv-band-title"><span class="srv-mark" aria-hidden="true">'+srvIcon+'</span><span>Servizi · '+rows.length+'</span></header>'+rows.map((x,i)=>'<div class="srv-line"><div class="srv-head"><span>Servizio'+(rows.length>1?' '+(i+1):'')+'</span><span class="srv-time">'+esc(x.ora)+'</span></div><div class="srv-people">'+x.volontari.map(n=>'<span class="srv-person">'+personIcon+'<span>'+esc(titolo(n))+'</span></span>').join("")+'</div></div>').join("")+'</section>';
 }
+// Per-date, in-memory disclosure state: polling cannot collapse an explicitly expanded day.
+const pastDaysExpanded=new Set();
+let pastDaysWeek="";
+function pastDaysSyncWeek(){
+  if(pastDaysWeek!==S.settimana){pastDaysWeek=S.settimana;pastDaysExpanded.clear();}
+}
+function pastDayKey(d){return S.settimana?spostaData(S.settimana,d):"";}
+function pastDayApply(card,button,d){
+  const past=giornoPassato(d),open=past&&pastDaysExpanded.has(pastDayKey(d)),body=card.querySelector(".past-day-body");
+  card.classList.toggle("past-expanded",open);
+  if(past){button.setAttribute("aria-expanded",String(open));button.setAttribute("aria-controls",body.id);button.removeAttribute("aria-haspopup");}
+  else{button.removeAttribute("aria-expanded");button.removeAttribute("aria-controls");button.setAttribute("aria-haspopup","dialog");}
+  body.inert=past&&!open;body.setAttribute("aria-hidden",String(past&&!open));
+}
+function pastDayToggle(d){
+  if(!giornoPassato(d))return;
+  pastDaysSyncWeek();const key=pastDayKey(d);
+  if(pastDaysExpanded.has(key))pastDaysExpanded.delete(key);else pastDaysExpanded.add(key);
+  const a=$("giorni").children[d],b=$("settimana").children[d];
+  if(a)pastDayApply(a,a.querySelector(".giorno-menu-trigger"),d);
+  if(b?.classList.contains("passato"))pastDayApply(b,b.querySelector(".past-day-trigger"),d);
+}
 function disegnaPeriodo() {
+  pastDaysSyncWeek();
   $("top-settimana").textContent=S.settimana?periodoSettimana(S.settimana):"Settimana attiva";
   ["settimana-scelta", "settimana-programma"].forEach(id => {
     $(id).hidden = !S.settimana;
@@ -2027,7 +2070,7 @@ function disegnaPeriodo() {
     const label=GIORNI[i]+(S.settimana?" "+dataIT(spostaData(S.settimana,i)).slice(0,5):"");
     const passato=giornoPassato(i);
     el.closest(".giorno").classList.toggle("passato",passato);
-    if(btn){btn.firstChild.textContent=label;btn.disabled=passato;btn.setAttribute("aria-label",passato?label+", trascorso":"Azioni per "+label);}
+    if(btn){btn.firstChild.textContent=label;btn.disabled=false;btn.setAttribute("aria-label",passato?label+", trascorso, mostra o nascondi turni":"Azioni per "+label);pastDayApply(el.closest(".giorno"),btn,i);}
     else el.textContent=label;
     el.closest(".giorno").querySelector(".srv-giorno").innerHTML=serviziHTML(i);
   });
@@ -2449,7 +2492,7 @@ function costruisciGiorni() {
     const sec = document.createElement("div");
     sec.className = "giorno";
     const h = document.createElement("h3");
-    const menu=document.createElement("button");menu.type="button";menu.className="giorno-menu-trigger";menu.textContent=g;menu.insertAdjacentHTML("beforeend","<svg class=\"giorno-chevron\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg>");menu.setAttribute("aria-label","Azioni per "+g);menu.setAttribute("aria-haspopup","dialog");menu.addEventListener("click",()=>apriGiornoMenu(d));h.append(menu);
+    const menu=document.createElement("button");menu.type="button";menu.className="giorno-menu-trigger";menu.textContent=g;menu.insertAdjacentHTML("beforeend","<svg class=\"giorno-chevron\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg>");menu.setAttribute("aria-label","Azioni per "+g);menu.setAttribute("aria-haspopup","dialog");menu.addEventListener("click",()=>giornoPassato(d)?pastDayToggle(d):apriGiornoMenu(d));h.append(menu);
     const riga = document.createElement("div");
     riga.className = "turni";
     ["M", "P"].forEach((t) => {
@@ -2466,7 +2509,7 @@ function costruisciGiorni() {
       slotRefs[k] = { b, dots: b.querySelector(".dots"), st: b.querySelector(".st"), nomi: b.querySelector(".nomi") };
       riga.appendChild(b);
     });
-    const servizi=document.createElement("div");servizi.className="srv-giorno";sec.append(h, riga, servizi);
+    const servizi=document.createElement("div");servizi.className="srv-giorno";const body=document.createElement("div"),inner=document.createElement("div");body.className="past-day-body";body.id="past-edit-"+d;inner.className="past-day-inner";inner.append(riga,servizi);body.append(inner);sec.append(h,body);
     box.appendChild(sec);
   });
 }
@@ -3468,6 +3511,7 @@ function disegnaVistaBloccata() {
 }
 
 function disegnaSettimana() {
+  pastDaysSyncWeek();
   const dataOggi = giornoRoma();
   const dataDomani = spostaData(dataOggi, 1);
   const date = GIORNI.map((_, d) => S.settimana ? spostaData(S.settimana, d) : "");
@@ -3475,7 +3519,8 @@ function disegnaSettimana() {
   const domani = date.indexOf(dataDomani);
   const rich = new Set();
   (S.richieste || []).forEach((r) => { if (r.stato === "aperta") rich.add(r.volontario + "|" + r.giorno); });
-  $("settimana").innerHTML = GIORNI.map((g, d) => {
+  const weekBox=$("settimana"),focus=document.activeElement,focusDay=focus?.dataset?.pastToggle;
+  const html = GIORNI.map((g, d) => {
     const passato=giornoPassato(d);
     const celle = ["M", "P"].map((t) => {
       const k = d + "-" + t;
@@ -3486,8 +3531,18 @@ function disegnaSettimana() {
       return '<div class="sg-c' + (nomi.length > S.cap ? " strao" : "") + '"><div class="sg-e"><span class="sg-ico">' + (t === "M" ? SVG_SOLE : SVG_TRAMONTO) + "</span>" +
         (t === "M" ? "Mattina" : "Pomeriggio") + (chiuso ? "" : "<i>" + nomi.length + "/" + S.cap + "</i>") + '</div><div class="sg-n">' + corpo + "</div></div>";
     }).join("");
+    if(passato){
+      const open=pastDaysExpanded.has(date[d]),label=g+(date[d]?" "+dataIT(date[d]).slice(0,5):"");
+      return '<div class="sg passato'+(open?' past-expanded':'')+'"><button type="button" class="sg-g past-day-trigger" data-past-toggle="'+d+'" aria-expanded="'+open+'" aria-controls="past-week-'+d+'" aria-label="'+esc(label)+', trascorso, mostra o nascondi turni"><strong>'+esc(label)+'</strong><svg class="giorno-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><div class="past-day-body" id="past-week-'+d+'" aria-hidden="'+(!open)+'"'+(open?'':' inert')+'><div class="past-day-inner"><div class="sg-t">'+celle+'</div></div></div></div>';
+    }
     return '<div class="sg' + (passato ? " passato" : d === oggi ? " oggi" : d === domani ? " domani" : "") + '"' + (passato||ospite() ? ' aria-label="' + g + (passato?', trascorso':'')+'"' : ' data-day="' + d + '" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Azioni per ' + g + '"') + '><div class="sg-g"><strong>' + g + (date[d] ? " " + dataIT(date[d]).slice(0, 5) : "") + "</strong>" + (d === oggi ? '<span class="oggi-pill">Oggi</span>' : d === domani ? '<span class="domani-pill">Domani</span>' : "") + '<svg class="giorno-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' + '</div><div class="sg-t">' + celle + "</div>" + serviziHTML(d) + "</div>";
   }).join("");
+  // Avoid replacing nodes during unchanged polling; preserve focus and any running disclosure transition.
+  const signature=JSON.stringify([S.settimana,dataOggi,S.slot,S.nonDisp,S.cap,S.servizi,S.richieste,ospite()]);
+  if(weekBox.dataset.rendered!==signature){
+    weekBox.innerHTML=html;weekBox.dataset.rendered=signature;
+    if(focusDay!==undefined&&weekBox.contains(focus)===false)weekBox.querySelector('[data-past-toggle="'+focusDay+'"]')?.focus({preventScroll:true});
+  }
 }
 
 function cardRichiesta(r) {
@@ -4451,7 +4506,7 @@ abilitaTrascina($("sh-maniglia"), $("sh-foglio"), $("scrivi"), () => chiudiScriv
 abilitaTrascina($("pin-maniglia"), $("pin-foglio"), $("pin"), () => chiudiPin());
 $("stato-btn").addEventListener("click", () => apriPin());
 $("stato-rich").addEventListener("click",()=>apriRichiesta());
-$("settimana").addEventListener("click",e=>{const el=e.target.closest("[data-day]");if(el)apriGiornoMenu(Number(el.dataset.day));});
+$("settimana").addEventListener("click",e=>{const past=e.target.closest("[data-past-toggle]");if(past){pastDayToggle(Number(past.dataset.pastToggle));return;}const el=e.target.closest("[data-day]");if(el)apriGiornoMenu(Number(el.dataset.day));});
 $("settimana").addEventListener("keydown",e=>{const el=e.target.closest("[data-day]");if(el&&(e.key==="Enter"||e.key===" ")){e.preventDefault();apriGiornoMenu(Number(el.dataset.day));}});
 $("giorno-menu-servizio").addEventListener("click",apriServizio);
 $("srv-cancel").addEventListener("click",chiudiServizio);
@@ -4808,8 +4863,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccPin)return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=80;
-const APP_BUILD="1.80.20261201.r0080";
+const APP_VERSION=81;
+const APP_BUILD="1.81.20261202.r0081";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
