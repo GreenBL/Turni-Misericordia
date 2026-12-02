@@ -4810,7 +4810,13 @@ function profRenderBookings(){
   const card=profMake("div","prof-member-card");view.append(card);
   if(!S.pronto||!settimanaValida(S.settimana)){card.append(profMake("p","prof-note",S.errore?"Prenotazioni non disponibili.":"Caricamento delle prenotazioni…"));return;}
   card.append(profMake("h3","","Settimana attiva"),profMake("p","prof-note",periodoSettimana(S.settimana)));
-  const stat=profMake("div","profile-stat");stat.append(profMake("strong","",keys.length),profMake("small","",keys.length===1?"Turno prenotato":"Turni prenotati"));card.append(stat);
+  const grid=profMake("div","profile-stat-grid");
+  for(const [suffix,label,svg] of [["M","Mattine",SVG_SOLE],["P","Pomeriggi",SVG_TRAMONTO]]){
+    const stat=profMake("div","profile-stat"),ico=profMake("span","prof-stat-icon");
+    ico.innerHTML=svg;ico.style.color="var(--brand)";
+    stat.append(ico,profMake("strong","",keys.filter(k=>k.endsWith(suffix)).length),profMake("small","",label));grid.append(stat);
+  }
+  card.append(grid);
   if(!keys.length)card.append(profMake("p","prof-note","Non hai prenotazioni per questa settimana."));
   for(const k of keys){
     const d=Number(k[0]),morning=k.endsWith("M"),date=spostaData(S.settimana,d);
@@ -4932,8 +4938,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccPin)return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=83;
-const APP_BUILD="1.83.20261202.r0083";
+const APP_VERSION=84;
+const APP_BUILD="1.84.20261202.r0084";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
