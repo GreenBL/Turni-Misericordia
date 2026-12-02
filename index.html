@@ -1422,6 +1422,7 @@ html[data-booking-v2="1"] #legacy-week-controls,html[data-booking-v2="1"] #admin
 .booking-slot-wrap{display:grid;gap:6px;min-width:0}
 .booking-slot-wrap .slot{width:100%;min-height:112px}
 .booking-slot-wrap .slot .nomi{white-space:normal;overflow-wrap:anywhere}
+.booking-own-name{font-weight:800}
 .booking-slot-meta{display:flex;align-items:center;gap:7px;min-height:18px}
 .booking-male{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;box-sizing:border-box;border-radius:50%;vertical-align:middle;color:var(--brand);background:color-mix(in srgb,var(--brand) 13%,transparent)}
 .booking-male svg{display:block;width:12px;height:12px;flex:none;overflow:visible}
@@ -2542,8 +2543,9 @@ const bookingClockSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor
 function bookingTimeLabel(k,n,orari=S.orari){return orari?.[k]?.[n]||"";}
 function bookingTimeHTML(k,n,orari=S.orari){const v=bookingTimeLabel(k,n,orari);return v?'<small class="shift-custom-time">'+esc(v)+'</small>':"";}
 function bookingSnapshot(p){const keys=(p?.miei||[]).slice().sort(),orari={};keys.forEach(k=>{const v=bookingTimeLabel(k,localIdentity,p?.orari);if(v)orari[k]=v;});return {keys,orari};}
+function bookingAvailable(k,p){return !S.nonDisp.includes(k)&&(p.slot?.[k]||[]).filter(n=>n!==localIdentity).length<S.cap;}
 function bookingSuggested(p){
-  const keys=bookingKeys().filter(k=>S.slot[k]?.includes(localIdentity)&&!S.nonDisp.includes(k)&&(p.slot?.[k]||[]).filter(n=>n!==localIdentity).length<S.cap);
+  const keys=bookingKeys().filter(k=>S.slot[k]?.includes(localIdentity)&&bookingAvailable(k,p));
   // Copy the weekly pattern only; exceptional hours are specific to their original dates.
   return {keys,orari:{}};
 }
@@ -2554,7 +2556,7 @@ function bookingParse(s){return Number(s.slice(0,2))*60+Number(s.slice(3,5));}
 function bookingOpen(){
   if(bookingClosing||!$("booking-panel").hidden||!bookingV2()||ospite()||senzaIdentita()||!S.prenotazioni?.aperte)return;
   const p=S.prenotazioni,saved=bookingSnapshot(p),x=saved.keys.length?saved:bookingSuggested(p);
-  bookingDraft={week:p.settimana,keys:new Set(x.keys),orari:x.orari,baseline:bookingFingerprint(saved.keys,saved.orari),suggested:!saved.keys.length&&x.keys.length>0,remote:p,signature:JSON.stringify([p,S.cap,S.nonDisp])};
+  bookingDraft={week:p.settimana,keys:new Set(x.keys),orari:x.orari,baseline:bookingFingerprint(saved.keys,saved.orari),suggested:!saved.keys.length&&x.keys.length>0,autoKeys:new Set(saved.keys.length?[]:x.keys),remote:p,signature:JSON.stringify([p,S.cap,S.nonDisp])};
   bookingRange=null;bookingPreviousFocus=document.activeElement;bookingPreviousOverflow=document.body.style.overflow;
   $("booking-panel").hidden=false;$("booking-scroll").scrollTop=0;document.body.style.overflow="hidden";$("app").inert=true;$("fab").inert=true;
   $("booking-feedback").textContent="";bookingRender();$("booking-back").focus({preventScroll:true});
@@ -2588,7 +2590,7 @@ function bookingRender(){
       const total=others.length+(mine?1:0),dots=Array.from({length:Math.max(S.cap,total)},(_,j)=>'<span class="'+(j>=S.cap?"extra":j<others.length?"altro":mine&&j===others.length?"mio":"")+'"></span>').join("");
       const label=closed?"Non disponibile":mine?"Scelto da te":full?"Al completo":(S.cap-others.length)+" posti liberi";
       const maleIndicator=!closed&&bookingHasMale(others,mine,localIdentity)?'<span class="booking-male" role="img" aria-label="Almeno un volontario uomo" title="Almeno un volontario uomo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="15" r="6"/><path d="M13.25 10.75 21 3M15 3h6v6"/></svg></span>':"";
-      const names=others.map(n=>esc(titolo(n))+(bookingTimeLabel(k,n,p.orari)?" · "+esc(bookingTimeLabel(k,n,p.orari)):"")).join(", ");
+      const names=[...others,...(mine?[localIdentity]:[])].map(n=>{const own=n===localIdentity,time=own?d.orari[k]:bookingTimeLabel(k,n,p.orari),name=esc(titolo(n));return (own?'<strong class="booking-own-name">'+name+'</strong>':name)+(time?" · "+esc(time):"");}).join(", ");
       return '<div class="booking-slot-wrap"><button type="button" class="slot" data-book-slot="'+k+'" aria-pressed="'+mine+'" '+(disabled?"disabled":"")+'><span class="tick" aria-hidden="true">'+SVG_TICK+'</span><span class="riga1"><span class="ico">'+(t==="M"?SVG_SOLE:SVG_TRAMONTO)+'</span><span>'+(t==="M"?"Mattina":"Pomeriggio")+'</span></span><span class="booking-slot-meta"><span class="dots">'+dots+'</span>'+maleIndicator+'</span><span class="st">'+esc(label)+'</span><span class="nomi">'+names+'</span></button>'+(mine?'<button type="button" class="booking-clock" data-book-clock="'+k+'" aria-expanded="'+(bookingRange?.key===k)+'" '+(bookingBusy?"disabled":"")+'>'+bookingClockSvg+esc(d.orari[k]||"Orario")+'</button>':"")+'</div>';
     }).join("");
     return '<article class="booking-day"><h3>'+esc(g+" "+dataIT(spostaData(d.week,i)).slice(0,5))+'</h3><div class="booking-day-grid">'+cards+(bookingRange&&Number(bookingRange.key[0])===i?bookingRangeHTML():"")+'</div></article>';
@@ -2637,6 +2639,7 @@ function bookingRemoteUpdate(p){
   if(d.signature===signature)return;d.signature=signature;
   const dirty=bookingDirty()||!!bookingRange;
   d.remote=p;
+  for(const k of d.autoKeys){if(!p.miei?.includes(k)&&!bookingAvailable(k,p)){d.autoKeys.delete(k);d.keys.delete(k);delete d.orari[k];if(bookingRange?.key===k)bookingRange=null;$("booking-feedback").textContent="Un turno preselezionato non è più disponibile ed è stato rimosso.";}}
   if(!dirty){const x=bookingSnapshot(p);d.keys=new Set(x.keys);d.orari=x.orari;d.baseline=bookingFingerprint(x.keys,x.orari);d.suggested=false;}
   if(!bookingRange)bookingRender();else bookingFooter();
 }
@@ -4777,8 +4780,8 @@ $("booking-save").addEventListener("click",bookingSave);
 $("booking-days").addEventListener("click",e=>{
   if(!bookingDraft||bookingBusy||!S.prenotazioni?.aperte||S.prenotazioni.settimana!==bookingDraft.week)return;
   const slot=e.target.closest("[data-book-slot]"),clock=e.target.closest("[data-book-clock]"),range=e.target.closest("[data-book-range]");
-  if(slot){const k=slot.dataset.bookSlot;if(bookingDraft.keys.has(k)){bookingDraft.keys.delete(k);delete bookingDraft.orari[k];if(bookingRange?.key===k)bookingRange=null;}else bookingDraft.keys.add(k);bookingRender();$("booking-days").querySelector('[data-book-slot="'+k+'"]')?.focus({preventScroll:true});}
-  else if(clock)bookingRangeOpen(clock.dataset.bookClock);
+  if(slot){const k=slot.dataset.bookSlot;bookingDraft.autoKeys.delete(k);if(bookingDraft.keys.has(k)){bookingDraft.keys.delete(k);delete bookingDraft.orari[k];if(bookingRange?.key===k)bookingRange=null;}else bookingDraft.keys.add(k);bookingRender();$("booking-days").querySelector('[data-book-slot="'+k+'"]')?.focus({preventScroll:true});}
+  else if(clock){bookingDraft.autoKeys.delete(clock.dataset.bookClock);bookingRangeOpen(clock.dataset.bookClock);}
   else if(range&&bookingRange){const q=bookingRange;if(range.dataset.bookRange==="standard")delete bookingDraft.orari[q.key];else bookingDraft.orari[q.key]=bookingFmt(q.from)+"–"+bookingFmt(q.to);bookingRange=null;bookingRender();$("booking-days").querySelector('[data-book-clock="'+q.key+'"]')?.focus({preventScroll:true});}
 });
 $("booking-days").addEventListener("input",e=>{if(!bookingRange)return;const q=bookingRange;if(e.target.id==="booking-from")q.from=Math.min(Number(e.target.value),q.to-15);else if(e.target.id==="booking-to")q.to=Math.max(Number(e.target.value),q.from+15);else return;bookingRangeDraw();});
@@ -5191,8 +5194,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccPin)return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=204;
-const APP_BUILD="2.0.20261202.r0204";
+const APP_VERSION=205;
+const APP_BUILD="2.0.20261202.r0205";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
