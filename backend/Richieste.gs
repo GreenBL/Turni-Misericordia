@@ -105,7 +105,7 @@ function gestisciRichiesta_(dati) {
   }
 
   if (azione === "richiesta_gestisci" || azione === "richiesta_scambia") {
-    verificaPin_(dati.pin); // senza il PIN giusto non si tocca nulla
+    authRequireRole_(dati,['admin','moderator']);
     const riga = trovaRigaRichiesta_(sh, String(dati.id || ""));
     if (!riga) throw new Error("Questa richiesta non esiste più.");
     const cella = sh.getRange(riga, 1, 1, COL_RICH).getValues()[0];

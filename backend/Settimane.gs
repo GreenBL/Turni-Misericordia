@@ -56,7 +56,7 @@ function prenotazioniAperte_(next){
   return next===settimanaDopo_(lunediCorrente_())&&([5,6,0].includes(d)||proprieta_().getProperty("PRENOTAZIONI_APERTURA_ANTICIPATA")===next);
 }
 function prenotazioniApriSottoLock_(d){
-  verificaPin_(d.pin);
+  authRequireRole_(d,['admin']);
   const w=settimaneSottoLock_();
   if(d.settimana!==w.prossima)throw Error("La settimana è cambiata.");
   proprieta_().setProperty("PRENOTAZIONI_APERTURA_ANTICIPATA",w.prossima);

@@ -30,7 +30,7 @@ function profSnapshot_(){
   return {ok:true,profili,storico,saldi,oggi};
 }
 function profAzione_(d){
-  verificaPin_(d.pin);verificaMaster_(d.passwordMaster);
+  authRequireRole_(d,['admin']);
   if(d.azione==="profili_read")return profSnapshot_();
   if(ccConfig_().manutenzione)throw Error("Sistema in manutenzione.");
   const roster=ccConfig_().volontari;

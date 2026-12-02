@@ -132,7 +132,7 @@ function gestisciOre_(dati) {
   const col = 2 + idx;
 
   if (azione === "ore_reset") {
-    verificaPin_(dati.pin); // azzerare un mese per tutti: serve il PIN
+    authRequireRole_(dati,['admin']);
     azzeraMeseOre_(sh, col);
     return Object.assign({ ok: true }, statoOre_(sh));
   }

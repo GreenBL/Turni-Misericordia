@@ -539,6 +539,11 @@
   #admin .cc-log { max-height:220px; overflow:auto; white-space:pre-wrap; font-size: var(--font-xs); }
   #cc-banner { white-space:pre-wrap; border-color:var(--accent); margin-bottom:var(--space-3); }
   #cc-banner[hidden] { display:none; }
+  html[data-role="member"] .ut:has(#ut-admin),html[data-role="moderator"] .ut:has(#ut-admin),html[data-role="member"] #giorno-menu-servizio,html[data-role="member"] .ric-sposta,html[data-role="member"] #ore-reset,html[data-role="moderator"] #ore-reset,html[data-role="member"] #cc-banner-remove,html[data-role="moderator"] #cc-banner-remove{display:none!important}
+  html:is([data-role="admin"],[data-role="moderator"]) label:has(#srv-pin),html:is([data-role="admin"],[data-role="moderator"]) label:has(#sp-pin){display:none!important}
+  html[data-role="admin"] label:has(#pin-campo),html[data-role="admin"] #pin-master-wrap{display:none!important}
+  .role-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .role-row select{max-width:55%}
   #admin .vista-in { max-width: 520px; height: auto; min-height: 100%; }
   #admin .card { flex: 0 0 auto; }
   .sp-modalita[hidden] { display: none; }
@@ -1841,7 +1846,7 @@ html[data-booking-v2="1"] #legacy-week-controls,html[data-booking-v2="1"] #admin
       <button type="button" class="tasto" id="admin-chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg> Chiudi</button>
     </div>
     <section class="card">
-      <div class="cc-head"><span class="cc-crown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8l5 4 5-8 5 8 5-4-3 12H5z"/></svg></span><div><h2 id="admin-titolo">Control Center</h2><p>Consultazione con PIN; modifiche con password Master.</p></div></div>
+      <div class="cc-head"><span class="cc-crown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8l5 4 5-8 5 8 5-4-3 12H5z"/></svg></span><div><h2 id="admin-titolo">Control Center</h2><p id="cc-access-note">Accesso amministrativo.</p></div></div>
       <div class="cc-grid" id="cc-kpi"></div>
       <p id="cc-status" role="status"></p>
     </section>
@@ -1867,6 +1872,7 @@ html[data-booking-v2="1"] #legacy-week-controls,html[data-booking-v2="1"] #admin
     <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5m4-2v6l4 2"/></svg></span><span class="cc-copy"><strong>Registro amministrativo</strong><small>Consulta le ultime operazioni eseguite.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><pre class="cc-log" id="cc-log">Caricamento del registro…</pre></div></details>
     <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg></span><span class="cc-copy"><strong>Diagnostica</strong><small>Controlla versione e risposta del backend.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><p id="cc-diagnostica"></p><button data-cc="cc_read">Verifica backend</button></div></details>
     <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v7l-6 10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1l-6-10V3M7 16h10"/></svg></span><span class="cc-copy"><strong>Test</strong><small>Anteprime delle interfacce in sviluppo.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><button type="button" class="id-secondary" id="auth-test-open">Anteprima primo accesso</button><p>Solo interfaccia. Nessuna modifica all'accesso attuale.</p><div class="booking-test-preview"><p class="booking-test-caption">Anteprima · Prenotazioni settimanali</p><article class="booking-test-card" aria-label="Anteprima prenotazioni"><div class="booking-test-status"><span class="booking-test-dot" aria-hidden="true"></span>Prenotazioni aperte</div><div class="booking-test-copy"><strong>Prossima settimana</strong><span>7 – 13 dicembre · Dati dimostrativi</span></div><button type="button" class="booking-test-cta" aria-label="Prenota (anteprima grafica, nessuna azione)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg>Prenota</button></article></div></div></details>
+    <details class="card" id="roles-admin" hidden><summary><span class="cc-copy"><strong>Ruoli e permessi</strong><small>Nomina o revoca i moderator.</small></span></summary><div class="cc-body"><p>PARISI è l’unico amministratore. I moderator gestiscono servizi e richieste.</p><button type="button" id="roles-load">Carica ruoli</button><div id="roles-list"></div><p id="roles-status" role="status"></p></div></details>
     <details class="card" id="auth-admin"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="5"/><path d="m11.5 11.5 8-8 2 2-2 2 1.5 1.5-2 2-1.5-1.5-3 3"/></svg></span><span class="cc-copy"><strong>Licenze dispositivi</strong><small>Genera chiavi personali e revoca gli accessi.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><p id="auth-admin-status" role="status">Carica le licenze per gestire gli accessi.</p><button type="button" id="auth-admin-load">Carica licenze</button><div id="auth-admin-output" hidden><label for="auth-admin-who">Intestatario licenza</label><select id="auth-admin-who"></select><button type="button" id="auth-admin-generate">Genera chiave</button><div id="auth-admin-key" hidden><p>Chiave visibile solo ora · valida 24 ore</p><input id="auth-admin-key-text" readonly aria-label="Chiave generata"><button type="button" id="auth-admin-copy">Copia chiave</button></div><strong>Chiavi in attesa</strong><div id="auth-admin-keys"></div><strong>Dispositivi attivi</strong><div id="auth-admin-sessions"></div></div></div></details>
     <details class="card" id="prof-admin"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17V6h12v11m0-8h3l3 4v4h-2M3 17h2m4 0h6M8 8v5m-2.5-2.5h5"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><span class="cc-copy"><strong>Gestione servizi</strong><small>Archivio, profili e saldi iniziali.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><button type="button" id="prof-admin-load">Apri archivio e statistiche</button><div id="prof-admin-status" role="status" class="prof-note"></div><div id="prof-admin-tools" hidden><div class="prof-nav"><button type="button" id="prof-admin-profiles">Profili e classifica</button><button type="button" id="prof-admin-new">Registra servizio passato</button></div><div class="prof-fields"><label>Data<input id="prof-admin-date" type="date"></label><label>Ora (facoltativa)<input id="prof-admin-time" type="time"></label><div id="prof-admin-names" class="prof-checks"></div><button type="button" id="prof-admin-save">Salva servizio</button><button type="button" id="prof-admin-cancel">Annulla modifica</button><label>Volontario<select id="prof-admin-name"></select></label><label>Saldo iniziale (solo servizi non registrati)<input id="prof-admin-balance" type="number" min="0" max="10000" step="1"></label><button type="button" id="prof-admin-balance-save">Imposta saldo</button><label>Filtra archivio per mese<input type="month" id="prof-admin-month"></label></div><div id="prof-admin-list"></div><div id="prof-admin-view"></div></div></div></details>
     <details class="card cc-danger"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20zM12 9v5m0 3v1"/></svg></span><span class="cc-copy"><strong>Danger Zone</strong><small>Operazioni che modificano o azzerano il programma.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><p>Prima di ogni operazione viene salvata una copia dello stato. La generazione automatica richiede un programma vuoto e considera solo i turni aperti.</p><label id="booking-danger-target-label" hidden>Programma su cui intervenire<select id="booking-danger-target"><option value="active">Settimana corrente</option><option value="next">Prossima settimana</option></select></label><button data-cc="cc_newweek">Inizializza nuova settimana (+7 giorni)</button><button data-cc="cc_generate">Genera turni automaticamente</button><button data-cc="cc_reset">Azzera programma selezionato</button></div></details>
@@ -2046,6 +2052,9 @@ const POLL_MS = 15000; // ogni quanto aggiornare i posti liberi
 const DEMO = URL_SCRIPT.startsWith("INCOLLA");
 const $ = (id) => document.getElementById(id);
 const ID_KEY="turni-identita", AUTH_TOKEN_KEY="turni-auth-session", AUTH_PROTOCOL_KEY="turni-auth-protocol";
+let rolesReady=false,authRole="member";
+const roleAdmin=()=>rolesReady&&authRole==="admin";
+const roleStaff=()=>rolesReady&&["admin","moderator"].includes(authRole);
 let authMode="pending",authToken="",authPinned=false,authPendingToken="",authActivating=false,authEnding=false;
 try{authToken=localStorage.getItem(AUTH_TOKEN_KEY)||"";authPinned=localStorage.getItem(AUTH_PROTOCOL_KEY)==="1";}catch(e){}
 if(!/^[a-f0-9]{64}$/.test(authToken))authToken="";
@@ -2074,7 +2083,7 @@ async function changeIdentity(value){
 function apriProfilo(){
   $("profile-avatar").textContent=ospite()?"–":localIdentity[0]||"?";
   $("profile-name").textContent=ospite()?"Ospite":titolo(localIdentity);
-  $("profile-description").textContent=ospite()?(authMode==="secure"?"Ospite autorizzato · Sola lettura":"Consultazione · Sola lettura"):"Volontario del Servizio Civile";
+  $("profile-description").textContent=ospite()?(authMode==="secure"?"Ospite autorizzato · Sola lettura":"Consultazione · Sola lettura"):(roleAdmin()?"Admin · Volontario":roleStaff()?"Moderator · Volontario":"Volontario del Servizio Civile");
   $("profile-change").textContent=ospite()?"Accedi come volontario":"Cambia volontario";
   $("profile-logout").hidden=ospite()&&authMode!=="secure";
   $("profile-change").hidden=authMode==="secure";$("profile-logout").textContent=authMode==="secure"?"Disattiva dispositivo":"Esci dal profilo";
@@ -2672,6 +2681,8 @@ function bookingAdminChecks(){
 }
 
 function applica(st, reset) {
+  rolesReady=authMode==="secure"&&st.rolesProtocol===1;authRole=rolesReady&&["admin","moderator","member","guest"].includes(st.authRole)?st.authRole:"member";document.documentElement.dataset.role=rolesReady?authRole:"legacy";
+  if(rolesReady&&!roleAdmin()&&$("admin").classList.contains("aperta"))chiudiAdmin();
   if (typeof st.oreAbilitate === "boolean") {
     ORE_ABILITATE = st.oreAbilitate;
     TAB_ATTIVE = ORE_ABILITATE ? ["turni","avvisi","calendario","ore"] : ["turni","avvisi","calendario"];
@@ -3668,6 +3679,7 @@ async function bloccoApi(azione, pin, extra) {
 
 function apriPin(azione) {
   if(ospite()||senzaIdentita())return;
+  if(rolesReady){if(!roleAdmin())return;if(azione==="admin_accesso"){apriAdmin();return;}}
   if (!S.pronto || pinInCorso || $("pin").classList.contains("aperta")) return;
   if (azione === "cc_annuncio") {
     pinAzione = "cc_annuncio";
@@ -3692,7 +3704,8 @@ function apriPin(azione) {
       : "Sospendi le modifiche ai turni fino allo sblocco. Gli avvisi restano disponibili.";
     $("pin-conferma").textContent = S.bloccati ? "Sblocca" : "Blocca";
   }
-  $("pin-master-wrap").hidden = !["ore_reset","cc_annuncio"].includes(pinAzione);
+  if(roleAdmin())$("pin-info").textContent=pinAzione==="cc_annuncio"?"Rimuovere l’annuncio per tutti?":pinAzione==="ore_reset"?"Azzerare le ore di tutti per il mese selezionato?":"Conferma operazione.";
+  $("pin-master-wrap").hidden = roleAdmin()||!["ore_reset","cc_annuncio"].includes(pinAzione);
   $("pin-master").value = "";
   $("pin-campo").value = "";
   $("pin-errore").textContent = "";
@@ -3704,7 +3717,7 @@ function apriPin(azione) {
   document.body.style.overflow = "hidden";
   $("app").inert = true;
   $("fab").inert = true;
-  $("pin-campo").focus({ preventScroll: true });
+  $(roleAdmin()?"pin-conferma":"pin-campo").focus({ preventScroll: true });
 }
 
 function chiudiPin() {
@@ -3729,7 +3742,7 @@ async function confermaPin() {
   if (pinInCorso) return;
   const pin = $("pin-campo").value.trim();
   const err = $("pin-errore");
-  if (!/^\d{4,8}$/.test(pin)) {
+  if (!roleAdmin()&&!/^\d{4,8}$/.test(pin)) {
     err.textContent = "Inserisci il PIN: da 4 a 8 cifre.";
     $("pin-campo").classList.remove("shake");
     void $("pin-campo").offsetWidth;
@@ -3737,7 +3750,7 @@ async function confermaPin() {
     return;
   }
   const passwordMaster = $("pin-master").value;
-  if (["ore_reset","cc_annuncio"].includes(pinAzione) && (passwordMaster.length < 16 || passwordMaster.length > 128)) { err.textContent = "Inserisci la password Master."; return; }
+  if (!roleAdmin()&&["ore_reset","cc_annuncio"].includes(pinAzione) && (passwordMaster.length < 16 || passwordMaster.length > 128)) { err.textContent = "Inserisci la password Master."; return; }
   $("pin-master").value = "";
   pinInCorso = true;
   $("pin-conferma").disabled = true;
@@ -3978,6 +3991,7 @@ function srvLista(){
   });
 }
 function apriServizio(){
+  if(rolesReady&&!roleStaff())return;
   const g=giornoMenu;if(!g||!S.serviziDisponibili||g.settimana!==S.settimana||giornoPassato(g.d))return;
   giornoMenu=null;$("giorno-menu").classList.remove("aperta","chiude");$("giorno-menu-foglio").style.transform="";
   srv={giorno:g.d,settimana:g.settimana,id:"",busy:false,vol:new Set()};
@@ -3992,7 +4006,7 @@ async function salvaServizio(elimina=""){
   if(srv.busy)return;
   const err=$("srv-error"),pin=$("srv-pin").value.trim(),ora=$("srv-ora").value;
   if(srv.settimana!==S.settimana||giornoPassato(srv.giorno)){err.textContent="La giornata non è più disponibile.";return;}
-  if(!/^\d{4,8}$/.test(pin)){err.textContent="Inserisci il PIN (4–8 cifre).";$("srv-pin").focus();return;}
+  if(!roleStaff()&&!/^\d{4,8}$/.test(pin)){err.textContent="Inserisci il PIN (4–8 cifre).";$("srv-pin").focus();return;}
   if(!elimina&&(!/^([01]\d|2[0-3]):[0-5]\d$/.test(ora)||!srv.vol.size)){err.textContent="Specifica l’ora e almeno un volontario.";return;}
   srv.busy=true;err.textContent="";$("srv-pin").value="";srvPaint();srvLista();
   try{
@@ -4127,6 +4141,7 @@ function spPaint() {
 }
 
 function apriSposta(id) {
+  if(rolesReady&&!roleStaff())return;
   const r = (S.richieste || []).find((x) => x.id === id);
   if (!r || r.stato !== "aperta") { toast("Questa richiesta non è più da gestire", "err"); return; }
   sp.r = r;
@@ -4134,7 +4149,7 @@ function apriSposta(id) {
   sp.iniz = new Set(turniDi(r.volontario));
   sp.sel = new Set(sp.iniz);
   $("sp-titolo").textContent = "Sposta " + titolo(r.volontario);
-  $("sp-info").innerHTML = fraseRichiesta(r) + (r.nota ? ". Motivo: \u201c" + esc(r.nota) + "\u201d" : "") + ". Tocca i turni per spostarlo, poi conferma con il PIN.";
+  $("sp-info").innerHTML = fraseRichiesta(r) + (r.nota ? ". Motivo: \u201c" + esc(r.nota) + "\u201d" : "") + (roleStaff()?". Tocca i turni per spostarlo, poi conferma.":". Tocca i turni per spostarlo, poi conferma con il PIN.");
   $("sp-griglia").innerHTML = GIORNI.map((g, d) => '<div class="sp-riga' + (d === r.giorno ? " richiesto" : "") + '"><span class="sp-g">' + g.slice(0, 3) + "</span>" +
     ["M", "P"].map((t) => '<button type="button" class="sp-t" data-k="' + d + "-" + t + '">' + (t === "M" ? "Mattina" : "Pomeriggio") + "</button>").join("") + "</div>").join("");
   $("sp-pin").value = "";
@@ -4151,7 +4166,7 @@ async function confermaSposta() {
   if (sp.invio || !sp.r) return;
   const pin = $("sp-pin").value.trim();
   const err = $("sp-errore");
-  if (!/^\d{4,8}$/.test(pin)) { err.textContent = "Inserisci il PIN: da 4 a 8 cifre."; $("sp-pin").focus(); return; }
+  if (!roleStaff()&&!/^\d{4,8}$/.test(pin)) { err.textContent = "Inserisci il PIN: da 4 a 8 cifre."; $("sp-pin").focus(); return; }
   if (sp.settimana !== S.settimana) { err.textContent = "La settimana è cambiata. Riapri la richiesta."; return; }
   const scambio = sp.modo === "scambio" ? spOpzioni() : null;
   const partner = $("sp-partner").value;
@@ -4377,6 +4392,7 @@ function ccSuccess(azione,d){
 function ccSetBusy(busy,button){ccBusy=busy;document.querySelectorAll("#admin [data-cc],#cc-carica,#admin-sett-salva").forEach(b=>{b.disabled=busy;});if(button){if(busy){button.dataset.original=button.textContent;button.textContent="Attendi…";button.classList.add("cc-wait");}else{button.textContent=button.dataset.original||button.textContent;button.classList.remove("cc-wait");delete button.dataset.original;}}if(!busy)aggiornaAdminSettimana();}
 let ccBusy = false, ccLoaded = false, ccPin="", ccSession=0, ccResolve=null, ccFocus=null, ccExpiry=null;
 function ccMasterPopup(label){
+  if(roleAdmin())return Promise.resolve("");
   if(ccResolve)return Promise.resolve(null);
   ccFocus=document.activeElement;
   $("cc-master-desc").textContent=label+". Conferma con la password Master.";
@@ -4473,8 +4489,9 @@ function chiudiAuthTest(restoreFocus=true){
 $("auth-test-open").addEventListener("click",apriAuthTest);
 $("auth-test-close").addEventListener("click",()=>chiudiAuthTest());
 function apriAdmin(pin) {
-  if(ccBusy||!/^\d{4,8}$/.test(pin||""))return;
-  ccPin=pin;++ccSession;clearTimeout(ccExpiry);ccExpiry=setTimeout(()=>{if($("admin").classList.contains("aperta"))chiudiAdmin();},10*60*1000);
+  if(ccBusy||(rolesReady?!roleAdmin():!/^\d{4,8}$/.test(pin||"")))return;
+  $("roles-admin").hidden=!roleAdmin();$("cc-access-note").textContent=roleAdmin()?"Accesso autorizzato · Admin":"Consultazione con PIN; modifiche con password Master.";
+  ccPin=roleAdmin()?"role-session":pin;++ccSession;clearTimeout(ccExpiry);ccExpiry=setTimeout(()=>{if($("admin").classList.contains("aperta"))chiudiAdmin();},10*60*1000);
   $("admin").scrollTop=0;ccSetPriorita("info");
   ccLoaded=false;$("cc-status").textContent="Caricamento configurazione…";
   ccKpi();
@@ -5232,12 +5249,34 @@ async function authAdminRequest(azione,extra={},key=""){
   }catch(e){if(epoch===ccSession)$("auth-admin-status").textContent=e.message;}
   finally{if(epoch===ccSession){authAdminBusy=false;$("auth-admin-load").disabled=false;}}
 }
+async function rolesLoad(change){
+  if(!roleAdmin()||!$("admin").classList.contains("aperta"))return;
+  const epoch=ccSession,button=$("roles-load"),status=$("roles-status"),box=$("roles-list");
+  button.disabled=true;box.querySelectorAll("select").forEach(el=>el.disabled=true);status.textContent="Caricamento…";
+  try{
+    const j=await bloccoApi(change?"auth_admin_role":"auth_admin_list","",change||{});
+    if(epoch!==ccSession)return;
+    if(!j.roles)throw Error("Aggiorna il backend.");
+    box.replaceChildren();
+    for(const n of j.volontari){
+      const row=document.createElement("div");row.className="role-row";
+      const name=document.createElement("strong");name.textContent=titolo(n);
+      const sel=document.createElement("select");sel.setAttribute("aria-label","Ruolo di "+titolo(n));
+      if(n==="PARISI"){sel.add(new Option("Admin","admin"));sel.disabled=true;}
+      else{sel.add(new Option("Volontario","member"));sel.add(new Option("Moderator","moderator"));sel.value=j.roles[n]||"member";sel.onchange=()=>{const role=sel.value;if(!confirm("Impostare "+titolo(n)+" come "+(role==="moderator"?"moderator":"volontario")+"?")){sel.value=j.roles[n];return;}rolesLoad({nome:n,role});};}
+      row.append(name,sel);box.append(row);
+    }
+    status.textContent=change?"Ruolo aggiornato.":"Ruoli aggiornati.";
+  }catch(e){if(epoch===ccSession){status.textContent=e.message;box.replaceChildren();}}
+  finally{if(epoch===ccSession)button.disabled=false;}
+}
+$("roles-load").onclick=()=>rolesLoad();
 $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccPin)return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=210;
-const APP_BUILD="2.0.20261202.r0210";
+const APP_VERSION=211;
+const APP_BUILD="2.0.20261202.r0211";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){

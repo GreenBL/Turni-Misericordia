@@ -9,6 +9,10 @@ function authValidCode_(v){return /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{24}$/.tes
 function authHashId_(v){return /^[A-Za-z0-9_-]{43}$/.test(String(v||""));}
 function authReadRecord_(raw){if(!raw)return null;try{return JSON.parse(raw);}catch(e){return null;}}
 function authGuest_(r){return !!r&&r.role==="guest"&&r.nome===AUTH_GUEST_;}
+function authModerators_(){const raw=authProps_().getProperty("AUTH_MODERATORS_V1");const list=authReadRecord_(raw);return Array.isArray(list)?list.filter(n=>n!=="PARISI"&&ccConfig_().volontari.includes(n)):[];}
+function authRole_(nome){return nome===AUTH_GUEST_?"guest":nome==="PARISI"?"admin":authModerators_().includes(nome)?"moderator":"member";}
+function authRequireRole_(d,allowed){const role=d._authRole;if(!allowed.includes(role))throw Error("Operazione non autorizzata per il tuo ruolo.");}
+function authRoleSet_(d){const nome=normalizza_(d.nome);if(!nome||nome==="PARISI"||!["member","moderator"].includes(d.role))throw Error("Ruolo o volontario non valido.");const list=new Set(authModerators_());if(d.role==="moderator")list.add(nome);else list.delete(nome);authProps_().setProperty("AUTH_MODERATORS_V1",JSON.stringify([...list]));ccLog_("auth_admin_role",nome+" · "+d.role);return authList_();}
 function authIdentityValid_(r,roster){return !!r&&(authGuest_(r)||((!r.role||r.role==="member")&&r.nome!==AUTH_GUEST_&&roster.includes(r.nome)));}
 function authValidSession_(r,now,roster){return authIdentityValid_(r,roster)&&Number.isFinite(r.last)&&r.last<=now&&now-r.last<AUTH_IDLE_;}
 function authSessionHash_(token){return typeof token==="string"&&/^[a-f0-9]{64}$/.test(token)?authHash_(token):"";}
@@ -42,7 +46,7 @@ function authList_(){
     if(k.startsWith(AUTH_K_))keys.push({id:k.slice(AUTH_K_.length),nome:r.nome,role:authGuest_(r)?"guest":"member",created:r.created,exp:r.exp});
     if(k.startsWith(AUTH_S_))sessions.push({id:k.slice(AUTH_S_.length),nome:r.nome,role:authGuest_(r)?"guest":"member",created:r.created,last:r.last});
   }
-  return {ok:true,volontari:ccConfig_().volontari,guestEnabled:true,keys,sessions};
+  return {ok:true,volontari:ccConfig_().volontari,guestEnabled:true,keys,sessions,roles:Object.fromEntries(ccConfig_().volontari.map(n=>[n,authRole_(n)]))};
 }
 function authIssue_(nome,code){
   const guest=nome===AUTH_GUEST_;nome=guest?AUTH_GUEST_:normalizza_(nome);code=authCode_(code);
@@ -81,6 +85,7 @@ function authActivate_(d){
 }
 function authAdminAction_(d){
   if(d.azione==="auth_admin_list")return authList_();
+  if(d.azione==="auth_admin_role")return authRoleSet_(d);
   if(d.azione==="auth_admin_issue")return authIssue_(d.nome,d.key);
   const p=authProps_(),id=String(d.id||"");
   if(d.azione==="auth_admin_revoke_key"&&authHashId_(id)){p.deleteProperty(AUTH_K_+id);return authList_();}
@@ -102,16 +107,19 @@ function authGate_(d){
   const hash=authSessionHash_(d.sessionToken),session=authLookupHash_(hash,true);
   if(!session)return {reply:{ok:false,authRequired:true,errore:"Attivazione richiesta o sessione scaduta."}};
   const actor=session.nome;
-  delete d.sessionToken;delete d._authSession;
+  delete d.sessionToken;delete d._authSession;delete d._authRole;
+  const role=authRole_(actor);d._authRole=role;
   if(az==="auth_logout"){authDeleteSession_(hash);return {reply:{ok:true}};}
   if(authGuest_(session)){
     if(az==="auth_read"&&String(d.route||"state")==="state")return {guestRead:true,actor:AUTH_GUEST_};
     return {reply:{ok:false,errore:"Operazione non disponibile per gli ospiti."}};
   }
-  if(az.startsWith("auth_admin_")){verificaPin_(d.pin);verificaMaster_(d.passwordMaster);return {reply:authAdminAction_(d)};}
+  if(az.startsWith("auth_admin_")){authRequireRole_(d,["admin"]);return {reply:authAdminAction_(d)};}
+  if(az.startsWith("cc_")||az.startsWith("profili_")&&az!=="profili_personali"||["admin_accesso","admin_settimana","turni_blocca","turni_sblocca","ore_reset","prenotazioni_apri"].includes(az))authRequireRole_(d,["admin"]);
+  if(az.startsWith("servizio_")||["richiesta_gestisci","richiesta_scambia"].includes(az))authRequireRole_(d,["admin","moderator"]);
   if(az==="auth_read"){
     const route=String(d.route||"state");
-    if(route==="state")return {read:{volontario:actor},actor};
+    if(route==="state")return {read:{volontario:actor},actor,role};
     if(route==="calendario_lista")return {read:{azione:route,volontario:actor,mese:String(d.mese||"")},actor};
     if(route==="stampa_sede_pdf")return {read:{azione:route},actor};
     return {reply:{ok:false,errore:"Lettura non autorizzata."}};

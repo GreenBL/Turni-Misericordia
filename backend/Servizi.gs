@@ -26,7 +26,7 @@ function serviziStato_() {
 }
 // Chiamare da doPost, che detiene già il lock.
 function serviziAzione_(dati) {
-  verificaPin_(dati.pin);
+  authRequireRole_(dati,['admin','moderator']);
   const settimana = validaSettimana_(dati.settimana);
   if (settimana !== settimanaAttiva_()) throw new Error("La settimana è cambiata.");
   const data = String(dati.data || "");

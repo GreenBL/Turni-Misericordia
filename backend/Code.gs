@@ -167,7 +167,7 @@ function doPost(e) {
     if(!auth.read.azione)eventoPush=prenotazioniEventoSottoLock_(settimane);
     lock.releaseLock(); preso = false;
     const out = JSON.parse(authDatiGet_({parameter:auth.read}).getContent());
-    if (out.ok) out.authNome = auth.actor;
+    if (out.ok) {out.authNome = auth.actor;out.authRole=auth.role||"member";out.rolesProtocol=1;}
     return risposta_(out);
   }
     if(dati.azione==="prenotazioni_salva")return risposta_(prenotazioniSalvaSottoLock_(dati,auth.actor));
@@ -210,12 +210,12 @@ function doPost(e) {
     }
     if (String(dati.azione || "").startsWith("ore_") && !ccConfig_().ore) throw new Error("Funzione ore disattivata.");
     if (dati.azione === "admin_accesso") {
-      verificaPin_(dati.pin);
+      authRequireRole_(dati,["admin"]);
       return risposta_({ ok: true, admin: true, settimana: settimanaAttiva_() });
     }
     if(["admin_settimana","turni_blocca","turni_sblocca"].includes(dati.azione))throw Error("Il programma cambia automaticamente. Aggiorna l’app.");
     if (String(dati.azione || "").indexOf("richiesta_") === 0) return risposta_(gestisciRichiesta_(dati)); // Richieste.gs
-    if (dati.azione === "ore_reset") { verificaPin_(dati.pin); verificaMaster_(dati.passwordMaster); }
+    if (dati.azione === "ore_reset") authRequireRole_(dati,["admin"]);
     if (String(dati.azione || "").indexOf("ore_") === 0) return risposta_(gestisciOre_(dati)); // Ore.gs
     if (dati.azione) {
       const risultato = gestisciAvviso_(dati);
