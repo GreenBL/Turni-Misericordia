@@ -1515,6 +1515,19 @@ html[data-booking-v2="1"] #legacy-week-controls,html[data-booking-v2="1"] #admin
 #admin .cc-page-enter{animation:ccPageIn var(--motion-nav) var(--ease-out) both}#admin .cc-page-back{animation:ccPageBack var(--motion-normal) var(--ease-out) both}#admin.aperta #cc-home.cc-page-enter .cc-tile{animation:ccTileIn var(--motion-nav) var(--ease-out) backwards;animation-delay:calc(var(--cc-i)*24ms)}
 @keyframes ccTileIn{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}@keyframes ccPageIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}@keyframes ccPageBack{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
 @media(min-width:650px){#admin .cc-tile{min-height:142px;padding:var(--space-4)}}@media(prefers-reduced-motion:reduce){#admin *,#admin *:before,#admin *:after{animation:none!important;transition:none!important}}
+
+/* Shared calendar marker for day cards. */
+.day-heading{display:flex;align-items:center;gap:var(--space-2);min-width:0;flex:1}
+.day-calendar{--day-color:var(--brand);position:relative;display:inline-grid;place-items:center;flex:none;width:30px;height:30px;border-radius:var(--radius-sm);color:var(--day-color);background:color-mix(in srgb,var(--day-color) 12%,var(--card));border:1px solid color-mix(in srgb,var(--day-color) 20%,var(--line));box-sizing:border-box;transition:background var(--motion-fast),color var(--motion-fast),border-color var(--motion-fast)}
+.day-calendar[data-day-state=today]{--day-color:#22d3ee}
+:root[data-tema=light] .day-calendar[data-day-state=today]{--day-color:#0891b2}
+.day-calendar[data-day-state=tomorrow]{--day-color:var(--ok)}
+.day-calendar[data-day-state=past]{--day-color:var(--muted)}
+.day-calendar[data-service=true]{--day-color:var(--service-ink)}
+.day-service-dot{position:absolute;right:-2px;top:-2px;width:8px;height:8px;background:var(--service);border:1.5px solid var(--card);border-radius:50%}
+.day-calendar>svg,#giorni .giorno .giorno-menu-trigger .day-calendar>svg,#settimana .sg.passato .past-day-trigger .day-calendar>svg{display:block;visibility:visible;width:23px;height:23px;flex:none;color:inherit;transform:none!important}
+#giorni .giorno-menu-trigger>.giorno-chevron,#settimana .past-day-trigger>.giorno-chevron{margin-left:auto}
+@media(prefers-reduced-motion:reduce){.day-calendar{transition:none}}
 </style>
 </head>
 <body>
@@ -2210,6 +2223,11 @@ function settimanaValida(iso) {
 }
 const dataIT = (iso) => iso.split("-").reverse().join("/");
 const periodoSettimana = (iso) => settimanaValida(iso) ? dataIT(iso) + " – " + dataIT(spostaData(iso, 6)) : "Settimana non impostata";
+function dayCalendarIcon(data,d){
+  const today=giornoRoma(),state=!data?"normal":data<today?"past":data===today?"today":data===spostaData(today,1)?"tomorrow":"normal";
+  const service=d>=0&&serviziGiorno(d).length>0,number=data?String(Number(data.slice(-2))):"";
+  return '<span class="day-calendar" data-day-state="'+state+'"'+(service?' data-service="true" role="img" aria-label="Servizi presenti"':' aria-hidden="true"')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3.5 10h17"/>'+(number?'<text x="12" y="17.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="8" font-weight="800" font-family="system-ui,sans-serif">'+number+'</text>':'<path d="M9 15h6"/>')+'</svg>'+(service?'<span class="day-service-dot"></span>':'')+'</span>';
+}
 function giornoPassato(d) { return Number.isInteger(d) && d>=0 && d<=6 && !!S.settimana && spostaData(S.settimana,d)<giornoRoma(); }
 function normalizzaServizi(lista) {
   return lista.filter(x=>x&&typeof x.id==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x.data)&&x.data>=giornoRoma()&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x.ora)&&Array.isArray(x.volontari)).map(x=>({id:x.id,data:x.data,ora:x.ora,volontari:[...new Set(x.volontari.filter(n=>typeof n==="string"))]})).sort((a,b)=>(a.data+a.ora).localeCompare(b.data+b.ora));
@@ -2257,7 +2275,7 @@ function disegnaPeriodo() {
     const label=GIORNI[i]+(S.settimana?" "+dataIT(spostaData(S.settimana,i)).slice(0,5):"");
     const passato=giornoPassato(i);
     el.closest(".giorno").classList.toggle("passato",passato);
-    if(btn){btn.firstChild.textContent=label;btn.disabled=false;btn.setAttribute("aria-label",passato?label+", trascorso, mostra o nascondi turni":"Azioni per "+label);pastDayApply(el.closest(".giorno"),btn,i);}
+    if(btn){btn.querySelector(".day-heading").innerHTML=dayCalendarIcon(S.settimana?spostaData(S.settimana,i):"",i)+"<span>"+esc(label)+"</span>";btn.disabled=false;btn.setAttribute("aria-label",passato?label+", trascorso, mostra o nascondi turni":"Azioni per "+label);pastDayApply(el.closest(".giorno"),btn,i);}
     else el.textContent=label;
     el.closest(".giorno").querySelector(".srv-giorno").innerHTML=serviziHTML(i);
   });
@@ -2811,7 +2829,7 @@ function costruisciGiorni() {
     const sec = document.createElement("div");
     sec.className = "giorno";
     const h = document.createElement("h3");
-    const menu=document.createElement("button");menu.type="button";menu.className="giorno-menu-trigger";menu.textContent=g;menu.insertAdjacentHTML("beforeend","<svg class=\"giorno-chevron\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg>");menu.setAttribute("aria-label","Azioni per "+g);menu.setAttribute("aria-haspopup","dialog");menu.addEventListener("click",()=>giornoPassato(d)?pastDayToggle(d):apriGiornoMenu(d));h.append(menu);
+    const menu=document.createElement("button");menu.type="button";menu.className="giorno-menu-trigger";menu.innerHTML='<span class="day-heading"></span>';menu.querySelector(".day-heading").textContent=g;menu.insertAdjacentHTML("beforeend","<svg class=\"giorno-chevron\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg>");menu.setAttribute("aria-label","Azioni per "+g);menu.setAttribute("aria-haspopup","dialog");menu.addEventListener("click",()=>giornoPassato(d)?pastDayToggle(d):apriGiornoMenu(d));h.append(menu);
     const riga = document.createElement("div");
     riga.className = "turni";
     ["M", "P"].forEach((t) => {
@@ -2944,7 +2962,7 @@ function disegnaMinimal(){
   box.innerHTML=[oggi,domani].map((data,i)=>{
     const d=date.indexOf(data),label=i?"Domani":"Oggi",cls=i?"domani":"oggi";
     const dayName=new Intl.DateTimeFormat("it-IT",{weekday:"long",day:"numeric",month:"long",timeZone:"Europe/Rome"}).format(new Date(data+"T12:00:00Z"));
-    const heading='<div class="sg-g"><strong>'+esc(dayName.charAt(0).toUpperCase()+dayName.slice(1))+'</strong><span class="'+cls+'-pill">'+label+'</span></div>';
+    const heading='<div class="sg-g">'+dayCalendarIcon(data,d)+'<strong>'+esc(dayName.charAt(0).toUpperCase()+dayName.slice(1))+'</strong><span class="'+cls+'-pill">'+label+'</span></div>';
     if(d<0)return '<article class="sg '+cls+'">'+heading+'<div class="min-empty">Programma non disponibile per questa data.</div></article>';
     const celle=["M","P"].map(t=>{
       const k=d+"-"+t,nomi=nomiTurno(k),chiuso=S.nonDisp.includes(k);
@@ -3888,9 +3906,9 @@ function disegnaSettimana() {
     }).join("");
     if(passato){
       const open=pastDaysExpanded.has(date[d]),label=g+(date[d]?" "+dataIT(date[d]).slice(0,5):"");
-      return '<div class="sg passato'+(open?' past-expanded':'')+'"><button type="button" class="sg-g past-day-trigger" data-past-toggle="'+d+'" aria-expanded="'+open+'" aria-controls="past-week-'+d+'" aria-label="'+esc(label)+', trascorso, mostra o nascondi turni"><strong>'+esc(label)+'</strong><svg class="giorno-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><div class="past-day-body" id="past-week-'+d+'" aria-hidden="'+(!open)+'"'+(open?'':' inert')+'><div class="past-day-inner"><div class="sg-t">'+celle+'</div></div></div></div>';
+      return '<div class="sg passato'+(open?' past-expanded':'')+'"><button type="button" class="sg-g past-day-trigger" data-past-toggle="'+d+'" aria-expanded="'+open+'" aria-controls="past-week-'+d+'" aria-label="'+esc(label)+', trascorso, mostra o nascondi turni">'+dayCalendarIcon(date[d],d)+'<strong>'+esc(label)+'</strong><svg class="giorno-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><div class="past-day-body" id="past-week-'+d+'" aria-hidden="'+(!open)+'"'+(open?'':' inert')+'><div class="past-day-inner"><div class="sg-t">'+celle+'</div></div></div></div>';
     }
-    return '<div class="sg' + (passato ? " passato" : d === oggi ? " oggi" : d === domani ? " domani" : "") + '"' + (passato||ospite() ? ' aria-label="' + g + (passato?', trascorso':'')+'"' : ' data-day="' + d + '" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Azioni per ' + g + '"') + '><div class="sg-g"><strong>' + g + (date[d] ? " " + dataIT(date[d]).slice(0, 5) : "") + "</strong>" + (d === oggi ? '<span class="oggi-pill">Oggi</span>' : d === domani ? '<span class="domani-pill">Domani</span>' : "") + '<svg class="giorno-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' + '</div><div class="sg-t">' + celle + "</div>" + serviziHTML(d) + "</div>";
+    return '<div class="sg' + (passato ? " passato" : d === oggi ? " oggi" : d === domani ? " domani" : "") + '"' + (passato||ospite() ? ' aria-label="' + g + (passato?', trascorso':'')+'"' : ' data-day="' + d + '" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Azioni per ' + g + '"') + '><div class="sg-g">' + dayCalendarIcon(date[d],d) + '<strong>' + g + (date[d] ? " " + dataIT(date[d]).slice(0, 5) : "") + "</strong>" + (d === oggi ? '<span class="oggi-pill">Oggi</span>' : d === domani ? '<span class="domani-pill">Domani</span>' : "") + '<svg class="giorno-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' + '</div><div class="sg-t">' + celle + "</div>" + serviziHTML(d) + "</div>";
   }).join("");
   // Avoid replacing nodes during unchanged polling; preserve focus and any running disclosure transition.
   const signature=JSON.stringify([S.settimana,dataOggi,S.slot,S.orari,S.nonDisp,S.cap,S.servizi,S.richieste,ospite()]);
@@ -5341,8 +5359,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=215;
-const APP_BUILD="2.0.20261202.r0215";
+const APP_VERSION=216;
+const APP_BUILD="2.0.20261202.r0216";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
