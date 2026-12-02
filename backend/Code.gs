@@ -8,7 +8,7 @@ const NON_DISPONIBILI = [];       // turni chiusi, es. ["0-P"] per chiudere il L
 // ==========================
 
 // Serve a controllare che la distribuzione abbia il codice aggiornato: compare nella risposta del server
-const VERSIONE_CODICE = "calendario-1";
+const VERSIONE_CODICE = "settimane-2";
 
 const GIORNI = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
 const N_COLONNE = 2 + 7 * 2;
@@ -38,7 +38,7 @@ function normalizza_(v) {
 function leggiStato_(sh) {
   const slot = {};
   for (let d = 0; d < 7; d++) ["M", "P"].forEach(t => { slot[d + "-" + t] = []; });
-  const per = {};
+  const per = {}, orari = {};
   const ultima = sh.getLastRow();
   if (ultima >= 2) {
     const valori = sh.getRange(2, 1, ultima - 1, N_COLONNE).getValues();
@@ -48,17 +48,19 @@ function leggiStato_(sh) {
       const turni = [];
       for (let d = 0; d < 7; d++) {
         ["M", "P"].forEach(t => {
-          if (String(r[colonna_(d, t) - 1]).trim().toUpperCase() === "X") {
+          const cella = String(r[colonna_(d, t) - 1]).trim(), orario = orarioValido_(cella);
+          if (cella.toUpperCase() === "X" || orario) {
             const k = d + "-" + t;
             turni.push(k);
             slot[k].push(nome);
+            if(orario)(orari[k]||(orari[k]={}))[nome]=orario;
           }
         });
       }
       per[nome] = { riga: i + 2, turni: turni };
     });
   }
-  return { per: per, slot: slot };
+  return { per: per, slot: slot, orari: orari };
 }
 
 // Il lunedì identifica il programma attivo; non cambia automaticamente a mezzanotte.
@@ -97,6 +99,7 @@ function componiStato_(st, nome) {
     bloccati: turniBloccati_(),
     bloccoQuando: bloccoQuando_(),
     slot: st.slot,
+    orari: st.orari,
     volontari: ccConfig_().volontari.map(n => ({ nome: n, inviato: !!st.per[n] })),
     miei: nome && st.per[nome] ? st.per[nome].turni : []
   };
@@ -117,11 +120,13 @@ function authDatiGet_(e) {
       nome = normalizza_(p.volontario);
       if (!nome) throw new Error("Volontario non valido");
     }
-    const stato = componiStato_(leggiStato_(getFoglio_()), nome);
+    const lock=LockService.getScriptLock();lock.waitLock(20000);
+    let stato;
+    try{const w=settimaneSottoLock_();stato=componiStato_(leggiStato_(getFoglio_()),nome);stato.prenotazioni=prenotazioniStato_(w,nome);try{stato.richieste=leggiRichieste_(getFoglioRichieste_());}catch(_){} }finally{lock.releaseLock();}
     stato.servizi = serviziStato_();
     stato.pushAbilitate = pushConfigurato_();
     try { stato.avvisi = leggiAvvisi_(getFoglioAvvisi_()); } catch (e2) { /* gli avvisi non devono bloccare i turni */ }
-    try { stato.richieste = leggiRichieste_(getFoglioRichieste_()); } catch (e3) { /* idem per le richieste */ }
+
     try { if (ccConfig_().ore) Object.assign(stato, statoOre_(getFoglioOre_())); } catch (e4) { /* e per le ore */ }
     return risposta_(stato);
   } catch (err) {
@@ -150,6 +155,7 @@ function doPost(e) {
     lock.waitLock(20000);
     preso = true;
     const dati = JSON.parse(e.postData.contents);
+    settimaneSottoLock_();
     const auth = authGate_(dati);
     if (auth.reply) return risposta_(auth.reply);
     if (auth.guestRead) {
@@ -163,6 +169,8 @@ function doPost(e) {
     if (out.ok) out.authNome = auth.actor;
     return risposta_(out);
   }
+    if(dati.azione==="prenotazioni_salva")return risposta_(prenotazioniSalvaSottoLock_(dati,auth.actor));
+    if(dati.azione==="prenotazioni_apri")return risposta_(prenotazioniApriSottoLock_(dati));
     if (String(dati.azione || "").startsWith("profili_")) return risposta_(profAzione_(dati));
     // Calendario: usa il lock esistente, senza impostare eventoPush.
     if (String(dati.azione || "").startsWith("calendario_")) return risposta_(calendarioAzione_(dati));
@@ -204,24 +212,7 @@ function doPost(e) {
       verificaPin_(dati.pin);
       return risposta_({ ok: true, admin: true, settimana: settimanaAttiva_() });
     }
-    if (dati.azione === "admin_settimana") {
-      verificaPin_(dati.pin);
-      verificaMaster_(dati.passwordMaster);
-      const settimana = validaSettimana_(dati.settimana);
-      ccSnapshot_("Prima del cambio settimana");
-      proprieta_().setProperty("SETTIMANA_ATTIVA", settimana);
-      ccLog_("admin_settimana", settimana);
-      return risposta_({ ok: true, settimana });
-    }
-    if (dati.azione === "turni_blocca" || dati.azione === "turni_sblocca") {
-      const prima = turniBloccati_();
-      const risultato = gestisciBlocco_(dati);
-      if (risultato.ok === true && prima !== turniBloccati_()) {
-        if (turniBloccati_()) eventoPush = ["turni", "Turni pubblicati", "Programma definitivo: " + pushPeriodo_(settimanaAttiva_()) + ".", "turni"];
-        else eventoPush = ["turni", "Turni riaperti", "Puoi modificare i turni: " + pushPeriodo_(settimanaAttiva_()) + ".", "turni"];
-      }
-      return risposta_(risultato);
-    }
+    if(["admin_settimana","turni_blocca","turni_sblocca"].includes(dati.azione))throw Error("Il programma cambia automaticamente. Aggiorna l’app.");
     if (String(dati.azione || "").indexOf("richiesta_") === 0) return risposta_(gestisciRichiesta_(dati)); // Richieste.gs
     if (dati.azione === "ore_reset") { verificaPin_(dati.pin); verificaMaster_(dati.passwordMaster); }
     if (String(dati.azione || "").indexOf("ore_") === 0) return risposta_(gestisciOre_(dati)); // Ore.gs
@@ -230,43 +221,7 @@ function doPost(e) {
       if (risultato && risultato.ok === true && dati.azione === "avviso_crea") eventoPush = ["avvisi", pushAnteprima_("Nuovo avviso" + (dati.titolo ? " · " + dati.titolo : ""), 90), pushAnteprima_(dati.testo, 150) || "C’è una nuova comunicazione in bacheca.", "avvisi"];
       return risposta_(risultato);
     }
-    const nome = normalizza_(dati.volontario);
-    if (!nome) throw new Error("Volontario non valido");
-    const turni = validaTurni_(dati.turni);
-    if (dati.settimana && dati.settimana !== settimanaAttiva_()) {
-      return risposta_(Object.assign(componiStato_(leggiStato_(getFoglio_()), nome), { ok: false, errore: "La settimana è cambiata. Controlla i turni e riprova." }));
-    }
-
-    if (turniBloccati_()) {
-      return risposta_(Object.assign(componiStato_(leggiStato_(getFoglio_()), nome), {
-        ok: false,
-        errore: "I turni sono bloccati: non si possono più modificare."
-      }));
-    }
-
-    const sh = getFoglio_();
-    const st = leggiStato_(sh);
-
-    // un turno è pieno per chi non ci è già dentro; chi è già sul foglio (anche in posto straordinario) può modificare la propria scelta
-    const conflitti = turni.filter(k => st.slot[k].indexOf(nome) < 0 && st.slot[k].length >= ccConfig_().capacita);
-    if (conflitti.length) {
-      return risposta_(Object.assign(componiStato_(st, nome), {
-        ok: false,
-        conflitti: conflitti,
-        errore: "Alcuni turni sono stati appena presi da altri."
-      }));
-    }
-
-    const riga = [new Date(), nome];
-    for (let d = 0; d < 7; d++) {
-      ["M", "P"].forEach(t => riga.push(turni.indexOf(d + "-" + t) >= 0 ? "X" : ""));
-    }
-    const dest = st.per[nome] ? st.per[nome].riga : sh.getLastRow() + 1;
-    sh.getRange(dest, 1, 1, N_COLONNE).setValues([riga]);
-    sh.getRange(dest, 1).setNumberFormat("dd/MM/yyyy HH:mm:ss");
-    SpreadsheetApp.flush();
-
-    return risposta_(componiStato_(leggiStato_(sh), nome));
+    throw Error("Il programma attivo è in sola lettura. Usa le prenotazioni della prossima settimana.");
   } catch (err) {
     return risposta_({ ok: false, errore: err.message });
   } finally {
@@ -281,34 +236,17 @@ function doPost(e) {
 // Menu nel foglio: Turni > Azzera settimana
 function onOpen() {
   SpreadsheetApp.getUi().createMenu("Turni")
-    .addItem("Blocca turni", "bloccaTurniDalFoglio")
-    .addItem("Sblocca turni", "sbloccaTurniDalFoglio")
+    .addItem("Aggiorna settimane", "aggiornaSettimane")
+    .addItem("Installa rollover automatico", "installaRolloverSettimane")
     .addItem("Imposta PIN", "impostaPin")
     .addItem("Imposta password Master", "impostaPasswordMaster")
     .addSeparator()
     .addItem("Crea foglio stampa", "creaFoglioStampa")
     .addItem("PDF da stampare", "apriPdfStampa")
     .addSeparator()
-    .addItem("Azzera settimana", "azzeraSettimana")
     .addItem("Azzera ore del mese corrente", "azzeraOreMeseDalFoglio")
     .addItem("Licenze dispositivi", "authApriLicenze")
     .addToUi();
-}
-
-function azzeraSettimana() {
-  const ui = SpreadsheetApp.getUi();
-  if (ui.alert("Azzera settimana", "Cancello tutti i turni scelti dai volontari. Continuare?", ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
-  const lock = LockService.getScriptLock();
-  lock.waitLock(20000);
-  try {
-    const sh = getFoglio_();
-    const n = sh.getLastRow() - 1;
-    if (n > 0) sh.getRange(2, 1, n, N_COLONNE).clearContent();
-    impostaBlocco_(false); // la nuova settimana riparte con i turni sbloccati
-    azzeraRichieste_();    // e senza richieste in sospeso
-  } finally {
-    lock.releaseLock();
-  }
 }
 
 // Formattazione locale, senza chiamate esterne o letture aggiuntive dei fogli.
