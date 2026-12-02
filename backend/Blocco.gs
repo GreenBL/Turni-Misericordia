@@ -6,8 +6,9 @@ const MAX_TENTATIVI_PIN = 5;      // errori consentiti...
 const ATTESA_PIN_SECONDI = 600;   // ...poi i tentativi si fermano per 10 minuti
 
 function proprieta_() { return PropertiesService.getScriptProperties(); }
-function turniBloccati_() { return proprieta_().getProperty("TURNI_BLOCCATI") === "1"; }
-function bloccoQuando_() { return proprieta_().getProperty("BLOCCO_QUANDO") || ""; }
+// Compatibility flag: active programme is always read-only to ordinary members.
+function turniBloccati_() { return true; }
+function bloccoQuando_() { return ""; }
 
 function hashPin_(pin, sale) {
   const byte = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, sale + ":" + pin, Utilities.Charset.UTF_8);
@@ -43,30 +44,3 @@ function verificaPin_(pin) {
   throw new Error(restanti > 0 ? "PIN non corretto. Tentativi rimasti: " + restanti + "." : "PIN non corretto. Troppi tentativi: riprova tra 10 minuti.");
 }
 
-function impostaBlocco_(bloccare) {
-  const p = proprieta_();
-  if (bloccare) {
-    p.setProperty("TURNI_BLOCCATI", "1");
-    p.setProperty("BLOCCO_QUANDO", new Date().toISOString());
-  } else {
-    p.setProperty("TURNI_BLOCCATI", "0");
-    p.deleteProperty("BLOCCO_QUANDO");
-  }
-}
-
-// Chiamata da doPost (lock già preso): blocca o sblocca con il PIN
-function gestisciBlocco_(dati) {
-  verificaPin_(dati.pin);
-  impostaBlocco_(dati.azione === "turni_blocca");
-  return { ok: true, bloccati: turniBloccati_(), bloccoQuando: bloccoQuando_() };
-}
-
-// Dal menu del foglio, senza PIN (chi ha il foglio è il proprietario)
-function bloccaTurniDalFoglio() {
-  impostaBlocco_(true);
-  SpreadsheetApp.getUi().alert("Turni bloccati. I volontari possono solo consultarli.");
-}
-function sbloccaTurniDalFoglio() {
-  impostaBlocco_(false);
-  SpreadsheetApp.getUi().alert("Turni sbloccati. I volontari possono di nuovo modificarli.");
-}
