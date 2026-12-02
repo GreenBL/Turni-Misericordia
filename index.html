@@ -1349,26 +1349,32 @@ html[data-identity="unset"] #identity-view{box-sizing:border-box;max-width:460px
 #giorni .past-day-inner{display:flex;flex-direction:column}
 @media(prefers-reduced-motion:reduce){#giorni .past-day-body,#settimana .past-day-body,#giorni .giorno-menu-trigger svg,#settimana .past-day-trigger svg{transition:none!important}}
 
-/* Reserved test area only — decorative booking concept, no scheduling logic. */
+/* Shared booking preview and temporary home entry. */
+#booking-home[hidden]{display:none}
+#booking-home{margin-bottom:var(--space-3)}
+html[data-identity="guest"] #booking-home{display:none!important}
+#stato-blocco.booking-replaced{background:transparent;border:0;padding:0;box-shadow:none;margin-top:0}
+#stato-blocco.booking-replaced :is(.stato-ico,.stato-testo,.stato-btn){display:none}
+#stato-blocco.booking-replaced .stato-rich{width:100%;flex:1 1 100%}
 #admin .booking-test-preview{display:grid;gap:8px;margin-top:8px}
 #admin .booking-test-caption{font-size:var(--font-xs);color:var(--muted);margin:0}
-#admin .booking-test-card{--booking-green:#3ccf9b;display:grid;gap:13px;padding:16px;border:1px solid #35bc7c80;border-radius:var(--radius-md);background:linear-gradient(125deg,#112e25,#153a2c);color:#eafbf2;box-shadow:0 4px 20px #169d5820}
-#admin .booking-test-status{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.085em;text-transform:uppercase;color:#8ce6b6}
-#admin .booking-test-dot{display:block;width:8px;height:8px;border-radius:50%;background:#65ffaa;flex:none;animation:booking-test-dot 2.8s ease-in-out infinite}
-#admin .booking-test-copy{display:grid;gap:4px}
-#admin .booking-test-copy strong{font-size:18px;font-weight:800;line-height:1.3}
-#admin .booking-test-copy span{font-size:var(--font-xs);color:#a6d9bb}
-#admin .booking-test-cta{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid #58e49c;border-radius:var(--radius-sm);background:#128d55;color:#fff;font:inherit;font-weight:800;cursor:pointer;animation:booking-test-breathe 3s ease-in-out infinite;transition:transform 120ms ease}
-#admin .booking-test-cta svg{width:20px;height:20px;flex:none}
-#admin .booking-test-cta:active{transform:scale(.97)}
-#admin .booking-test-cta:focus-visible{outline:2px solid #8ce6b6;outline-offset:3px}
+:is(#admin,#pannello-turni) .booking-test-card{--booking-green:#3ccf9b;display:grid;gap:13px;padding:16px;border:1px solid #35bc7c80;border-radius:var(--radius-md);background:linear-gradient(125deg,#112e25,#153a2c);color:#eafbf2;box-shadow:0 4px 20px #169d5820}
+:is(#admin,#pannello-turni) .booking-test-status{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.085em;text-transform:uppercase;color:#8ce6b6}
+:is(#admin,#pannello-turni) .booking-test-dot{display:block;width:8px;height:8px;border-radius:50%;background:#65ffaa;flex:none;animation:booking-test-dot 2.8s ease-in-out infinite}
+:is(#admin,#pannello-turni) .booking-test-copy{display:grid;gap:4px}
+:is(#admin,#pannello-turni) .booking-test-copy strong{font-size:18px;font-weight:800;line-height:1.3}
+:is(#admin,#pannello-turni) .booking-test-copy span{font-size:var(--font-xs);color:#a6d9bb}
+:is(#admin,#pannello-turni) .booking-test-cta{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid #58e49c;border-radius:var(--radius-sm);background:#128d55;color:#fff;font:inherit;font-weight:800;cursor:pointer;animation:booking-test-breathe 3s ease-in-out infinite;transition:transform 120ms ease}
+:is(#admin,#pannello-turni) .booking-test-cta svg{width:20px;height:20px;flex:none}
+:is(#admin,#pannello-turni) .booking-test-cta:active{transform:scale(.97)}
+:is(#admin,#pannello-turni) .booking-test-cta:focus-visible{outline:2px solid #8ce6b6;outline-offset:3px}
 @keyframes booking-test-dot{0%,100%{opacity:.55;box-shadow:0 0 4px #65ffaa44}50%{opacity:1;box-shadow:0 0 12px 3px #65ffaa66}}
 @keyframes booking-test-breathe{0%,100%{background:#128d55;box-shadow:0 0 5px #36e68b22}50%{background:#179e60;box-shadow:0 0 18px #36e68b66}}
-:root[data-tema="light"] #admin .booking-test-card{background:linear-gradient(125deg,#e7f8ef,#d4f1e2);border-color:#6ab68d;color:#164b34;box-shadow:0 4px 16px #169d5818}
-:root[data-tema="light"] #admin .booking-test-status{color:#17764c}
-:root[data-tema="light"] #admin .booking-test-copy span{color:#426c58}
-:root[data-tema="light"] #admin .booking-test-dot{background:#15985d}
-@media(prefers-reduced-motion:reduce){#admin .booking-test-dot,#admin .booking-test-cta{animation:none}}
+:root[data-tema="light"] :is(#admin,#pannello-turni) .booking-test-card{background:linear-gradient(125deg,#e7f8ef,#d4f1e2);border-color:#6ab68d;color:#164b34;box-shadow:0 4px 16px #169d5818}
+:root[data-tema="light"] :is(#admin,#pannello-turni) .booking-test-status{color:#17764c}
+:root[data-tema="light"] :is(#admin,#pannello-turni) .booking-test-copy span{color:#426c58}
+:root[data-tema="light"] :is(#admin,#pannello-turni) .booking-test-dot{background:#15985d}
+@media(prefers-reduced-motion:reduce){:is(#admin,#pannello-turni) .booking-test-dot,:is(#admin,#pannello-turni) .booking-test-cta{animation:none}}
 </style>
 </head>
 <body>
@@ -1475,6 +1481,7 @@ html[data-identity="unset"] #identity-view{box-sizing:border-box;max-width:460px
     <section class="card" id="cc-banner" hidden aria-live="polite"></section>
     <div class="demo" id="demo" hidden>Modalità demo: i dati sono di prova e non vengono salvati. PIN di prova: 1234. Imposta URL_SCRIPT per collegare il Google Sheet.</div>
 
+    <article class="booking-test-card" id="booking-home" hidden aria-label="Prenotazioni prossima settimana"><div class="booking-test-status"><span class="booking-test-dot" aria-hidden="true"></span>Prenotazioni aperte</div><div class="booking-test-copy"><strong>Prossima settimana</strong><span><span id="booking-home-period"></span></span></div><button type="button" class="booking-test-cta" id="booking-home-cta" aria-label="Prenota: apri il PIN di sblocco turni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg>Prenota</button></article>
     <section class="stato aperto" id="stato-blocco" hidden aria-live="polite">
       <span class="stato-ico" id="stato-ico" aria-hidden="true"></span>
       <div class="stato-testo"><strong id="stato-titolo">Turni sbloccati</strong><span id="stato-sotto"></span></div>
@@ -3376,6 +3383,13 @@ function disegnaStato() {
   const b = S.bloccati;
   const card = $("stato-blocco");
   card.hidden = !S.pronto;
+  const bookingLive=S.pronto&&b&&!ospite()&&!senzaIdentita();
+  $("booking-home").hidden=!bookingLive;
+  card.classList.toggle("booking-replaced",bookingLive);
+  if(bookingLive){
+    const monday=spostaData(lunediDi(giornoRoma()),7);
+    $("booking-home-period").textContent=periodoSettimana(monday);
+  }
   card.classList.toggle("bloccato", b);
   card.classList.toggle("aperto", !b);
   $("stato-ico").innerHTML = b ? SVG_LUC_CHIUSO : SVG_LUC_APERTO;
@@ -4534,6 +4548,7 @@ function abilitaTrascina(maniglia, foglio, sovrapposizione, chiudi) {
 abilitaTrascina($("sh-maniglia"), $("sh-foglio"), $("scrivi"), () => chiudiScrivi(false));
 abilitaTrascina($("pin-maniglia"), $("pin-foglio"), $("pin"), () => chiudiPin());
 $("stato-btn").addEventListener("click", () => apriPin());
+$("booking-home-cta").addEventListener("click",()=>{if(S.bloccati)apriPin();});
 $("stato-rich").addEventListener("click",()=>apriRichiesta());
 $("settimana").addEventListener("click",e=>{const past=e.target.closest("[data-past-toggle]");if(past){pastDayToggle(Number(past.dataset.pastToggle));return;}const el=e.target.closest("[data-day]");if(el)apriGiornoMenu(Number(el.dataset.day));});
 $("settimana").addEventListener("keydown",e=>{const el=e.target.closest("[data-day]");if(el&&(e.key==="Enter"||e.key===" ")){e.preventDefault();apriGiornoMenu(Number(el.dataset.day));}});
@@ -4938,8 +4953,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccPin)return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=84;
-const APP_BUILD="1.84.20261202.r0084";
+const APP_VERSION=85;
+const APP_BUILD="1.85.20261202.r0085";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
