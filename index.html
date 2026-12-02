@@ -1411,7 +1411,8 @@ html[data-booking-v2="1"] #legacy-week-controls,html[data-booking-v2="1"] #admin
 .booking-slot-wrap .slot{width:100%;min-height:112px}
 .booking-slot-wrap .slot .nomi{white-space:normal;overflow-wrap:anywhere}
 .booking-slot-meta{display:flex;align-items:center;gap:7px;min-height:18px}
-.booking-male{display:inline-flex;align-items:center;justify-content:center;flex:none;width:18px;height:18px;border-radius:50%;font-size:15px;line-height:1;font-weight:800;color:var(--brand);background:color-mix(in srgb,var(--brand) 13%,transparent)}
+.booking-male{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;box-sizing:border-box;border-radius:50%;vertical-align:middle;color:var(--brand);background:color-mix(in srgb,var(--brand) 13%,transparent)}
+.booking-male svg{display:block;width:12px;height:12px;flex:none;overflow:visible}
 .booking-slot-wrap .slot[aria-pressed=true] .booking-male{color:#fff;background:#ffffff26}
 .booking-slot-wrap .slot[aria-pressed=true]{background:var(--sel);color:#fff;border-color:var(--brand-2)}
 .booking-slot-wrap .slot[aria-pressed=true] .st,.booking-slot-wrap .slot[aria-pressed=true] .nomi{color:#fff}
@@ -1846,7 +1847,7 @@ html[data-booking-v2="1"] #legacy-week-controls,html[data-booking-v2="1"] #admin
 
 <section id="booking-panel" role="dialog" aria-modal="true" aria-labelledby="booking-title" hidden>
 <header class="booking-nav"><button id="booking-back" type="button" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><strong id="booking-title">Prenotazione turni</strong><span></span></header>
-<div id="booking-scroll"><main class="booking-content"><div class="booking-heading"><div><h2 id="booking-period"></h2><p>Prossima settimana</p></div><span class="booking-open-label" id="booking-window"><i></i><span id="booking-window-label">Aperte</span></span></div><p class="booking-help">Scegli i turni. L'orologio permette di indicare un orario particolare, solo se necessario.</p><p class="booking-help"><span class="booking-male" aria-hidden="true">♂</span> Almeno un volontario uomo nel turno.</p><div id="booking-days"></div></main></div>
+<div id="booking-scroll"><main class="booking-content"><div class="booking-heading"><div><h2 id="booking-period"></h2><p>Prossima settimana</p></div><span class="booking-open-label" id="booking-window"><i></i><span id="booking-window-label">Aperte</span></span></div><p class="booking-help">Scegli i turni. L'orologio permette di indicare un orario particolare, solo se necessario.</p><p class="booking-help"><span class="booking-male" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="15" r="6"/><path d="M13.25 10.75 21 3M15 3h6v6"/></svg></span> Almeno un volontario uomo nel turno.</p><div id="booking-days"></div></main></div>
 <footer class="booking-footer"><div id="booking-feedback" role="status" aria-live="polite"></div><div class="booking-footer-row"><div><strong id="booking-count"></strong><small id="booking-summary"></small></div><button id="booking-save" type="button">Salva turni</button></div></footer>
 </section>
 <section id="auth-test" role="dialog" aria-modal="true" aria-labelledby="auth-test-title" hidden>
@@ -2564,7 +2565,7 @@ function bookingRender(){
       const k=i+"-"+t,mine=d.keys.has(k),others=(p.slot?.[k]||[]).filter(n=>n!==localIdentity),full=others.length>=S.cap,closed=S.nonDisp.includes(k),disabled=bookingBusy||(!mine&&(closed||full));
       const total=others.length+(mine?1:0),dots=Array.from({length:Math.max(S.cap,total)},(_,j)=>'<span class="'+(j>=S.cap?"extra":j<others.length?"altro":mine&&j===others.length?"mio":"")+'"></span>').join("");
       const label=closed?"Non disponibile":mine?"Scelto da te":full?"Al completo":(S.cap-others.length)+" posti liberi";
-      const maleIndicator=!closed&&bookingHasMale(others,mine,localIdentity)?'<span class="booking-male" role="img" aria-label="Almeno un volontario uomo" title="Almeno un volontario uomo">♂</span>':"";
+      const maleIndicator=!closed&&bookingHasMale(others,mine,localIdentity)?'<span class="booking-male" role="img" aria-label="Almeno un volontario uomo" title="Almeno un volontario uomo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="15" r="6"/><path d="M13.25 10.75 21 3M15 3h6v6"/></svg></span>':"";
       const names=others.map(n=>esc(titolo(n))+(bookingTimeLabel(k,n,p.orari)?" · "+esc(bookingTimeLabel(k,n,p.orari)):"")).join(", ");
       return '<div class="booking-slot-wrap"><button type="button" class="slot" data-book-slot="'+k+'" aria-pressed="'+mine+'" '+(disabled?"disabled":"")+'><span class="tick" aria-hidden="true">'+SVG_TICK+'</span><span class="riga1"><span class="ico">'+(t==="M"?SVG_SOLE:SVG_TRAMONTO)+'</span><span>'+(t==="M"?"Mattina":"Pomeriggio")+'</span></span><span class="booking-slot-meta"><span class="dots">'+dots+'</span>'+maleIndicator+'</span><span class="st">'+esc(label)+'</span><span class="nomi">'+names+'</span></button>'+(mine?'<button type="button" class="booking-clock" data-book-clock="'+k+'" aria-expanded="'+(bookingRange?.key===k)+'" '+(bookingBusy?"disabled":"")+'>'+bookingClockSvg+esc(d.orari[k]||"Orario")+'</button>':"")+'</div>';
     }).join("");
@@ -5168,8 +5169,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccPin)return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=201;
-const APP_BUILD="2.0.20261202.r0201";
+const APP_VERSION=202;
+const APP_BUILD="2.0.20261202.r0202";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
