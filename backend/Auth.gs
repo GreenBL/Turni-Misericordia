@@ -150,5 +150,5 @@ function authFoglioAzione(d){
 // Allowlist only; never return the underlying member payload verbatim.
 function authGuestState_(out){
   if(!out||out.ok!==true)return {ok:false,errore:"Impossibile caricare i turni."};
-  return {ok:true,authNome:AUTH_GUEST_,authRole:"guest",versione:out.versione,settimana:out.settimana,capacita:out.capacita,nonDisponibili:out.nonDisponibili,slot:out.slot,bloccati:!!out.bloccati,volontari:Array.isArray(out.volontari)?out.volontari.map(v=>({nome:v.nome})):[],servizi:Array.isArray(out.servizi)?out.servizi.map(v=>({id:v.id,data:v.data,ora:v.ora,volontari:v.volontari})):[],miei:[],oreAbilitate:false,pushAbilitate:false};
+  return {ok:true,authNome:AUTH_GUEST_,authRole:"guest",versione:out.versione,settimana:out.settimana,capacita:out.capacita,nonDisponibili:out.nonDisponibili,slot:out.slot,orari:out.orari||{},bloccati:!!out.bloccati,volontari:Array.isArray(out.volontari)?out.volontari.map(v=>({nome:v.nome})):[],servizi:Array.isArray(out.servizi)?out.servizi.map(v=>({id:v.id,data:v.data,ora:v.ora,volontari:v.volontari})):[],miei:[],oreAbilitate:false,pushAbilitate:false};
 }
