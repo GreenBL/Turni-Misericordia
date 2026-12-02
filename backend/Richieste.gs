@@ -61,9 +61,9 @@ function nomeTurno_(k) {
 }
 
 // Scrive i turni di un volontario (come fa la pagina, ma senza controllare blocco e capienza: l'ha deciso chi ha il PIN)
-function scriviTurniVolontario_(sh, st, nome, turni) {
+function scriviTurniVolontario_(sh, st, nome, turni, orari) {
   const riga = [new Date(), nome];
-  for (let d = 0; d < 7; d++) ["M", "P"].forEach(t => riga.push(turni.indexOf(d + "-" + t) >= 0 ? "X" : ""));
+  for (let d = 0; d < 7; d++) ["M", "P"].forEach(t => riga.push(turni.indexOf(d + "-" + t) >= 0 ? (orari ? orari[d+"-"+t] : st.orari?.[d+"-"+t]?.[nome]) || "X" : ""));
   const dest = st.per[nome] ? st.per[nome].riga : sh.getLastRow() + 1;
   sh.getRange(dest, 1, 1, N_COLONNE).setValues([riga]);
   sh.getRange(dest, 1).setNumberFormat("dd/MM/yyyy HH:mm:ss");
@@ -147,6 +147,7 @@ function gestisciRichiesta_(dati) {
       }
       return { ok: true, richieste: leggiRichieste_(sh) };
     }
+    if(dati.settimana && dati.settimana!==settimanaAttiva_())throw Error("Settimana cambiata.");
     const nuovi = validaTurni_(dati.turni);
 
     const turniSh = getFoglio_();
