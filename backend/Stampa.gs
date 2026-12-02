@@ -59,7 +59,9 @@ function creaFoglioStampa() {
     sh.getRange(riga, 1).setValue(GIORNI_ESTESI[d]);
     ["M", "P"].forEach((t, i) => {
       const col = lettera_(colonna_(d, t));
-      const formula = '=IFERROR(PROPER(TEXTJOIN(CHAR(10)' + sep + 'TRUE' + sep + 'SORT(FILTER(' + FOGLIO + '!$B$2:$B' + sep + FOGLIO + '!' + col + '$2:' + col + '="X"))))' + sep + '"")';
+      const celle = FOGLIO + '!' + col + '$2:' + col;
+      const nomi = FOGLIO + '!$B$2:$B';
+      const formula = '=IFERROR(TEXTJOIN(CHAR(10)' + sep + 'TRUE' + sep + 'SORT(FILTER(ARRAYFORMULA(PROPER(' + nomi + ')&IF(' + celle + '="X"' + sep + '""' + sep + '" ("&' + celle + '&")"))' + sep + celle + '<>"")))' + sep + '"")';
       sh.getRange(riga, 2 + i).setFormula(formula);
     });
   }
