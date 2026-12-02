@@ -851,6 +851,8 @@
   #push-panel.aperta { display:flex;animation:sfondo .25s ease both; }
   #push-panel.chiude { animation:sfondoOut .23s ease both; }
   #push-panel.chiude .sh-foglio { animation:scende .23s cubic-bezier(.4,0,1,1) both; }
+  #push-panel[data-reminder="1"] .push-privacy{display:none}
+  #push-panel[data-reminder="1"] .push-state{margin-top:8px}
   #push-panel .push-state { display:flex;align-items:center;gap:12px;padding:12px;margin:16px 0 0;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-md); }
   #push-panel .push-state svg { width:24px;height:24px;flex:none;color:var(--brand); }
   #push-panel .push-state strong { display:block;font-size:var(--font-sm); }
@@ -1801,7 +1803,7 @@ html[data-booking-v2="1"] #legacy-week-controls,html[data-booking-v2="1"] #admin
   <div class="sh-foglio" id="push-sheet">
     <div class="sh-maniglia" id="push-handle" aria-hidden="true"><span></span></div>
     <h2 id="push-title">Notifiche push</h2>
-    <p class="sh-info">Ricevi le notifiche su questo dispositivo anche quando l’app è chiusa.</p>
+    <p class="sh-info" id="push-intro">Ricevi le notifiche su questo dispositivo anche quando l’app è chiusa.</p>
     <div class="push-state" role="status" aria-live="polite">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>
       <div><strong id="push-state">Verifica in corso…</strong><small id="push-detail"></small></div>
@@ -4524,10 +4526,10 @@ function chiudiImpostazioni(){
 // Web Push: local capability token, no credential or secret in public source.
 const PUSH_PUBLIC="BJu3swxYJO0zToGkMtStJYOeZO-naU6aOTE6-_ym3rp73NWWXc2glCVIq0EuzuHU9b72K9tbeLB_m0TFISQVBiY";
 let pushBusy=false,pushReg=null,pushSub=null,pushRegistered=false,pushLocalToken="",pushAvailable=false,pushChecked=false;
-let pushPromptShown=false,pushPromptChecking=false,pushPromptTimer=0,pushHiddenAt=0,pushExplicitOff=false;
+let pushPromptShown=false,pushPromptChecking=false,pushPromptTimer=0,pushHiddenAt=0,pushExplicitOff=false,pushReminder=false;
 function pushPromptBlocked(){
   return ospite()||senzaIdentita()||minimalAttiva()||document.hidden||!$("startup-splash").hidden||!S.pronto||!S.pushDisponibili||DEMO||pushBusy||updateReloading||updateAvailable||updateBusy||updateBlocked()||
-    ["tenda","guida","settings-panel","profile-panel"].some(id=>$(id).classList.contains("aperta"))||
+    ["tenda","guida","settings-panel","profile-panel","push-panel","vista","admin","cal-modal","scrivi","pin","servizio","giorno-menu","richiesta","sposta","stampa-sede"].some(id=>$(id).classList.contains("aperta"))||!$("booking-panel").hidden||
     ["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName);
 }
 function schedulePushPrompt(delay=1800){
@@ -4538,8 +4540,7 @@ function schedulePushPrompt(delay=1800){
 async function maybePushPrompt(){
   if(ospite()||senzaIdentita()||minimalAttiva()||pushPromptShown||pushPromptChecking||pushExplicitOff||document.hidden||DEMO)return;
   if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))return;
-  // Respect an explicit denial from the operating system.
-  if(Notification.permission==="denied")return;
+  // A denied permission can only be changed by the user in system/browser settings.
   if(!S.pushDisponibili||!S.pronto)return;
   if(pushPromptBlocked()){schedulePushPrompt(3000);return;}
   pushPromptChecking=true;
@@ -4555,9 +4556,9 @@ async function maybePushPrompt(){
       registered=!!res.registrato;
     }
     if(sub&&registered&&Notification.permission==="granted"){pushPromptShown=true;return;}
-    if(Notification.permission==="denied"||pushPromptShown||pushExplicitOff)return;
+    if(pushPromptShown||pushExplicitOff)return;
     if(pushPromptBlocked()){schedulePushPrompt(3000);return;}
-    apriPush();
+    apriPush(true);
   }catch(e){/* non disturbare se il server o il browser non sono disponibili */}
   finally{pushPromptChecking=false;}
 }
@@ -4583,7 +4584,8 @@ async function pushApi(azione,extra={}){
 }
 function pushPaint(){
   const denied=typeof Notification!=="undefined"&&Notification.permission==="denied";
-  $("push-enable").hidden=!pushChecked||!pushAvailable||denied||pushRegistered;
+  $("push-enable").hidden=!pushChecked||!pushAvailable||denied||(pushRegistered&&!!pushSub);
+  if(pushReminder&&pushRegistered&&pushSub&&!denied)$("push-close").textContent="Chiudi";
   $("push-disable").hidden=!pushChecked||(!pushSub&&!pushRegistered);
   ["push-enable","push-disable","push-close"].forEach(id=>$(id).disabled=pushBusy);
 }
@@ -4602,7 +4604,7 @@ async function pushRefresh(){
     if(!S.pushDisponibili||DEMO){pushMessage("Notifiche non configurate","La configurazione del server deve essere completata.");return;}
     pushAvailable=true;
     if(pushLocalToken){const r=await pushApi("push_status");pushRegistered=!!r.registrato;}
-    if(Notification.permission==="denied")pushMessage("Permesso negato","Modifica le autorizzazioni nelle impostazioni del dispositivo.");
+    if(Notification.permission==="denied")pushMessage("Notifiche bloccate","Consenti le notifiche per questa app nelle impostazioni del dispositivo o del browser, poi riaprila.");
     else if(pushRegistered&&pushSub)pushMessage("Notifiche attive","Attive su questo dispositivo.");
     else if(pushRegistered&&!pushSub){await pushApi("push_unregister");pushRegistered=false;pushMessage("Da riattivare","Registrazione del dispositivo scaduta o rimossa.");}
     else pushMessage("Notifiche non attive","Attiva le notifiche per ricevere gli aggiornamenti.");
@@ -4610,9 +4612,13 @@ async function pushRefresh(){
   }catch(e){pushMessage("Verifica non riuscita","Controlla la connessione e riapri la schermata.");pushFail(e);}
   finally{pushChecked=true;pushPaint();}
 }
-function apriPush(){
-  if(ospite()||senzaIdentita())return;
-  pushPromptShown=true;
+function apriPush(reminder=false){
+  if(ospite()||senzaIdentita()||$("push-panel").classList.contains("aperta"))return;
+  pushReminder=reminder===true;pushPromptShown=true;
+  $("push-panel").dataset.reminder=pushReminder?"1":"0";
+  $("push-title").textContent=pushReminder?"Attiva le notifiche":"Notifiche push";
+  $("push-intro").textContent=pushReminder?"Non perdere l’apertura delle prenotazioni, gli avvisi e gli aggiornamenti dei turni, anche ad app chiusa.":"Ricevi le notifiche su questo dispositivo anche quando l’app è chiusa.";
+  $("push-close").textContent=pushReminder?"Non ora":"Chiudi";
   $("push-error").textContent="";pushBusy=true;pushPaint();
   apriOverlay("push-panel","push-sheet",null);
   pushRefresh().finally(()=>{pushBusy=false;pushPaint();});
@@ -4631,7 +4637,7 @@ async function pushEnable(){
     await pushApi("push_register",{subscription:sub.toJSON()});
     pushRegistered=true;pushMessage("Notifiche attive","Attive su questo dispositivo.");toast("Notifiche attivate","ok");
   }catch(e){pushFail(e);}
-  finally{pushBusy=false;pushPaint();}
+  finally{pushBusy=false;pushPaint();if(pushReminder&&pushRegistered&&pushSub&&Notification.permission==="granted")chiudiPush();}
 }
 async function pushDisable(){
   if(pushBusy)return;pushBusy=true;pushPaint();$("push-error").textContent="";
@@ -5230,8 +5236,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccPin)return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=209;
-const APP_BUILD="2.0.20261202.r0209";
+const APP_VERSION=210;
+const APP_BUILD="2.0.20261202.r0210";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
