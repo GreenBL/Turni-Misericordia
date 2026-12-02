@@ -63,7 +63,7 @@ function prenotazioniApriSottoLock_(d){
   ccLog_("prenotazioni_apri",w.prossima);
   return ccRead_();
 }
-function orarioMinuti_(s){const m=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(s);return m?Number(m[1])*60+Number(m[2]):-1;}
+function orarioMinuti_(s){if(s==="24:00")return 1440;const m=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(s);return m?Number(m[1])*60+Number(m[2]):-1;}
 function orarioValido_(v){
   if(typeof v!=="string")return null;
   const m=/^(\d{2}:\d{2})[–-](\d{2}:\d{2})$/.exec(v.trim());
@@ -91,6 +91,11 @@ function prenotazioniSalvaSottoLock_(d,actor){
   const nome=normalizza_(actor);if(!nome)throw Error("Volontario non valido.");
   const sh=getFoglioPrenotazioni_(),st=leggiStato_(sh);
   const turni=validaTurni_(d.turni),orari=prenotazioniOrari_(turni,d.orari);
+  const fingerprint=(keys,times)=>JSON.stringify(keys.slice().sort().map(k=>[k,times[k]||""]));
+  const mine=st.per[nome]?.turni||[],old={};mine.forEach(k=>{if(st.orari[k]?.[nome])old[k]=st.orari[k][nome];});
+  const current=fingerprint(mine,old),desired=fingerprint(turni,orari);
+  if(current===desired)return {ok:true,prenotazioni:prenotazioniStato_(w,nome)};
+  if(d.baseline!==current)return {ok:false,errore:"Le tue prenotazioni sono cambiate. Esci e riapri la schermata prima di riprovare.",prenotazioni:prenotazioniStato_(w,nome)};
   const conflitti=turni.filter(k=>!st.slot[k].includes(nome)&&st.slot[k].length>=ccConfig_().capacita);
   if(conflitti.length)return {ok:false,errore:"Alcuni turni sono al completo.",conflitti,prenotazioni:prenotazioniStato_(w,nome)};
   scriviTurniVolontario_(sh,st,nome,turni,orari);SpreadsheetApp.flush();
@@ -98,12 +103,26 @@ function prenotazioniSalvaSottoLock_(d,actor){
 }
 // Optional clock trigger, in addition to the authoritative check on every API read/write.
 // Google time triggers are approximate, not guaranteed to execute at 00:00.
+function prenotazioniEventoSottoLock_(w){
+  if(!w.aperte||!pushConfigurato_())return null;
+  const p=proprieta_();if(p.getProperty("PRENOTAZIONI_NOTIFICA")===w.prossima)return null;
+  p.setProperty("PRENOTAZIONI_NOTIFICA",w.prossima);
+  return ["turni","Prenotazioni aperte","Scegli i turni "+pushPeriodo_(w.prossima)+".","turni"];
+}
 function aggiornaSettimane(){
   const lock=LockService.getScriptLock();lock.waitLock(20000);
-  try{return settimaneSottoLock_();}finally{lock.releaseLock();}
+  let w,event;
+  try{w=settimaneSottoLock_();event=prenotazioniEventoSottoLock_(w);}finally{lock.releaseLock();}
+  if(event){try{pushBroadcast_(...event);}catch(e){console.error("Notifica prenotazioni: "+e.name);}}
+  return w;
+}
+function verificaMigrazioneSettimane(){
+  const p=proprieta_(),ss=SpreadsheetApp.getActiveSpreadsheet(),active=ss.getSheetByName(FOGLIO),next=ss.getSheetByName(PRENOTAZIONI_FOGLIO_);
+  const info={settimanaSalvata:p.getProperty("SETTIMANA_ATTIVA"),settimanaReale:lunediCorrente_(),righeAttive:active?Math.max(0,active.getLastRow()-1):0,prossimaSalvata:p.getProperty("PRENOTAZIONI_SETTIMANA"),righePrenotate:next?Math.max(0,next.getLastRow()-1):0,rolloverInCorso:!!p.getProperty("SETTIMANE_ROLLOVER")};
+  Logger.log(JSON.stringify(info));return info;
 }
 function installaRolloverSettimane(){
+  aggiornaSettimane();
   ScriptApp.getProjectTriggers().filter(t=>t.getHandlerFunction()==="aggiornaSettimane").forEach(t=>ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger("aggiornaSettimane").timeBased().atHour(0).nearMinute(0).everyDays(1).inTimezone("Europe/Rome").create();
-  aggiornaSettimane();
 }
