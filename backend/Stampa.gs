@@ -134,3 +134,13 @@ function autorizzaStampaSede() {
   const r = esportaStampaSede_();
   Logger.log("Esportazione riuscita: " + r.nome);
 }
+
+// Read-only diagnostic for the manually formatted "Stampa in Sede" sheet.
+// Run from the editor, then inspect the execution log; no cell values are exported.
+function diagnosticaStampaInSedeV2(){
+  const sh=SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Stampa in Sede");
+  if(!sh)throw Error('Il foglio "Stampa in Sede" non esiste.');
+  const formulas=sh.getDataRange().getFormulas(),out=[];
+  formulas.forEach((row,i)=>row.forEach((f,j)=>{if(f&&(/Turni!/i.test(f)||/'Turni'!/i.test(f)||/["']X["']/i.test(f)))out.push({cella:lettera_(j+1)+(i+1),formula:f});}));
+  Logger.log(JSON.stringify(out));return out;
+}
