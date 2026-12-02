@@ -155,22 +155,23 @@ function doPost(e) {
     lock.waitLock(20000);
     preso = true;
     const dati = JSON.parse(e.postData.contents);
-    settimaneSottoLock_();
     const auth = authGate_(dati);
     if (auth.reply) return risposta_(auth.reply);
+    const settimane = settimaneSottoLock_();
     if (auth.guestRead) {
       lock.releaseLock(); preso = false;
       const out = JSON.parse(authDatiGet_({parameter:{}}).getContent());
       return risposta_(authGuestState_(out));
     }
   if (auth.read) {
+    if(!auth.read.azione)eventoPush=prenotazioniEventoSottoLock_(settimane);
     lock.releaseLock(); preso = false;
     const out = JSON.parse(authDatiGet_({parameter:auth.read}).getContent());
     if (out.ok) out.authNome = auth.actor;
     return risposta_(out);
   }
     if(dati.azione==="prenotazioni_salva")return risposta_(prenotazioniSalvaSottoLock_(dati,auth.actor));
-    if(dati.azione==="prenotazioni_apri")return risposta_(prenotazioniApriSottoLock_(dati));
+    if(dati.azione==="prenotazioni_apri"){const r=prenotazioniApriSottoLock_(dati);eventoPush=prenotazioniEventoSottoLock_(settimaneSottoLock_());return risposta_(r);}
     if (String(dati.azione || "").startsWith("profili_")) return risposta_(profAzione_(dati));
     // Calendario: usa il lock esistente, senza impostare eventoPush.
     if (String(dati.azione || "").startsWith("calendario_")) return risposta_(calendarioAzione_(dati));
