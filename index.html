@@ -265,7 +265,13 @@
   .vista-barra .spazio { flex: 1; }
   .vista-barra .tasto { height: 36px; padding: 0 10px; border-radius: var(--radius-sm); border: var(--border-width) solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-weight: 700; font-size: clamp(11px, 3.2vw, 14px); cursor: pointer; white-space: nowrap; }
   .vista-barra .tasto:active { transform:scale(var(--press-scale)); }
-  #vista.pulita .vista-barra { display: none; }
+  #vista.pulita .vista-barra,#vista.pulita #vista-week-toggle { display: none; }
+  #vista-week-toggle{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--card);flex:none}
+  #vista-week-toggle[hidden]{display:none!important}
+  #vista-week-toggle button{border:0;border-radius:var(--radius-sm);min-height:38px;padding:6px 4px;background:transparent;color:var(--muted);font:inherit;font-size:clamp(11px,3.2vw,14px);font-weight:750;cursor:pointer;transition:background .18s ease,color .18s ease}
+  #vista-week-toggle button[aria-pressed=true]{background:color-mix(in srgb,var(--brand) 18%,var(--card));color:var(--brand)}
+  #vista-week-toggle button:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+  #vista .shift-custom-time{font-size:.82em;line-height:1.15}
   #vista .vista-in { max-width:none; }
   #vista .vista-barra { padding-inline:max(6px,env(safe-area-inset-left,0px)) max(6px,env(safe-area-inset-right,0px)); }
   #vista .foglio { border-radius:0; border-inline:0; width:100%; }
@@ -1677,6 +1683,7 @@ html[data-booking-v2="1"] #legacy-week-controls,html[data-booking-v2="1"] #admin
       <button type="button" class="tasto" id="vista-tema" aria-label="Tema chiaro" title="Tema chiaro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" id="vista-sole"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" id="vista-luna" hidden><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z"/></svg></button>
       <button type="button" class="tasto" id="vista-pulito" aria-label="Nascondi barra per screenshot" title="Nascondi barra per screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
     </div>
+    <div id="vista-week-toggle" role="group" aria-label="Settimana del prospetto" hidden><button type="button" id="vista-current" aria-pressed="true">Settimana corrente</button><button type="button" id="vista-next" aria-pressed="false">Settimana prossima</button></div>
     <div class="foglio">
       <div class="foglio-testa">
         <img class="foglio-logo" src="misericordialogo3.png" alt="Logo Misericordia di Marineo" onerror="this.hidden=true">
@@ -3067,24 +3074,38 @@ const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 const p2 = (n) => String(n).padStart(2, "0");
 const quando = (d) => p2(d.getDate()) + "/" + p2(d.getMonth() + 1) + "/" + d.getFullYear() + " alle " + p2(d.getHours()) + ":" + p2(d.getMinutes());
 const nomiTurno = (k) => (S.slot[k] || []).slice().sort((a, b) => a.localeCompare(b, "it"));
-let apertoDa = null;
-
+let apertoDa = null,vistaWeek="current",vistaActiveWeek="",vistaExplicitChoice=false;
+function vistaNextAvailable(){const p=S.prenotazioni;return bookingV2()&&!!p?.settimana&&!!p.slot&&(p.aperte||Object.values(p.slot).some(a=>Array.isArray(a)&&a.length>0));}
+function vistaData(){
+  const next=vistaWeek==="next"&&vistaNextAvailable(),p=S.prenotazioni;
+  return {next,week:next?p.settimana:S.settimana,slot:next?p.slot:S.slot,orari:next?(p.orari||{}):(S.orari||{})};
+}
+function vistaNames(data,k){return (data.slot?.[k]||[]).slice().sort((a,b)=>a.localeCompare(b,"it"));}
+function vistaSelectWeek(which){vistaExplicitChoice=true;vistaWeek=which==="next"&&vistaNextAvailable()?"next":"current";disegnaVista();}
 function disegnaVista() {
   const vista = $("vista");
   if (!vista.classList.contains("aperta")) return;
-  $("vista-settimana").textContent = S.settimana ? periodoSettimana(S.settimana) : "";
+  if(vistaActiveWeek!==S.settimana){vistaActiveWeek=S.settimana;vistaExplicitChoice=false;}
+  const available=vistaNextAvailable();
+  if(!available)vistaWeek="current";else if(!vistaExplicitChoice)vistaWeek="next";
+  const data=vistaData();
+  $("vista-week-toggle").hidden=!available;
+  $("vista-current").setAttribute("aria-pressed",String(!data.next));
+  $("vista-next").setAttribute("aria-pressed",String(data.next));
+  $("vista-titolo").textContent=data.next?"Prenotazioni Servizio Civile":"Turni Servizio Civile";
+  $("vista-settimana").textContent=data.week?periodoSettimana(data.week):"";
   $("vista-quando").textContent = "Aggiornato il " + quando(S.aggiornato || new Date());
   let h = '<div class="col-t"></div><div class="col-t">Mattina</div><div class="col-t">Pomeriggio</div>';
   GIORNI.forEach((g, d) => {
     h += '<div class="g">' + g + "</div>";
     ["M", "P"].forEach((t) => {
       const k = d + "-" + t;
-      const nomi = nomiTurno(k);
+      const nomi = vistaNames(data,k);
       const chiuso = S.nonDisp.includes(k);
       let corpo;
       if (chiuso) corpo = '<span class="nome mute">Chiuso</span>';
       else if (!nomi.length) corpo = '<span class="nome mute">—</span>';
-      else corpo = nomi.map((n) => '<span class="nome">' + esc(titolo(n)) + bookingTimeHTML(k,n) + "</span>").join("");
+      else corpo = nomi.map((n) => '<span class="nome">' + esc(titolo(n)) + bookingTimeHTML(k,n,data.orari) + "</span>").join("");
       h += '<div class="c">' + corpo + "</div>";
     });
   });
@@ -3104,6 +3125,7 @@ function apriVista() {
   apertoDa = document.activeElement;
   const vista = $("vista");
   vista.classList.remove("pulita");
+  vistaActiveWeek=S.settimana;vistaExplicitChoice=false;vistaWeek=vistaNextAvailable()?"next":"current";
   impostaTemaVista(document.documentElement.dataset.tema==="light"?"light":"dark");
   vista.classList.add("aperta");
   vista.scrollTop = 0;
@@ -3122,12 +3144,13 @@ function chiudiVista() {
 }
 
 function testoCondiviso() {
-  const righe = ["*Turni Servizio Civile – Misericordia di Marineo*", S.settimana ? "Settimana: " + periodoSettimana(S.settimana) : "", "Aggiornato il " + quando(S.aggiornato || new Date()), bookingV2()?"Programma settimanale":S.bloccati ? "Turni bloccati" : "Turni ancora modificabili", ""];
+  const data=vistaData();
+  const righe = ["*"+(data.next?"Prenotazioni":"Turni")+" Servizio Civile – Misericordia di Marineo*", data.week ? "Settimana: " + periodoSettimana(data.week) : "", "Aggiornato il " + quando(S.aggiornato || new Date()), data.next?"Prenotazioni registrate":bookingV2()?"Programma settimanale":S.bloccati ? "Turni bloccati" : "Turni ancora modificabili", ""];
   GIORNI.forEach((g, d) => {
-    righe.push("*" + g + (S.settimana ? " " + dataIT(spostaData(S.settimana, d)).slice(0, 5) : "") + "*");
+    righe.push("*" + g + (data.week ? " " + dataIT(spostaData(data.week, d)).slice(0, 5) : "") + "*");
     ["M", "P"].forEach((t) => {
       const k = d + "-" + t;
-      const elenco = S.nonDisp.includes(k) ? "chiuso" : (nomiTurno(k).map(n=>titolo(n)+(bookingTimeLabel(k,n)?" ("+bookingTimeLabel(k,n)+")":"")).join(", ") || "—");
+      const elenco = S.nonDisp.includes(k) ? "chiuso" : (vistaNames(data,k).map(n=>titolo(n)+(bookingTimeLabel(k,n,data.orari)?" ("+bookingTimeLabel(k,n,data.orari)+")":"")).join(", ") || "—");
       righe.push((t === "M" ? "Mattina" : "Pomeriggio") + ": " + elenco);
     });
     righe.push("");
@@ -5206,8 +5229,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccPin)return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=206;
-const APP_BUILD="2.0.20261202.r0206";
+const APP_VERSION=207;
+const APP_BUILD="2.0.20261202.r0207";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
@@ -5277,6 +5300,8 @@ if(new URL(location.href).searchParams.has("_app")){
 }
 $("vista-chiudi").addEventListener("click", chiudiVista);
 $("vista-copia").addEventListener("click", copiaTesto);
+$("vista-current").addEventListener("click",()=>vistaSelectWeek("current"));
+$("vista-next").addEventListener("click",()=>vistaSelectWeek("next"));
 $("vista-tema").addEventListener("click",()=>impostaTemaVista($("vista").dataset.vistaTema==="light"?"dark":"light"));
 $("vista-pulito").addEventListener("click", (e) => {
   e.stopPropagation();
