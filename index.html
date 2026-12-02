@@ -1725,8 +1725,9 @@ html[data-booking-v2="1"] #legacy-week-controls,html[data-booking-v2="1"] #admin
     <div class="sh-maniglia" id="sh-maniglia" aria-hidden="true"><span></span></div>
     <h2 id="scrivi-titolo">Nuovo avviso</h2>
     <label class="sh-campo"><span>Firma</span>
-      <input id="f-autore" type="text" maxlength="40" autocomplete="name" autocapitalize="words" enterkeyhint="next">
+      <input id="f-autore" type="text" maxlength="40" readonly aria-label="Firma avviso">
     </label>
+    <button type="button" id="f-anonimo" class="id-secondary" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 10.7a2 2 0 0 0 2.7 2.7M9.9 5.2A11 11 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3 3.8M6 6.5C3.5 8.5 2 12 2 12s4 7 10 7a10 10 0 0 0 4-.8"/></svg><span>Pubblica come anonimo</span></button><p class="sh-info" id="f-anonimo-info" hidden>Il tuo nome non sarà visibile agli altri volontari. L’autore resta registrato nel foglio per la gestione degli avvisi.</p>
     <label class="sh-campo"><span>Titolo <em>(facoltativo)</em></span>
       <input id="f-titolo" type="text" maxlength="80" enterkeyhint="next">
     </label>
@@ -2052,7 +2053,7 @@ const POLL_MS = 15000; // ogni quanto aggiornare i posti liberi
 const DEMO = URL_SCRIPT.startsWith("INCOLLA");
 const $ = (id) => document.getElementById(id);
 const ID_KEY="turni-identita", AUTH_TOKEN_KEY="turni-auth-session", AUTH_PROTOCOL_KEY="turni-auth-protocol";
-let rolesReady=false,authRole="member";
+let rolesReady=false,authRole="member",anonymousNotices=false;
 const roleAdmin=()=>rolesReady&&authRole==="admin";
 const roleStaff=()=>rolesReady&&["admin","moderator"].includes(authRole);
 let authMode="pending",authToken="",authPinned=false,authPendingToken="",authActivating=false,authEnding=false;
@@ -2681,6 +2682,7 @@ function bookingAdminChecks(){
 }
 
 function applica(st, reset) {
+  anonymousNotices=authMode==="secure"&&st.anonymousNotices===1;
   rolesReady=authMode==="secure"&&st.rolesProtocol===1;authRole=rolesReady&&["admin","moderator","member","guest"].includes(st.authRole)?st.authRole:"member";document.documentElement.dataset.role=rolesReady?authRole:"legacy";
   if(rolesReady&&!roleAdmin()&&$("admin").classList.contains("aperta"))chiudiAdmin();
   if (typeof st.oreAbilitate === "boolean") {
@@ -3300,12 +3302,12 @@ function cardAvviso(a) {
     '<div class="av-testa">' +
       '<span class="av-iniz" style="background:' + coloreAutore(autore) + '" aria-hidden="true">' + esc(autore.charAt(0).toUpperCase()) + "</span>" +
       '<div class="av-chi"><strong>' + esc(autore) + "</strong><span>" + esc(quando) + "</span>" + (nuovo ? '<span class="nuovo-pill">Nuovo</span>' : "") + "</div>" +
-      '<div class="av-az">' +
+      (authMode!=="secure"||avvisoProprio(a)?'<div class="av-az">' +
         '<button type="button" class="mini" data-az="modifica" aria-label="Modifica avviso">' + SVG_MATITA + "</button>" +
         (conferma
           ? '<button type="button" class="mini conferma" data-az="elimina" aria-label="Conferma eliminazione">Elimina?</button>'
           : '<button type="button" class="mini" data-az="elimina" aria-label="Elimina avviso">' + SVG_CESTINO + "</button>") +
-      "</div>" +
+      "</div>":"") +
     "</div>" +
     (a.titolo ? '<h3 class="av-titolo">' + esc(a.titolo) + "</h3>" : "") +
     '<p class="av-testo">' + linkifica(a.testo) + "</p>" +
@@ -3395,6 +3397,9 @@ async function chiediElimina(id) {
 let scriviIniziale = "";
 let scriviDa = null;
 let trascina = null;
+function avvisoProprio(a){return typeof a.proprio==="boolean"?a.proprio:String(a.autore||"").trim().toUpperCase()===localIdentity;}
+function avvisoFirma(anonimo){$("f-autore").value=anonimo?"Anonimo":titolo(localIdentity);$("f-anonimo").setAttribute("aria-pressed",String(anonimo));$("f-anonimo").querySelector("span").textContent=anonimo?"Usa il mio nome":"Pubblica come anonimo";$("f-anonimo-info").hidden=!anonimo;}
+$("f-anonimo").onclick=()=>{if(!S.salvando&&anonymousNotices)avvisoFirma($("f-anonimo").getAttribute("aria-pressed")!=="true");};
 const valoriForm = () => JSON.stringify([$("f-autore").value.trim(), $("f-titolo").value.trim(), $("f-testo").value.trim()]);
 const sporcoScrivi = () => valoriForm() !== scriviIniziale;
 
@@ -3418,9 +3423,10 @@ function apriScrivi(id) {
   try { firma = localStorage.getItem("turni-firma") || ""; } catch (e) { /* niente firma salvata */ }
   $("scrivi-titolo").textContent = a ? "Modifica avviso" : "Nuovo avviso";
   $("sh-invia").textContent = a ? "Salva" : "Pubblica";
-  if(authMode==="secure"&&a&&String(a.autore||"").trim().toUpperCase()!==localIdentity){toast("Puoi modificare solo i tuoi avvisi.","err");return;}
-  $("f-autore").value = authMode==="secure"?titolo(localIdentity):a ? a.autore : (S.volontario ? titolo(S.volontario) : firma);
-  $("f-autore").readOnly=authMode==="secure";
+  if(authMode==="secure"&&a&&!avvisoProprio(a)){toast("Puoi modificare solo i tuoi avvisi.","err");return;}
+  $("f-anonimo").hidden=!anonymousNotices;
+  avvisoFirma(anonymousNotices&&!!a?.anonimo);
+  $("f-autore").readOnly=true;
   $("f-titolo").value = a ? a.titolo : "";
   $("f-testo").value = a ? a.testo : "";
   $("sh-errore").textContent = "";
@@ -3460,6 +3466,7 @@ function chiudiScrivi(forza) {
 
 async function inviaAvviso() {
   if (S.salvando) return;
+  const anonimo=anonymousNotices&&$("f-anonimo").getAttribute("aria-pressed")==="true";
   const autore = $("f-autore").value.trim();
   const tit = $("f-titolo").value.trim();
   const testo = $("f-testo").value.trim();
@@ -3474,8 +3481,8 @@ async function inviaAvviso() {
   const modifica = !!S.modificaId;
   try {
     const r = await avvisoApi(modifica
-      ? { azione: "avviso_modifica", id: S.modificaId, autore, titolo: tit, testo }
-      : { azione: "avviso_crea", autore, titolo: tit, testo });
+      ? { azione: "avviso_modifica", id: S.modificaId, autore, anonimo, titolo: tit, testo }
+      : { azione: "avviso_crea", autore, anonimo, titolo: tit, testo });
     try { localStorage.setItem("turni-firma", autore); } catch (e) { /* firma non salvata */ }
     if (r.id) S.propri.add(r.id);
     impostaAvvisi(r.avvisi, true);
@@ -5275,8 +5282,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccPin)return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=211;
-const APP_BUILD="2.0.20261202.r0211";
+const APP_VERSION=212;
+const APP_BUILD="2.0.20261202.r0212";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){

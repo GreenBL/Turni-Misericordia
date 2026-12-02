@@ -167,7 +167,7 @@ function doPost(e) {
     if(!auth.read.azione)eventoPush=prenotazioniEventoSottoLock_(settimane);
     lock.releaseLock(); preso = false;
     const out = JSON.parse(authDatiGet_({parameter:auth.read}).getContent());
-    if (out.ok) {out.authNome = auth.actor;out.authRole=auth.role||"member";out.rolesProtocol=1;}
+    if (out.ok) {out.authNome = auth.actor;out.authRole=auth.role||"member";out.rolesProtocol=1;out.anonymousNotices=1;if(Array.isArray(out.avvisi))out.avvisi=avvisiPubblici_(out.avvisi,auth.actor);}
     return risposta_(out);
   }
     if(dati.azione==="prenotazioni_salva")return risposta_(prenotazioniSalvaSottoLock_(dati,auth.actor));
@@ -220,6 +220,7 @@ function doPost(e) {
     if (dati.azione) {
       const risultato = gestisciAvviso_(dati);
       if (risultato && risultato.ok === true && dati.azione === "avviso_crea") eventoPush = ["avvisi", pushAnteprima_("Nuovo avviso" + (dati.titolo ? " · " + dati.titolo : ""), 90), pushAnteprima_(dati.testo, 150) || "C’è una nuova comunicazione in bacheca.", "avvisi"];
+      if(Array.isArray(risultato.avvisi))risultato.avvisi=avvisiPubblici_(risultato.avvisi,auth.actor);
       return risposta_(risultato);
     }
     throw Error("Il programma attivo è in sola lettura. Usa le prenotazioni della prossima settimana.");

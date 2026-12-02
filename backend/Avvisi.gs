@@ -4,18 +4,20 @@
 const FOGLIO_AVVISI = "Avvisi";
 const MAX_AVVISI_MOSTRATI = 100; // quanti ne restituisce alla pagina (i più recenti)
 const MAX_AVVISI_TENUTI = 300;   // oltre questa soglia i più vecchi vengono cancellati dal foglio
-const COL_AVVISI = 6;            // ID | Creato | Autore | Titolo | Testo | Modificato
+const COL_AVVISI = 7;            // ID | Creato | Autore | Titolo | Testo | Modificato
 
 function getFoglioAvvisi_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(FOGLIO_AVVISI);
   if (!sh) {
     sh = ss.insertSheet(FOGLIO_AVVISI);
-    sh.appendRow(["ID", "Creato", "Autore", "Titolo", "Testo", "Modificato"]);
+    sh.appendRow(["ID", "Creato", "Autore", "Titolo", "Testo", "Modificato", "Anonimo"]);
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, COL_AVVISI).setFontWeight("bold");
     sh.setColumnWidth(5, 420);
   }
+  if(sh.getMaxColumns()<COL_AVVISI)sh.insertColumnsAfter(sh.getMaxColumns(),COL_AVVISI-sh.getMaxColumns());
+  if(!sh.getRange(1,7).getValue())sh.getRange(1,7).setValue("Anonimo").setFontWeight("bold");
   return sh;
 }
 
@@ -43,12 +45,16 @@ function leggiAvvisi_(sh) {
     autore: leggiCella_(r[2]),
     titolo: leggiCella_(r[3]),
     testo: leggiCella_(r[4]),
-    modificato: isoData_(r[5])
+    modificato: isoData_(r[5]),
+    anonimo: r[6]===true
   }));
   lista.sort((a, b) => b.creato.localeCompare(a.creato)); // le date ISO si ordinano come testo
   return lista.slice(0, MAX_AVVISI_MOSTRATI);
 }
 
+function avvisiPubblici_(lista,actor){
+  return lista.map(a=>{const proprio=normalizza_(a.autore)===actor;return {...a,autore:a.anonimo?"Anonimo":a.autore,proprio};});
+}
 function trovaRigaAvviso_(sh, id) {
   const n = sh.getLastRow() - 1;
   if (n < 1 || !id) return 0;
@@ -78,7 +84,7 @@ function gestisciAvviso_(dati) {
     const riga = sh.getLastRow() + 1;
     sh.getRange(riga, 1).setNumberFormat("@");
     sh.getRange(riga, 3, 1, 3).setNumberFormat("@"); // testo semplice: niente numeri, date o formule
-    sh.getRange(riga, 1, 1, COL_AVVISI).setValues([[id, new Date(), sicuraCella_(c.autore), sicuraCella_(c.titolo), sicuraCella_(c.testo), ""]]);
+    sh.getRange(riga, 1, 1, COL_AVVISI).setValues([[id, new Date(), sicuraCella_(c.autore), sicuraCella_(c.titolo), sicuraCella_(c.testo), "", dati.anonimo===true]]);
     sh.getRange(riga, 2).setNumberFormat("dd/MM/yyyy HH:mm");
     const totale = sh.getLastRow() - 1;
     if (totale > MAX_AVVISI_TENUTI) sh.deleteRows(2, totale - MAX_AVVISI_TENUTI);
@@ -94,6 +100,7 @@ function gestisciAvviso_(dati) {
     sh.getRange(riga, 3, 1, 3).setValues([[sicuraCella_(c.autore), sicuraCella_(c.titolo), sicuraCella_(c.testo)]]);
     sh.getRange(riga, 6).setNumberFormat("dd/MM/yyyy HH:mm");
     sh.getRange(riga, 6).setValue(new Date());
+    sh.getRange(riga,7).setValue(dati.anonimo===true);
     SpreadsheetApp.flush();
     return { ok: true, avvisi: leggiAvvisi_(sh) };
   }

@@ -132,8 +132,8 @@ function authGate_(d){
   if(!az||az==="richiesta_crea"||az.startsWith("calendario_")||az==="ore_incrementa"||az==="ore_imposta")d.volontario=actor;
   if(az==="avviso_crea"||az==="avviso_modifica")d.autore=actor.charAt(0)+actor.slice(1).toLowerCase();
   if(az==="avviso_modifica"||az==="avviso_elimina"){
-    const a=leggiAvvisi_(getFoglioAvvisi_()).find(x=>x.id===String(d.id||""));
-    if(!a||normalizza_(a.autore)!==actor)throw Error("Puoi modificare o eliminare solo i tuoi avvisi.");
+    const sh=getFoglioAvvisi_(),row=trovaRigaAvviso_(sh,String(d.id||""));
+    if(!row||normalizza_(leggiCella_(sh.getRange(row,3).getValue()))!==actor)throw Error("Puoi modificare o eliminare solo i tuoi avvisi.");
   }
   if(az==="richiesta_elimina"){
     const sh=getFoglioRichieste_(),r=trovaRigaRichiesta_(sh,String(d.id||""));
