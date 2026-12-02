@@ -1046,7 +1046,15 @@ html[data-identity="unset"] body{background:var(--bg)!important}
 .profile-summary .id-avatar{width:56px;height:56px;font-size:25px;background:var(--action-primary);color:white}
 .profile-summary strong{display:block;font-size:20px}.profile-summary small{color:var(--muted);font-size:12px}
 .profile-stats{display:grid;gap:12px;margin:12px 0}
-.profile-stats[hidden]{display:none}
+.profile-stats[hidden],#prof-bookings-menu[hidden],#prof-bookings-view[hidden],#prof-content[hidden]{display:none}
+#prof-bookings-menu .prof-link{border-top:0;padding:4px 0}
+#prof-bookings-menu .prof-link:active{opacity:.65}
+#prof-bookings-view .booking-copy{display:grid;gap:4px;flex:1;min-width:0}
+#prof-bookings-view .booking-copy small{color:var(--muted);font-size:var(--font-xs)}
+#prof-bookings-view .booking-past{opacity:.65}
+#prof-bookings-view .booking-today{color:var(--brand)}
+#prof-bookings-view .booking-row{padding:12px 0}
+#prof-bookings-view .booking-row:last-child{border:0}
 .profile-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .profile-stat{display:grid;gap:5px;padding:13px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--bg);min-width:0}
 .profile-stat strong{font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -1661,7 +1669,7 @@ html[data-identity="unset"] #identity-view{box-sizing:border-box;max-width:460px
 
 <section id="profile-panel" aria-labelledby="profile-title" aria-hidden="true">
   <header id="profile-nav"><div id="profile-nav-inner"><button type="button" id="profile-back" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><h2 id="profile-title">Il tuo profilo</h2><span aria-hidden="true"></span></div></header>
-  <div id="profile-sheet"><div id="profile-page-content"><div class="profile-summary"><span class="id-avatar" id="profile-avatar">?</span><div><strong id="profile-name"></strong><small id="profile-description"></small></div></div><div id="profile-stats" class="profile-stats" hidden><div id="prof-content"></div></div><div class="profile-actions"><button type="button" class="min-primary" id="profile-change">Cambia volontario</button><button type="button" class="id-secondary profile-logout" id="profile-logout">Esci dal profilo</button></div><p class="settings-note">Le preferenze del dispositivo restano invariate.</p></div></div>
+  <div id="profile-sheet"><div id="profile-page-content"><div class="profile-summary"><span class="id-avatar" id="profile-avatar">?</span><div><strong id="profile-name"></strong><small id="profile-description"></small></div></div><div id="profile-stats" class="profile-stats" hidden><div id="prof-bookings-menu" class="prof-member-card"></div><div id="prof-bookings-view" hidden></div><div id="prof-content"></div></div><div class="profile-actions"><button type="button" class="min-primary" id="profile-change">Cambia volontario</button><button type="button" class="id-secondary profile-logout" id="profile-logout">Esci dal profilo</button></div><p class="settings-note">Le preferenze del dispositivo restano invariate.</p></div></div>
 </section>
 <div id="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
   <div class="tenda-pannello" id="settings-sheet">
@@ -2676,7 +2684,7 @@ function impostaMinimal(attiva){
   $("settings-minimal").checked=minimalAttiva();
   window.scrollTo(0,0);
 }
-function disegnaTutto() { disegnaPeriodo(); disegnaChips(); disegnaGiorni(); disegnaHint(); disegnaBar(); disegnaStato(); disegnaVistaBloccata(); disegnaVista(); disegnaMinimal(); }
+function disegnaTutto() { disegnaPeriodo(); disegnaChips(); disegnaGiorni(); disegnaHint(); disegnaBar(); disegnaStato(); disegnaVistaBloccata(); disegnaVista(); disegnaMinimal(); profRenderBookings(); }
 
 // ---------- azioni ----------
 function toggle(k) {
@@ -4632,6 +4640,7 @@ aggiornaInstall();
 /* Service statistics. Private until server-side member authentication exists. */
 let profData=null,profEditId="",profMode="own",profPeriod="all",profSelected="",profBusy=false;
 function profMenuOpen(){
+  profBookingVisibility();
   $("profile-stats").hidden=ospite()||senzaIdentita();
   if($("profile-stats").hidden)return;
   if(authMode==="secure"){profMemberPage="home";profMemberName=localIdentity;$("profile-panel").classList.remove("prof-subview");$("profile-title").textContent="Il tuo profilo";profMemberLoad();return;}
@@ -4749,13 +4758,14 @@ const profUsersIcon=profSvg('<circle cx="9" cy="8" r="3"/><path d="M3 21v-2a6 6 
 const profCalIcon=profSvg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>');
 function profMemberPageSet(page,direction="forward"){
   if(profileClosing||page===profMemberPage)return;
-  profMemberPage=page;$("profile-panel").classList.toggle("prof-subview",page!=="home");
+  profMemberPage=page;$("profile-panel").classList.toggle("prof-subview",page!=="home");profBookingVisibility();
   $("profile-title").textContent=page==="home"?"Il tuo profilo":page==="history"||page==="detailHistory"?"Storico servizi":page==="people"?"Altri volontari":"Profilo volontario";
   $("profile-sheet").scrollTop=0;profMemberRender();profileAnimate(direction==="backward"?"profile-backward":"profile-forward",310);
 }
 function profMemberBack(){
   if(profileClosing)return;
   if(profMemberPage==="home"){chiudiProfilo();return;}
+  if(profMemberPage==="bookings"){profMemberPage="home";profMenuOpen();$("profile-sheet").scrollTop=0;profileAnimate("profile-backward",310);return;}
   if(profMemberPage==="detailHistory")profMemberPageSet("detail","backward");
   else if(profMemberPage==="detail")profMemberPageSet("people","backward");
   else profMemberPageSet("home","backward");
@@ -4777,6 +4787,44 @@ async function profMemberLoad(force=false){
   }
 }
 function profMake(tag,cls,txt){const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;}
+function profBookingVisibility(){
+  const member=!ospite()&&!senzaIdentita(), active=profMemberPage==="bookings";
+  $("prof-bookings-menu").hidden=!member||profMemberPage!=="home";
+  $("prof-bookings-view").hidden=!member||!active;
+  $("prof-content").hidden=active;
+  if(member&&profMemberPage==="home")$("prof-bookings-menu").replaceChildren(profMemberLink("Le mie prenotazioni",profCalIcon,profOpenBookings));
+}
+function profOpenBookings(){
+  if(profileClosing||ospite()||senzaIdentita())return;
+  profMemberPage="bookings";$("profile-panel").classList.add("prof-subview");
+  $("profile-title").textContent="Le mie prenotazioni";profBookingVisibility();
+  $("profile-sheet").scrollTop=0;profRenderBookings();profileAnimate("profile-forward",310);
+}
+function profRenderBookings(){
+  if(profMemberPage!=="bookings"||ospite()||senzaIdentita()||profileClosing||!$("profile-panel").classList.contains("aperta"))return;
+  const view=$("prof-bookings-view"), today=giornoRoma();
+  const keys=GIORNI.flatMap((_,d)=>["M","P"].map(t=>d+"-"+t)).filter(k=>Array.isArray(S.slot[k])&&S.slot[k].includes(localIdentity));
+  const signature=JSON.stringify([localIdentity,S.pronto,S.errore,S.settimana,today,keys]);
+  if(view.dataset.signature===signature&&view.childElementCount)return;
+  view.dataset.signature=signature;view.replaceChildren();
+  const card=profMake("div","prof-member-card");view.append(card);
+  if(!S.pronto||!settimanaValida(S.settimana)){card.append(profMake("p","prof-note",S.errore?"Prenotazioni non disponibili.":"Caricamento delle prenotazioni…"));return;}
+  card.append(profMake("h3","","Settimana attiva"),profMake("p","prof-note",periodoSettimana(S.settimana)));
+  const stat=profMake("div","profile-stat");stat.append(profMake("strong","",keys.length),profMake("small","",keys.length===1?"Turno prenotato":"Turni prenotati"));card.append(stat);
+  if(!keys.length)card.append(profMake("p","prof-note","Non hai prenotazioni per questa settimana."));
+  for(const k of keys){
+    const d=Number(k[0]),morning=k.endsWith("M"),date=spostaData(S.settimana,d);
+    const row=profMake("div","prof-row booking-row"+(date<today?" booking-past":""));
+    const ico=profMake("span","prof-stat-icon");ico.innerHTML=morning?SVG_SOLE:SVG_TRAMONTO;ico.style.color="var(--brand)";
+    const copy=profMake("div","booking-copy");copy.append(profMake("strong","",""+GIORNI[d]+" "+dataIT(date).slice(0,5)),profMake("small","",morning?"Mattina":"Pomeriggio"));
+    row.append(ico,copy);
+    if(date===today)row.append(profMake("small","booking-today","Oggi"));
+    else if(date===spostaData(today,1))row.append(profMake("small","prof-note","Domani"));
+    else if(date<today)row.append(profMake("small","prof-note","Trascorso"));
+    card.append(row);
+  }
+  view.append(profMake("p","prof-note","Sono mostrati solo i turni salvati della settimana attiva, non le modifiche ancora da confermare."));
+}
 function profMemberLink(label,ico,onClick){
   const b=profMake("button","prof-link");b.type="button";b.innerHTML=ico+'<span>'+esc(label)+'</span>'+profChevron;b.onclick=onClick;return b;
 }
@@ -4884,8 +4932,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccPin)return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=82;
-const APP_BUILD="1.82.20261202.r0082";
+const APP_VERSION=83;
+const APP_BUILD="1.83.20261202.r0083";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
