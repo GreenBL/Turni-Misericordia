@@ -1415,6 +1415,11 @@ html[data-booking-v2="1"] #legacy-week-controls,html[data-booking-v2="1"] #admin
 .booking-open-label i{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:booking-test-dot 2.8s ease-in-out infinite}
 #booking-suggestion{margin:0 0 12px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--brand) 35%,var(--line));border-radius:var(--radius-sm);background:color-mix(in srgb,var(--brand) 9%,var(--card));color:var(--ink);font-size:var(--font-sm);line-height:1.45}
 #booking-suggestion[hidden]{display:none!important}
+ .booking-tools{display:flex;justify-content:flex-end;margin:0 0 12px}
+#booking-clear{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--card);color:var(--brand);font:inherit;font-size:var(--font-sm);font-weight:750;cursor:pointer;transition:background .16s ease,opacity .16s ease}
+#booking-clear svg{width:18px;height:18px;flex:none}
+#booking-clear:active:not(:disabled){background:color-mix(in srgb,var(--brand) 12%,var(--card))}
+#booking-clear:disabled{opacity:.4;cursor:default}
 #booking-days{display:grid;gap:12px}
 .booking-day{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden}
 .booking-day h3{margin:0;padding:12px 14px;background:color-mix(in srgb,var(--brand) 12%,var(--card));font-size:var(--font-body)}
@@ -1861,7 +1866,7 @@ html[data-booking-v2="1"] #legacy-week-controls,html[data-booking-v2="1"] #admin
 
 <section id="booking-panel" role="dialog" aria-modal="true" aria-labelledby="booking-title" hidden>
 <header class="booking-nav"><button id="booking-back" type="button" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><strong id="booking-title">Prenotazione turni</strong><span></span></header>
-<div id="booking-scroll"><main class="booking-content"><div class="booking-heading"><div><h2 id="booking-period"></h2><p>Prossima settimana</p></div><span class="booking-open-label" id="booking-window"><i></i><span id="booking-window-label">Aperte</span></span></div><p class="booking-help">Scegli i turni. L'orologio permette di indicare un orario particolare, solo se necessario.</p><p class="booking-help"><span class="booking-male" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="15" r="6"/><path d="M13.25 10.75 21 3M15 3h6v6"/></svg></span> Almeno un volontario uomo nel turno.</p><p id="booking-suggestion" hidden role="status">Abbiamo preselezionato i turni della settimana attiva ancora disponibili. Puoi modificarli o confermarli.</p><div id="booking-days"></div></main></div>
+<div id="booking-scroll"><main class="booking-content"><div class="booking-heading"><div><h2 id="booking-period"></h2><p>Prossima settimana</p></div><span class="booking-open-label" id="booking-window"><i></i><span id="booking-window-label">Aperte</span></span></div><p class="booking-help">Scegli i turni. L'orologio permette di indicare un orario particolare, solo se necessario.</p><p class="booking-help"><span class="booking-male" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="15" r="6"/><path d="M13.25 10.75 21 3M15 3h6v6"/></svg></span> Almeno un volontario uomo nel turno.</p><p id="booking-suggestion" hidden role="status">Abbiamo preselezionato i turni della settimana attiva ancora disponibili. Puoi modificarli o confermarli.</p><div class="booking-tools"><button id="booking-clear" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12h8"/></svg>Deseleziona tutti</button></div><div id="booking-days"></div></main></div>
 <footer class="booking-footer"><div id="booking-feedback" role="status" aria-live="polite"></div><div class="booking-footer-row"><div><strong id="booking-count"></strong><small id="booking-summary"></small></div><button id="booking-save" type="button">Salva turni</button></div></footer>
 </section>
 <section id="auth-test" role="dialog" aria-modal="true" aria-labelledby="auth-test-title" hidden>
@@ -2576,6 +2581,7 @@ function bookingFooter(){
   $("booking-summary").textContent=[...d.keys].filter(k=>k.endsWith("M")).length+" mattine · "+[...d.keys].filter(k=>k.endsWith("P")).length+" pomeriggi";
   $("booking-window-label").textContent=valid?"Aperte":"Chiuse";$("booking-window").dataset.closed=valid?"0":"1";
   $("booking-save").disabled=bookingBusy||!valid||!bookingDirty()||!!bookingRange;
+  $("booking-clear").disabled=bookingBusy||!valid||!d.keys.size;
   $("booking-save").textContent=bookingBusy?"Salvataggio…":d.suggested?"Conferma turni":"Salva turni";
   $("booking-suggestion").hidden=!d.suggested;
   if(!valid){$("booking-feedback").textContent="Le prenotazioni di questa settimana sono terminate.";document.querySelectorAll("#booking-days button,#booking-days input").forEach(el=>{el.disabled=true;});}
@@ -4777,6 +4783,12 @@ $("stato-btn").addEventListener("click", () => apriPin());
 $("booking-home-cta").addEventListener("click",bookingOpen);
 $("booking-back").addEventListener("click",()=>bookingClose());
 $("booking-save").addEventListener("click",bookingSave);
+$("booking-clear").addEventListener("click",()=>{
+  const d=bookingDraft,p=S.prenotazioni;
+  if(!d||bookingBusy||bookingClosing||!p?.aperte||p.settimana!==d.week||!d.keys.size)return;
+  d.keys.clear();d.autoKeys.clear();d.orari={};d.suggested=false;bookingRange=null;
+  $("booking-feedback").textContent="";bookingRender();
+});
 $("booking-days").addEventListener("click",e=>{
   if(!bookingDraft||bookingBusy||!S.prenotazioni?.aperte||S.prenotazioni.settimana!==bookingDraft.week)return;
   const slot=e.target.closest("[data-book-slot]"),clock=e.target.closest("[data-book-clock]"),range=e.target.closest("[data-book-range]");
@@ -5194,8 +5206,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccPin)return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=205;
-const APP_BUILD="2.0.20261202.r0205";
+const APP_VERSION=206;
+const APP_BUILD="2.0.20261202.r0206";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
