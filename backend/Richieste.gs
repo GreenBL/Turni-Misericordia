@@ -75,6 +75,7 @@ function gestisciRichiesta_(dati) {
   const azione = dati.azione;
 
   if (azione === "richiesta_crea") {
+    if(dati.settimana!==settimanaAttiva_())throw Error("La settimana è cambiata. Riapri la richiesta.");
     const nome = normalizza_(dati.volontario);
     if (!nome) throw new Error("Scegli il tuo cognome.");
     const giorno = Number(dati.giorno);
@@ -147,7 +148,7 @@ function gestisciRichiesta_(dati) {
       }
       return { ok: true, richieste: leggiRichieste_(sh) };
     }
-    if(dati.settimana && dati.settimana!==settimanaAttiva_())throw Error("Settimana cambiata.");
+    if(dati.settimana!==settimanaAttiva_())throw Error("Settimana cambiata.");
     const nuovi = validaTurni_(dati.turni);
 
     const turniSh = getFoglio_();
