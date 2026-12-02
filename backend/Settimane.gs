@@ -121,8 +121,12 @@ function verificaMigrazioneSettimane(){
   const info={settimanaSalvata:p.getProperty("SETTIMANA_ATTIVA"),settimanaReale:lunediCorrente_(),righeAttive:active?Math.max(0,active.getLastRow()-1):0,prossimaSalvata:p.getProperty("PRENOTAZIONI_SETTIMANA"),righePrenotate:next?Math.max(0,next.getLastRow()-1):0,rolloverInCorso:!!p.getProperty("SETTIMANE_ROLLOVER")};
   Logger.log(JSON.stringify(info));return info;
 }
+function inizializzaSettimane(){
+  const lock=LockService.getScriptLock();lock.waitLock(20000);
+  try{return settimaneSottoLock_();}finally{lock.releaseLock();}
+}
 function installaRolloverSettimane(){
-  aggiornaSettimane();
+  inizializzaSettimane();
   ScriptApp.getProjectTriggers().filter(t=>t.getHandlerFunction()==="aggiornaSettimane").forEach(t=>ScriptApp.deleteTrigger(t));
-  ScriptApp.newTrigger("aggiornaSettimane").timeBased().atHour(0).nearMinute(0).everyDays(1).inTimezone("Europe/Rome").create();
+  ScriptApp.newTrigger("aggiornaSettimane").timeBased().atHour(0).nearMinute(15).everyDays(1).inTimezone("Europe/Rome").create();
 }
