@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#076aa3">
+<meta name="theme-color" content="#0b131a">
 <style>html{background:#000}html:not(.startup-ready):not([data-minimal="1"]) body{background:#000!important}html[data-minimal="1"]{background:#0b131a}html[data-minimal="1"][data-tema="light"]{background:#eef5fa}html[data-minimal="1"] #startup-splash,html[data-minimal="1"] #app,html[data-minimal="1"] #fab{display:none!important}
 /* Isolated visual prototype: no credential submission or persistence. */
 #auth-test[hidden]{display:none}
@@ -3179,6 +3179,7 @@ async function copiaTesto() {
 // ---------- tema ----------
 function impostaTema(t, salva) {
   document.documentElement.dataset.tema = t;
+  document.querySelector('meta[name="theme-color"]').content=t==="light"?"#eef5fa":"#0b131a";
   $("settings-dark").checked=t!=="light";
   if (salva) { try { localStorage.setItem("turni-tema", t); } catch (e) { /* tema non salvato */ } }
 }
@@ -5229,8 +5230,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccPin)return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=207;
-const APP_BUILD="2.0.20261202.r0207";
+const APP_VERSION=208;
+const APP_BUILD="2.0.20261202.r0208";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
