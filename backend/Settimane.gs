@@ -56,7 +56,7 @@ function prenotazioniAperte_(next){
   return next===settimanaDopo_(lunediCorrente_())&&([5,6,0].includes(d)||proprieta_().getProperty("PRENOTAZIONI_APERTURA_ANTICIPATA")===next);
 }
 function prenotazioniApriSottoLock_(d){
-  verificaPin_(d.pin);verificaMaster_(d.passwordMaster);
+  verificaPin_(d.pin);
   const w=settimaneSottoLock_();
   if(d.settimana!==w.prossima)throw Error("La settimana è cambiata.");
   proprieta_().setProperty("PRENOTAZIONI_APERTURA_ANTICIPATA",w.prossima);
@@ -66,7 +66,7 @@ function prenotazioniApriSottoLock_(d){
 function orarioMinuti_(s){if(s==="24:00")return 1440;const m=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(s);return m?Number(m[1])*60+Number(m[2]):-1;}
 function orarioValido_(v){
   if(typeof v!=="string")return null;
-  const m=/^(\d{2}:\d{2})[–-](\d{2}:\d{2})$/.exec(v.trim());
+  const m=/^(\d{2}:\d{2})\s*[–-]\s*(\d{2}:\d{2})$/.exec(v.trim());
   if(!m)return null;
   const a=orarioMinuti_(m[1]),b=orarioMinuti_(m[2]);
   return a>=0&&b>a&&a%15===0&&b%15===0?m[1]+"–"+m[2]:null;
