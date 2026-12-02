@@ -1,8 +1,8 @@
 // Versionamento e aggiornamenti PWA. Cache esclusiva di questa applicazione.
-const CACHE="turni-v208";
+const CACHE="turni-v209";
 const SCOPE=new URL(self.registration.scope);
 const HOME=new URL("index.html",SCOPE).href;
-const FILE=["index.html","manifest.json","icon-192.png","icon-512.png","misericordialogo3.png","notification-badge.png"];
+const FILE=["index.html","manifest.json","icon-192.png","icon-512.png","misericordialogo3.png","notification-badge-v209.png"];
 self.addEventListener("install",e=>{
   e.waitUntil((async()=>{
     const c=await caches.open(CACHE);
@@ -57,7 +57,7 @@ self.addEventListener("push",e=>{
   let d={};try{d=e.data?e.data.json():{};}catch(err){}
   const title=typeof d.title==="string"?d.title.slice(0,100):"Turni Misericordia";
   const body=typeof d.body==="string"?d.body.slice(0,500):"È disponibile un aggiornamento.";
-  e.waitUntil(self.registration.showNotification(title,{body,icon:new URL("icon-192.png",SCOPE).href,badge:new URL("notification-badge.png",SCOPE).href,tag:typeof d.tag==="string"?d.tag.slice(0,80):"turni",data:{tab:d.tab==="avvisi"?"avvisi":"turni"}}));
+  e.waitUntil(self.registration.showNotification(title,{body,icon:new URL("icon-192.png",SCOPE).href,badge:new URL("notification-badge-v209.png",SCOPE).href,tag:typeof d.tag==="string"?d.tag.slice(0,80):"turni",data:{tab:d.tab==="avvisi"?"avvisi":"turni"}}));
 });
 self.addEventListener("notificationclick",e=>{
   e.notification.close();
