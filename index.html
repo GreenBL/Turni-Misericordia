@@ -3697,8 +3697,10 @@ function disegnaStato() {
 
 async function bloccoApi(azione, pin, extra) {
   if (DEMO) return demoBlocco(azione, pin, extra);
-  const r = await fetchJson(URL_SCRIPT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ azione, pin }, extra || {})) });
-  if (!r.ok) throw new Error(r.errore || "Operazione non riuscita.");
+  const payload=Object.assign({azione,pin},extra||{});
+  if(rolesReady){delete payload.pin;delete payload.passwordMaster;}
+  const r = await fetchJson(URL_SCRIPT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+  if (!r.ok) {if(rolesReady&&/\bpin\b|password master/i.test(r.errore||""))throw Error("Backend non allineato ai ruoli: aggiorna tutti i file Apps Script e ridistribuisci.");throw new Error(r.errore || "Operazione non riuscita.");}
   return r;
 }
 
@@ -4416,6 +4418,7 @@ function ccSuccess(azione,d){
 }
 function ccSetBusy(busy,button){ccBusy=busy;document.querySelectorAll("#admin [data-cc],#cc-carica,#admin-sett-salva").forEach(b=>{b.disabled=busy;});if(button){if(busy){button.dataset.original=button.textContent;button.textContent="Attendi…";button.classList.add("cc-wait");}else{button.textContent=button.dataset.original||button.textContent;button.classList.remove("cc-wait");delete button.dataset.original;}}if(!busy)aggiornaAdminSettimana();}
 let ccBusy = false, ccLoaded = false, ccPin="", ccSession=0, ccResolve=null, ccFocus=null, ccExpiry=null;
+function ccAuthorized(){return $("admin").classList.contains("aperta")&&(rolesReady?roleAdmin():!!ccPin);}
 function ccMasterPopup(label){
   if(roleAdmin())return Promise.resolve("");
   if(ccResolve)return Promise.resolve(null);
@@ -4433,12 +4436,12 @@ function ccMasterClose(value){
   if(done)done(value);
 }
 async function ccExecute(azione,d,button){
-  if(ccBusy||!ccPin)return;
+  if(ccBusy||!ccAuthorized())return;
   const session=ccSession,pin=ccPin;
   if(azione!=="cc_read"&&!ccLoaded){ccFeedback("Configurazione non disponibile. Riprova dalla diagnostica.","err");return;}
   ccSetBusy(true,button);
   try{
-    if(azione!=="cc_read"&&azione!=="prenotazioni_apri"){
+    if(!roleAdmin()&&azione!=="cc_read"&&azione!=="prenotazioni_apri"){
       const passwordMaster=await ccMasterPopup(button?.dataset.original||"Conferma operazione");
       if(session!==ccSession||document.hidden)return;
       if(passwordMaster===null){ccFeedback("Operazione annullata.","info");return;}
@@ -4502,7 +4505,7 @@ async function ccAction(azione,button){
 }
 
 function apriAuthTest(){
-  if(!$("admin").classList.contains("aperta")||!ccPin||ccBusy||!$("cc-master-dialog").hidden)return;
+  if(!$("admin").classList.contains("aperta")||!ccAuthorized()||ccBusy||!$("cc-master-dialog").hidden)return;
   $("auth-test").hidden=false;$("auth-test").scrollTop=0;$("admin").inert=true;
   $("auth-test-close").focus({preventScroll:true});
 }
@@ -4516,7 +4519,7 @@ $("auth-test-close").addEventListener("click",()=>chiudiAuthTest());
 function apriAdmin(pin) {
   if(ccBusy||(rolesReady?!roleAdmin():!/^\d{4,8}$/.test(pin||"")))return;
   $("roles-admin").hidden=!roleAdmin();$("cc-access-note").textContent=roleAdmin()?"Accesso autorizzato · Admin":"Consultazione con PIN; modifiche con password Master.";
-  ccPin=roleAdmin()?"role-session":pin;++ccSession;clearTimeout(ccExpiry);ccExpiry=setTimeout(()=>{if($("admin").classList.contains("aperta"))chiudiAdmin();},10*60*1000);
+  ccPin=roleAdmin()?"":pin;++ccSession;clearTimeout(ccExpiry);ccExpiry=setTimeout(()=>{if($("admin").classList.contains("aperta"))chiudiAdmin();},10*60*1000);
   $("admin").scrollTop=0;ccSetPriorita("info");
   ccLoaded=false;$("cc-status").textContent="Caricamento configurazione…";
   ccKpi();
@@ -4990,7 +4993,7 @@ function profResetAdmin(){
 }
 function profSetStatus(t){$("prof-admin-status").textContent=t;}
 async function profRequest(azione,extra={}){
-  if(profBusy||ccBusy||!ccPin)return;
+  if(profBusy||ccBusy||!ccAuthorized())return;
   if(DEMO){profSetStatus("Archivio non disponibile in modalità demo.");return;}
   const session=ccSession,pin=ccPin;profBusy=true;
   const button=$("prof-admin-load");button.disabled=true;
@@ -5260,7 +5263,7 @@ function authAdminPaint(j){
 }
 async function authAdminRequest(azione,extra={},key=""){
   if(authMode!=="secure"){$("auth-admin-status").textContent="Autenticazione non ancora attiva: aggiorna Apps Script seguendo AUTH.md." ;return;}
-  if(authAdminBusy||ccBusy||!ccPin)return;
+  if(authAdminBusy||ccBusy||!ccAuthorized())return;
   const epoch=ccSession,pin=ccPin;authAdminBusy=true;$("auth-admin-load").disabled=true;
   try{
     const master=await ccMasterPopup(azione==="auth_admin_list"?"Consulta licenze":"Gestisci licenze");
@@ -5297,11 +5300,11 @@ async function rolesLoad(change){
 }
 $("roles-load").onclick=()=>rolesLoad();
 $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
-$("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccPin)return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
+$("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=213;
-const APP_BUILD="2.0.20261202.r0213";
+const APP_VERSION=214;
+const APP_BUILD="2.0.20261202.r0214";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
