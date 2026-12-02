@@ -1387,7 +1387,8 @@ html[data-booking-v2="1"] #stato-blocco .stato-ico,html[data-booking-v2="1"] #st
 html[data-booking-v2="1"] #stato-blocco{background:transparent;border:0;padding:0;box-shadow:none;margin-top:0}
 html[data-booking-v2="1"] #stato-rich{width:100%;flex:1}
 html[data-booking-v2="1"] #legacy-week-controls,html[data-booking-v2="1"] #admin [data-cc="cc_newweek"]{display:none!important}
-#booking-panel[hidden],#booking-admin[hidden],#booking-admin-target-label[hidden]{display:none!important}
+#booking-home-cta[data-saved="1"]::before,#booking-home-cta[data-saved="1"]::after{animation:none;display:none}
+#booking-panel[hidden],#booking-admin[hidden],#booking-admin-target-label[hidden],#booking-danger-target-label[hidden]{display:none!important}
 #booking-panel{position:fixed;inset:0;z-index:45;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;isolation:isolate;animation:booking-enter .32s cubic-bezier(.16,1,.3,1) both}
 @keyframes booking-enter{from{opacity:0;transform:scale(.97);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
 .booking-nav{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:var(--card);border-bottom:1px solid var(--line);flex:none}
@@ -1547,7 +1548,7 @@ html[data-booking-v2="1"] #legacy-week-controls,html[data-booking-v2="1"] #admin
     <section class="card" id="cc-banner" hidden aria-live="polite"></section>
     <div class="demo" id="demo" hidden>Modalità demo: i dati sono di prova e non vengono salvati. PIN di prova: 1234. Imposta URL_SCRIPT per collegare il Google Sheet.</div>
 
-    <article class="booking-test-card" id="booking-home" hidden aria-label="Prenotazioni prossima settimana"><div class="booking-test-status"><span class="booking-test-dot" aria-hidden="true"></span>Prenotazioni aperte</div><div class="booking-test-copy"><strong>Prossima settimana</strong><span><span id="booking-home-period"></span></span></div><button type="button" class="booking-test-cta" id="booking-home-cta" aria-label="Prenota i turni della prossima settimana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg>Prenota</button></article>
+    <article class="booking-test-card" id="booking-home" hidden aria-label="Prenotazioni prossima settimana"><div class="booking-test-status"><span class="booking-test-dot" aria-hidden="true"></span>Prenotazioni aperte</div><div class="booking-test-copy"><strong>Prossima settimana</strong><span><span id="booking-home-period"></span></span></div><button type="button" class="booking-test-cta" id="booking-home-cta" aria-label="Prenota i turni della prossima settimana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg><span id="booking-home-label">Prenota</span></button></article>
     <section class="stato aperto" id="stato-blocco" hidden aria-live="polite">
       <span class="stato-ico" id="stato-ico" aria-hidden="true"></span>
       <div class="stato-testo"><strong id="stato-titolo">Turni sbloccati</strong><span id="stato-sotto"></span></div>
@@ -1834,7 +1835,7 @@ html[data-booking-v2="1"] #legacy-week-controls,html[data-booking-v2="1"] #admin
     <details class="card"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v7l-6 10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1l-6-10V3M7 16h10"/></svg></span><span class="cc-copy"><strong>Test</strong><small>Anteprime delle interfacce in sviluppo.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><button type="button" class="id-secondary" id="auth-test-open">Anteprima primo accesso</button><p>Solo interfaccia. Nessuna modifica all'accesso attuale.</p><div class="booking-test-preview"><p class="booking-test-caption">Anteprima · Prenotazioni settimanali</p><article class="booking-test-card" aria-label="Anteprima prenotazioni"><div class="booking-test-status"><span class="booking-test-dot" aria-hidden="true"></span>Prenotazioni aperte</div><div class="booking-test-copy"><strong>Prossima settimana</strong><span>7 – 13 dicembre · Dati dimostrativi</span></div><button type="button" class="booking-test-cta" aria-label="Prenota (anteprima grafica, nessuna azione)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg>Prenota</button></article></div></div></details>
     <details class="card" id="auth-admin"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="5"/><path d="m11.5 11.5 8-8 2 2-2 2 1.5 1.5-2 2-1.5-1.5-3 3"/></svg></span><span class="cc-copy"><strong>Licenze dispositivi</strong><small>Genera chiavi personali e revoca gli accessi.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><p id="auth-admin-status" role="status">Carica le licenze per gestire gli accessi.</p><button type="button" id="auth-admin-load">Carica licenze</button><div id="auth-admin-output" hidden><label for="auth-admin-who">Intestatario licenza</label><select id="auth-admin-who"></select><button type="button" id="auth-admin-generate">Genera chiave</button><div id="auth-admin-key" hidden><p>Chiave visibile solo ora · valida 24 ore</p><input id="auth-admin-key-text" readonly aria-label="Chiave generata"><button type="button" id="auth-admin-copy">Copia chiave</button></div><strong>Chiavi in attesa</strong><div id="auth-admin-keys"></div><strong>Dispositivi attivi</strong><div id="auth-admin-sessions"></div></div></div></details>
     <details class="card" id="prof-admin"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17V6h12v11m0-8h3l3 4v4h-2M3 17h2m4 0h6M8 8v5m-2.5-2.5h5"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><span class="cc-copy"><strong>Gestione servizi</strong><small>Archivio, profili e saldi iniziali.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><button type="button" id="prof-admin-load">Apri archivio e statistiche</button><div id="prof-admin-status" role="status" class="prof-note"></div><div id="prof-admin-tools" hidden><div class="prof-nav"><button type="button" id="prof-admin-profiles">Profili e classifica</button><button type="button" id="prof-admin-new">Registra servizio passato</button></div><div class="prof-fields"><label>Data<input id="prof-admin-date" type="date"></label><label>Ora (facoltativa)<input id="prof-admin-time" type="time"></label><div id="prof-admin-names" class="prof-checks"></div><button type="button" id="prof-admin-save">Salva servizio</button><button type="button" id="prof-admin-cancel">Annulla modifica</button><label>Volontario<select id="prof-admin-name"></select></label><label>Saldo iniziale (solo servizi non registrati)<input id="prof-admin-balance" type="number" min="0" max="10000" step="1"></label><button type="button" id="prof-admin-balance-save">Imposta saldo</button><label>Filtra archivio per mese<input type="month" id="prof-admin-month"></label></div><div id="prof-admin-list"></div><div id="prof-admin-view"></div></div></div></details>
-    <details class="card cc-danger"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20zM12 9v5m0 3v1"/></svg></span><span class="cc-copy"><strong>Danger Zone</strong><small>Operazioni che modificano o azzerano il programma.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><p>Prima di ogni operazione viene salvata una copia dello stato. La generazione automatica richiede un programma vuoto e considera solo i turni aperti.</p><button data-cc="cc_newweek">Inizializza nuova settimana (+7 giorni)</button><button data-cc="cc_generate">Genera turni automaticamente</button><button data-cc="cc_reset">Azzera turni e richieste</button></div></details>
+    <details class="card cc-danger"><summary><span class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20zM12 9v5m0 3v1"/></svg></span><span class="cc-copy"><strong>Danger Zone</strong><small>Operazioni che modificano o azzerano il programma.</small></span><span class="cc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></summary><div class="cc-body"><p>Prima di ogni operazione viene salvata una copia dello stato. La generazione automatica richiede un programma vuoto e considera solo i turni aperti.</p><label id="booking-danger-target-label" hidden>Programma su cui intervenire<select id="booking-danger-target"><option value="active">Settimana corrente</option><option value="next">Prossima settimana</option></select></label><button data-cc="cc_newweek">Inizializza nuova settimana (+7 giorni)</button><button data-cc="cc_generate">Genera turni automaticamente</button><button data-cc="cc_reset">Azzera turni e richieste</button></div></details>
   </div>
 </div>
 
@@ -2526,7 +2527,7 @@ function bookingParse(s){return Number(s.slice(0,2))*60+Number(s.slice(3,5));}
 function bookingOpen(){
   if(!bookingV2()||ospite()||senzaIdentita()||!S.prenotazioni?.aperte)return;
   const p=S.prenotazioni,x=bookingSnapshot(p);
-  bookingDraft={week:p.settimana,keys:new Set(x.keys),orari:x.orari,baseline:bookingFingerprint(x.keys,x.orari),remote:p};
+  bookingDraft={week:p.settimana,keys:new Set(x.keys),orari:x.orari,baseline:bookingFingerprint(x.keys,x.orari),remote:p,signature:JSON.stringify([p,S.cap,S.nonDisp])};
   bookingRange=null;bookingPreviousFocus=document.activeElement;bookingPreviousOverflow=document.body.style.overflow;
   $("booking-panel").hidden=false;$("booking-scroll").scrollTop=0;document.body.style.overflow="hidden";$("app").inert=true;$("fab").inert=true;
   $("booking-feedback").textContent="";bookingRender();$("booking-back").focus({preventScroll:true});
@@ -2578,16 +2579,16 @@ function bookingRangeDraw(){
 function bookingRangeOpen(k){
   if(!bookingDraft?.keys.has(k))return;
   if(bookingRange?.key===k){bookingRange=null;bookingRender();return;}
-  const m=k.endsWith("M"),v=bookingDraft.orari[k];let min=m?360:720,max=m?960:1425,from=m?540:900,to=m?780:1140;
+  const m=k.endsWith("M"),v=bookingDraft.orari[k];let min=m?360:720,max=m?960:1440,from=m?540:900,to=m?780:1140;
   if(v){from=bookingParse(v);to=bookingParse(v.slice(6));min=Math.min(min,Math.floor(from/60)*60);max=Math.max(max,to);}
   bookingRange={key:k,min,max,from,to};bookingRender();$("booking-from")?.focus({preventScroll:true});
 }
 async function bookingSave(){
   if(!bookingDraft||bookingBusy||bookingRange||!bookingDirty())return;
   const d=bookingDraft;if(!S.prenotazioni?.aperte||S.prenotazioni.settimana!==d.week){bookingFooter();return;}
-  bookingBusy=true;bookingRender();$("booking-feedback").textContent="";
+  bookingBusy=true;++S.seq;bookingRender();$("booking-feedback").textContent="";
   try{
-    const r=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({azione:"prenotazioni_salva",settimana:d.week,turni:[...d.keys],orari:d.orari})});
+    const r=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({azione:"prenotazioni_salva",settimana:d.week,turni:[...d.keys],orari:d.orari,baseline:d.baseline})});
     if(r.prenotazioni?.settimana===d.week){S.prenotazioni=r.prenotazioni;d.remote=r.prenotazioni;}
     if(!r.ok)throw Error(r.errore||"Prenotazione non riuscita.");
     const x=bookingSnapshot(r.prenotazioni);d.keys=new Set(x.keys);d.orari=x.orari;d.baseline=bookingFingerprint(x.keys,x.orari);
@@ -2599,8 +2600,8 @@ function bookingRemoteUpdate(p){
   if(!bookingDraft||bookingBusy)return;
   const d=bookingDraft;
   if(!p||p.settimana!==d.week||!p.aperte){bookingFooter();return;}
-  const changed=JSON.stringify(d.remote)!==JSON.stringify(p);
-  if(!changed)return;
+  const signature=JSON.stringify([p,S.cap,S.nonDisp]);
+  if(d.signature===signature)return;d.signature=signature;
   const dirty=bookingDirty()||!!bookingRange;
   d.remote=p;
   if(!dirty){const x=bookingSnapshot(p);d.keys=new Set(x.keys);d.orari=x.orari;d.baseline=bookingFingerprint(x.keys,x.orari);}
@@ -2608,7 +2609,7 @@ function bookingRemoteUpdate(p){
 }
 function bookingAdminRefresh(){
   const v=bookingV2(),p=S.prenotazioni;
-  $("booking-admin").hidden=!v;$("booking-admin-target-label").hidden=!v;
+  $("booking-admin").hidden=!v;$("booking-admin-target-label").hidden=!v;$("booking-danger-target-label").hidden=!v;
   if(!v)return;
   $("booking-admin-state").textContent=p?.aperte?"Prenotazioni aperte · "+periodoSettimana(p.settimana):"Apertura automatica venerdì alle 00:00.";
   $("booking-admin-open").disabled=ccBusy||!p||p.aperte;
@@ -2616,6 +2617,7 @@ function bookingAdminRefresh(){
 function bookingAdminChecks(){
   const n=$("cc-vol").value,p=bookingV2()&&$("booking-admin-target").value==="next"?S.prenotazioni:null;
   ccChecks("cc-override",p?bookingKeys().filter(k=>p.slot?.[k]?.includes(n)):turniDi(n));
+  $("cc-override").dataset.week=p?.settimana||S.settimana;
 }
 
 function applica(st, reset) {
@@ -2646,7 +2648,7 @@ function applica(st, reset) {
   S.volontari = st.volontari || [];
   S.saved = new Set(S.volontario ? st.miei || [] : []);
   if (reset || !eraSporco || cambiaSettimana) S.sel = new Set(S.saved);
-  if (!primo && S.bloccati !== eraBloccato) {
+  if (!primo && !bookingV2() && S.bloccati !== eraBloccato) {
     if (!S.bloccati) toast("I turni sono stati sbloccati", "ok");
     else if (sporco()) { S.sel = new Set(S.saved); toast("Turni bloccati. Modifiche non salvate annullate.", "err"); }
     else toast("I turni sono stati bloccati");
@@ -2962,7 +2964,7 @@ async function invia() {
 }
 
 async function aggiorna() {
-  if (senzaIdentita()||!S.pronto || S.caricando || S.invio || document.hidden) return;
+  if (senzaIdentita()||!S.pronto || S.caricando || S.invio || bookingBusy || document.hidden) return;
   const seq = S.seq;
   try {
     const st = await getStato(S.volontario);
@@ -3585,7 +3587,7 @@ function disegnaStato() {
   $("tab-lock").innerHTML = b ? SVG_LUC_CHIUSO : "";
   $("tab-lock").hidden = !b;
   $("tab-turni").setAttribute("aria-label", b ? "Turni, bloccati" : "Turni");
-  if(bookingV2()){$("tab-lock").hidden=true;$("tab-turni").setAttribute("aria-label","Turni");$("booking-home-cta").lastChild.textContent=S.prenotazioni?.miei?.length?"Modifica":"Prenota";}
+  if(bookingV2()){$("tab-lock").hidden=true;$("tab-turni").setAttribute("aria-label","Turni");const saved=!!S.prenotazioni?.miei?.length,label=saved?"Modifica":"Prenota";if($("booking-home-label").textContent!==label)$("booking-home-label").textContent=label;$("booking-home-cta").dataset.saved=saved?"1":"0";$("booking-home-cta").setAttribute("aria-label",label+" i turni della prossima settimana");}
   aggiornaPill();
 }
 
@@ -3934,7 +3936,7 @@ async function salvaServizio(elimina=""){
   }catch(e){err.textContent=e.message;toast(e.message,"err");}
   finally{srv.busy=false;srvPaint();srvLista();}
 }
-const rq = { vol: null, giorno: null, tipo: "Spostamento", invio: false };
+const rq = { vol: null, giorno: null, tipo: "Spostamento", invio: false, settimana:"" };
 const chiudiRichiesta = () => chiudiOverlay("richiesta", "rq-foglio");
 
 function rqPaint() {
@@ -3955,6 +3957,7 @@ function apriRichiesta(giorno = null) {
   let ultimo = "";
   try { ultimo = localStorage.getItem("turni-ultimo-vol") || ""; } catch (e) { /* niente */ }
   rq.vol = S.volontario || (S.volontari.some((v) => v.nome === ultimo) ? ultimo : null);
+  rq.settimana=S.settimana;
   rq.giorno = Number.isInteger(giorno) && giorno >= 0 && giorno <= 6 ? giorno : null;
   rq.tipo = "Spostamento";
   $("rq-nota").value = "";
@@ -3976,7 +3979,7 @@ async function inviaRichiesta() {
   $("rq-annulla").disabled = true;
   $("rq-invia").textContent = "Invio…";
   try {
-    const r = await richiestaApi({ azione: "richiesta_crea", volontario: rq.vol, giorno: rq.giorno, tipo: rq.tipo, nota: $("rq-nota").value.trim() });
+    const r = await richiestaApi({ azione: "richiesta_crea", settimana:rq.settimana, volontario: rq.vol, giorno: rq.giorno, tipo: rq.tipo, nota: $("rq-nota").value.trim() });
     try { localStorage.setItem("turni-ultimo-vol", rq.vol); } catch (e) { /* niente */ }
     impostaRichieste(r.richieste, true);
     chiudiRichiesta();
@@ -4093,7 +4096,7 @@ async function confermaSposta() {
   try {
     const modificato = sp.sel.size !== sp.iniz.size || [...sp.sel].some((k) => !sp.iniz.has(k));
     const nome = titolo(sp.r.volontario);
-    const r = await richiestaApi(scambio ? { azione: "richiesta_scambia", id: sp.r.id, pin, settimana: sp.settimana, partner, da: scambio.da, a: scambio.a } : { azione: "richiesta_gestisci", id: sp.r.id, pin, turni: [...sp.sel] });
+    const r = await richiestaApi(scambio ? { azione: "richiesta_scambia", id: sp.r.id, pin, settimana: sp.settimana, partner, da: scambio.da, a: scambio.a } : { azione: "richiesta_gestisci", id: sp.r.id, pin, settimana:sp.settimana, turni: [...sp.sel] });
     impostaRichieste(r.richieste, true);
     chiudiSposta();
     toast(scambio ? "Scambio effettuato" : modificato ? nome + " spostato" : "Richiesta chiusa", "ok");
@@ -4300,7 +4303,7 @@ function ccSetPriorita(v){ccPriorita=ccPrioritaValida(v);document.querySelectorA
 function ccFeedback(msg,state){$("cc-status").textContent=msg;if(state!=="wait")toast(msg,state);}
 function ccSuccess(azione,d){
   if(azione==="cc_annuncio")return d.annuncio.trim()?"Annuncio pubblicato · "+CC_PRIORITA[d.annuncioPriorita]:"Annuncio rimosso";
-  return ({cc_read:"Configurazione aggiornata",admin_settimana:"Settimana attiva aggiornata",cc_override:"Assegnazioni di "+d.volontario+" salvate",cc_config:"Configurazione salvata",cc_roster:"Elenco volontari aggiornato",cc_snapshot:"Snapshot creato",cc_restore:"Snapshot ripristinato",cc_newweek:"Nuova settimana inizializzata",cc_generate:"Turni generati",cc_reset:"Turni e richieste azzerati"})[azione]||"Operazione completata";
+  return ({cc_read:"Configurazione aggiornata",prenotazioni_apri:"Prenotazioni aperte",admin_settimana:"Settimana attiva aggiornata",cc_override:"Assegnazioni di "+d.volontario+" salvate",cc_config:"Configurazione salvata",cc_roster:"Elenco volontari aggiornato",cc_snapshot:"Snapshot creato",cc_restore:"Snapshot ripristinato",cc_newweek:"Nuova settimana inizializzata",cc_generate:"Turni generati",cc_reset:"Turni e richieste azzerati"})[azione]||"Operazione completata";
 }
 function ccSetBusy(busy,button){ccBusy=busy;document.querySelectorAll("#admin [data-cc],#cc-carica,#admin-sett-salva").forEach(b=>{b.disabled=busy;});if(button){if(busy){button.dataset.original=button.textContent;button.textContent="Attendi…";button.classList.add("cc-wait");}else{button.textContent=button.dataset.original||button.textContent;button.classList.remove("cc-wait");delete button.dataset.original;}}if(!busy)aggiornaAdminSettimana();}
 let ccBusy = false, ccLoaded = false, ccPin="", ccSession=0, ccResolve=null, ccFocus=null, ccExpiry=null;
@@ -4325,7 +4328,7 @@ async function ccExecute(azione,d,button){
   if(azione!=="cc_read"&&!ccLoaded){ccFeedback("Configurazione non disponibile. Riprova dalla diagnostica.","err");return;}
   ccSetBusy(true,button);
   try{
-    if(azione!=="cc_read"){
+    if(azione!=="cc_read"&&azione!=="prenotazioni_apri"){
       const passwordMaster=await ccMasterPopup(button?.dataset.original||"Conferma operazione");
       if(session!==ccSession||document.hidden)return;
       if(passwordMaster===null){ccFeedback("Operazione annullata.","info");return;}
@@ -4375,7 +4378,9 @@ function ccRender(r){
 async function ccAction(azione,button){
   if(ccBusy)return;
   if(["cc_config","cc_roster","cc_annuncio","cc_restore"].includes(azione)&&!ccLoaded){ccFeedback("Configurazione non disponibile. Riprova dalla diagnostica.","err");return;}
-  const d={settimana:bookingV2()&&$("booking-admin-target").value==="next"&&["cc_override","cc_reset","cc_generate"].includes(azione)?S.prenotazioni?.settimana:S.settimana};
+  const nextTarget=bookingV2()&&((azione==="cc_override"&&$("booking-admin-target").value==="next")||(["cc_reset","cc_generate"].includes(azione)&&$("booking-danger-target").value==="next"));
+  const d={settimana:nextTarget?S.prenotazioni?.settimana:S.settimana};
+  if(azione==="cc_override"&&$("cc-override").dataset.week!==d.settimana){bookingAdminChecks();ccFeedback("La settimana è cambiata. Controlla nuovamente le assegnazioni.","err");return;}
   const checked=id=>Array.from($(id).querySelectorAll("input:checked"),x=>x.value);
   if(azione==="cc_config"){const cap=Number($("cc-cap").value);if(!Number.isInteger(cap)||cap<1||cap>20){ccFeedback("Inserisci una capienza intera da 1 a 20.","err");return;}Object.assign(d,{capacita:cap,chiusi:checked("cc-chiusi"),ore:$("cc-ore").checked,manutenzione:$("cc-manutenzione").checked});}
   if(azione==="cc_override"){if(!$("cc-vol").value){ccFeedback("Seleziona prima un volontario.","err");return;}Object.assign(d,{volontario:$("cc-vol").value,turni:checked("cc-override")});}
@@ -4405,7 +4410,7 @@ function apriAdmin(pin) {
   ccLoaded=false;$("cc-status").textContent="Caricamento configurazione…";
   ccKpi();
   $("cc-vol").replaceChildren(...S.volontari.map(v=>new Option(titolo(v.nome),v.nome)));
-  $("booking-admin-target").value="active";bookingAdminChecks();bookingAdminRefresh();
+  $("booking-admin-target").value="active";$("booking-danger-target").value="active";bookingAdminChecks();bookingAdminRefresh();
   ccChecks("cc-chiusi",S.nonDisp);
   $("admin").classList.add("aperta");document.body.classList.add("cc-open");
   $("admin-settimana").value = S.settimana || lunediDi(giornoRoma());
@@ -5013,34 +5018,37 @@ function profOpenBookings(){
 }
 function profRenderBookings(){
   if(profMemberPage!=="bookings"||ospite()||senzaIdentita()||profileClosing||!$("profile-panel").classList.contains("aperta"))return;
-  const view=$("prof-bookings-view"), today=giornoRoma();
-  const keys=GIORNI.flatMap((_,d)=>["M","P"].map(t=>d+"-"+t)).filter(k=>Array.isArray(S.slot[k])&&S.slot[k].includes(localIdentity));
-  const signature=JSON.stringify([localIdentity,S.pronto,S.errore,S.settimana,today,keys,S.orari]);
+  const view=$("prof-bookings-view"), today=giornoRoma(),next=bookingV2()?S.prenotazioni:null;
+  const signature=JSON.stringify([localIdentity,S.pronto,S.errore,S.settimana,today,S.slot,S.orari,next?.settimana,next?.aperte,next?.miei,next?.orari]);
   if(view.dataset.signature===signature&&view.childElementCount)return;
   view.dataset.signature=signature;view.replaceChildren();
-  const card=profMake("div","prof-member-card");view.append(card);
-  if(!S.pronto||!settimanaValida(S.settimana)){card.append(profMake("p","prof-note",S.errore?"Prenotazioni non disponibili.":"Caricamento delle prenotazioni…"));return;}
-  card.append(profMake("h3","","Settimana attiva"),profMake("p","prof-note",periodoSettimana(S.settimana)));
-  const grid=profMake("div","profile-stat-grid");
-  for(const [suffix,label,svg] of [["M","Mattine",SVG_SOLE],["P","Pomeriggi",SVG_TRAMONTO]]){
-    const stat=profMake("div","profile-stat"),ico=profMake("span","prof-stat-icon");
-    ico.innerHTML=svg;ico.style.color="var(--brand)";
-    stat.append(ico,profMake("strong","",keys.filter(k=>k.endsWith(suffix)).length),profMake("small","",label));grid.append(stat);
+  if(!S.pronto||!settimanaValida(S.settimana)){
+    const card=profMake("div","prof-member-card");card.append(profMake("p","prof-note",S.errore?"Prenotazioni non disponibili.":"Caricamento delle prenotazioni…"));view.append(card);return;
   }
-  card.append(grid);
-  if(!keys.length)card.append(profMake("p","prof-note","Non hai prenotazioni per questa settimana."));
-  for(const k of keys){
-    const d=Number(k[0]),morning=k.endsWith("M"),date=spostaData(S.settimana,d);
-    const row=profMake("div","prof-row booking-row"+(date<today?" booking-past":""));
-    const ico=profMake("span","prof-stat-icon");ico.innerHTML=morning?SVG_SOLE:SVG_TRAMONTO;ico.style.color="var(--brand)";
-    const copy=profMake("div","booking-copy");copy.append(profMake("strong","",""+GIORNI[d]+" "+dataIT(date).slice(0,5)),profMake("small","",(morning?"Mattina":"Pomeriggio")+(bookingTimeLabel(k,localIdentity)?" · "+bookingTimeLabel(k,localIdentity):"")));
-    row.append(ico,copy);
-    if(date===today)row.append(profMake("small","booking-today","Oggi"));
-    else if(date===spostaData(today,1))row.append(profMake("small","prof-note","Domani"));
-    else if(date<today)row.append(profMake("small","prof-note","Trascorso"));
-    card.append(row);
+  function cardWeek(label,week,keys,orari){
+    const card=profMake("div","prof-member-card");view.append(card);
+    card.append(profMake("h3","",label),profMake("p","prof-note",periodoSettimana(week)));
+    const grid=profMake("div","profile-stat-grid");
+    for(const [suffix,caption,svg] of [["M","Mattine",SVG_SOLE],["P","Pomeriggi",SVG_TRAMONTO]]){
+      const stat=profMake("div","profile-stat"),ico=profMake("span","prof-stat-icon");ico.innerHTML=svg;ico.style.color="var(--brand)";
+      stat.append(ico,profMake("strong","",keys.filter(k=>k.endsWith(suffix)).length),profMake("small","",caption));grid.append(stat);
+    }
+    card.append(grid);
+    if(!keys.length)card.append(profMake("p","prof-note","Non hai prenotazioni per questa settimana."));
+    for(const k of keys.slice().sort((a,b)=>ordine(a)-ordine(b))){
+      const d=Number(k[0]),morning=k.endsWith("M"),date=spostaData(week,d),time=bookingTimeLabel(k,localIdentity,orari);
+      const row=profMake("div","prof-row booking-row"+(date<today?" booking-past":"")),ico=profMake("span","prof-stat-icon");ico.innerHTML=morning?SVG_SOLE:SVG_TRAMONTO;ico.style.color="var(--brand)";
+      const copy=profMake("div","booking-copy");copy.append(profMake("strong","",GIORNI[d]+" "+dataIT(date).slice(0,5)),profMake("small","",(morning?"Mattina":"Pomeriggio")+(time?" · "+time:"")));
+      row.append(ico,copy);
+      if(date===today)row.append(profMake("small","booking-today","Oggi"));
+      else if(date===spostaData(today,1))row.append(profMake("small","prof-note","Domani"));
+      else if(date<today)row.append(profMake("small","prof-note","Trascorso"));
+      card.append(row);
+    }
   }
-  view.append(profMake("p","prof-note","Sono mostrati solo i turni salvati della settimana attiva, non le modifiche ancora da confermare."));
+  cardWeek("Settimana attiva",S.settimana,bookingKeys().filter(k=>S.slot[k]?.includes(localIdentity)),S.orari||{});
+  if(next&&(next.aperte||next.miei?.length))cardWeek("Prossima settimana",next.settimana,next.miei||[],next.orari||{});
+  view.append(profMake("p","prof-note","Sono mostrati solo i turni salvati, non le modifiche ancora da confermare."));
 }
 function profMemberLink(label,ico,onClick){
   const b=profMake("button","prof-link");b.type="button";b.innerHTML=ico+'<span>'+esc(label)+'</span>'+profChevron;b.onclick=onClick;return b;
