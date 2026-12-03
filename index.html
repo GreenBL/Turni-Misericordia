@@ -1623,6 +1623,31 @@ select.native-select{position:absolute!important;width:1px!important;height:1px!
 #toast{transition:opacity var(--motion-normal) var(--ease-out),transform var(--motion-normal) var(--ease-out)}
 #fab{animation-duration:var(--motion-nav)}
 @media(prefers-reduced-motion:reduce){:root{--motion-press:0ms;--motion-fast:0ms;--motion-select:0ms;--motion-normal:0ms;--motion-nav:0ms;--motion-sheet:0ms;--motion-exit:0ms;--motion-stagger:0ms}*,*::before,*::after{animation:none!important;transition:none!important}button:active,[role=button]:active{transform:none!important}}
+
+/* Compact service disclosure, shared by editable, weekly and minimal cards. */
+.srv-band.srv-disclosure{display:block;background:color-mix(in srgb,var(--service) 5%,var(--card));border-top:1px solid color-mix(in srgb,var(--service) 22%,var(--line));cursor:default}
+.srv-disclosure-toggle{width:100%;min-height:44px;display:flex;align-items:center;gap:var(--space-2);padding:8px 12px;border:0;background:transparent;color:var(--service-ink);font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;transition:background var(--motion-fast),transform var(--motion-press) var(--ease-out)}
+.srv-disclosure-toggle:active{transform:scale(var(--press-card));background:color-mix(in srgb,var(--service) 9%,var(--card))}
+.srv-disclosure-toggle:focus-visible{outline:2px solid var(--service-ink);outline-offset:-3px}
+.srv-disclosure-icon{width:28px;height:28px;display:grid;place-items:center;flex:none;border-radius:var(--radius-sm);background:color-mix(in srgb,var(--service) 13%,var(--card))}
+.srv-disclosure-icon svg{width:18px;height:18px}
+.srv-disclosure-label{flex:1;min-width:0;font-size:var(--font-sm);font-weight:750;color:var(--ink)}
+.srv-count{min-width:23px;height:23px;padding:0 6px;border-radius:var(--radius-pill);display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--service) 15%,var(--card));color:var(--service-ink);font-size:var(--font-xs);font-weight:800;font-variant-numeric:tabular-nums}
+.srv-chevron{width:17px;height:17px;flex:none;color:var(--muted);transition:transform var(--motion-select) var(--ease-out)}
+.srv-disclosure[data-open=true] .srv-chevron{transform:rotate(90deg)}
+.srv-disclosure-body{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows var(--motion-normal) var(--ease-out),opacity var(--motion-fast) var(--ease-out)}
+.srv-disclosure[data-open=true] .srv-disclosure-body{grid-template-rows:1fr;opacity:1}
+.srv-disclosure-inner{min-height:0;overflow:hidden}
+.srv-disclosure-list{display:grid;gap:var(--space-2);padding:0 12px 12px}
+.srv-disclosure .srv-line{display:grid;gap:var(--space-2);padding:var(--space-3);border:1px solid color-mix(in srgb,var(--service) 18%,var(--line));border-radius:var(--radius-md);background:var(--card)}
+.srv-disclosure .srv-head{gap:var(--space-2)}
+.srv-disclosure .srv-time{margin:0;color:var(--service-ink);font-size:var(--font-heading);font-weight:800}
+.srv-item-label{color:var(--muted);font-size:var(--font-xs);font-weight:700}
+.srv-disclosure .srv-person{background:var(--bg);border-color:var(--line);font-size:var(--font-xs)}
+.sg-g[data-day]{cursor:pointer;touch-action:manipulation;transition:background var(--motion-fast),transform var(--motion-press) var(--ease-out)}
+.sg-g[data-day]:active{transform:scale(var(--press-card))}
+.sg-g[data-day]:focus-visible{outline:2px solid var(--brand);outline-offset:-3px}
+@media(prefers-reduced-motion:reduce){.srv-disclosure-body,.srv-chevron,.srv-disclosure-toggle{transition:none!important}}
 </style>
 </head>
 <body>
@@ -2334,10 +2359,30 @@ function serviziGiorno(d) { return S.settimana&&!giornoPassato(d)?S.servizi.filt
 function partecipaServizio(n,d) { return serviziGiorno(d).some(x=>x.volontari.includes(n)); }
 const srvIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17V6a1 1 0 0 1 1-1h11v12M15 9h3l3 4v4h-2M3 17h2m4 0h6M8 8v5m-2.5-2.5h5"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>';
 const srvMark='<span class="srv-mark" role="img" aria-label="Partecipa a un servizio">'+srvIcon+'</span>';
-function serviziHTML(d) {
+// Preserve disclosure state for the active week, across all views and polling.
+const serviceExpanded=new Set();
+let serviceExpandedWeek="";
+function serviceSyncWeek(){if(serviceExpandedWeek!==S.settimana){serviceExpandedWeek=S.settimana;serviceExpanded.clear();}}
+function serviziHTML(d,view="week") {
+  serviceSyncWeek();
   const rows=serviziGiorno(d);if(!rows.length)return "";
+  const day=spostaData(S.settimana,d),open=serviceExpanded.has(day),id="srv-"+view+"-"+day;
   const personIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>';
-  return '<section class="srv-band" aria-label="Servizi della giornata"><header class="srv-band-title"><span class="srv-mark" aria-hidden="true">'+srvIcon+'</span><span>Servizi · '+rows.length+'</span></header>'+rows.map((x,i)=>'<div class="srv-line"><div class="srv-head"><span>Servizio'+(rows.length>1?' '+(i+1):'')+'</span><span class="srv-time">'+esc(x.ora)+'</span></div><div class="srv-people">'+x.volontari.map(n=>'<span class="srv-person">'+personIcon+'<span>'+esc(titolo(n))+'</span></span>').join("")+'</div></div>').join("")+'</section>';
+  const chevron='<svg class="srv-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+  return '<section class="srv-band srv-disclosure" data-service-day="'+day+'" data-open="'+open+'" aria-label="Servizi della giornata"><button type="button" class="srv-disclosure-toggle" aria-expanded="'+open+'" aria-controls="'+id+'"><span class="srv-disclosure-icon" aria-hidden="true">'+srvIcon+'</span><span class="srv-disclosure-label">Servizi programmati</span><span class="srv-count">'+rows.length+'</span>'+chevron+'</button><div class="srv-disclosure-body" id="'+id+'" aria-hidden="'+(!open)+'"'+(open?'':' inert')+'><div class="srv-disclosure-inner"><div class="srv-disclosure-list">'+rows.map((x,i)=>'<article class="srv-line"><div class="srv-head"><span class="srv-time">'+esc(x.ora)+'</span><span class="srv-item-label">Servizio'+(rows.length>1?' '+(i+1):'')+'</span></div><div class="srv-people">'+x.volontari.map(n=>'<span class="srv-person">'+personIcon+'<span>'+esc(titolo(n))+'</span></span>').join("")+'</div></article>').join("")+'</div></div></div></section>';
+}
+function toggleServiceDisclosure(section){
+  serviceSyncWeek();const day=section.dataset.serviceDay;if(!day||!S.settimana)return;
+  const open=!serviceExpanded.has(day);if(open)serviceExpanded.add(day);else serviceExpanded.delete(day);
+  document.querySelectorAll(".srv-disclosure[data-service-day]").forEach(el=>{
+    if(el.dataset.serviceDay!==day)return;
+    el.dataset.open=String(open);el.querySelector(".srv-disclosure-toggle").setAttribute("aria-expanded",String(open));const body=el.querySelector(".srv-disclosure-body");body.setAttribute("aria-hidden",String(!open));body.inert=!open;
+    // Keep the selective-render cache aligned with the live disclosure, so polling never restarts it.
+    const host=el.closest(".srv-giorno");if(host)nativeHTMLCache.set(host,serviziHTML(Number(GIORNI.findIndex((_,d)=>spostaData(S.settimana,d)===day)),"edit"));
+  });
+}
+function initServiceDisclosure(){
+  document.addEventListener("click",e=>{const button=e.target.closest?.(".srv-disclosure-toggle");if(!button)return;e.stopPropagation();toggleServiceDisclosure(button.closest(".srv-disclosure"));},true);
 }
 // Per-date, in-memory disclosure state: polling cannot collapse an explicitly expanded day.
 const pastDaysExpanded=new Set();
@@ -2375,7 +2420,7 @@ function disegnaPeriodo() {
     el.closest(".giorno").classList.toggle("passato",passato);
     if(btn){btn.querySelector(".day-heading").innerHTML=dayCalendarIcon(S.settimana?spostaData(S.settimana,i):"",i)+"<span>"+esc(label)+"</span>";btn.disabled=false;btn.setAttribute("aria-label",passato?label+", trascorso, mostra o nascondi turni":"Azioni per "+label);pastDayApply(el.closest(".giorno"),btn,i);}
     else el.textContent=label;
-    setHTMLChanged(el.closest(".giorno").querySelector(".srv-giorno"),serviziHTML(i));
+    setHTMLChanged(el.closest(".giorno").querySelector(".srv-giorno"),serviziHTML(i,"edit"));
   });
   if ($("admin").classList.contains("aperta")) $("admin-settimana-attiva").textContent = periodoSettimana(S.settimana);
 }
@@ -3058,7 +3103,7 @@ function disegnaMinimal(){
   status.textContent=S.bloccati?"Programma definitivo":"Programma provvisorio · Turni modificabili";
   const oggi=giornoRoma(),domani=spostaData(oggi,1);
   const date=settimanaValida(S.settimana)?GIORNI.map((_,d)=>spostaData(S.settimana,d)):[];
-  box.innerHTML=[oggi,domani].map((data,i)=>{
+  const minimalHTML=[oggi,domani].map((data,i)=>{
     const d=date.indexOf(data),label=i?"Domani":"Oggi",cls=i?"domani":"oggi";
     const dayName=new Intl.DateTimeFormat("it-IT",{weekday:"long",day:"numeric",month:"long",timeZone:"Europe/Rome"}).format(new Date(data+"T12:00:00Z"));
     const heading='<div class="sg-g">'+dayCalendarIcon(data,d)+'<strong>'+esc(dayName.charAt(0).toUpperCase()+dayName.slice(1))+'</strong><span class="'+cls+'-pill">'+label+'</span></div>';
@@ -3068,8 +3113,10 @@ function disegnaMinimal(){
       const corpo=chiuso?'<span class="sg-vuoto">Chiuso</span>':nomi.length?nomi.map(n=>'<span class="sg-nome'+(partecipaServizio(n,d)?' servizio':'')+'">'+(partecipaServizio(n,d)?srvMark:"")+esc(titolo(n))+bookingTimeHTML(k,n)+'</span>').join(""):'<span class="sg-vuoto">Nessuno</span>';
       return '<div class="sg-c'+(!chiuso&&nomi.length>S.cap?' strao':'')+'"><div class="sg-e"><span class="sg-ico">'+(t==="M"?SVG_SOLE:SVG_TRAMONTO)+'</span>'+(t==="M"?"Mattina":"Pomeriggio")+(chiuso?"":'<i>'+nomi.length+'/'+S.cap+'</i>')+'</div><div class="sg-n">'+corpo+'</div></div>';
     }).join("");
-    return '<article class="sg '+cls+'">'+heading+'<div class="sg-t">'+celle+'</div>'+serviziHTML(d)+'</article>';
+    return '<article class="sg '+cls+'">'+heading+'<div class="sg-t">'+celle+'</div>'+serviziHTML(d,"minimal")+'</article>';
   }).join("");
+  const signature=JSON.stringify([S.settimana,oggi,S.slot,S.orari,S.nonDisp,S.cap,S.servizi]);
+  if(box.dataset.serviceRender!==signature||!box.querySelector(".sg-g")){box.innerHTML=minimalHTML;box.dataset.serviceRender=signature;}
   $("min-updated").textContent="Aggiornato alle "+new Intl.DateTimeFormat("it-IT",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Rome"}).format(S.aggiornato||new Date())+" · Sola lettura";
 }
 function impostaMinimal(attiva){
@@ -4012,7 +4059,7 @@ function disegnaSettimana() {
       const open=pastDaysExpanded.has(date[d]),label=g+(date[d]?" "+dataIT(date[d]).slice(0,5):"");
       return '<div class="sg passato'+(open?' past-expanded':'')+'"><button type="button" class="sg-g past-day-trigger" data-past-toggle="'+d+'" aria-expanded="'+open+'" aria-controls="past-week-'+d+'" aria-label="'+esc(label)+', trascorso, mostra o nascondi turni">'+dayCalendarIcon(date[d],d)+'<strong>'+esc(label)+'</strong><svg class="giorno-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><div class="past-day-body" id="past-week-'+d+'" aria-hidden="'+(!open)+'"'+(open?'':' inert')+'><div class="past-day-inner"><div class="sg-t">'+celle+'</div></div></div></div>';
     }
-    return '<div class="sg' + (passato ? " passato" : d === oggi ? " oggi" : d === domani ? " domani" : "") + '"' + (passato||ospite() ? ' aria-label="' + g + (passato?', trascorso':'')+'"' : ' data-day="' + d + '" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Azioni per ' + g + '"') + '><div class="sg-g">' + dayCalendarIcon(date[d],d) + '<strong>' + g + (date[d] ? " " + dataIT(date[d]).slice(0, 5) : "") + "</strong>" + (d === oggi ? '<span class="oggi-pill">Oggi</span>' : d === domani ? '<span class="domani-pill">Domani</span>' : "") + '<svg class="giorno-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' + '</div><div class="sg-t">' + celle + "</div>" + serviziHTML(d) + "</div>";
+    return '<div class="sg' + (passato ? " passato" : d === oggi ? " oggi" : d === domani ? " domani" : "") + '"' + (passato||ospite() ? ' aria-label="' + g + (passato?', trascorso':'')+'"' : '') + '><div class="sg-g"'+(ospite()?'':' data-day="'+d+'" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Azioni per '+g+'"')+'>' + dayCalendarIcon(date[d],d) + '<strong>' + g + (date[d] ? " " + dataIT(date[d]).slice(0, 5) : "") + "</strong>" + (d === oggi ? '<span class="oggi-pill">Oggi</span>' : d === domani ? '<span class="domani-pill">Domani</span>' : "") + '<svg class="giorno-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' + '</div><div class="sg-t">' + celle + "</div>" + serviziHTML(d) + "</div>";
   }).join("");
   // Avoid replacing nodes during unchanged polling; preserve focus and any running disclosure transition.
   const signature=JSON.stringify([S.settimana,dataOggi,S.slot,S.orari,S.nonDisp,S.cap,S.servizi,S.richieste,ospite()]);
@@ -5036,8 +5083,8 @@ $("booking-days").addEventListener("input",e=>{if(!bookingRange)return;const q=b
 $("booking-admin-open").addEventListener("click",()=>{if(bookingV2()&&S.prenotazioni&&!S.prenotazioni.aperte)ccExecute("prenotazioni_apri",{settimana:S.prenotazioni.settimana},$("booking-admin-open"));});
 $("booking-admin-target").addEventListener("change",bookingAdminChecks);
 $("stato-rich").addEventListener("click",()=>apriRichiesta());
-$("settimana").addEventListener("click",e=>{const past=e.target.closest("[data-past-toggle]");if(past){pastDayToggle(Number(past.dataset.pastToggle));return;}const el=e.target.closest("[data-day]");if(el)apriGiornoMenu(Number(el.dataset.day));});
-$("settimana").addEventListener("keydown",e=>{const el=e.target.closest("[data-day]");if(el&&(e.key==="Enter"||e.key===" ")){e.preventDefault();apriGiornoMenu(Number(el.dataset.day));}});
+$("settimana").addEventListener("click",e=>{const past=e.target.closest("[data-past-toggle]");if(past){pastDayToggle(Number(past.dataset.pastToggle));return;}if(e.target.closest(".srv-disclosure"))return;const el=e.target.closest("[data-day]");if(el)apriGiornoMenu(Number(el.dataset.day));});
+$("settimana").addEventListener("keydown",e=>{if(e.target.closest(".srv-disclosure"))return;const el=e.target.closest("[data-day]");if(el&&(e.key==="Enter"||e.key===" ")){e.preventDefault();apriGiornoMenu(Number(el.dataset.day));}});
 $("giorno-menu-servizio").addEventListener("click",apriServizio);
 $("srv-cancel").addEventListener("click",chiudiServizio);
 $("srv-save").addEventListener("click",()=>salvaServizio());
@@ -5464,8 +5511,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=218;
-const APP_BUILD="2.0.20261203.r0218";
+const APP_VERSION=219;
+const APP_BUILD="2.0.20261203.r0219";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
@@ -5862,6 +5909,7 @@ function initSystemBack(){
 }
 initBookingSticky();
 initNativeControls();
+initServiceDisclosure();
 initSystemBack();
 if(minimalAttiva()||senzaIdentita()){$("startup-splash").hidden=true;document.documentElement.classList.add("startup-ready");}
 avvia();
