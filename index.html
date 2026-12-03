@@ -1648,6 +1648,43 @@ select.native-select{position:absolute!important;width:1px!important;height:1px!
 .sg-g[data-day]:active{transform:scale(var(--press-card))}
 .sg-g[data-day]:focus-visible{outline:2px solid var(--brand);outline-offset:-3px}
 @media(prefers-reduced-motion:reduce){.srv-disclosure-body,.srv-chevron,.srv-disclosure-toggle{transition:none!important}}
+
+/* Career visual language, independent of administrative roles. */
+.career-hero,.career-catalog{--rarity:var(--brand)}
+[data-rarity=common]{--rarity:var(--muted)}
+[data-rarity=rare]{--rarity:var(--brand)}
+[data-rarity=epic]{--rarity:#a78bfa}
+[data-rarity=legendary]{--rarity:#d9a51f}
+[data-rarity=mythic]{--rarity:#e47f83}
+:root[data-tema=light] [data-rarity=epic]{--rarity:#7652b8}
+:root[data-tema=light] [data-rarity=legendary]{--rarity:#986500}
+:root[data-tema=light] [data-rarity=mythic]{--rarity:#b34654}
+.career-hero{display:grid;gap:var(--space-3);padding:var(--space-4);margin-bottom:var(--space-3);border:1px solid color-mix(in srgb,var(--rarity) 32%,var(--line));border-radius:var(--radius-lg);background:linear-gradient(140deg,color-mix(in srgb,var(--rarity) 10%,var(--card)),var(--card) 75%);min-width:0}
+.career-head{display:flex;align-items:center;gap:var(--space-3)}
+.career-emblem,.career-reward-icon{display:grid;place-items:center;flex:none;color:var(--rarity);background:color-mix(in srgb,var(--rarity) 13%,var(--card));border:1px solid color-mix(in srgb,var(--rarity) 25%,var(--line));border-radius:var(--radius-md)}
+.career-emblem{width:50px;height:50px}.career-emblem svg{width:30px;height:30px}
+.career-copy{display:grid;gap:4px;flex:1;min-width:0}.career-copy small{color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.06em}.career-copy strong{font-size:var(--font-heading);line-height:1.2;overflow-wrap:anywhere}
+.career-level{display:grid;place-items:center;min-width:49px;flex:none;padding:6px;border-radius:var(--radius-md);background:var(--bg);color:var(--rarity);border:1px solid var(--line)}.career-level small{font-size:10px;font-weight:800}.career-level b{font-size:var(--font-display)}
+.career-xp-line{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:var(--font-xs)}.career-xp-line strong{color:var(--brand);font-variant-numeric:tabular-nums}.career-xp-line small{color:var(--muted);text-align:right}
+.career-meter{height:8px;border-radius:var(--radius-pill);background:var(--line);overflow:hidden}.career-meter i{display:block;height:100%;border-radius:inherit;background:var(--brand);transition:width var(--motion-nav) var(--ease-out);animation:career-fill var(--motion-sheet) var(--ease-out) both;transform-origin:left}
+@keyframes career-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.career-equipped-title{font-size:var(--font-xs);color:var(--rarity);font-weight:700}
+.career-hero .prof-link{margin:0}
+.career-reward,.career-inventory{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3);border:1px solid var(--line);background:var(--bg);border-radius:var(--radius-md);min-width:0}
+.career-reward-icon{width:38px;height:38px}.career-reward-icon svg{width:22px;height:22px}
+.career-reward-copy{display:grid;gap:4px;flex:1;min-width:0}.career-reward-copy strong{font-size:var(--font-sm);overflow-wrap:anywhere}.career-reward-copy small{font-size:var(--font-xs);color:var(--muted)}.career-reward-title{color:var(--rarity);font-size:var(--font-xs);font-weight:650}
+.career-reward[data-locked=true] .career-reward-icon{filter:grayscale(1);opacity:.65}.career-status{color:var(--ok);font-size:10px;font-weight:800;flex:none}
+.career-inventory{width:100%;font:inherit;text-align:left;color:var(--ink);cursor:pointer;transition:transform var(--motion-press),border-color var(--motion-fast)}.career-inventory[aria-pressed=true]{border-color:var(--rarity)}.career-inventory>span:nth-child(2){flex:1;font-size:var(--font-sm)}.career-inventory small{font-size:10px;color:var(--rarity)}
+#profile-avatar[data-career-frame=common]{outline:2px solid var(--muted);outline-offset:3px}
+#profile-avatar[data-career-frame=rare]{outline:2px solid var(--brand);outline-offset:3px}
+#profile-avatar[data-career-frame=epic]{outline:3px solid #a78bfa;outline-offset:3px}
+#profile-avatar[data-career-frame=legendary]{outline:3px solid #d9a51f;outline-offset:3px;box-shadow:0 0 15px #d9a51f50}
+#profile-avatar[data-career-frame=mythic]{outline:3px solid #e47f83;outline-offset:3px;box-shadow:0 0 15px #e47f8350}
+.career-levelup{display:grid;justify-items:center;gap:6px;text-align:center;padding:var(--space-5);margin-bottom:var(--space-3);border:1px solid var(--admin-gold);border-radius:var(--radius-lg);background:color-mix(in srgb,var(--admin-gold) 12%,var(--card));animation:career-levelup var(--motion-sheet) var(--ease-spring) both}
+.career-levelup-emblem{width:52px;height:52px;color:var(--admin-gold)}.career-levelup-emblem svg{width:100%;height:100%}.career-levelup strong{letter-spacing:.12em;color:var(--admin-gold);font-size:var(--font-display)}.career-levelup b{color:var(--brand)}.career-levelup>span:last-child{font-size:var(--font-sm)}
+@keyframes career-levelup{from{opacity:0;transform:scale(.92) translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:350px){.career-emblem{width:38px;height:38px}.career-emblem svg{width:24px;height:24px}.career-copy strong{font-size:var(--font-sm)}.career-status{display:none}}
+@media(prefers-reduced-motion:reduce){.career-levelup,.career-meter i{animation:none!important}}
 </style>
 </head>
 <body>
@@ -2251,7 +2288,7 @@ async function changeIdentity(value){
   const url=new URL(location.href);url.hash="";location.replace(url.href);
 }
 function apriProfilo(){
-  $("profile-avatar").textContent=ospite()?"–":localIdentity[0]||"?";
+  $("profile-avatar").textContent=ospite()?"–":localIdentity[0]||"?";$("profile-avatar").dataset.careerFrame="";$("profile-avatar").title="";
   $("profile-name").textContent=ospite()?"Ospite":titolo(localIdentity);
   $("profile-description").textContent=ospite()?(authMode==="secure"?"Ospite autorizzato · Sola lettura":"Consultazione · Sola lettura"):(roleAdmin()?"Admin · Volontario":roleStaff()?"Moderator · Volontario":"Volontario del Servizio Civile");
   $("profile-change").textContent=ospite()?"Accedi come volontario":"Cambia volontario";
@@ -5213,7 +5250,7 @@ async function profRequest(azione,extra={}){
     const result=await bloccoApi(azione,pin,Object.assign({},extra,{passwordMaster:master}));
     if(session!==ccSession)return;
     if(!Array.isArray(result.profili)||!Array.isArray(result.storico))throw Error("Aggiorna il backend Apps Script per attivare i profili.");
-    profData=result;profRenderAdmin();profSetStatus(azione==="profili_read"?"Archivio aggiornato.":"Operazione completata.");
+    profData=result;profMemberCache=null;profMemberAt=0;profRenderAdmin();profSetStatus(azione==="profili_read"?"Archivio aggiornato.":"Operazione completata.");
   }catch(e){if(session===ccSession){profSetStatus(e.message);if(!profData)$("prof-admin-view").replaceChildren();}}
   finally{if(session===ccSession){profBusy=false;button.disabled=false;}}
 }
@@ -5307,7 +5344,7 @@ const profCalIcon=profSvg('<rect x="3" y="5" width="18" height="16" rx="2"/><pat
 function profMemberPageSet(page,direction="forward"){
   if(profileClosing||page===profMemberPage)return;
   profMemberPage=page;$("profile-panel").classList.toggle("prof-subview",page!=="home");profBookingVisibility();
-  $("profile-title").textContent=page==="home"?"Il tuo profilo":page==="history"||page==="detailHistory"?"Storico servizi":page==="people"?"Altri volontari":"Profilo volontario";
+  $("profile-title").textContent=page==="home"?"Il tuo profilo":page==="career"?"Carriera e reward":page==="history"||page==="detailHistory"?"Storico servizi":page==="people"?"Altri volontari":"Profilo volontario";
   $("profile-sheet").scrollTop=0;profMemberRender();profileAnimate(direction==="backward"?"profile-backward":"profile-forward");
 }
 function profMemberBack(){
@@ -5429,13 +5466,90 @@ function profMemberStats(p,card){
   for(let i=5;i>=0;i--){const a=new Date(d);a.setUTCMonth(d.getUTCMonth()-i);const k=a.toISOString().slice(0,7);months.push([k,Number(p.mesi?.[k])||0]);}
   const max=Math.max(1,...months.map(x=>x[1]));for(const [m,v] of months){const c=profMake("div","prof-chart-col"),bar=profMake("i");bar.style.height=Math.max(3,64*v/max)+"px";if(!v)bar.style.background="var(--line)";c.append(profMake("span","",v),bar,profMake("span","",new Intl.DateTimeFormat("it-IT",{month:"short",timeZone:"UTC"}).format(new Date(m+"-01T12:00:00Z"))));chart.append(c);}card.append(chart);
 }
+
+/* Career: purely cosmetic, deterministic from archived service statistics.
+   No XP from bookings, no client writes to the activity archive. */
+const CAREER_RANKS=[
+[1,"Recluta del Sacro Giubbotto","common"],[5,"Operatore del Sacro Telo","rare"],[10,"Cavaliere della Spinale","rare"],[15,"Custode della Sacra Barella","epic"],[20,"Maresciallo del Lampeggiante","epic"],[30,"Arcidiacono dell’Ambulanza","legendary"],[40,"Gran Visir dei Trasporti","legendary"],[50,"Inquisitore Confederale","mythic"],[75,"Supremo Governatore del Multiverso","mythic"],[100,"Sua Misericordiosità Eterna","mythic"]];
+const CAREER_REWARDS=[
+{key:"first",n:1,name:"Battesimo del giubbotto",title:"Recluta operativa",rarity:"common",frame:"common"},
+{key:"five",n:5,name:"Ma oggi non riposavo?",title:"Reperibile per vocazione",rarity:"common"},
+{key:"ten",n:10,name:"Fast & Misericordious",title:"Pilota del Sacro Telo",rarity:"rare",frame:"rare",bonus:250},
+{key:"twentyfive",n:25,name:"Il giubbotto è la mia skin",title:"NPC della sede",rarity:"epic",frame:"epic"},
+{key:"fifty",n:50,name:"Non era previsto dal progetto",title:"Sopravvissuto Confederale",rarity:"legendary",frame:"legendary",bonus:1000},
+{key:"hundred",n:100,name:"Servizio Civile Prestige",title:"Dipendente non dipendente",rarity:"mythic",frame:"mythic",bonus:2500},
+{key:"double",n:1,metric:"double",name:"Il bis della misericordia",title:"Doppia convocazione",rarity:"rare"},
+{key:"morning",n:5,metric:"morning",name:"Il carburante del volontario",title:"Caffeinomane Confederale",rarity:"rare"},
+{key:"months",n:3,metric:"months",name:"Presenza scenica",title:"Entità persistente",rarity:"epic"},
+{key:"lv30",n:30,metric:"level",name:"Il preferito del Governatore",title:"Consigliere del Sacro Lampeggiante",rarity:"legendary"},
+{key:"lv100",n:100,metric:"level",name:"Misericordia New Game+",title:"Leggenda senza fine",rarity:"mythic"}];
+const CAREER_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 4v6c0 5-4 8-8 10-4-2-8-5-8-10V6zM12 7l1.5 3 3.5.5-2.5 2.5.6 3.5L12 15l-3.1 1.5.6-3.5L7 10.5l3.5-.5z"/></svg>';
+const CAREER_LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
+const careerNum=n=>Number(n).toLocaleString("it-IT");
+function careerStats(p){
+  const total=Math.max(0,Math.floor(Number(p?.totale)||0)),history=Array.isArray(p?.storico)?p.storico:[],days=new Map();
+  let morning=0;for(const e of history){if(!e?.data)continue;days.set(e.data,(days.get(e.data)||0)+1);if(/^([01]\\d|2[0-3]):[0-5]\\d$/.test(e.ora||"")&&e.ora<"13:00")morning++;}
+  const double=[...days.values()].filter(n=>n>=2).length,months=new Set(history.map(e=>e.data?.slice(0,7)).filter(Boolean)).size;
+  const bonus=CAREER_REWARDS.filter(r=>!r.metric&&total>=r.n).reduce((a,r)=>a+(r.bonus||0),0);
+  const xp=total*100+bonus+double*50;
+  const level=Math.min(100,Math.floor((1+Math.sqrt(1+8*xp/100))/2));
+  const base=50*level*(level-1),next=50*level*(level+1);
+  const rank=[...CAREER_RANKS].reverse().find(r=>level>=r[0])||CAREER_RANKS[0];
+  const metrics={total,double,morning,months,level};
+  const rewards=CAREER_REWARDS.map(r=>({...r,value:metrics[r.metric||"total"],unlocked:metrics[r.metric||"total"]>=r.n}));
+  return {total,xp,level,base,next,progress:level===100?100:Math.max(0,Math.min(100,100*(xp-base)/(next-base))),rank,rewards};
+}
+const careerKey=()=> "turni-career-v1:"+localIdentity;
+function careerPrefs(){try{return JSON.parse(localStorage.getItem(careerKey())||"{}")||{};}catch(e){return {};}}
+function careerSave(p){try{localStorage.setItem(careerKey(),JSON.stringify(p));return true;}catch(e){toast("Preferenza non salvabile.","err");return false;}}
+function careerEquipped(c){const prefs=careerPrefs(),title=c.rewards.find(r=>r.key===prefs.title&&r.unlocked),frame=c.rewards.find(r=>r.key===prefs.frame&&r.unlocked&&r.frame);return {title,frame,prefs};}
+function careerAvatar(c){const el=$("profile-avatar"),eq=careerEquipped(c);el.dataset.careerFrame=eq.frame?.frame||"";el.title=eq.title?.title||"";}
+function careerHero(p,own){
+  const c=careerStats(p),eq=own?careerEquipped(c):{},card=profMake("section","career-hero");card.dataset.rarity=c.rank[2];
+  const head=profMake("div","career-head"),icon=profMake("span","career-emblem"),copy=profMake("div","career-copy"),level=profMake("span","career-level");icon.innerHTML=CAREER_ICON;copy.append(profMake("small","","RANGO NON UFFICIALE"),profMake("strong","",c.rank[1]));level.append(profMake("small","","LVL"),profMake("b","",c.level));head.append(icon,copy,level);card.append(head);
+  if(eq.title)card.append(profMake("div","career-equipped-title",eq.title.title));
+  const line=profMake("div","career-xp-line");line.append(profMake("strong","",careerNum(c.xp)+" XP"),profMake("small","",c.level===100?"Livello massimo":careerNum(c.next-c.xp)+" XP al livello "+(c.level+1)));
+  const meter=profMake("div","career-meter"),fill=profMake("i");meter.setAttribute("role","progressbar");meter.setAttribute("aria-label","Progresso al prossimo livello");meter.setAttribute("aria-valuenow",String(Math.round(c.progress)));meter.setAttribute("aria-valuemin","0");meter.setAttribute("aria-valuemax","100");fill.style.width=c.progress+"%";meter.append(fill);card.append(line,meter);
+  if(own){const b=profMemberLink("Carriera e ricompense",CAREER_ICON,()=>profMemberPageSet("career"));card.append(b);}
+  return card;
+}
+function careerCelebrate(c){
+  const prefs=careerPrefs(),last=Number(prefs.lastLevel)||0;if(!careerSave({...prefs,lastLevel:c.level}))return;
+  if(!last||c.level<=last)return;
+  const box=profMake("div","career-levelup"),icon=profMake("span","career-levelup-emblem");icon.innerHTML=CAREER_ICON;box.setAttribute("role","status");box.append(icon,profMake("strong","","LEVEL UP"),profMake("b","","Livello "+c.level),profMake("span","",c.rank[1]));$("prof-content").prepend(box);
+}
+let careerTab="rewards";
+function careerRender(p,view){
+  const c=careerStats(p),eq=careerEquipped(c);view.append(careerHero(p,false));
+  const card=profMake("section","prof-member-card career-catalog"),nav=profMake("div","prof-nav");
+  for(const [key,label] of [["rewards","Reward"],["ranks","Ranghi"],["inventory","Inventario"]]){const b=profMake("button","",label);b.type="button";b.setAttribute("aria-pressed",String(careerTab===key));b.onclick=()=>{careerTab=key;profMemberRender();};nav.append(b);}card.append(nav);
+  const rarityName={common:"Comune",rare:"Raro",epic:"Epico",legendary:"Leggendario",mythic:"Mitico"};
+  if(careerTab==="ranks"){
+    card.append(profMake("p","prof-note","Gerarchia parodistica · nessun valore ufficiale."));
+    for(const [lv,name,rarity] of CAREER_RANKS){const row=profMake("div","career-reward"),icon=profMake("span","career-reward-icon"),copy=profMake("div","career-reward-copy");row.dataset.rarity=rarity;row.dataset.locked=String(c.level<lv);icon.innerHTML=c.level<lv?CAREER_LOCK:CAREER_ICON;copy.append(profMake("strong","",name),profMake("small","","Livello "+lv+" · "+rarityName[rarity]));row.append(icon,copy);if(c.rank[0]===lv)row.append(profMake("span","career-status","Attuale"));card.append(row);}
+  }else if(careerTab==="inventory"){
+    card.append(profMake("p","prof-note","Titoli e cornici equipaggiati su questo dispositivo."));
+    const equip=(key,value)=>{const prefs=careerPrefs();if(careerSave({...prefs,[key]:value})){careerAvatar(c);profMemberRender();toast("Aspetto aggiornato","ok");}};
+    for(const [key,label] of [["title","Titoli"],["frame","Cornici avatar"]]){
+      card.append(profMake("h3","",label));const reset=profMake("button","id-secondary","Nessuno");reset.type="button";reset.disabled=!eq.prefs[key];reset.onclick=()=>equip(key,"");card.append(reset);
+      for(const r of c.rewards.filter(r=>r.unlocked&&(key==="title"||r.frame))){const b=profMake("button","career-inventory");b.type="button";b.dataset.rarity=r.rarity;b.setAttribute("aria-pressed",String(eq[key]?.key===r.key));const icon=profMake("span","career-reward-icon");icon.innerHTML=CAREER_ICON;b.append(icon,profMake("span","",key==="title"?r.title:rarityName[r.rarity]),profMake("small","",eq[key]?.key===r.key?"Equipaggiato":"Equipaggia"));b.onclick=()=>equip(key,r.key);card.append(b);}
+    }
+  }else{
+    card.append(profMake("h3","",c.rewards.filter(r=>r.unlocked).length+" / "+c.rewards.length+" ricompense"));
+    for(const r of c.rewards){const row=profMake("div","career-reward"),icon=profMake("span","career-reward-icon"),copy=profMake("div","career-reward-copy");row.dataset.rarity=r.rarity;row.dataset.locked=String(!r.unlocked);icon.innerHTML=r.unlocked?CAREER_ICON:CAREER_LOCK;const unit={double:"giorni con almeno 2 servizi",morning:"servizi mattutini",months:"mesi con servizi",level:"livelli"}[r.metric]||"servizi registrati";copy.append(profMake("strong","",r.name),profMake("small","",Math.min(r.value,r.n)+" / "+r.n+" "+unit),profMake("span","career-reward-title",r.title+(r.bonus?" · +"+careerNum(r.bonus)+" XP":"")+(r.frame?" · Cornice":"")));row.append(icon,copy);if(r.unlocked)row.append(profMake("span","career-status","Sbloccato"));card.append(row);}
+  }
+  view.append(card,profMake("p","prof-note","100 XP per servizio registrato, +50 XP per giornata con almeno due servizi e bonus traguardi. Nessun XP per prenotazioni. I ranghi sono inventati, senza effetti su qualifiche o permessi. I dati non attestano la presenza."));
+}
+
 function profMemberRender(){
   const view=$("prof-content");view.replaceChildren();if(!profMemberCache)return;
-  const people=profMemberCache.profili,p=people.find(x=>x.nome===(profMemberPage==="home"||profMemberPage==="history"?localIdentity:profMemberName));
+  const people=profMemberCache.profili,p=people.find(x=>x.nome===(["home","history","career"].includes(profMemberPage)?localIdentity:profMemberName));
+  if(profMemberPage==="career"){if(p)careerRender(p,view);return;}
   const card=profMake("div","prof-member-card");
   if(profMemberPage==="home"||profMemberPage==="detail"){
     if(!p){view.append(profMake("p","prof-note","Profilo non disponibile."));return;}
     if(profMemberPage==="detail"){const row=profMake("div","prof-row");row.append(profMake("span","prof-avatar",p.nome[0]),profMake("strong","",titolo(p.nome)));card.append(row);}
+    if(profMemberPage==="home"){careerAvatar(careerStats(p));view.append(careerHero(p,true));careerCelebrate(careerStats(p));}else view.append(careerHero(p,false));
     profMemberStats(p,card);
     card.append(profMemberLink("Storico servizi",profHistoryIcon,()=>{profMemberMonth="";profMemberPageSet(profMemberPage==="home"?"history":"detailHistory");}));
     if(profMemberPage==="home")card.append(profMemberLink("Altri volontari",profUsersIcon,()=>{profMemberTab="people";profMemberPeriod="all";profMemberPageSet("people");}));
@@ -5511,8 +5625,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=219;
-const APP_BUILD="2.0.20261203.r0219";
+const APP_VERSION=220;
+const APP_BUILD="2.0.20261203.r0220";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
@@ -5860,7 +5974,7 @@ function initSystemBack(){
     // Retain opening order, not DOM order, for nested overlays.
     const ordered=current.filter(k=>active.includes(k));for(const k of active)if(!ordered.includes(k))ordered.push(k);
     if(active.includes("profile-panel")){
-      const chain={home:[],history:["history"],people:["people"],detail:["people","detail"],detailHistory:["people","detail","detailHistory"],bookings:["bookings"]}[profMemberPage]||[];
+      const chain={home:[],history:["history"],people:["people"],detail:["people","detail"],detailHistory:["people","detail","detailHistory"],bookings:["bookings"],career:["career"]}[profMemberPage]||[];
       ordered.splice(ordered.indexOf("profile-panel")+1,0,...chain.map(k=>"profile:"+k));
     }
     if(active.includes("admin")&&ccPage!=="home")ordered.splice(ordered.indexOf("admin")+1,0,"admin:"+ccPage);
