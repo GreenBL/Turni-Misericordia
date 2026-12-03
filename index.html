@@ -65,10 +65,10 @@
     --icon-xs: 16px; --icon-sm: 20px; --icon-md: 24px; --icon-lg: 32px;
     --icon-tile: 44px; --icon-tile-lg: 52px;
     --border-width: 1px;
-    --press-scale: .97; --press-card: .985;
-    --motion-press: 120ms; --motion-fast: 160ms; --motion-normal: 220ms; --motion-nav: 320ms;
+    --press-scale: .96; --press-card: .985;
+    --motion-press:120ms; --motion-fast:160ms; --motion-select:180ms; --motion-normal:220ms; --motion-nav:300ms; --motion-sheet:350ms; --motion-exit:230ms; --motion-stagger:24ms; --motion-distance:24px; --motion-tab-distance:12px;
     --ease-out: cubic-bezier(.16,1,.3,1);
-    --ease-in: cubic-bezier(.4,0,1,1);
+    --ease-in: cubic-bezier(.4,0,1,1); --ease-spring:cubic-bezier(.22,1,.36,1); --ease-standard:cubic-bezier(.2,0,0,1);
     --shadow-raised: 0 6px 16px color-mix(in srgb,var(--brand) 32%,transparent);
     --shadow-float: 0 10px 26px color-mix(in srgb,var(--brand) 38%,transparent),0 2px 6px #0004;
     --shadow-dialog: 0 12px 40px #0006;
@@ -1573,6 +1573,56 @@ select.native-select{position:absolute!important;width:1px!important;height:1px!
 #native-sheet [hidden]{display:none!important}
 @media(min-width:700px){#native-sheet{align-items:center;padding:24px}#native-sheet .native-surface{border-radius:24px;transform:translateY(12px) scale(.98)}#native-sheet.native-open .native-surface{transform:none}}
 @media(prefers-reduced-motion:reduce){#native-sheet,#native-sheet *,#admin input[type=checkbox],#admin input[type=checkbox]:after,.native-picker-trigger{transition:none!important}}
+
+/* Unified motion vocabulary. All application navigation uses transform and opacity.
+   Decorative startup/notification animations retain their own lifecycle. */
+@keyframes motion-reveal{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
+@keyframes motion-screen{from{opacity:.55;transform:translate3d(0,12px,0) scale(.99)}to{opacity:1;transform:none}}
+@keyframes motion-forward{from{opacity:.35;transform:translate3d(var(--motion-distance),0,0)}to{opacity:1;transform:none}}
+@keyframes motion-back{from{opacity:.5;transform:translate3d(calc(-1 * var(--motion-distance)),0,0)}to{opacity:1;transform:none}}
+@keyframes motion-tab{from{opacity:.55;transform:translate3d(var(--tab-motion-x,var(--motion-tab-distance)),0,0)}to{opacity:1;transform:none}}
+@keyframes motion-screen-out{from{opacity:1;transform:none}to{opacity:0;transform:translate3d(12px,0,0) scale(.99)}}
+@keyframes motion-select{0%{scale:1}45%{scale:.96}100%{scale:1}}
+@keyframes motion-sheet-in{from{transform:translate3d(0,100%,0)}to{transform:none}}
+@keyframes motion-sheet-out{to{transform:translate3d(0,100%,0)}}
+@keyframes motion-tenda-in{from{transform:translate3d(0,-100%,0)}to{transform:none}}
+@keyframes motion-tenda-out{to{transform:translate3d(0,-100%,0)}}
+:where(button,[role=button],.chip,.opz,.native-picker-trigger){transition:transform var(--motion-press) var(--ease-out),background-color var(--motion-fast) var(--ease-standard),border-color var(--motion-fast) var(--ease-standard),color var(--motion-fast),opacity var(--motion-fast),box-shadow var(--motion-fast)}
+:where(button,[role=button]):not(:disabled):active{transform:scale(var(--press-scale))}
+:is(.opz,.chip,.id-choice,.mini,.tab,.stato-btn,.stato-rich,.booking-slot,.booking-day-slot,.native-picker-trigger,#admin .cc-tile){transition:transform var(--motion-press) var(--ease-out),background var(--motion-fast) var(--ease-standard),border-color var(--motion-fast),color var(--motion-fast),opacity var(--motion-fast),box-shadow var(--motion-fast)}
+.slot{transition:transform var(--motion-press) var(--ease-out),background var(--motion-select) var(--ease-standard),border-color var(--motion-select),box-shadow var(--motion-select)}
+.slot.motion-selected,.booking-slot.motion-selected,.opz.motion-selected{animation:motion-select var(--motion-select) var(--ease-out)}
+.rivela.visibile{animation:motion-reveal var(--motion-nav) var(--ease-out) both}
+#legenda.rivela.visibile{animation-delay:var(--motion-stagger)}
+.entra-tab{animation:motion-tab var(--motion-normal) var(--ease-out) both}
+.tab-ind{transition:transform var(--motion-normal) var(--ease-out)}
+:is(#vista,#admin,#stampa-sede).aperta,#booking-panel:not([hidden]),#auth-test:not([hidden]){animation:motion-screen var(--motion-nav) var(--ease-out) both}
+#booking-panel.booking-exit{animation:motion-screen-out var(--motion-exit) var(--ease-in) both}
+#profile-panel.profile-enter #profile-nav{animation:motion-reveal var(--motion-nav) var(--ease-out) both}
+#profile-panel.profile-enter #profile-page-content{animation:motion-screen var(--motion-nav) var(--ease-out) both}
+#profile-panel.profile-forward #profile-page-content,#admin .cc-page-enter{animation:motion-forward var(--motion-nav) var(--ease-out) both}
+#profile-panel.profile-backward #profile-page-content,#admin .cc-page-back{animation:motion-back var(--motion-normal) var(--ease-out) both}
+#profile-panel.profile-forward #profile-title,#profile-panel.profile-backward #profile-title{animation:motion-reveal var(--motion-select) var(--ease-out) both}
+#profile-panel.profile-tab-forward .prof-member-card{--tab-motion-x:var(--motion-tab-distance);animation:motion-tab var(--motion-normal) var(--ease-out) both}
+#profile-panel.profile-tab-backward .prof-member-card{--tab-motion-x:calc(-1 * var(--motion-tab-distance));animation:motion-tab var(--motion-normal) var(--ease-out) both}
+#profile-panel.profile-exit #profile-page-content{animation:motion-screen-out var(--motion-exit) var(--ease-in) both}
+#profile-panel.profile-exit #profile-nav{animation:sfondoOut var(--motion-exit) var(--ease-in) both}
+#admin.aperta #cc-home.cc-page-enter .cc-tile{animation:motion-reveal var(--motion-nav) var(--ease-out) backwards;animation-delay:calc(var(--cc-i)*var(--motion-stagger))}
+:is(#scrivi,#pin,#richiesta,#sposta,#giorno-menu,#servizio,#push-panel,#cal-modal,#guida,#tenda,#settings-panel).aperta{animation:sfondo var(--motion-normal) var(--ease-out) both}
+:is(#scrivi,#pin,#richiesta,#sposta,#giorno-menu,#servizio,#push-panel,#cal-modal).aperta .sh-foglio,#guida.aperta .guida-foglio{animation:motion-sheet-in var(--motion-sheet) var(--ease-spring) backwards}
+:is(#scrivi,#pin,#richiesta,#sposta,#giorno-menu,#servizio,#push-panel,#cal-modal,#tenda,#settings-panel).chiude{animation:sfondoOut var(--motion-exit) var(--ease-in) both}
+:is(#scrivi,#pin,#richiesta,#sposta,#giorno-menu,#servizio,#push-panel,#cal-modal).chiude .sh-foglio{animation:motion-sheet-out var(--motion-exit) var(--ease-in) both}
+:is(#tenda,#settings-panel).aperta .tenda-pannello{animation:motion-tenda-in var(--motion-sheet) var(--ease-spring) backwards}
+:is(#tenda,#settings-panel).chiude .tenda-pannello{animation:motion-tenda-out var(--motion-exit) var(--ease-in) both}
+#native-sheet{transition:opacity var(--motion-normal) var(--ease-out)}
+#native-sheet .native-surface{transition:transform var(--motion-sheet) var(--ease-spring)}
+#native-sheet.native-closing{transition-duration:var(--motion-exit);pointer-events:none}
+#native-sheet.native-closing .native-surface{transition-duration:var(--motion-exit);transition-timing-function:var(--ease-in)}
+.cal-day.cal-selected{animation:motion-select var(--motion-select) var(--ease-out)}
+.cal-agenda-motion,#cal-time:not([hidden]).cal-time-in{animation:motion-reveal var(--motion-normal) var(--ease-out) both}
+#toast{transition:opacity var(--motion-normal) var(--ease-out),transform var(--motion-normal) var(--ease-out)}
+#fab{animation-duration:var(--motion-nav)}
+@media(prefers-reduced-motion:reduce){:root{--motion-press:0ms;--motion-fast:0ms;--motion-select:0ms;--motion-normal:0ms;--motion-nav:0ms;--motion-sheet:0ms;--motion-exit:0ms;--motion-stagger:0ms}*,*::before,*::after{animation:none!important;transition:none!important}button:active,[role=button]:active{transform:none!important}}
 </style>
 </head>
 <body>
@@ -2188,11 +2238,12 @@ function apriProfilo(){
   profMemberPage="home";panel.classList.remove("prof-subview");$("profile-title").textContent=ospite()?"Profilo ospite":"Il tuo profilo";
   panel.classList.add("aperta");panel.setAttribute("aria-hidden","false");
   document.body.style.overflow="hidden";$("app").inert=true;$("fab").inert=true;$("minimal-view").inert=true;
-  $("profile-sheet").scrollTop=0;profMenuOpen();profileAnimate("profile-enter",430);$("profile-back").focus({preventScroll:true});
+  $("profile-sheet").scrollTop=0;profMenuOpen();profileAnimate("profile-enter");$("profile-back").focus({preventScroll:true});
 }
 let profileReturnFocus=null,profilePreviousOverflow="",profileMotionTimer=0,profileClosing=false;
 const profileMotionClasses=["profile-enter","profile-forward","profile-backward","profile-tab-forward","profile-tab-backward","profile-exit"];
-function profileAnimate(cls,duration){
+function profileAnimate(cls){
+  const duration=motionMs(cls==="profile-exit"?"exit":cls==="profile-backward"||cls.startsWith("profile-tab")?"normal":"nav")+32;
   const panel=$("profile-panel");clearTimeout(profileMotionTimer);panel.classList.remove(...profileMotionClasses);
   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   void panel.offsetWidth;panel.classList.add(cls);
@@ -2208,7 +2259,7 @@ function chiudiProfilo(){
     panel.setAttribute("aria-hidden","true");profileReturnFocus=null;profileClosing=false;
   };
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){finish();return;}
-  profileAnimate("profile-exit",190);setTimeout(finish,175);
+  profileAnimate("profile-exit");motionAfter("exit",finish);
 }
 
 
@@ -2692,7 +2743,7 @@ async function bookingClose(force=false){
   bookingClosing=true;const panel=$("booking-panel");panel.classList.add("booking-exit");panel.inert=true;
   bookingDraft=null;bookingRange=null;
   const finish=()=>{panel.hidden=true;panel.classList.remove("booking-exit");panel.inert=false;document.body.style.overflow=bookingPreviousOverflow;$("app").inert=false;$("fab").inert=false;bookingPreviousFocus?.focus({preventScroll:true});bookingClosing=false;};
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches)finish();else setTimeout(finish,220);
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)finish();else motionAfter("exit",finish);
 }
 function bookingFooter(){
   if(!bookingDraft)return;
@@ -3564,7 +3615,7 @@ async function chiudiScrivi(forza) {
     $("app").inert = false;
     $("fab").inert = false;
     if (scriviDa && scriviDa.focus) scriviDa.focus();
-  }, 230);
+  }, motionMs("exit"));
 }
 
 async function inviaAvviso() {
@@ -3699,10 +3750,13 @@ function suScroll(){
   ultimoY=y;programmaSnapHeader();
 }
 
+function motionMs(token){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return 0;const value=getComputedStyle(document.documentElement).getPropertyValue("--motion-"+token).trim();return parseFloat(value)*(value.endsWith("ms")?1:1000)||0;}
+function motionAfter(token,fn){const ms=motionMs(token);if(!ms){fn();return 0;}return setTimeout(fn,ms);}
 function vaiTab(nome) {
   if((ospite()||senzaIdentita())&&nome!=="turni")return;
   if (nome === S.tab) return;
   if (!TAB_ATTIVE.includes(nome)) return;
+  const direction=TAB_ATTIVE.indexOf(nome)>TAB_ATTIVE.indexOf(S.tab)?1:-1;
   S.tab = nome;
   S.confermaId = null;
   $("tabs").dataset.attiva = nome;
@@ -3713,6 +3767,7 @@ function vaiTab(nome) {
     $("pannello-" + n).hidden = !attivo;
   });
   const pannello = $("pannello-" + nome);
+  pannello.style.setProperty("--tab-motion-x",direction>0?"var(--motion-tab-distance)":"calc(-1 * var(--motion-tab-distance))");
   pannello.classList.remove("entra-tab");
   void pannello.offsetWidth; // riavvia l'animazione
   pannello.classList.add("entra-tab");
@@ -3847,7 +3902,7 @@ function chiudiPin() {
     $("app").inert = tendaAperta;
     $("fab").inert = false;
     if (pinDa && pinDa.focus) pinDa.focus();
-  }, 230);
+  }, motionMs("exit"));
 }
 
 async function confermaPin() {
@@ -4059,7 +4114,7 @@ function chiudiOverlay(id, foglioId) {
     $("fab").inert = false;
     const da = daOverlay[id];
     if (da && da.focus) da.focus();
-  }, 230);
+  }, motionMs("exit"));
 }
 
 // ---------- richiesta di spostamento / permesso ----------
@@ -4997,13 +5052,13 @@ $("apri-tenda").addEventListener("click", apriTenda);
 $("tenda-chiudi").addEventListener("click", chiudiTenda);
 $("tenda").addEventListener("click", (e) => { if (e.target === $("tenda")) chiudiTenda(); });
 abilitaTrascinaSu($("tenda-maniglia"), $("tenda-pannello"), chiudiTenda);
-$("ut-vista").addEventListener("click", () => { chiudiTenda(); setTimeout(apriVista, 320); });
+$("ut-vista").addEventListener("click", () => { chiudiTenda(); motionAfter("exit",()=>requestAnimationFrame(apriVista)); });
 $("ut-copia").addEventListener("click", () => { copiaTesto(); });
-$("ut-stampa").addEventListener("click", () => { chiudiTenda(); setTimeout(apriStampaSede, 320); });
+$("ut-stampa").addEventListener("click", () => { chiudiTenda(); motionAfter("exit",()=>requestAnimationFrame(apriStampaSede)); });
 $("stampa-chiudi").addEventListener("click", chiudiStampaSede);
 $("stampa-riprova").addEventListener("click", caricaStampaSede);
 $("stampa-condividi").addEventListener("click", condividiStampaSede);
-$("ut-admin").addEventListener("click", () => { chiudiTenda(); setTimeout(() => apriPin("admin_accesso"), 320); });
+$("ut-admin").addEventListener("click", () => { chiudiTenda(); motionAfter("exit",()=>requestAnimationFrame(()=>apriPin("admin_accesso"))); });
 $("admin-chiudi").addEventListener("click", ccBack);
 $("cc-annuncio").addEventListener("input",()=>ccSetPriorita(ccPriorita));
 document.querySelectorAll("#cc-priority [data-priority]").forEach(b=>b.addEventListener("click",()=>ccSetPriorita(b.dataset.priority)));
@@ -5206,12 +5261,12 @@ function profMemberPageSet(page,direction="forward"){
   if(profileClosing||page===profMemberPage)return;
   profMemberPage=page;$("profile-panel").classList.toggle("prof-subview",page!=="home");profBookingVisibility();
   $("profile-title").textContent=page==="home"?"Il tuo profilo":page==="history"||page==="detailHistory"?"Storico servizi":page==="people"?"Altri volontari":"Profilo volontario";
-  $("profile-sheet").scrollTop=0;profMemberRender();profileAnimate(direction==="backward"?"profile-backward":"profile-forward",310);
+  $("profile-sheet").scrollTop=0;profMemberRender();profileAnimate(direction==="backward"?"profile-backward":"profile-forward");
 }
 function profMemberBack(){
   if(profileClosing)return;
   if(profMemberPage==="home"){chiudiProfilo();return;}
-  if(profMemberPage==="bookings"){profMemberPage="home";profMenuOpen();$("profile-sheet").scrollTop=0;profileAnimate("profile-backward",310);return;}
+  if(profMemberPage==="bookings"){profMemberPage="home";profMenuOpen();$("profile-sheet").scrollTop=0;profileAnimate("profile-backward");return;}
   if(profMemberPage==="detailHistory")profMemberPageSet("detail","backward");
   else if(profMemberPage==="detail")profMemberPageSet("people","backward");
   else profMemberPageSet("home","backward");
@@ -5244,7 +5299,7 @@ function profOpenBookings(){
   if(profileClosing||ospite()||senzaIdentita())return;
   profMemberPage="bookings";$("profile-panel").classList.add("prof-subview");
   $("profile-title").textContent="Le mie prenotazioni";profBookingVisibility();
-  $("profile-sheet").scrollTop=0;profRenderBookings();profileAnimate("profile-forward",310);
+  $("profile-sheet").scrollTop=0;profRenderBookings();profileAnimate("profile-forward");
 }
 function profRenderBookings(){
   if(profMemberPage!=="bookings"||ospite()||senzaIdentita()||profileClosing||!$("profile-panel").classList.contains("aperta"))return;
@@ -5345,7 +5400,7 @@ function profMemberRender(){
     const rows=p.storico.filter(e=>!profMemberMonth||e.data.startsWith(profMemberMonth));for(const e of rows){const row=profMake("div","prof-row");const ic=profMake("span","prof-stat-icon");ic.innerHTML=srvIcon;ic.style.color="var(--service-ink)";row.append(ic,profMake("strong","",dataIT(e.data)+(e.ora?" · "+e.ora:"")));card.append(row);}if(!rows.length)card.append(profMake("p","prof-note","Nessun servizio nel periodo selezionato."));
   }else{
     const nav=profMake("div","prof-nav");
-    for(const [k,l] of [["people","Volontari"],["rank","Classifica"]]){const b=profMake("button","",l);b.type="button";b.setAttribute("aria-pressed",String(k===profMemberTab));b.onclick=()=>{if(profMemberTab===k||profileClosing)return;profMemberTab=k;profMemberRender();profileAnimate(k==="rank"?"profile-tab-forward":"profile-tab-backward",240);};nav.append(b);}card.append(nav);
+    for(const [k,l] of [["people","Volontari"],["rank","Classifica"]]){const b=profMake("button","",l);b.type="button";b.setAttribute("aria-pressed",String(k===profMemberTab));b.onclick=()=>{if(profMemberTab===k||profileClosing)return;profMemberTab=k;profMemberRender();profileAnimate(k==="rank"?"profile-tab-forward":"profile-tab-backward");};nav.append(b);}card.append(nav);
     const value=p=>Number(profMemberPeriod==="month"?p.mese:p.totale)||0,ranked=[...people].sort((a,b)=>value(b)-value(a)||a.nome.localeCompare(b.nome,"it")),open=p=>{profMemberName=p.nome;profMemberPageSet("detail");};
     if(profMemberTab==="rank"){
       const filter=profMake("div","prof-nav");for(const [k,l] of [["all","Complessiva"],["month","Questo mese"]]){const b=profMake("button","",l);b.type="button";b.setAttribute("aria-pressed",String(profMemberPeriod===k));b.onclick=()=>{profMemberPeriod=k;profMemberRender();};filter.append(b);}card.append(filter);
@@ -5409,8 +5464,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=217;
-const APP_BUILD="2.0.20261203.r0217";
+const APP_VERSION=218;
+const APP_BUILD="2.0.20261203.r0218";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
@@ -5491,7 +5546,7 @@ $("vista-pulito").addEventListener("click", (e) => {
 $("vista").addEventListener("click", () => { $("vista").classList.remove("pulita"); });
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
-  if(nativePending){nativeFinish(null);return;}
+  if(nativePending||$("native-sheet").classList.contains("native-closing")){nativeFinish(null);return;}
   if(!$("booking-panel").hidden){bookingClose();return;}
   if (!$("auth-test").hidden){chiudiAuthTest();return;}
   if (!$("cc-master-dialog").hidden) {ccMasterClose(null);return;}
@@ -5700,11 +5755,12 @@ function initBookingSticky(){
 const nativeIcon=path=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
 let nativePending=null,nativeGeneration=0;
 function nativeFinish(value=null){
-  const n=nativePending;if(!n)return;nativePending=null;const generation=++nativeGeneration,root=$("native-sheet");root.classList.remove("native-open");root.hidden=true;
-  n.inert.forEach(([el,prev])=>{el.inert=prev;});if(n.focus?.isConnected&&!n.focus.closest("[hidden]"))n.focus.focus({preventScroll:true});n.resolve(value);
+  const n=nativePending;if(!n)return;nativePending=null;const generation=++nativeGeneration,root=$("native-sheet");root.classList.remove("native-open");root.classList.add("native-closing");root.inert=true;
+  const finish=()=>{if(generation!==nativeGeneration)return;root.hidden=true;root.inert=false;root.classList.remove("native-closing");n.inert.forEach(([el,prev])=>{el.inert=prev;});if(n.focus?.isConnected&&!n.focus.closest("[hidden]"))n.focus.focus({preventScroll:true});n.resolve(value);};
+  return new Promise(resolve=>motionAfter("exit",()=>{finish();resolve();}));
 }
 function nativeOpen({title="Conferma",message="",danger=false,word="",options=null,selected="",ok="Conferma"}={}){
-  if(nativePending)return Promise.resolve(null);
+  if(nativePending||$("native-sheet").classList.contains("native-closing"))return Promise.resolve(null);
   const root=$("native-sheet"),input=$("native-input"),list=$("native-options"),focus=document.activeElement,inert=[];
   for(const el of document.body.children){if(el===root||el.tagName==="SCRIPT"||el.tagName==="STYLE"||el.id==="toast")continue;inert.push([el,el.inert]);el.inert=true;}
   root.dataset.danger=String(danger);$("native-title").textContent=title;$("native-message").textContent=message;$("native-message").hidden=!message;
@@ -5713,7 +5769,7 @@ function nativeOpen({title="Conferma",message="",danger=false,word="",options=nu
   list.hidden=!options;list.replaceChildren();$("native-ok").hidden=!!options;$("native-ok").textContent=ok;$("native-ok").disabled=!!word;
   $("native-cancel").textContent=options?"Chiudi":"Annulla";
   if(options)for(const o of options){const b=document.createElement("button"),label=document.createElement("span");b.type="button";b.setAttribute("role","option");b.setAttribute("aria-selected",String(o.key===selected));b.disabled=o.disabled;label.textContent=o.label;b.append(label);if(o.key===selected)b.insertAdjacentHTML("beforeend",nativeIcon("m5 12 4 4L19 6"));b.onclick=()=>nativeFinish(o.key);list.append(b);}
-  const promise=new Promise(resolve=>{nativePending={resolve,inert,focus,word};});root.hidden=false;const generation=++nativeGeneration;requestAnimationFrame(()=>{if(generation===nativeGeneration&&nativePending){root.classList.add("native-open");(word?input:options?list.querySelector('[aria-selected=true]:not(:disabled)')||list.querySelector("button:not(:disabled)")||$("native-cancel"):$("native-cancel")).focus({preventScroll:true});}});return promise;
+  const promise=new Promise(resolve=>{nativePending={resolve,inert,focus,word};});root.hidden=false;void root.offsetWidth;const generation=++nativeGeneration;requestAnimationFrame(()=>{if(generation===nativeGeneration&&nativePending){root.classList.add("native-open");(word?input:options?list.querySelector('[aria-selected=true]:not(:disabled)')||list.querySelector("button:not(:disabled)")||$("native-cancel"):$("native-cancel")).focus({preventScroll:true});}});return promise;
 }
 async function nativeConfirm(message,{title="Conferma operazione",danger=false,ok="Conferma"}={}){return (await nativeOpen({title,message,danger,ok}))===true;}
 function nativeWord(word){return nativeOpen({title:"Conferma richiesta",message:"Digita "+word+" per autorizzare questa operazione.",danger:true,word,ok:"Conferma"});}
@@ -5736,7 +5792,7 @@ function pickerSync(select){
 let pickerFrame=0;
 function syncPickers(){pickerFrame=0;document.querySelectorAll("select").forEach(pickerSync);}
 function queuePickers(){if(!pickerFrame)pickerFrame=requestAnimationFrame(syncPickers);}
-function initNativeControls(){syncPickers();new MutationObserver(queuePickers).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["disabled","hidden","selected"]});}
+function initNativeControls(){document.addEventListener("click",e=>{const b=e.target.closest(".slot,.booking-slot,.opz");if(!b||b.disabled||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const before=b.getAttribute("aria-pressed");queueMicrotask(()=>{if(!b.isConnected||b.getAttribute("aria-pressed")===before)return;b.classList.remove("motion-selected");void b.offsetWidth;b.classList.add("motion-selected");motionAfter("select",()=>b.classList.remove("motion-selected"));});},true);syncPickers();new MutationObserver(queuePickers).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["disabled","hidden","selected"]});}
 function setHTMLChanged(el,html){if(nativeHTMLCache.get(el)===html)return;el.innerHTML=html;nativeHTMLCache.set(el,html);}
 
 function initSystemBack(){
@@ -5751,7 +5807,7 @@ function initSystemBack(){
   const hiddenRoutes=new Set(["auth-test","cc-master-dialog","booking-panel","native-sheet"]);
   const session=Date.now().toString(36)+Math.random().toString(36).slice(2);
   let current=[],index=0,waiting=false,handling=false;
-  const visible=id=>{const el=$(id);return hiddenRoutes.has(id)?!el.hidden&&!(id==="booking-panel"&&bookingClosing):el.classList.contains("aperta")&&!el.classList.contains("chiude")&&!(id==="profile-panel"&&profileClosing);};
+  const visible=id=>{const el=$(id);return hiddenRoutes.has(id)?!el.hidden&&!(id==="booking-panel"&&bookingClosing)&&!(id==="native-sheet"&&el.classList.contains("native-closing")):el.classList.contains("aperta")&&!el.classList.contains("chiude")&&!(id==="profile-panel"&&profileClosing);};
   function snapshot(){
     const active=routes.map(r=>r[0]).filter(id=>visible(id)&&!(handling&&id==="native-sheet"));
     // Retain opening order, not DOM order, for nested overlays.
