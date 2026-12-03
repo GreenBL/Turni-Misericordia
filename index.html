@@ -5488,11 +5488,11 @@ const CAREER_LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const careerNum=n=>Number(n).toLocaleString("it-IT");
 function careerStats(p){
   const total=Math.max(0,Math.floor(Number(p?.totale)||0)),history=Array.isArray(p?.storico)?p.storico:[],days=new Map();
-  let morning=0,afternoon=0;for(const e of history){if(!e?.data)continue;days.set(e.data,(days.get(e.data)||0)+1);if(/^([01]\\d|2[0-3]):[0-5]\\d$/.test(e.ora||"") ){if(e.ora<"13:00")morning++;else afternoon++;}}
+  let morning=0,afternoon=0;for(const e of history){if(!e?.data)continue;days.set(e.data,(days.get(e.data)||0)+1);if(/^([01]\d|2[0-3]):[0-5]\d$/.test(e.ora||"")){if(e.ora<"13:00")morning++;else afternoon++;}}
   const double=[...days.values()].filter(n=>n>=2).length,months=new Set(history.map(e=>e.data?.slice(0,7)).filter(Boolean)).size;
   const bonus=CAREER_REWARDS.filter(r=>!r.metric&&total>=r.n).reduce((a,r)=>a+(r.bonus||0),0);
   const xp=total*100+bonus;
-  const threshold=lv=>Math.round(6000*Math.pow((lv-1)/99,1.22)/10)*10;
+  const threshold=lv=>Math.round(11500*Math.pow((lv-1)/99,.92)/10)*10;
   let level=1;while(level<100&&xp>=threshold(level+1))level++;
   const base=threshold(level),next=threshold(Math.min(100,level+1));
   const rank=[...CAREER_RANKS].reverse().find(r=>level>=r[0])||CAREER_RANKS[0];
@@ -5515,7 +5515,7 @@ function careerHero(p,own){
   return card;
 }
 function careerCelebrate(c){
-  const prefs=careerPrefs(),last=prefs.curve===2?Number(prefs.lastLevel)||0:0;if(!careerSave({...prefs,lastLevel:c.level,curve:2}))return;
+  const prefs=careerPrefs(),last=prefs.curve===3?Number(prefs.lastLevel)||0:0;if(!careerSave({...prefs,lastLevel:c.level,curve:3}))return;
   if(!last||c.level<=last)return;
   const box=profMake("div","career-levelup"),icon=profMake("span","career-levelup-emblem");icon.innerHTML=CAREER_ICON;box.setAttribute("role","status");box.append(icon,profMake("strong","","LEVEL UP"),profMake("b","","Livello "+c.level),profMake("span","",c.rank[1]));$("prof-content").prepend(box);
 }
@@ -5539,7 +5539,7 @@ function careerRender(p,view){
     card.append(profMake("h3","",c.rewards.filter(r=>r.unlocked).length+" / "+c.rewards.length+" ricompense"));
     for(const r of c.rewards){const row=profMake("div","career-reward"),icon=profMake("span","career-reward-icon"),copy=profMake("div","career-reward-copy");row.dataset.rarity=r.rarity;row.dataset.locked=String(!r.unlocked);icon.innerHTML=r.unlocked?CAREER_ICON:CAREER_LOCK;const unit={double:"giorni con almeno 2 servizi",morning:"servizi mattutini",afternoon:"servizi pomeridiani",months:"mesi con servizi",days:"giorni con servizi",level:"livelli"}[r.metric]||"servizi registrati";copy.append(profMake("strong","",r.name),profMake("small","",Math.min(r.value,r.n)+" / "+r.n+" "+unit),profMake("span","career-reward-title",r.title+(r.bonus?" · +"+careerNum(r.bonus)+" XP":"")+(r.frame?" · "+(r.frameName||"Cornice"):"")));const meter=profMake("div","career-reward-meter"),fill=profMake("i");fill.style.width=Math.min(100,100*r.value/r.n)+"%";meter.append(fill);copy.append(meter);row.append(icon,copy);if(r.unlocked)row.append(profMake("span","career-status","Sbloccato"));card.append(row);}
   }
-  view.append(card,profMake("p","prof-note","100 XP per servizio registrato e bonus traguardi. Livello 100 a 6.000 XP; ricompense extra anche oltre il livello massimo. Nessun XP per turni o prenotazioni. I ranghi sono inventati, senza effetti su qualifiche o permessi. I dati non attestano la presenza."));
+  view.append(card,profMake("p","prof-note","100 XP per servizio registrato e bonus traguardi. Livello 100 a 11.500 XP; ricompense extra anche oltre il livello massimo. Nessun XP per turni o prenotazioni. I ranghi sono inventati, senza effetti su qualifiche o permessi. I dati non attestano la presenza."));
 }
 
 function profMemberRender(){
@@ -5626,8 +5626,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=221;
-const APP_BUILD="2.0.20261203.r0221";
+const APP_VERSION=222;
+const APP_BUILD="2.0.20261203.r0222";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
