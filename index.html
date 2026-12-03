@@ -1528,6 +1528,51 @@ html[data-booking-v2="1"] #legacy-week-controls,html[data-booking-v2="1"] #admin
 .day-calendar>svg,#giorni .giorno .giorno-menu-trigger .day-calendar>svg,#settimana .sg.passato .past-day-trigger .day-calendar>svg{display:block;visibility:visible;width:23px;height:23px;flex:none;color:inherit;transform:none!important}
 #giorni .giorno-menu-trigger>.giorno-chevron,#settimana .past-day-trigger>.giorno-chevron{margin-left:auto}
 @media(prefers-reduced-motion:reduce){.day-calendar{transition:none}}
+
+/* Native controls: one surface, one motion vocabulary, native form semantics. */
+button,[role=button],label:has(input[type=checkbox]),.native-picker-trigger{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:not(:disabled):active{transform:scale(var(--press-scale))}
+button:disabled{cursor:default}
+#native-sheet[hidden]{display:none!important}
+#native-sheet{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center;background:#0007;opacity:0;transition:opacity var(--motion-normal) var(--ease-out);padding:0;overscroll-behavior:contain}
+#native-sheet.native-open{opacity:1}
+#native-sheet .native-surface{width:min(100%,520px);max-height:min(85dvh,720px);overflow:auto;overscroll-behavior:contain;display:grid;gap:var(--space-3);padding:12px var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;background:var(--card);color:var(--ink);border:1px solid var(--line);transform:translateY(100%);transition:transform var(--motion-nav) cubic-bezier(.22,1,.36,1);box-shadow:0 -12px 48px #0003}
+#native-sheet.native-open .native-surface{transform:translateY(0)}
+.native-handle{height:4px;width:36px;border-radius:4px;background:var(--muted);opacity:.45;margin:0 auto var(--space-1)}
+#native-sheet h2{margin:0;font-size:var(--font-title);line-height:1.25}
+#native-sheet p{margin:0;color:var(--muted);font-size:var(--font-sm);line-height:1.5}
+.native-dialog-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:var(--radius-md);background:color-mix(in srgb,var(--brand) 13%,var(--card));color:var(--brand)}
+.native-dialog-icon svg{width:24px;height:24px}
+#native-sheet[data-danger=true] .native-dialog-icon{color:var(--err);background:color-mix(in srgb,var(--err) 12%,var(--card))}
+.native-actions{display:grid;grid-template-columns:1fr 1.25fr;gap:var(--space-2)}
+#native-sheet button,.native-picker-trigger{font:inherit;min-height:var(--control-md);border-radius:var(--radius-md);border:1px solid var(--action-border);background:var(--action-secondary);color:var(--ink);cursor:pointer;font-weight:700;transition:transform var(--motion-press) var(--ease-out),background var(--motion-fast),color var(--motion-fast),opacity var(--motion-fast)}
+#native-sheet button:active:not(:disabled),.native-picker-trigger:active:not(:disabled){transform:scale(var(--press-scale))}
+#native-sheet button:focus-visible,.native-picker-trigger:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+#native-sheet #native-ok{background:var(--action-primary);border:0;color:#fff;min-height:var(--control-lg)}
+#native-sheet[data-danger=true] #native-ok{background:var(--err);color:var(--bg)}
+#native-sheet button:disabled{opacity:.42}
+#native-input{width:100%;min-height:var(--control-lg);padding:var(--space-3);font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-md);box-sizing:border-box}
+#native-input:focus{outline:2px solid var(--brand)}
+#native-options{display:grid;gap:6px;max-height:48dvh;overflow:auto;overscroll-behavior:contain}
+#native-options button{display:flex;align-items:center;text-align:left;justify-content:space-between;gap:10px;padding:12px;background:var(--bg);border:1px solid var(--line)}
+#native-options button[aria-selected=true]{border-color:var(--brand);color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,var(--card))}
+#native-options button svg,.native-picker-trigger svg{width:18px;height:18px;flex:none}
+.native-picker-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;width:100%;padding:10px 12px;min-width:0;background:var(--bg);font-size:var(--font-sm);font-weight:600}
+.native-picker-trigger>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+select.native-select{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;overflow:hidden!important;padding:0!important;margin:0!important;clip-path:inset(50%)}
+#admin input[type=checkbox]:not(.ios-switch){appearance:none;-webkit-appearance:none;display:inline-grid;place-items:center;flex:none;width:24px;height:24px;padding:0;margin:0;border:1px solid var(--line);border-radius:7px;background:var(--bg);cursor:pointer;transition:background var(--motion-fast),border-color var(--motion-fast),transform var(--motion-press)}
+#admin input[type=checkbox]:not(.ios-switch):checked{background:var(--brand);border-color:var(--brand)}
+#admin input[type=checkbox]:not(.ios-switch):after{content:"";width:10px;height:6px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) scale(0);transition:transform var(--motion-fast) var(--ease-out)}
+#admin input[type=checkbox]:not(.ios-switch):checked:after{transform:rotate(-45deg) scale(1)}
+#admin input[type=checkbox]:active{transform:scale(var(--press-scale))}
+#admin input.ios-switch{appearance:none;-webkit-appearance:none;position:relative;flex:0 0 51px;width:51px;height:31px;padding:0;border:0;border-radius:999px;background:color-mix(in srgb,var(--muted) 32%,var(--card));transition:background var(--motion-fast)}
+#admin input.ios-switch:checked{background:var(--ok)}
+#admin input.ios-switch:after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:transform var(--motion-normal) var(--ease-out)}
+#admin input.ios-switch:checked:after{transform:translateX(20px)}
+#admin .native-switch-row{justify-content:space-between;flex-direction:row-reverse;min-height:44px}
+#native-sheet [hidden]{display:none!important}
+@media(min-width:700px){#native-sheet{align-items:center;padding:24px}#native-sheet .native-surface{border-radius:24px;transform:translateY(12px) scale(.98)}#native-sheet.native-open .native-surface{transform:none}}
+@media(prefers-reduced-motion:reduce){#native-sheet,#native-sheet *,#admin input[type=checkbox],#admin input[type=checkbox]:after,.native-picker-trigger{transition:none!important}}
 </style>
 </head>
 <body>
@@ -1916,7 +1961,7 @@ html[data-booking-v2="1"] #legacy-week-controls,html[data-booking-v2="1"] #admin
       <button type="button" class="admin-salva" id="admin-sett-salva">Salva settimana</button></div>
     </section></section>
 <section class="cc-fragment" data-cc-fragment="override" hidden><section class="card"><div class="cc-body"><label id="booking-admin-target-label" hidden>Settimana<select id="booking-admin-target"><option value="active">Corrente</option><option value="next">Successiva</option></select></label><label>Volontario<select id="cc-vol"></select></label><div class="cc-grid" id="cc-override"></div><button data-cc="cc_override">Salva assegnazioni</button></div></section></section>
-<section class="cc-fragment" data-cc-fragment="config" hidden><section class="card"><div class="cc-body"><label>Capienza globale<input id="cc-cap" type="number" min="1" max="20" value="4"></label><label>Turni chiusi</label><div class="cc-grid" id="cc-chiusi"></div><label class="cc-check"><input id="cc-ore" type="checkbox"> Attiva Ore</label><label class="cc-check"><input id="cc-manutenzione" type="checkbox"> Modalità manutenzione</label><button data-cc="cc_config">Salva configurazione</button></div></section></section>
+<section class="cc-fragment" data-cc-fragment="config" hidden><section class="card"><div class="cc-body"><label>Capienza globale<input id="cc-cap" type="number" min="1" max="20" value="4"></label><label>Turni chiusi</label><div class="cc-grid" id="cc-chiusi"></div><label class="cc-check native-switch-row"><input id="cc-ore" type="checkbox" class="ios-switch" role="switch"> Attiva Ore</label><label class="cc-check native-switch-row"><input id="cc-manutenzione" type="checkbox" class="ios-switch" role="switch"> Modalità manutenzione</label><button data-cc="cc_config">Salva configurazione</button></div></section></section>
 <section class="cc-fragment" data-cc-fragment="roster" hidden><section class="card"><div class="cc-body"><label>Un cognome per riga<textarea id="cc-roster" rows="7"></textarea></label><p>Prima di rimuovere un volontario, elimina le sue assegnazioni.</p><button data-cc="cc_roster">Salva elenco</button></div></section></section>
 <section class="cc-fragment" data-cc-fragment="notice" hidden><section class="card"><div class="cc-body"><label for="cc-priorita">Priorità</label><div class="cc-priority" id="cc-priority"><button type="button" data-priority="info" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18m0 8v6m0-10v1"/></svg> Informazione</button><button type="button" data-priority="importante" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h4l12 5V5L7 10zM7 14l2 7h3l-2-6"/></svg> Importante</button><button type="button" data-priority="emergenza" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20zM12 9v5m0 3v1"/></svg> Emergenza</button></div><textarea id="cc-annuncio" rows="4" maxlength="500" placeholder="Scrivi un messaggio per tutti…"></textarea><div id="cc-preview" class="cc-preview" data-priority="info"><strong>Informazione</strong><p>Anteprima del messaggio</p></div><button data-cc="cc_annuncio">Pubblica / rimuovi annuncio</button></div></section></section>
 <section class="cc-fragment" data-cc-fragment="snapshot" hidden><section class="card"><div class="cc-body"><button data-cc="cc_snapshot">Crea snapshot</button><select id="cc-snapshot"></select><button data-cc="cc_restore">Ripristina snapshot</button></div></section></section>
@@ -2085,6 +2130,7 @@ html[data-booking-v2="1"] #legacy-week-controls,html[data-booking-v2="1"] #admin
   </div>
 </div>
 
+<div id="native-sheet" role="dialog" aria-modal="true" aria-labelledby="native-title" hidden><div class="native-surface"><div class="native-handle" aria-hidden="true"></div><div class="native-dialog-icon" id="native-icon" aria-hidden="true"></div><h2 id="native-title"></h2><p id="native-message"></p><input id="native-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" hidden><div id="native-options" role="listbox" hidden></div><div class="native-actions"><button type="button" id="native-cancel">Annulla</button><button type="button" id="native-ok">Conferma</button></div></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -2123,7 +2169,7 @@ function renderIdentityNames(names){
 }
 async function changeIdentity(value){
   if(S.invio||S.caricando||S.salvando||ccBusy||pinInCorso){toast("Completa prima l’operazione in corso.","err");return;}
-  if(sporco()&&!confirm("Le modifiche non inviate andranno perse. Continuare?"))return;
+  if(sporco()&&!await nativeConfirm("Le modifiche non inviate andranno perse.",{title:"Scartare le modifiche?",danger:true,ok:"Scarta"}))return;
   if(authMode==="secure"){if(!value)await authLogout();return;}
   try{if(value)localStorage.setItem(ID_KEY,value);else localStorage.removeItem(ID_KEY);}catch(e){toast("Impossibile salvare la scelta sul dispositivo.","err");return;}
   S.sel=new Set(S.saved);
@@ -2228,6 +2274,7 @@ function dayCalendarIcon(data,d){
   const service=d>=0&&serviziGiorno(d).length>0,number=data?String(Number(data.slice(-2))):"";
   return '<span class="day-calendar" data-day-state="'+state+'"'+(service?' data-service="true" role="img" aria-label="Servizi presenti"':' aria-hidden="true"')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3.5 10h17"/>'+(number?'<text x="12" y="17.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="8" font-weight="800" font-family="system-ui,sans-serif">'+number+'</text>':'<path d="M9 15h6"/>')+'</svg>'+(service?'<span class="day-service-dot"></span>':'')+'</span>';
 }
+const nativeHTMLCache=new WeakMap();
 function giornoPassato(d) { return Number.isInteger(d) && d>=0 && d<=6 && !!S.settimana && spostaData(S.settimana,d)<giornoRoma(); }
 function normalizzaServizi(lista) {
   return lista.filter(x=>x&&typeof x.id==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x.data)&&x.data>=giornoRoma()&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x.ora)&&Array.isArray(x.volontari)).map(x=>({id:x.id,data:x.data,ora:x.ora,volontari:[...new Set(x.volontari.filter(n=>typeof n==="string"))]})).sort((a,b)=>(a.data+a.ora).localeCompare(b.data+b.ora));
@@ -2277,7 +2324,7 @@ function disegnaPeriodo() {
     el.closest(".giorno").classList.toggle("passato",passato);
     if(btn){btn.querySelector(".day-heading").innerHTML=dayCalendarIcon(S.settimana?spostaData(S.settimana,i):"",i)+"<span>"+esc(label)+"</span>";btn.disabled=false;btn.setAttribute("aria-label",passato?label+", trascorso, mostra o nascondi turni":"Azioni per "+label);pastDayApply(el.closest(".giorno"),btn,i);}
     else el.textContent=label;
-    el.closest(".giorno").querySelector(".srv-giorno").innerHTML=serviziHTML(i);
+    setHTMLChanged(el.closest(".giorno").querySelector(".srv-giorno"),serviziHTML(i));
   });
   if ($("admin").classList.contains("aperta")) $("admin-settimana-attiva").textContent = periodoSettimana(S.settimana);
 }
@@ -2443,7 +2490,7 @@ async function authActivate(ev){
 }
 async function authLogout(){
   if(authEnding||!authToken)return;
-  if(!confirm("Disattivare questo dispositivo? Per rientrare servirà una nuova chiave."))return;
+  if(!await nativeConfirm("Per rientrare servirà una nuova chiave.",{title:"Disattivare il dispositivo?",danger:true,ok:"Disattiva"}))return;
   try{
     const j=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({azione:"auth_logout"})});
     if(!j.ok)throw Error(j.errore||"Disattivazione non riuscita.");
@@ -2638,9 +2685,10 @@ function bookingOpen(){
   $("booking-panel").hidden=false;$("booking-scroll").scrollTop=0;document.body.style.overflow="hidden";$("app").inert=true;$("fab").inert=true;
   $("booking-feedback").textContent="";bookingRender();$("booking-back").focus({preventScroll:true});
 }
-function bookingClose(force=false){
+async function bookingClose(force=false){
   if($("booking-panel").hidden||bookingBusy||bookingClosing)return;
-  if(!force&&(bookingDirty()||bookingRange)&&!confirm("Uscire senza salvare le modifiche?"))return;
+  if(!force&&(bookingDirty()||bookingRange)&&!await nativeConfirm("Le modifiche non salvate andranno perse.",{title:"Uscire dalle prenotazioni?",danger:true,ok:"Scarta"}))return;
+  if($("booking-panel").hidden||bookingBusy||bookingClosing)return;
   bookingClosing=true;const panel=$("booking-panel");panel.classList.add("booking-exit");panel.inert=true;
   bookingDraft=null;bookingRange=null;
   const finish=()=>{panel.hidden=true;panel.classList.remove("booking-exit");panel.inert=false;document.body.style.overflow=bookingPreviousOverflow;$("app").inert=false;$("fab").inert=false;bookingPreviousFocus?.focus({preventScroll:true});bookingClosing=false;};
@@ -2882,7 +2930,7 @@ function disegnaSlot(k) {
     const c = i >= S.cap ? "extra" : (i < altri.length ? "altro" : (mio && i === altri.length ? "mio" : ""));
     dots += '<span class="' + c + '"></span>';
   }
-  r.dots.innerHTML = dots;
+  setHTMLChanged(r.dots,dots);
 
   let testo;
   if (!S.pronto) testo = "…";
@@ -2894,7 +2942,7 @@ function disegnaSlot(k) {
   r.st.textContent = testo;
   const nomi = altri.map(titolo).join(", ");
   const d=Number(k.split("-")[0]);
-  r.nomi.innerHTML = altri.map(n=>partecipaServizio(n,d)?'<span class="srv-inline">'+srvMark+esc(titolo(n))+'</span>':esc(titolo(n))).join(", ");
+  setHTMLChanged(r.nomi,altri.map(n=>partecipaServizio(n,d)?'<span class="srv-inline">'+srvMark+esc(titolo(n))+'</span>':esc(titolo(n))).join(", "));
   r.b.setAttribute("aria-label", etichetta(k) + ": " + testo + (nomi ? ", con " + nomi : ""));
 }
 
@@ -3025,7 +3073,7 @@ function rivela(mostra) {
 
 async function scegli(nome) {
   if (nome === S.volontario || S.caricando || S.invio) return;
-  if (sporco() && !confirm("Hai modifiche non inviate. Cambiando volontario andranno perse. Continuare?")) return;
+  if (sporco() && !await nativeConfirm("Cambiando volontario perderai le modifiche non inviate.",{title:"Cambiare volontario?",danger:true,ok:"Continua"})) return;
   const seq = ++S.seq;
   S.volontario = nome;
   S.sel = new Set();
@@ -3178,7 +3226,7 @@ function disegnaVista() {
       h += '<div class="c">' + corpo + "</div>";
     });
   });
-  $("tabella").innerHTML = h;
+  setHTMLChanged($("tabella"),h);
 }
 
 function impostaTemaVista(tema){
@@ -3502,10 +3550,11 @@ function apriScrivi(id) {
   if (campo === t) t.setSelectionRange(t.value.length, t.value.length);
 }
 
-function chiudiScrivi(forza) {
+async function chiudiScrivi(forza) {
   const el = $("scrivi");
   if (!el.classList.contains("aperta") || el.classList.contains("chiude")) return;
-  if (!forza && sporcoScrivi() && !confirm("Scartare le modifiche non salvate?")) return;
+  if (!forza && sporcoScrivi() && !await nativeConfirm("Il testo non salvato andrà perso.",{title:"Scartare l’avviso?",danger:true,ok:"Scarta"})) return;
+  if(!el.classList.contains("aperta")||el.classList.contains("chiude"))return;
   el.classList.add("chiude");
   setTimeout(() => {
     el.classList.remove("aperta", "chiude");
@@ -4049,7 +4098,7 @@ function srvLista(){
     const edit=document.createElement("button"),del=document.createElement("button");
     edit.type=del.type="button";edit.textContent="Modifica";del.textContent="Elimina";edit.disabled=del.disabled=srv.busy;
     edit.addEventListener("click",()=>{srv.id=s.id;srv.vol=new Set(s.volontari);$("srv-ora").value=s.ora;$("srv-error").textContent="";srvPaint();});
-    del.addEventListener("click",()=>{if(confirm("Eliminare il servizio delle "+s.ora+"?"))salvaServizio(s.id);});
+    del.addEventListener("click",async()=>{if(await nativeConfirm("Il servizio delle "+s.ora+" sarà rimosso.",{title:"Eliminare il servizio?",danger:true,ok:"Elimina"}))salvaServizio(s.id);});
     row.append(label,edit,del);box.append(row);
   });
 }
@@ -4542,6 +4591,7 @@ function ccRender(r){
   $("cc-roster").value=c.volontari.join("\n");$("cc-annuncio").value=c.annuncio||"";ccSetPriorita(c.annuncioPriorita);
   ccChecks("cc-chiusi",c.chiusi);
   $("cc-snapshot").replaceChildren(new Option("Seleziona snapshot",""),...(r.snapshots||[]).map(x=>new Option(x.settimana+" · "+x.motivo+" · "+x.data,x.id)));
+  queuePickers();
   $("cc-log").textContent=(r.log||[]).map(x=>x.join(" · ")).join("\n")||"Nessuna operazione registrata.";
 }
 async function ccAction(azione,button){
@@ -4555,8 +4605,8 @@ async function ccAction(azione,button){
   if(azione==="cc_override"){if(!$("cc-vol").value){ccFeedback("Seleziona prima un volontario.","err");return;}Object.assign(d,{volontario:$("cc-vol").value,turni:checked("cc-override")});}
   if(azione==="cc_roster"){d.volontari=$("cc-roster").value.split("\n").map(x=>x.trim().toUpperCase()).filter(Boolean);if(!d.volontari.length){ccFeedback("Inserisci almeno un volontario.","err");return;}if(new Set(d.volontari).size!==d.volontari.length){ccFeedback("Rimuovi i cognomi duplicati.","err");return;}}
   if(azione==="cc_annuncio"){d.annuncio=$("cc-annuncio").value.trim();d.annuncioPriorita=ccPriorita;}
-  if(azione==="cc_restore"){d.id=$("cc-snapshot").value;if(!d.id){ccFeedback("Seleziona uno snapshot.","err");return;}d.conferma=prompt("Digita RIPRISTINA per confermare.");if(d.conferma!=="RIPRISTINA"){ccFeedback(d.conferma===null?"Ripristino annullato.":"Conferma non valida: digita RIPRISTINA.",""+(d.conferma===null?"info":"err"));return;}}
-  if(["cc_newweek","cc_reset","cc_generate"].includes(azione)){const parola=azione==="cc_generate"?"GENERA":"AZZERA";d.conferma=prompt("Digita "+parola+" per confermare.");if(d.conferma!==parola){ccFeedback(d.conferma===null?"Operazione annullata.":"Conferma non valida: digita "+parola+".",d.conferma===null?"info":"err");return;}}
+  if(azione==="cc_restore"){d.id=$("cc-snapshot").value;if(!d.id){ccFeedback("Seleziona uno snapshot.","err");return;}d.conferma=await nativeWord("RIPRISTINA");if(d.conferma!=="RIPRISTINA"){ccFeedback(d.conferma===null?"Ripristino annullato.":"Conferma non valida: digita RIPRISTINA.",""+(d.conferma===null?"info":"err"));return;}}
+  if(["cc_newweek","cc_reset","cc_generate"].includes(azione)){const parola=azione==="cc_generate"?"GENERA":"AZZERA";d.conferma=await nativeWord(parola);if(d.conferma!==parola){ccFeedback(d.conferma===null?"Operazione annullata.":"Conferma non valida: digita "+parola+".",d.conferma===null?"info":"err");return;}}
   await ccExecute(azione,d,button);
 }
 
@@ -5096,7 +5146,7 @@ function profArchive(){
       $("prof-admin-names").querySelectorAll("input").forEach(i=>i.checked=e.volontari.includes(i.value));
       $("prof-admin-save").textContent="Aggiorna servizio";$("prof-admin-date").focus();
     };
-    const del=document.createElement("button");del.type="button";del.textContent="Elimina";del.onclick=()=>{if(confirm("Eliminare il servizio dallo storico?"))profRequest("profili_elimina",{id:e.id});};
+    const del=document.createElement("button");del.type="button";del.textContent="Elimina";del.onclick=async()=>{if(await nativeConfirm("Il servizio sarà rimosso dallo storico.",{title:"Eliminare il servizio?",danger:true,ok:"Elimina"}))profRequest("profili_elimina",{id:e.id});};
     row.append(text,edit,del);list.append(row);
   }
 }
@@ -5141,7 +5191,7 @@ $("prof-admin-new").onclick=()=>{profResetForm();$("prof-admin-date").focus();};
 $("prof-admin-cancel").onclick=profResetForm;
 $("prof-admin-save").onclick=()=>profRequest("profili_salva",{id:profEditId,data:$("prof-admin-date").value,ora:$("prof-admin-time").value,volontari:[...$("prof-admin-names").querySelectorAll("input:checked")].map(i=>i.value)});
 $("prof-admin-name").onchange=profBalance;
-$("prof-admin-balance-save").onclick=()=>{if($("prof-admin-balance").value!==""&&confirm("Impostare il saldo solo per servizi non già registrati?"))profRequest("profili_saldo",{nome:$("prof-admin-name").value,valore:Number($("prof-admin-balance").value)});};
+$("prof-admin-balance-save").onclick=async()=>{if($("prof-admin-balance").value!==""&&await nativeConfirm("Il saldo riguarda solo i servizi non già registrati.",{title:"Impostare il saldo?",ok:"Imposta"}))profRequest("profili_saldo",{nome:$("prof-admin-name").value,valore:Number($("prof-admin-balance").value)});};
 $("prof-admin-month").onchange=profArchive;
 $("prof-admin-profiles").onclick=()=>{profMode="own";profSelected=localIdentity;profRenderView();$("prof-admin-view").scrollIntoView({block:"start",behavior:"smooth"});};
 
@@ -5314,7 +5364,7 @@ function authAdminPaint(j){
   const fmt=t=>new Date(t).toLocaleString("it-IT",{dateStyle:"short",timeStyle:"short"});
   for(const [id,rows,act] of [["auth-admin-keys",j.keys,"auth_admin_revoke_key"],["auth-admin-sessions",j.sessions,"auth_admin_revoke_session"]]){
     const box=$(id);box.replaceChildren();if(!rows.length){box.append(profMake("p","prof-note","Nessuna voce."));continue;}
-    for(const x of rows){const row=profMake("div","auth-admin-entry"),label=profMake("div");label.append(profMake("strong","",x.role==="guest"?"Ospite · "+x.id.slice(0,6):titolo(x.nome)),profMake("small","",id==="auth-admin-keys"?"Scadenza "+fmt(x.exp):"Ultimo accesso "+fmt(x.last)));const b=profMake("button","","Revoca");b.type="button";b.onclick=()=>{if(confirm("Revocare questo accesso?"))authAdminRequest(act,{id:x.id});};row.append(label,b);box.append(row);}
+    for(const x of rows){const row=profMake("div","auth-admin-entry"),label=profMake("div");label.append(profMake("strong","",x.role==="guest"?"Ospite · "+x.id.slice(0,6):titolo(x.nome)),profMake("small","",id==="auth-admin-keys"?"Scadenza "+fmt(x.exp):"Ultimo accesso "+fmt(x.last)));const b=profMake("button","","Revoca");b.type="button";b.onclick=async()=>{if(await nativeConfirm("Il dispositivo non potrà più accedere con questa licenza.",{title:"Revocare l’accesso?",danger:true,ok:"Revoca"}))authAdminRequest(act,{id:x.id});};row.append(label,b);box.append(row);}
   }
 }
 async function authAdminRequest(azione,extra={},key=""){
@@ -5347,7 +5397,7 @@ async function rolesLoad(change){
       const name=document.createElement("strong");name.textContent=titolo(n);
       const sel=document.createElement("select");sel.setAttribute("aria-label","Ruolo di "+titolo(n));
       if(n==="PARISI"){sel.add(new Option("Admin","admin"));sel.disabled=true;}
-      else{sel.add(new Option("Volontario","member"));sel.add(new Option("Moderator","moderator"));sel.value=j.roles[n]||"member";sel.onchange=()=>{const role=sel.value;if(!confirm("Impostare "+titolo(n)+" come "+(role==="moderator"?"moderator":"volontario")+"?")){sel.value=j.roles[n];return;}rolesLoad({nome:n,role});};}
+      else{sel.add(new Option("Volontario","member"));sel.add(new Option("Moderator","moderator"));sel.value=j.roles[n]||"member";sel.onchange=async()=>{const role=sel.value;if(!await nativeConfirm("Impostare "+titolo(n)+" come "+(role==="moderator"?"moderator":"volontario")+"?",{title:"Modificare il ruolo?",ok:"Imposta"})){sel.value=j.roles[n];pickerSync(sel);return;}rolesLoad({nome:n,role});};}
       row.append(name,sel);box.append(row);
     }
     status.textContent=change?"Ruolo aggiornato.":"Ruoli aggiornati.";
@@ -5359,8 +5409,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=216;
-const APP_BUILD="2.0.20261202.r0216";
+const APP_VERSION=217;
+const APP_BUILD="2.0.20261203.r0217";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
@@ -5441,6 +5491,7 @@ $("vista-pulito").addEventListener("click", (e) => {
 $("vista").addEventListener("click", () => { $("vista").classList.remove("pulita"); });
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
+  if(nativePending){nativeFinish(null);return;}
   if(!$("booking-panel").hidden){bookingClose();return;}
   if (!$("auth-test").hidden){chiudiAuthTest();return;}
   if (!$("cc-master-dialog").hidden) {ccMasterClose(null);return;}
@@ -5546,7 +5597,7 @@ function calEdit(e){if(calBusy||ospite()||senzaIdentita())return;calId=e?e.id:""
 function calClose(){if(!calBusy)chiudiOverlay("cal-modal","cal-sheet");}
 async function calWrite(payload){if(DEMO){let rows=[...calCache.values()].flat();if(payload.id)rows=rows.filter(e=>e.id!==payload.id);if(payload.azione!=="calendario_elimina")rows.push(Object.assign({},payload,{id:payload.id||String(Date.now()),autore:localIdentity}));for(const m of new Set([calMonth,...rows.map(e=>e.data.slice(0,7)),...calCache.keys()]))calCache.set(m,rows.filter(e=>e.data.startsWith(m)));return {ok:true};}const j=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});if(!j.ok||j.calendario!==true)throw Error(j.errore||"Calendario non disponibile sul server.");return j;}
 async function calSave(ev){ev.preventDefault();if(calBusy)return;const data=$("cal-input-date").value,t=$("cal-title").value.trim();if(!t)return;$("cal-error").textContent="";calBusy=true;S.salvando=true;$("cal-save").disabled=true;$("cal-save").setAttribute("aria-busy","true");$("cal-cancel").disabled=true;try{await calWrite({azione:calId?"calendario_modifica":"calendario_crea",id:calId,volontario:localIdentity,data,titolo:t,descrizione:$("cal-desc").value.trim(),modalita:calMode,ora:calMode==="time"?$("cal-time").value:"",categoria:calCat});if(!DEMO)calCache.clear();calDate=data;calMonth=data.slice(0,7);calBusy=false;calClose();toast("Evento salvato","ok");await calLoad();}catch(e){$("cal-error").textContent=e.message;}finally{calBusy=false;S.salvando=false;$("cal-save").disabled=false;$("cal-save").removeAttribute("aria-busy");$("cal-cancel").disabled=false;}}
-async function calDelete(e){if(calBusy||!confirm("Eliminare questo evento?"))return;calBusy=true;S.salvando=true;try{await calWrite({azione:"calendario_elimina",id:e.id,volontario:localIdentity});if(!DEMO)calCache.clear();await calLoad();toast("Evento eliminato","ok");}catch(err){toast(err.message,"err");}finally{calBusy=false;S.salvando=false;}}
+async function calDelete(e){if(calBusy||!await nativeConfirm("L’evento sarà rimosso dal calendario.",{title:"Eliminare l’evento?",danger:true,ok:"Elimina"}))return;if(calBusy)return;calBusy=true;S.salvando=true;try{await calWrite({azione:"calendario_elimina",id:e.id,volontario:localIdentity});if(!DEMO)calCache.clear();await calLoad();toast("Evento eliminato","ok");}catch(err){toast(err.message,"err");}finally{calBusy=false;S.salvando=false;}}
 for(const [key,[name,color]] of Object.entries(CAL_CATS)){const b=document.createElement("button");b.type="button";b.dataset.cat=key;b.style.setProperty("--cat",color);b.textContent=name;b.onclick=()=>{calCat=key;calControls();};$("cal-categories").append(b);const l=document.createElement("button");l.type="button";l.style.setProperty("--cat",color);l.setAttribute("aria-pressed","true");const dot=document.createElement("b");l.append(dot,document.createTextNode(name));l.onclick=()=>{if(calFilters.has(key))calFilters.delete(key);else calFilters.add(key);l.setAttribute("aria-pressed",String(calFilters.has(key)));calPaint();};$("cal-legend").append(l);}
 $("cal-modes").onclick=e=>{const b=e.target.closest("[data-mode]");if(b){calMode=b.dataset.mode;calControls();}};
 $("cal-prev").onclick=()=>calMove(-1);$("cal-next").onclick=()=>calMove(1);$("cal-today").onclick=()=>calNavigate(giornoRoma());$("cal-retry").onclick=calLoad;
@@ -5645,21 +5696,64 @@ function initBookingSticky(){
   schedule();
 }
 // Track in-app views as real same-document browser history entries.
+
+const nativeIcon=path=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
+let nativePending=null,nativeGeneration=0;
+function nativeFinish(value=null){
+  const n=nativePending;if(!n)return;nativePending=null;const generation=++nativeGeneration,root=$("native-sheet");root.classList.remove("native-open");root.hidden=true;
+  n.inert.forEach(([el,prev])=>{el.inert=prev;});if(n.focus?.isConnected&&!n.focus.closest("[hidden]"))n.focus.focus({preventScroll:true});n.resolve(value);
+}
+function nativeOpen({title="Conferma",message="",danger=false,word="",options=null,selected="",ok="Conferma"}={}){
+  if(nativePending)return Promise.resolve(null);
+  const root=$("native-sheet"),input=$("native-input"),list=$("native-options"),focus=document.activeElement,inert=[];
+  for(const el of document.body.children){if(el===root||el.tagName==="SCRIPT"||el.tagName==="STYLE"||el.id==="toast")continue;inert.push([el,el.inert]);el.inert=true;}
+  root.dataset.danger=String(danger);$("native-title").textContent=title;$("native-message").textContent=message;$("native-message").hidden=!message;
+  $("native-icon").innerHTML=nativeIcon(options?"M4 6h16M4 12h16M4 18h16":danger?"M12 3 2 21h20L12 3zM12 9v5m0 3v.1":"M12 8v4m0 4v.1M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0");
+  input.hidden=!word;input.value="";input.placeholder=word;input.setAttribute("aria-label",word?"Digita "+word:"Conferma");
+  list.hidden=!options;list.replaceChildren();$("native-ok").hidden=!!options;$("native-ok").textContent=ok;$("native-ok").disabled=!!word;
+  $("native-cancel").textContent=options?"Chiudi":"Annulla";
+  if(options)for(const o of options){const b=document.createElement("button"),label=document.createElement("span");b.type="button";b.setAttribute("role","option");b.setAttribute("aria-selected",String(o.key===selected));b.disabled=o.disabled;label.textContent=o.label;b.append(label);if(o.key===selected)b.insertAdjacentHTML("beforeend",nativeIcon("m5 12 4 4L19 6"));b.onclick=()=>nativeFinish(o.key);list.append(b);}
+  const promise=new Promise(resolve=>{nativePending={resolve,inert,focus,word};});root.hidden=false;const generation=++nativeGeneration;requestAnimationFrame(()=>{if(generation===nativeGeneration&&nativePending){root.classList.add("native-open");(word?input:options?list.querySelector('[aria-selected=true]:not(:disabled)')||list.querySelector("button:not(:disabled)")||$("native-cancel"):$("native-cancel")).focus({preventScroll:true});}});return promise;
+}
+async function nativeConfirm(message,{title="Conferma operazione",danger=false,ok="Conferma"}={}){return (await nativeOpen({title,message,danger,ok}))===true;}
+function nativeWord(word){return nativeOpen({title:"Conferma richiesta",message:"Digita "+word+" per autorizzare questa operazione.",danger:true,word,ok:"Conferma"});}
+$("native-cancel").onclick=()=>nativeFinish(null);$("native-ok").onclick=()=>{if(nativePending&&!$("native-ok").disabled)nativeFinish(nativePending.word?$("native-input").value.trim():true);};
+$("native-input").addEventListener("input",()=>{$("native-ok").disabled=$("native-input").value.trim()!==nativePending?.word;});
+$("native-input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!$("native-ok").disabled){e.preventDefault();$("native-ok").click();}});
+$("native-sheet").addEventListener("click",e=>{if(e.target===$("native-sheet"))nativeFinish(null);});
+$("native-sheet").addEventListener("keydown",e=>{if(e.key!=="Tab")return;const nodes=[...$("native-sheet").querySelectorAll("button:not(:disabled),input:not(:disabled)")].filter(el=>!el.closest("[hidden]"));if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}});
+const pickerMap=new WeakMap();
+function pickerSync(select){
+  if(!select.isConnected||select.multiple||select.size>1)return;
+  let b=pickerMap.get(select);
+  if(!b){b=document.createElement("button");b.type="button";b.className="native-picker-trigger";b.setAttribute("aria-haspopup","listbox");b.innerHTML='<span></span>'+nativeIcon("m6 9 6 6 6-6");select.classList.add("native-select");select.tabIndex=-1;select.setAttribute("aria-hidden","true");select.insertAdjacentElement("afterend",b);pickerMap.set(select,b);
+    b.onclick=async()=>{if(select.disabled||!select.isConnected)return;const opts=[...select.options].map((o,i)=>({key:String(i),label:o.textContent,disabled:o.disabled||!!o.closest("optgroup")?.disabled}));const title=select.getAttribute("aria-label")||select.labels?.[0]?.textContent?.split("\n")[0]?.trim()||"Seleziona un’opzione";const value=await nativeOpen({title:title.length>60?"Seleziona un’opzione":title,options:opts,selected:String(select.selectedIndex)});if(value===null||!select.isConnected||select.disabled)return;const index=Number(value);if(!select.options[index]||select.options[index].disabled||select.options[index].textContent!==opts[index]?.label)return;if(select.selectedIndex!==index){select.selectedIndex=index;select.dispatchEvent(new Event("input",{bubbles:true}));select.dispatchEvent(new Event("change",{bubbles:true}));}pickerSync(select);};
+    select.addEventListener("change",()=>pickerSync(select));
+  }
+  const label=select.options[select.selectedIndex]?.textContent||"Seleziona";if(b.firstElementChild.textContent!==label)b.firstElementChild.textContent=label;b.disabled=select.disabled||!select.options.length;b.hidden=select.hidden;
+  b.setAttribute("aria-label",(select.getAttribute("aria-label")||"Seleziona")+": "+label);
+}
+let pickerFrame=0;
+function syncPickers(){pickerFrame=0;document.querySelectorAll("select").forEach(pickerSync);}
+function queuePickers(){if(!pickerFrame)pickerFrame=requestAnimationFrame(syncPickers);}
+function initNativeControls(){syncPickers();new MutationObserver(queuePickers).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["disabled","hidden","selected"]});}
+function setHTMLChanged(el,html){if(nativeHTMLCache.get(el)===html)return;el.innerHTML=html;nativeHTMLCache.set(el,html);}
+
 function initSystemBack(){
   const routes=[
     ["tenda",chiudiTenda],["settings-panel",chiudiImpostazioni],["profile-panel",chiudiProfilo],
     ["admin",chiudiAdmin],["vista",chiudiVista],["stampa-sede",chiudiStampaSede],["guida",chiudiGuida],
     ["giorno-menu",chiudiGiornoMenu],["scrivi",()=>chiudiScrivi(false)],["richiesta",chiudiRichiesta],
     ["sposta",chiudiSposta],["pin",chiudiPin],["push-panel",chiudiPush],["servizio",chiudiServizio],
-    ["cal-modal",calClose],["auth-test",()=>chiudiAuthTest()],["cc-master-dialog",()=>ccMasterClose(null)],["booking-panel",()=>bookingClose()]
+    ["native-sheet",()=>nativeFinish(null)],["cal-modal",calClose],["auth-test",()=>chiudiAuthTest()],["cc-master-dialog",()=>ccMasterClose(null)],["booking-panel",()=>bookingClose()]
   ];
   const close=new Map(routes);
-  const hiddenRoutes=new Set(["auth-test","cc-master-dialog","booking-panel"]);
+  const hiddenRoutes=new Set(["auth-test","cc-master-dialog","booking-panel","native-sheet"]);
   const session=Date.now().toString(36)+Math.random().toString(36).slice(2);
   let current=[],index=0,waiting=false,handling=false;
   const visible=id=>{const el=$(id);return hiddenRoutes.has(id)?!el.hidden&&!(id==="booking-panel"&&bookingClosing):el.classList.contains("aperta")&&!el.classList.contains("chiude")&&!(id==="profile-panel"&&profileClosing);};
   function snapshot(){
-    const active=routes.map(r=>r[0]).filter(visible);
+    const active=routes.map(r=>r[0]).filter(id=>visible(id)&&!(handling&&id==="native-sheet"));
     // Retain opening order, not DOM order, for nested overlays.
     const ordered=current.filter(k=>active.includes(k));for(const k of active)if(!ordered.includes(k))ordered.push(k);
     if(active.includes("profile-panel")){
@@ -5684,7 +5778,7 @@ function initSystemBack(){
   }
   const observer=new MutationObserver(sync);
   observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden","class","data-attiva"]});
-  window.addEventListener("popstate",e=>{
+  window.addEventListener("popstate",async e=>{
     const state=e.state;
     if(!state||state.turniNav!==session){return;}
     const target=state.stack,previous=current,wasWaiting=waiting;waiting=false;handling=true;
@@ -5694,7 +5788,7 @@ function initSystemBack(){
       if(prefix(target,previous)){
         for(let i=previous.length-1;i>=target.length;i--){
           const key=previous[i];
-          if(key.startsWith("profile:"))profMemberBack();else if(key.startsWith("admin:"))ccNavigate("home");else close.get(key)?.();
+          if(key.startsWith("profile:"))profMemberBack();else if(key.startsWith("admin:"))ccNavigate("home");else await close.get(key)?.();
           const actual=snapshot();
           if(actual.includes(key)){ // Busy operation or discard confirmation declined.
             current=actual;waiting=true;history.go(oldIndex-index);return;
@@ -5711,6 +5805,7 @@ function initSystemBack(){
   });
 }
 initBookingSticky();
+initNativeControls();
 initSystemBack();
 if(minimalAttiva()||senzaIdentita()){$("startup-splash").hidden=true;document.documentElement.classList.add("startup-ready");}
 avvia();
