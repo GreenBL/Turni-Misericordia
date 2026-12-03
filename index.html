@@ -66,7 +66,7 @@
     --icon-tile: 44px; --icon-tile-lg: 52px;
     --border-width: 1px;
     --press-scale: .96; --press-card: .985;
-    --motion-press:120ms; --motion-fast:160ms; --motion-select:180ms; --motion-normal:220ms; --motion-nav:300ms; --motion-sheet:350ms; --motion-exit:230ms; --motion-stagger:24ms; --motion-distance:24px; --motion-tab-distance:12px;
+    --motion-press:120ms; --motion-fast:160ms; --motion-select:180ms; --motion-normal:220ms; --motion-nav:300ms; --motion-sheet:350ms; --motion-booking:460ms; --motion-exit:230ms; --motion-stagger:24ms; --motion-distance:24px; --motion-tab-distance:12px;
     --ease-out: cubic-bezier(.16,1,.3,1);
     --ease-in: cubic-bezier(.4,0,1,1); --ease-spring:cubic-bezier(.22,1,.36,1); --ease-standard:cubic-bezier(.2,0,0,1);
     --shadow-raised: 0 6px 16px color-mix(in srgb,var(--brand) 32%,transparent);
@@ -1416,8 +1416,8 @@ html[data-booking-v2="1"] #stato-rich{width:100%;flex:1}
 html[data-booking-v2="1"] #legacy-week-controls,html[data-booking-v2="1"] #admin [data-cc="cc_newweek"]{display:none!important}
 #booking-home-cta[data-saved="1"]::before,#booking-home-cta[data-saved="1"]::after{animation:none;display:none}
 #booking-home[hidden],#booking-panel[hidden],#booking-admin[hidden],#booking-admin-target-label[hidden],#booking-danger-target-label[hidden]{display:none!important}
-#booking-panel{position:fixed;inset:0;z-index:45;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;isolation:isolate;animation:booking-enter .32s cubic-bezier(.16,1,.3,1) both}
-@keyframes booking-enter{from{opacity:0;transform:scale(.97);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+#booking-panel{position:fixed;inset:0;z-index:45;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;isolation:isolate;animation:none}
+@keyframes booking-enter{from{opacity:.15;transform:translate3d(0,48px,0) scale(.975)}to{opacity:1;transform:none}}
 #booking-panel.booking-exit{animation:booking-exit .22s cubic-bezier(.4,0,1,1) both;pointer-events:none}
 @keyframes booking-exit{from{opacity:1;transform:none}to{opacity:0;transform:scale(.97) translateX(12px);filter:blur(3px)}}
 #booking-sticky{position:absolute;top:100%;left:0;right:0;padding:7px 16px 9px;background:color-mix(in srgb,var(--bg) 93%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);animation:booking-sticky-in .18s ease-out both}
@@ -1596,7 +1596,8 @@ select.native-select{position:absolute!important;width:1px!important;height:1px!
 #legenda.rivela.visibile{animation-delay:var(--motion-stagger)}
 .entra-tab{animation:motion-tab var(--motion-normal) var(--ease-out) both}
 .tab-ind{transition:transform var(--motion-normal) var(--ease-out)}
-:is(#vista,#admin,#stampa-sede).aperta,#booking-panel:not([hidden]),#auth-test:not([hidden]){animation:motion-screen var(--motion-nav) var(--ease-out) both}
+:is(#vista,#admin,#stampa-sede).aperta,#auth-test:not([hidden]){animation:motion-screen var(--motion-nav) var(--ease-out) both}
+#booking-panel.booking-entering:not([hidden]){animation:booking-enter var(--motion-booking) cubic-bezier(.22,.75,.22,1) both}
 #booking-panel.booking-exit{animation:motion-screen-out var(--motion-exit) var(--ease-in) both}
 #profile-panel.profile-enter #profile-nav{animation:motion-reveal var(--motion-nav) var(--ease-out) both}
 #profile-panel.profile-enter #profile-page-content{animation:motion-screen var(--motion-nav) var(--ease-out) both}
@@ -1622,7 +1623,7 @@ select.native-select{position:absolute!important;width:1px!important;height:1px!
 .cal-agenda-motion,#cal-time:not([hidden]).cal-time-in{animation:motion-reveal var(--motion-normal) var(--ease-out) both}
 #toast{transition:opacity var(--motion-normal) var(--ease-out),transform var(--motion-normal) var(--ease-out)}
 #fab{animation-duration:var(--motion-nav)}
-@media(prefers-reduced-motion:reduce){:root{--motion-press:0ms;--motion-fast:0ms;--motion-select:0ms;--motion-normal:0ms;--motion-nav:0ms;--motion-sheet:0ms;--motion-exit:0ms;--motion-stagger:0ms}*,*::before,*::after{animation:none!important;transition:none!important}button:active,[role=button]:active{transform:none!important}}
+@media(prefers-reduced-motion:reduce){:root{--motion-press:0ms;--motion-fast:0ms;--motion-select:0ms;--motion-normal:0ms;--motion-nav:0ms;--motion-sheet:0ms;--motion-booking:0ms;--motion-exit:0ms;--motion-stagger:0ms}*,*::before,*::after{animation:none!important;transition:none!important}button:active,[role=button]:active{transform:none!important}}
 
 /* Compact service disclosure, shared by editable, weekly and minimal cards. */
 .srv-band.srv-disclosure{display:block;background:color-mix(in srgb,var(--service) 5%,var(--card));border-top:1px solid color-mix(in srgb,var(--service) 22%,var(--line));cursor:default}
@@ -2858,13 +2859,13 @@ function bookingOpen(){
   bookingDraft={week:p.settimana,keys:new Set(x.keys),orari:x.orari,baseline:bookingFingerprint(saved.keys,saved.orari),suggested:!saved.keys.length&&x.keys.length>0,autoKeys:new Set(saved.keys.length?[]:x.keys),remote:p,signature:JSON.stringify([p,S.cap,S.nonDisp])};
   bookingRange=null;bookingPreviousFocus=document.activeElement;bookingPreviousOverflow=document.body.style.overflow;
   $("booking-panel").hidden=false;$("booking-scroll").scrollTop=0;document.body.style.overflow="hidden";$("app").inert=true;$("fab").inert=true;
-  $("booking-feedback").textContent="";bookingRender();$("booking-back").focus({preventScroll:true});
+  $("booking-feedback").textContent="";bookingRender();const panel=$("booking-panel");panel.classList.remove("booking-entering");void panel.offsetWidth;panel.classList.add("booking-entering");$("booking-back").focus({preventScroll:true});
 }
 async function bookingClose(force=false){
   if($("booking-panel").hidden||bookingBusy||bookingClosing)return;
   if(!force&&(bookingDirty()||bookingRange)&&!await nativeConfirm("Le modifiche non salvate andranno perse.",{title:"Uscire dalle prenotazioni?",danger:true,ok:"Scarta"}))return;
   if($("booking-panel").hidden||bookingBusy||bookingClosing)return;
-  bookingClosing=true;const panel=$("booking-panel");panel.classList.add("booking-exit");panel.inert=true;
+  bookingClosing=true;const panel=$("booking-panel");panel.classList.remove("booking-entering");panel.classList.add("booking-exit");panel.inert=true;
   bookingDraft=null;bookingRange=null;
   const finish=()=>{panel.hidden=true;panel.classList.remove("booking-exit");panel.inert=false;document.body.style.overflow=bookingPreviousOverflow;$("app").inert=false;$("fab").inert=false;bookingPreviousFocus?.focus({preventScroll:true});bookingClosing=false;};
   if(matchMedia("(prefers-reduced-motion: reduce)").matches)finish();else motionAfter("exit",finish);
@@ -5713,8 +5714,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=223;
-const APP_BUILD="2.0.20261203.r0223";
+const APP_VERSION=224;
+const APP_BUILD="2.0.20261203.r0224";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
