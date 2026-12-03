@@ -1685,6 +1685,18 @@ select.native-select{position:absolute!important;width:1px!important;height:1px!
 @keyframes career-levelup{from{opacity:0;transform:scale(.92) translateY(8px)}to{opacity:1;transform:none}}
 @media(max-width:350px){.career-emblem{width:38px;height:38px}.career-emblem svg{width:24px;height:24px}.career-copy strong{font-size:var(--font-sm)}.career-status{display:none}}
 @media(prefers-reduced-motion:reduce){.career-levelup,.career-meter i{animation:none!important}}
+
+.career-reward-meter{height:4px;border-radius:var(--radius-pill);background:var(--line);overflow:hidden;margin-top:3px}
+.career-reward-meter i{display:block;height:100%;background:var(--rarity);border-radius:inherit;transition:width var(--motion-nav) var(--ease-out)}
+.career-person{gap:4px}
+.career-person-rank{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:var(--font-xs);color:var(--rarity);font-weight:650;line-height:1.3}
+.career-person-level{font-size:10px;font-weight:850;white-space:nowrap;padding:3px 5px;border:1px solid color-mix(in srgb,var(--rarity) 32%,var(--line));border-radius:6px;background:color-mix(in srgb,var(--rarity) 10%,var(--card))}
+.career-person-count{display:grid;justify-items:end;flex:none;gap:2px}.career-person-count small{font-size:10px;color:var(--muted)}
+#profile-avatar[data-career-frame=navy]{outline:3px solid #477ec4;outline-offset:3px}
+#profile-avatar[data-career-frame=teal]{outline:3px double #10b981;outline-offset:4px;box-shadow:0 0 12px #10b98160}
+#profile-avatar[data-career-frame=ember]{outline:3px solid #fb923c;outline-offset:3px;box-shadow:0 0 14px #fb923c75}
+#profile-avatar[data-career-frame=royal]{outline:4px double #d9a51f;outline-offset:4px;box-shadow:0 0 18px #d9a51f75}
+#profile-avatar[data-career-frame=cosmic]{outline:3px solid #a78bfa;outline-offset:3px;box-shadow:0 0 0 6px #38bdf840,0 0 18px #a78bfa90}
 </style>
 </head>
 <body>
@@ -5469,33 +5481,22 @@ function profMemberStats(p,card){
 
 /* Career: purely cosmetic, deterministic from archived service statistics.
    No XP from bookings, no client writes to the activity archive. */
-const CAREER_RANKS=[
-[1,"Recluta del Sacro Giubbotto","common"],[5,"Operatore del Sacro Telo","rare"],[10,"Cavaliere della Spinale","rare"],[15,"Custode della Sacra Barella","epic"],[20,"Maresciallo del Lampeggiante","epic"],[30,"Arcidiacono dell’Ambulanza","legendary"],[40,"Gran Visir dei Trasporti","legendary"],[50,"Inquisitore Confederale","mythic"],[75,"Supremo Governatore del Multiverso","mythic"],[100,"Sua Misericordiosità Eterna","mythic"]];
-const CAREER_REWARDS=[
-{key:"first",n:1,name:"Battesimo del giubbotto",title:"Recluta operativa",rarity:"common",frame:"common"},
-{key:"five",n:5,name:"Ma oggi non riposavo?",title:"Reperibile per vocazione",rarity:"common"},
-{key:"ten",n:10,name:"Fast & Misericordious",title:"Pilota del Sacro Telo",rarity:"rare",frame:"rare",bonus:250},
-{key:"twentyfive",n:25,name:"Il giubbotto è la mia skin",title:"NPC della sede",rarity:"epic",frame:"epic"},
-{key:"fifty",n:50,name:"Non era previsto dal progetto",title:"Sopravvissuto Confederale",rarity:"legendary",frame:"legendary",bonus:1000},
-{key:"hundred",n:100,name:"Servizio Civile Prestige",title:"Dipendente non dipendente",rarity:"mythic",frame:"mythic",bonus:2500},
-{key:"double",n:1,metric:"double",name:"Il bis della misericordia",title:"Doppia convocazione",rarity:"rare"},
-{key:"morning",n:5,metric:"morning",name:"Il carburante del volontario",title:"Caffeinomane Confederale",rarity:"rare"},
-{key:"months",n:3,metric:"months",name:"Presenza scenica",title:"Entità persistente",rarity:"epic"},
-{key:"lv30",n:30,metric:"level",name:"Il preferito del Governatore",title:"Consigliere del Sacro Lampeggiante",rarity:"legendary"},
-{key:"lv100",n:100,metric:"level",name:"Misericordia New Game+",title:"Leggenda senza fine",rarity:"mythic"}];
+const CAREER_RANKS=[[1,"Recluta del Sacro Giubbotto","common"],[5,"Novizio della Sede","common"],[10,"Scudiero del Lampeggiante","common"],[15,"Custode delle Chiavi","rare"],[20,"Operatore del Sacro Telo","rare"],[25,"Cavaliere della Spinale","rare"],[30,"Gran Cerimoniere del Citofono","rare"],[35,"Custode della Sacra Barella","epic"],[40,"Tribuno dei Trasporti","epic"],[45,"Prefetto del Terzo Piano","epic"],[50,"Maresciallo del Lampeggiante","epic"],[55,"Console del Giubbotto","epic"],[60,"Arcidiacono dell’Ambulanza","legendary"],[65,"Paladino della Confederazione Immaginaria","legendary"],[70,"Gran Visir dei Trasporti","legendary"],[75,"Inquisitore Confederale","legendary"],[80,"Arconte del Sacro Telo","mythic"],[85,"Imperatore delle Rampe","mythic"],[90,"Supremo Governatore del Multiverso","mythic"],[95,"Ascendente del Soccorso Cosmico","mythic"],[100,"Sua Misericordiosità Eterna","mythic"]];
+const CAREER_REWARDS=[{"key":"first","n":1,"name":"Battesimo del giubbotto","title":"Recluta operativa","rarity":"common","frame":"common","frameName":"Stemma della recluta"},{"key":"two","n":2,"name":"Tutorial completato","title":"NPC promosso a giocatore","rarity":"common"},{"key":"three","n":3,"name":"La trilogia del telo","title":"Terzo episodio","rarity":"common"},{"key":"five","n":5,"name":"Ma oggi non riposavo?","title":"Reperibile per vocazione","rarity":"common","bonus":50},{"key":"seven","n":7,"name":"Sette servizi, sette sacramenti","title":"Chierico del Giubbotto","rarity":"common"},{"key":"ten","n":10,"name":"Fast & Misericordious","title":"Pilota del Sacro Telo","rarity":"rare","frame":"rare","frameName":"Circuito ciano","bonus":100},{"key":"twelve","n":12,"name":"Il citofono colpisce ancora","title":"Evocato dalla centrale","rarity":"rare"},{"key":"fifteen","n":15,"name":"Side quest infinita","title":"Esploratore della provincia","rarity":"rare","bonus":100},{"key":"eighteen","n":18,"name":"La sede è il mio spawn point","title":"Respawn Confederale","rarity":"rare","frame":"navy","frameName":"Nastro blu notte"},{"key":"twenty","n":20,"name":"Obiettivo aggiornato","title":"Specialista delle missioni secondarie","rarity":"rare","bonus":150},{"key":"twentyfive","n":25,"name":"Il giubbotto è la mia skin","title":"NPC della sede","rarity":"epic","frame":"epic","frameName":"Aura ametista","bonus":150},{"key":"thirty","n":30,"name":"L’espansione non richiesta","title":"Protagonista del DLC","rarity":"epic","bonus":200},{"key":"thirtyfive","n":35,"name":"Il telo ha scelto te","title":"Prescelto del Sacro Telo","rarity":"epic","frame":"teal","frameName":"Sigillo smeraldo"},{"key":"forty","n":40,"name":"La confederazione chiama","title":"Ministro delle convocazioni","rarity":"epic","bonus":200},{"key":"fortyfive","n":45,"name":"Quest log sovraccarico","title":"Archivista delle missioni","rarity":"epic"},{"key":"fifty","n":50,"name":"Non era previsto dal progetto","title":"Sopravvissuto Confederale","rarity":"legendary","frame":"legendary","frameName":"Alloro dorato","bonus":300},{"key":"fiftyfive","n":55,"name":"Patch notes: ancora servizi","title":"Veterano della versione stabile","rarity":"legendary"},{"key":"sixty","n":60,"name":"Dark Souls: il terzo piano","title":"Signore delle Scale (onorario)","rarity":"legendary","frame":"ember","frameName":"Brace del terzo piano","bonus":200},{"key":"sixtyfive","n":65,"name":"Il Sacro Telo II","title":"Custode della reliquia","rarity":"legendary"},{"key":"seventy","n":70,"name":"Il Gran Consiglio immaginario","title":"Gran Cerimoniere","rarity":"legendary","bonus":250},{"key":"seventyfive","n":75,"name":"Boss finale della burocrazia","title":"Distruttore di moduli","rarity":"legendary","frame":"royal","frameName":"Corona confederale","bonus":300},{"key":"eighty","n":80,"name":"Platino misericordioso","title":"Collezionista di missioni","rarity":"mythic","bonus":250},{"key":"ninety","n":90,"name":"L’ambulanza del destino","title":"Arconte del Multiverso","rarity":"mythic","frame":"cosmic","frameName":"Eclissi cosmica","bonus":300},{"key":"hundred","n":100,"name":"Servizio Civile Prestige","title":"Dipendente non dipendente","rarity":"mythic","frame":"mythic","frameName":"Sigillo dell’eternità","bonus":500},{"key":"double","n":1,"metric":"double","name":"Il bis della misericordia","title":"Doppia convocazione","rarity":"rare"},{"key":"double3","n":3,"metric":"double","name":"Una giornata non bastava","title":"Doppio capitolo","rarity":"epic"},{"key":"morning","n":5,"metric":"morning","name":"Il carburante del volontario","title":"Caffeinomane Confederale","rarity":"rare"},{"key":"morning15","n":15,"metric":"morning","name":"Prima dell’alba (quasi)","title":"Custode della moka","rarity":"epic"},{"key":"afternoon","n":5,"metric":"afternoon","name":"Il tramonto può aspettare","title":"Cavaliere del pomeriggio","rarity":"rare"},{"key":"afternoon15","n":15,"metric":"afternoon","name":"Sole al tramonto, giubbotto acceso","title":"Araldo del crepuscolo","rarity":"epic"},{"key":"months1","n":1,"metric":"months","name":"Il primo capitolo","title":"Prologo completato","rarity":"common"},{"key":"months","n":3,"metric":"months","name":"Presenza scenica","title":"Entità persistente","rarity":"epic"},{"key":"months6","n":6,"metric":"months","name":"Mezza stagione","title":"Veterano di metà campagna","rarity":"legendary"},{"key":"months9","n":9,"metric":"months","name":"La saga continua","title":"Custode delle nove lune","rarity":"legendary"},{"key":"months12","n":12,"metric":"months","name":"Titoli di coda","title":"Leggenda della stagione","rarity":"mythic"},{"key":"days5","n":5,"metric":"days","name":"Calendario delle side quest","title":"Esploratore del calendario","rarity":"common"},{"key":"days20","n":20,"metric":"days","name":"Missioni su più fronti","title":"Cartografo delle convocazioni","rarity":"rare"},{"key":"days40","n":40,"metric":"days","name":"La saga del giubbotto","title":"Cronista della Misericordia","rarity":"epic"},{"key":"lv10","n":10,"metric":"level","name":"Prima promozione immaginaria","title":"Scudiero certificato da nessuno","rarity":"rare"},{"key":"lv30","n":30,"metric":"level","name":"Il preferito del Governatore","title":"Consigliere del Sacro Lampeggiante","rarity":"epic"},{"key":"lv50","n":50,"metric":"level","name":"Metà della leggenda","title":"Eroe della campagna","rarity":"legendary"},{"key":"lv75","n":75,"metric":"level","name":"Il concilio segreto","title":"Membro del conclave immaginario","rarity":"legendary"},{"key":"lv100","n":100,"metric":"level","name":"Misericordia New Game+","title":"Leggenda senza fine","rarity":"mythic"}];
 const CAREER_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 4v6c0 5-4 8-8 10-4-2-8-5-8-10V6zM12 7l1.5 3 3.5.5-2.5 2.5.6 3.5L12 15l-3.1 1.5.6-3.5L7 10.5l3.5-.5z"/></svg>';
 const CAREER_LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
 const careerNum=n=>Number(n).toLocaleString("it-IT");
 function careerStats(p){
   const total=Math.max(0,Math.floor(Number(p?.totale)||0)),history=Array.isArray(p?.storico)?p.storico:[],days=new Map();
-  let morning=0;for(const e of history){if(!e?.data)continue;days.set(e.data,(days.get(e.data)||0)+1);if(/^([01]\\d|2[0-3]):[0-5]\\d$/.test(e.ora||"")&&e.ora<"13:00")morning++;}
+  let morning=0,afternoon=0;for(const e of history){if(!e?.data)continue;days.set(e.data,(days.get(e.data)||0)+1);if(/^([01]\\d|2[0-3]):[0-5]\\d$/.test(e.ora||"") ){if(e.ora<"13:00")morning++;else afternoon++;}}
   const double=[...days.values()].filter(n=>n>=2).length,months=new Set(history.map(e=>e.data?.slice(0,7)).filter(Boolean)).size;
   const bonus=CAREER_REWARDS.filter(r=>!r.metric&&total>=r.n).reduce((a,r)=>a+(r.bonus||0),0);
-  const xp=total*100+bonus+double*50;
-  const level=Math.min(100,Math.floor((1+Math.sqrt(1+8*xp/100))/2));
-  const base=50*level*(level-1),next=50*level*(level+1);
+  const xp=total*100+bonus;
+  const threshold=lv=>Math.round(6000*Math.pow((lv-1)/99,1.22)/10)*10;
+  let level=1;while(level<100&&xp>=threshold(level+1))level++;
+  const base=threshold(level),next=threshold(Math.min(100,level+1));
   const rank=[...CAREER_RANKS].reverse().find(r=>level>=r[0])||CAREER_RANKS[0];
-  const metrics={total,double,morning,months,level};
+  const metrics={total,double,morning,afternoon,months,days:days.size,level};
   const rewards=CAREER_REWARDS.map(r=>({...r,value:metrics[r.metric||"total"],unlocked:metrics[r.metric||"total"]>=r.n}));
   return {total,xp,level,base,next,progress:level===100?100:Math.max(0,Math.min(100,100*(xp-base)/(next-base))),rank,rewards};
 }
@@ -5514,7 +5515,7 @@ function careerHero(p,own){
   return card;
 }
 function careerCelebrate(c){
-  const prefs=careerPrefs(),last=Number(prefs.lastLevel)||0;if(!careerSave({...prefs,lastLevel:c.level}))return;
+  const prefs=careerPrefs(),last=prefs.curve===2?Number(prefs.lastLevel)||0:0;if(!careerSave({...prefs,lastLevel:c.level,curve:2}))return;
   if(!last||c.level<=last)return;
   const box=profMake("div","career-levelup"),icon=profMake("span","career-levelup-emblem");icon.innerHTML=CAREER_ICON;box.setAttribute("role","status");box.append(icon,profMake("strong","","LEVEL UP"),profMake("b","","Livello "+c.level),profMake("span","",c.rank[1]));$("prof-content").prepend(box);
 }
@@ -5532,13 +5533,13 @@ function careerRender(p,view){
     const equip=(key,value)=>{const prefs=careerPrefs();if(careerSave({...prefs,[key]:value})){careerAvatar(c);profMemberRender();toast("Aspetto aggiornato","ok");}};
     for(const [key,label] of [["title","Titoli"],["frame","Cornici avatar"]]){
       card.append(profMake("h3","",label));const reset=profMake("button","id-secondary","Nessuno");reset.type="button";reset.disabled=!eq.prefs[key];reset.onclick=()=>equip(key,"");card.append(reset);
-      for(const r of c.rewards.filter(r=>r.unlocked&&(key==="title"||r.frame))){const b=profMake("button","career-inventory");b.type="button";b.dataset.rarity=r.rarity;b.setAttribute("aria-pressed",String(eq[key]?.key===r.key));const icon=profMake("span","career-reward-icon");icon.innerHTML=CAREER_ICON;b.append(icon,profMake("span","",key==="title"?r.title:rarityName[r.rarity]),profMake("small","",eq[key]?.key===r.key?"Equipaggiato":"Equipaggia"));b.onclick=()=>equip(key,r.key);card.append(b);}
+      for(const r of c.rewards.filter(r=>r.unlocked&&(key==="title"||r.frame))){const b=profMake("button","career-inventory");b.type="button";b.dataset.rarity=r.rarity;b.setAttribute("aria-pressed",String(eq[key]?.key===r.key));const icon=profMake("span","career-reward-icon");icon.innerHTML=CAREER_ICON;b.append(icon,profMake("span","",key==="title"?r.title:r.frameName||rarityName[r.rarity]),profMake("small","",eq[key]?.key===r.key?"Equipaggiato":"Equipaggia"));b.onclick=()=>equip(key,r.key);card.append(b);}
     }
   }else{
     card.append(profMake("h3","",c.rewards.filter(r=>r.unlocked).length+" / "+c.rewards.length+" ricompense"));
-    for(const r of c.rewards){const row=profMake("div","career-reward"),icon=profMake("span","career-reward-icon"),copy=profMake("div","career-reward-copy");row.dataset.rarity=r.rarity;row.dataset.locked=String(!r.unlocked);icon.innerHTML=r.unlocked?CAREER_ICON:CAREER_LOCK;const unit={double:"giorni con almeno 2 servizi",morning:"servizi mattutini",months:"mesi con servizi",level:"livelli"}[r.metric]||"servizi registrati";copy.append(profMake("strong","",r.name),profMake("small","",Math.min(r.value,r.n)+" / "+r.n+" "+unit),profMake("span","career-reward-title",r.title+(r.bonus?" · +"+careerNum(r.bonus)+" XP":"")+(r.frame?" · Cornice":"")));row.append(icon,copy);if(r.unlocked)row.append(profMake("span","career-status","Sbloccato"));card.append(row);}
+    for(const r of c.rewards){const row=profMake("div","career-reward"),icon=profMake("span","career-reward-icon"),copy=profMake("div","career-reward-copy");row.dataset.rarity=r.rarity;row.dataset.locked=String(!r.unlocked);icon.innerHTML=r.unlocked?CAREER_ICON:CAREER_LOCK;const unit={double:"giorni con almeno 2 servizi",morning:"servizi mattutini",afternoon:"servizi pomeridiani",months:"mesi con servizi",days:"giorni con servizi",level:"livelli"}[r.metric]||"servizi registrati";copy.append(profMake("strong","",r.name),profMake("small","",Math.min(r.value,r.n)+" / "+r.n+" "+unit),profMake("span","career-reward-title",r.title+(r.bonus?" · +"+careerNum(r.bonus)+" XP":"")+(r.frame?" · "+(r.frameName||"Cornice"):"")));const meter=profMake("div","career-reward-meter"),fill=profMake("i");fill.style.width=Math.min(100,100*r.value/r.n)+"%";meter.append(fill);copy.append(meter);row.append(icon,copy);if(r.unlocked)row.append(profMake("span","career-status","Sbloccato"));card.append(row);}
   }
-  view.append(card,profMake("p","prof-note","100 XP per servizio registrato, +50 XP per giornata con almeno due servizi e bonus traguardi. Nessun XP per prenotazioni. I ranghi sono inventati, senza effetti su qualifiche o permessi. I dati non attestano la presenza."));
+  view.append(card,profMake("p","prof-note","100 XP per servizio registrato e bonus traguardi. Livello 100 a 6.000 XP; ricompense extra anche oltre il livello massimo. Nessun XP per turni o prenotazioni. I ranghi sono inventati, senza effetti su qualifiche o permessi. I dati non attestano la presenza."));
 }
 
 function profMemberRender(){
@@ -5569,7 +5570,7 @@ function profMemberRender(){
       if(top.length===3&&value(top[0])>value(top[1])&&value(top[1])>value(top[2])&&(!ranked[3]||value(top[2])>value(ranked[3]))){const pod=profMake("div","prof-podium");for(const i of [1,0,2]){const x=top[i],b=profMake("button");b.type="button";b.style.minHeight=[110,88,70][i]+"px";const rank=profMake("strong","",(i+1)+"°");rank.style.color=["#e9b949","#aab8c5","#bb8057"][i];b.append(rank,profMake("span","",titolo(x.nome)),profMake("small","",value(x)+" servizi"));b.onclick=()=>open(x);pod.append(b);}card.append(pod);}
     }
     const list=profMemberTab==="rank"?ranked:[...people].sort((a,b)=>a.nome.localeCompare(b.nome,"it")),max=Math.max(1,...ranked.map(value));
-    for(const x of list){const row=profMake("div","prof-row"+(x.nome===localIdentity?" mine":""));if(profMemberTab==="rank")row.append(profMake("span","prof-rank",(ranked.findIndex(y=>value(y)===value(x))+1)+"°"));row.append(profMake("span","prof-avatar",x.nome[0]));const b=profMake("button","prof-person",titolo(x.nome)+(x.nome===localIdentity?" · Tu":""));b.type="button";b.onclick=()=>open(x);if(profMemberTab==="rank"){const bar=profMake("span","prof-meter"),fill=profMake("i");fill.style.width=100*value(x)/max+"%";bar.append(fill);b.append(bar);}row.append(b,profMake("strong","",profMemberTab==="rank"?value(x):Number(x.totale)||0));card.append(row);}
+    for(const x of list){const row=profMake("div","prof-row"+(x.nome===localIdentity?" mine":""));if(profMemberTab==="rank")row.append(profMake("span","prof-rank",(ranked.findIndex(y=>value(y)===value(x))+1)+"°"));row.append(profMake("span","prof-avatar",x.nome[0]));const c=careerStats(x),b=profMake("button","prof-person career-person");b.dataset.rarity=c.rank[2];b.append(profMake("strong","",titolo(x.nome)+(x.nome===localIdentity?" · Tu":"")));const subtitle=profMake("span","career-person-rank");subtitle.append(profMake("span","career-person-level","LVL "+c.level),profMake("span","",c.rank[1]));b.append(subtitle);b.type="button";b.onclick=()=>open(x);if(profMemberTab==="rank"){const bar=profMake("span","prof-meter"),fill=profMake("i");fill.style.width=100*value(x)/max+"%";bar.append(fill);b.append(bar);}const count=profMake("span","career-person-count");count.append(profMake("strong","",profMemberTab==="rank"?value(x):Number(x.totale)||0),profMake("small","",profMemberTab==="rank"&&profMemberPeriod==="month"?"nel mese":"servizi"));row.append(b,count);card.append(row);}
   }
   view.append(card,profMake("p","prof-note","Servizi assegnati e trascorsi. Non costituiscono un'attestazione di presenza."));
 }
@@ -5625,8 +5626,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=220;
-const APP_BUILD="2.0.20261203.r0220";
+const APP_VERSION=221;
+const APP_BUILD="2.0.20261203.r0221";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
