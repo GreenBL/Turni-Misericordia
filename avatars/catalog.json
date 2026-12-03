@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "avatars": [
+    {
+      "id": "shield",
+      "name": "Scudiero",
+      "level": 1,
+      "file": "shield.png"
+    },
+    {
+      "id": "ambulance",
+      "name": "Ambulanza pixel",
+      "level": 5,
+      "file": "ambulance.png"
+    },
+    {
+      "id": "robot",
+      "name": "Operatore 2077",
+      "level": 3,
+      "file": "robot.png"
+    },
+    {
+      "id": "crown",
+      "name": "Gran Visir",
+      "level": 50,
+      "file": "crown.png"
+    }
+  ]
+}

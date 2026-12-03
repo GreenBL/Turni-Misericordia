@@ -1,8 +1,8 @@
 // Versionamento e aggiornamenti PWA. Cache esclusiva di questa applicazione.
-const CACHE="turni-v222";
+const CACHE="turni-v223";
 const SCOPE=new URL(self.registration.scope);
 const HOME=new URL("index.html",SCOPE).href;
-const FILE=["index.html","manifest.json","icon-192.png","icon-512.png","misericordialogo3.png","notification-badge-v209.png"];
+const FILE=["index.html","manifest.json","icon-192.png","icon-512.png","misericordialogo3.png","notification-badge-v209.png","avatars/catalog.json","avatars/shield.png","avatars/ambulance.png","avatars/robot.png","avatars/crown.png"];
 self.addEventListener("install",e=>{
   e.waitUntil((async()=>{
     const c=await caches.open(CACHE);
@@ -47,7 +47,7 @@ self.addEventListener("fetch",e=>{
     const c=await caches.open(CACHE);
     try{
       const res=await fetch(req,{cache:"no-cache"});
-      if(res.ok&&FILE.some(name=>new URL(name,SCOPE).pathname===url.pathname)&&!url.search)await c.put(req,res.clone());
+      if(res.ok&&(FILE.some(name=>new URL(name,SCOPE).pathname===url.pathname)||/^avatars\/[a-zA-Z0-9_-]+\.png$/.test(url.pathname.slice(SCOPE.pathname.length)))&&!url.search)await c.put(req,res.clone());
       return res;
     }catch(err){return (await c.match(req))||Response.error();}
   })());
