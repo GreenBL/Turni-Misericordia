@@ -5391,6 +5391,7 @@ function ccNavigate(page,restore=true){
   const target=page==="home"?home:fragments.querySelector('[data-cc-fragment="'+page+'"]');target.classList.remove("cc-page-enter","cc-page-back");void target.offsetWidth;target.classList.add(page==="home"&&restore?"cc-page-back":"cc-page-enter");
   root.scrollTop=page==="home"&&restore?ccHomeScroll:0;
   if(restore){if(page==="home"&&ccPageOrigin?.isConnected)ccPageOrigin.focus({preventScroll:true});else $("admin-titolo").focus({preventScroll:true});}
+  if(["week","override","config","roster","notice","snapshot","log","danger"].includes(page)&&!ccLoaded&&!ccBusy&&roleAdmin())void ccExecute("cc_read",{},null);
   if(page==="performance")perfDashboardPaint();
   if(page==="notifications")void notifyLoad();
   if(page==="roles"&&!$("roles-list").children.length&&!$("roles-load").disabled)rolesLoad();
@@ -5473,7 +5474,7 @@ async function ccExecute(azione,d,button){
       if(!settimanaValida(response.settimana))throw Error("Risposta non valida.");
       ++S.seq;S.settimana=response.settimana;S.sel=new Set(S.saved);disegnaTutto();
     }else ccRender(response);
-    await aggiorna();
+    if(azione!=="cc_read")await aggiorna();
     if(session!==ccSession)return;
     ccKpi();bookingAdminRefresh();
     if(azione==="cc_read")$("cc-diagnostica").textContent += " · "+Math.round(performance.now()-t)+" ms";
@@ -5540,7 +5541,7 @@ function apriAdmin(pin) {
   $("roles-admin").hidden=!roleAdmin();$("cc-roles-tile").hidden=!roleAdmin();$("roles-list").replaceChildren();$("roles-status").textContent="";$("roles-load").disabled=false;ccHomeScroll=0;ccNavigate("home",false);$("cc-access-note").textContent=roleAdmin()?"Accesso autorizzato · Admin":"Consultazione con PIN; modifiche con password Master.";
   ccPin=roleAdmin()?"":pin;++ccSession;clearTimeout(ccExpiry);ccExpiry=setTimeout(()=>{if($("admin").classList.contains("aperta"))chiudiAdmin();},10*60*1000);
   $("admin").scrollTop=0;ccSetPriorita("info");
-  ccLoaded=false;ccFeedback("Caricamento configurazione…","wait");
+  ccLoaded=false;ccFeedback("Configurazione disponibile nelle sezioni dedicate.","info");
   ccKpi();
   $("cc-vol").replaceChildren(...S.volontari.map(v=>new Option(titolo(v.nome),v.nome)));
   $("booking-admin-target").value="active";$("booking-danger-target").value="active";bookingAdminChecks();bookingAdminRefresh();
@@ -5554,7 +5555,7 @@ function apriAdmin(pin) {
   $("app").inert = true;
   $("fab").inert = true;
   $("admin-chiudi").focus({ preventScroll: true });
-  if(roleAdmin()||!rolesReady)ccExecute("cc_read",{},null);else{ccFeedback("Accesso moderator","ok");ccNavigate("notifications",false);}
+  if(!rolesReady)ccExecute("cc_read",{},null);else if(!roleAdmin()){ccFeedback("Accesso moderator","ok");ccNavigate("notifications",false);}
 }
 function chiudiAdmin() {
   authAdminReset();
@@ -5614,7 +5615,7 @@ async function maybePushPrompt(){
     const sub=await reg.pushManager.getSubscription();
     const token=pushToken(false);
     let registered=false;
-    if(token){
+    if(token&&sub&&Notification.permission==="granted"){
       const res=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({azione:"push_status",deviceToken:token})});
       if(!res.ok)return;
       registered=!!res.registrato;
@@ -6555,7 +6556,7 @@ $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
 const APP_VERSION=251;
-const APP_BUILD="2.0.20261204.r0251";
+const APP_BUILD="2.0.20261204.r0252";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
