@@ -200,7 +200,16 @@ function doPost(e) {
       const settimane=perfMeasure_("weeks",settimaneSottoLock_);
       if(!auth.guestRead)eventoPush=perfMeasure_("bookingNotice",()=>prenotazioniEventoSottoLock_(settimane));
       const state=perfStateSnapshot_(settimane,dati.fresh===true);
-      return risposta_(perfStateForActor_(state,auth.actor,auth.guestRead?"guest":auth.role,dati.revision));
+      const out=perfStateForActor_(state,auth.actor,auth.guestRead?"guest":auth.role,dati.revision);
+      // Device-specific status is never stored in the shared state cache or revision.
+      if(!auth.guestRead&&auth.sessionHash&&state.pushAbilitate&&typeof dati.pushDeviceToken==="string"&&/^[a-f0-9]{64}$/.test(dati.pushDeviceToken)){
+        try{out.pushDeviceRegistered=perfMeasure_("pushDevice",()=>{
+          const raw=proprieta_().getProperty(pushKey_(dati.pushDeviceToken));
+          const record=raw?JSON.parse(raw):null;
+          return !!record&&record.authSession===auth.sessionHash;
+        });}catch(e){/* optional status; client can use the existing endpoint */}
+      }
+      return risposta_(out);
     }
     if(auth.read){
       lock.releaseLock();preso=false;
@@ -209,7 +218,7 @@ function doPost(e) {
       if(out.ok){out.authNome=auth.actor;out.authRole=auth.role||"member";out.rolesProtocol=1;out.anonymousNotices=1;}
       return risposta_(out);
     }
-    if(!["cc_read","notify_read"].includes(dati.azione))perfMeasure_("weeks",settimaneSottoLock_);
+    if(!["cc_read","notify_read","push_status"].includes(dati.azione))perfMeasure_("weeks",settimaneSottoLock_);
     if(dati.azione==="prenotazioni_salva")return risposta_(prenotazioniSalvaSottoLock_(dati,auth.actor));
     if(dati.azione==="prenotazioni_apri"){const r=prenotazioniApriSottoLock_(dati);eventoPush=prenotazioniEventoSottoLock_(settimaneSottoLock_());return risposta_(r);}
     if (String(dati.azione || "").startsWith("profili_")) return risposta_(profAzione_(dati));
