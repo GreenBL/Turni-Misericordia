@@ -2018,23 +2018,13 @@ html.startup-reveal #pannello-turni> :nth-child(n+5){--startup-delay:100ms}
 @media(max-height:500px){#startup-splash .splash-emblem{width:clamp(66px,18vh,100px)}#startup-splash .splash-title{margin-top:9px}#startup-splash .splash-loading{margin-top:18px;gap:8px}}
 @media(prefers-reduced-motion:reduce){#startup-splash .splash-content,#startup-splash .splash-loading,#startup-splash .splash-progress i,#startup-splash .splash-atmosphere,#startup-splash .sp-wave-upper,#startup-splash .sp-wave-lower,#startup-splash .sp-wave-glint,#startup-splash .splash-logo-glint{animation:none!important;transition:none!important}#startup-splash #splash-detail{transition:none}}
 
-/* WebKit installed-app scroll-edge sampling workaround (iOS only).
-   Empty clipped background supplies an edge sample without painting over content.
-   Keep the existing safe-area layout and native sticky positioning intact. */
-#ios-edge-sample{display:none}
-html[data-ios-edge="1"] #ios-edge-sample{
-  display:block;position:fixed;top:0;left:0;right:0;height:11px;
-  z-index:2147483647;pointer-events:none;background-color:var(--bg,#0b131a);
-  -webkit-background-clip:text;background-clip:text;
-}
-html[data-ios-edge="1"].startup-ready:is([data-identity="member"],[data-identity="guest"]):not([data-minimal="1"]) #ios-edge-sample{background-color:#075d85}
-html[data-ios-edge="1"]:has(#startup-splash:not([hidden]):not(.splash-exit)) #ios-edge-sample,
-html[data-ios-edge="1"]:has(#profile-panel.aperta,#admin.aperta,#vista.aperta,#stampa-sede.aperta,#booking-panel:not([hidden]),#net-recovery[open]) #ios-edge-sample{background-color:var(--bg,#0b131a)}
-html[data-ios-edge="1"]:has(#settings-panel.aperta,#tenda.aperta) #ios-edge-sample{background-color:var(--card,#131f29)}
+/* Temporary WebKit compositing refresh; never intercepts input. */
+#ojapp-blur-cover{display:none;position:fixed;inset:0;z-index:2147483646;background:rgba(255,255,255,.01);pointer-events:none;animation:ojapp-cover-fade .3s}
+#ojapp-blur-panel{position:fixed;top:0;right:0;bottom:0;width:90%;height:100%;z-index:2147483647;background:rgba(255,255,255,.01);pointer-events:none;transform:translateX(110%);transition:transform .3s}
+@keyframes ojapp-cover-fade{from{opacity:0}to{opacity:1}}
 </style>
 </head>
 <body>
-<div id="ios-edge-sample" aria-hidden="true"></div>
 <div id="startup-splash" data-phase="init" aria-label="Caricamento turni">
   <div class="splash-atmosphere" aria-hidden="true">
     <svg class="splash-ribbons" viewBox="0 0 480 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" focusable="false">
@@ -4034,6 +4024,28 @@ function splashWatch(){
     },Math.max(0,ms-(performance.now()-splashStart))));
   }
 }
+// Run once after successful startup, with the home already visible.
+let iosBlurRefreshStarted=false;
+function iosBlurRefresh(){
+  if(iosBlurRefreshStarted||!IN_IOS||!giaInstallata()||minimalAttiva()||senzaIdentita()||!S.pronto||document.hidden)return;
+  iosBlurRefreshStarted=true;
+  const cover=document.createElement("div"),panel=document.createElement("div");
+  cover.id="ojapp-blur-cover";panel.id="ojapp-blur-panel";
+  cover.setAttribute("aria-hidden","true");panel.setAttribute("aria-hidden","true");
+  document.body.append(cover,panel);
+  const cleanup=()=>{cover.remove();panel.remove();};
+  // Fallback cleanup also covers a suspended animation frame.
+  setTimeout(cleanup,1600);
+  void panel.offsetWidth;
+  requestAnimationFrame(()=>{
+    if(!panel.isConnected)return;
+    cover.style.display="block";panel.style.transform="translateX(0%)";
+    setTimeout(()=>{
+      cover.style.display="none";panel.style.transform="translateX(110%)";
+      setTimeout(cleanup,350);
+    },500);
+  });
+}
 function terminaSplash(errore=false){
   const el=$("startup-splash");
   for(const timer of splashWaitTimers)clearTimeout(timer);splashWaitTimers=[];
@@ -4049,7 +4061,7 @@ function terminaSplash(errore=false){
   if(reveal)root.classList.add("startup-reveal");
   el.classList.add("splash-exit");
   el.setAttribute("aria-hidden","true");
-  const finish=()=>{el.hidden=true;if(S.pushDisponibili)schedulePushPrompt();};
+  const finish=()=>{el.hidden=true;if(!errore)iosBlurRefresh();if(S.pushDisponibili)schedulePushPrompt();};
   if(reduced||errore)finish();else setTimeout(finish,350);
   if(reveal)setTimeout(()=>root.classList.remove("startup-reveal"),450);
 }
@@ -4075,6 +4087,7 @@ async function avvia() {
     applica(st, true);
     disegnaTutto();
     terminaSplash();
+    if($("startup-splash").hidden)iosBlurRefresh();
     pollFailures=0;pollLast=Date.now();pollSchedule();
     return true;
   } catch (e) {
@@ -4310,7 +4323,7 @@ const SVG_CONDIVIDI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor
 const UA = navigator.userAgent;
 // iPadOS si presenta come "Macintosh" ma ha lo schermo touch
 const IN_IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
-if(IN_IOS){document.documentElement.dataset.iosSticky="1";if(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)document.documentElement.dataset.iosEdge="1";}
+if(IN_IOS)document.documentElement.dataset.iosSticky="1";
 const IN_MAC_SAFARI = !IN_IOS && /Macintosh/.test(UA) && /Safari/.test(UA) && !/Chrome|Chromium|Edg|OPR|Firefox|FxiOS|CriOS/.test(UA);
 let promptInstall = null; // evento di Chrome / Edge / Android / Samsung Internet
 let guidaDa = null;
@@ -6695,7 +6708,7 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261204.r0259";
+const APP_BUILD="2.0.20261204.r0260";
 const APP_VERSION=Number(APP_BUILD.match(/\.r(\d+)$/)[1]);
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
