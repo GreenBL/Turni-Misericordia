@@ -2542,12 +2542,13 @@ const serviceExpanded=new Set();
 let serviceExpandedWeek="";
 function serviceSyncWeek(){if(serviceExpandedWeek!==S.settimana){serviceExpandedWeek=S.settimana;serviceExpanded.clear();}}
 function sharedAvatarFor(n){
-  const id=S.avatars?.[n]||(n===localIdentity&&!S.avatarsReady?careerPrefs().avatar:"initial");
+  const key=String(n||"").trim().toUpperCase(),own=key===String(localIdentity||"").toUpperCase();
+  const id=(own?careerPrefs().avatar:null)||S.avatars?.[key]||"initial";
   return careerAvatars.find(a=>a.id===id)||CAREER_AVATAR_FALLBACK.find(a=>a.id===id);
 }
 function sharedAvatarHTML(n){
   const a=sharedAvatarFor(n),letter=esc(String(n||"?")[0]);
-  return '<span class="shift-avatar" aria-hidden="true">'+letter+(a?.file?'<img alt="" src="'+esc(careerAvatarURL(a))+'" onerror="this.remove()">':"")+'</span>';
+  return '<span class="shift-avatar" aria-hidden="true" data-letter="'+letter+'">'+(a?.file?'<img alt="" src="'+esc(careerAvatarURL(a))+'" onerror="this.parentNode.textContent=this.parentNode.dataset.letter" data-avatar-id="'+esc(a.id)+'">':letter)+'</span>';
 }
 function sharedAvatarNode(n){const el=profMake("span","prof-avatar");careerAvatarPaint(el,sharedAvatarFor(n),String(n||"?")[0]);return el;}
 function shiftPersonHTML(n,k,d,orari=S.orari){
@@ -3263,7 +3264,7 @@ function applica(st, reset) {
   S.cap = st.capacita;
   S.nonDisp = st.nonDisponibili || [];
   S.slot = st.slot || {};
-  if(st.avatars&&typeof st.avatars==="object"&&!Array.isArray(st.avatars)){S.avatars=st.avatars;S.avatarsReady=true;syncSharedOwnAvatar();}
+  if(st.avatars&&typeof st.avatars==="object"&&!Array.isArray(st.avatars)){const next=Object.fromEntries(Object.entries(st.avatars).map(([n,id])=>[n.trim().toUpperCase(),id]));const own=String(localIdentity||"").toUpperCase();if(sharedAvatarBusy||Date.now()<sharedAvatarSavedUntil){if(S.avatars?.[own])next[own]=S.avatars[own];}S.avatars=next;S.avatarsReady=true;syncSharedOwnAvatar();}
   S.bloccati = !!st.bloccati;
   S.bloccoQuando = st.bloccoQuando || "";
   S.volontari = st.volontari || [];
@@ -5952,9 +5953,9 @@ function careerPaintOwnAvatar(){
   const letter=ospite()?"–":localIdentity?.[0]||"?";
   for(const el of [$("profile-avatar"),$("header-profile").querySelector(".id-avatar"),$("min-profile").querySelector(".id-avatar")])careerAvatarPaint(el,a,letter);
 }
-let sharedAvatarBusy=false;
+let sharedAvatarBusy=false,sharedAvatarSavedUntil=0;
 function syncSharedOwnAvatar(){
-  if(!localIdentity||ospite()||!S.avatarsReady||sharedAvatarBusy)return;
+  if(!localIdentity||ospite()||!S.avatarsReady||sharedAvatarBusy||Date.now()<sharedAvatarSavedUntil)return;
   // Preserve old local selection until the user explicitly publishes it.
   if(!Object.prototype.hasOwnProperty.call(S.avatars,localIdentity))return;
   const id=S.avatars[localIdentity],p=careerPrefs();
@@ -5968,7 +5969,8 @@ async function saveSharedAvatar(a,c){
     const j=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({azione:"avatar_save",avatar:a.id})});
     if(!j.ok||j.avatar!==a.id)throw Error(j.errore||"Avatar non salvato.");
     if(localIdentity!==actor)return;
-    S.avatars={...(S.avatars||{}),[actor]:a.id};
+    sharedAvatarSavedUntil=Date.now()+25000;
+    S.avatars={...(S.avatars||{}),...(j.avatars||{}),[actor]:a.id};
     careerSave({...careerPrefs(),avatar:a.id,lastLevel:c.level});
     careerPaintOwnAvatar();disegnaTutto();toast("Avatar sincronizzato","ok");
   }catch(e){toast(e.message,"err");}
@@ -6119,8 +6121,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=236;
-const APP_BUILD="2.0.20261204.r0236";
+const APP_VERSION=237;
+const APP_BUILD="2.0.20261204.r0237";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){

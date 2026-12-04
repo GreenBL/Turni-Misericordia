@@ -5,7 +5,7 @@ function avatarMap_(){
   const sh=getFoglio_().getParent().getSheetByName("AvatarVolontari"),out=Object.create(null);
   if(!sh)return out;
   const roster=ccConfig_().volontari;
-  for(const r of profRows_(sh,2)){const n=String(r[0]),id=String(r[1]);if(roster.includes(n)&&Object.prototype.hasOwnProperty.call(AVATAR_LEVELS_,id))out[n]=id;}
+  for(const r of profRows_(sh,2)){const n=String(r[0]).trim().toUpperCase(),id=String(r[1]).trim();if(roster.includes(n)&&Object.prototype.hasOwnProperty.call(AVATAR_LEVELS_,id))out[n]=id;}
   return out;
 }
 function avatarSave_(d,actor){
@@ -23,5 +23,5 @@ function avatarSave_(d,actor){
   const sh=profSheet_("AvatarVolontari",["Volontario","Avatar","Ultimo aggiornamento"]);
   const rows=profRows_(sh,2),i=rows.findIndex(r=>String(r[0])===actor);
   sh.getRange(i<0?sh.getLastRow()+1:i+2,1,1,3).setValues([[actor,id,new Date()]]);
-  SpreadsheetApp.flush();return {ok:true,avatar:id};
+  SpreadsheetApp.flush();return {ok:true,avatar:id,avatars:avatarMap_()};
 }
