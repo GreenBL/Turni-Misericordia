@@ -114,7 +114,8 @@ function risposta_(obj) {
 }
 
 // Read-only snapshot under the script lock. Never used for write validation or authorization.
-const PERF_CACHE_KEY_="turni-state-v3",PERF_CACHE_TTL_=45,PERF_EPOCH_="PERF_STATE_EPOCH";
+const PERF_CACHE_KEY_="turni-state-v4",PERF_CACHE_TTL_=45,PERF_EPOCH_="PERF_STATE_EPOCH";
+const PERF_SECTION_EPOCH_="PERF_SECTION_EPOCH_V1",PERF_SECTIONS_=["turni","richieste","eventiSettimana"];
 var perfCtx_=null;
 function perfStart_(){perfCtx_={start:Date.now(),phases:{},authorized:false,cache:"none"};}
 function perfAuthorize_(d){if(perfCtx_)perfCtx_.authorized=d.perf===1;}
@@ -122,10 +123,59 @@ function perfMeasure_(label,fn){
   const t=Date.now();try{return fn();}finally{if(perfCtx_)perfCtx_.phases[label]=(perfCtx_.phases[label]||0)+Date.now()-t;}
 }
 function perfInfo_(){return perfCtx_&&perfCtx_.authorized?{ms:Date.now()-perfCtx_.start,cache:perfCtx_.cache,phases:perfCtx_.phases}:null;}
-function perfStateInvalidate_(){
-  // Durable generation written before mutation, while holding the same lock as readers.
-  // Cache eviction failure cannot allow a previous generation to be reused.
-  proprieta_().setProperty(PERF_EPOCH_,Utilities.getUuid());
+function perfSectionChanges_(action){
+  // Unknown actions and rollover invalidate everything. Only audited routes are selective.
+  if(["calendario_crea","calendario_modifica","calendario_elimina","calendario_importa"].includes(action))return ["eventiSettimana"];
+  if(["richiesta_crea","richiesta_elimina","richiesta_rifiuta","richiesta_gestisci","richiesta_scambia"].includes(action))return ["turni","richieste"];
+  if(["prenotazioni_salva","prenotazioni_apri","cc_annuncio","cc_snapshot","avatar_save","avatar_frame_save","push_register","push_unregister"].includes(action))return [];
+  return PERF_SECTIONS_;
+}
+function perfSectionEpochs_(p){
+  const raw=p.getProperty(PERF_SECTION_EPOCH_);
+  if(!raw)return {};
+  const epochs=JSON.parse(raw);
+  if(!epochs||typeof epochs!=="object"||Array.isArray(epochs))throw Error("Invalid section generations");
+  return epochs;
+}
+function perfStateInvalidate_(action){
+  // Both generations change before mutation, under the existing script lock.
+  const p=proprieta_(),generation=Utilities.getUuid(),changes=[...perfSectionChanges_(action)];
+  if(!changes.length){p.setProperty(PERF_EPOCH_,generation);return;}
+  let epochs;
+  try{epochs=perfSectionEpochs_(p);}catch(e){epochs={};changes.push(...PERF_SECTIONS_);}
+  for(const field of changes)epochs[field]=generation;
+  p.setProperties({[PERF_EPOCH_]:generation,[PERF_SECTION_EPOCH_]:JSON.stringify(epochs)});
+}
+function perfSectionReader_(cache,w,fresh){
+  const keys={},stored={};
+  let expires=Date.now()+PERF_CACHE_TTL_*1000;
+  if(cache)try{
+    const epochs=perfSectionEpochs_(proprieta_());
+    for(const field of PERF_SECTIONS_)keys[field]="state-section-v1-"+field+"-"+authHash_(JSON.stringify([epochs[field]||"",w.attiva,ccConfig_().volontari]));
+    if(!fresh)Object.assign(stored,perfMeasure_("sectionRead",()=>cache.getAll(Object.values(keys))));
+  }catch(e){for(const field of PERF_SECTIONS_)delete keys[field];}
+  return {
+    read(field,fn){
+      const key=keys[field];
+      if(key&&!fresh)try{
+        const item=JSON.parse(stored[key]||"null");
+        if(item&&Number.isFinite(item.expires)&&item.expires>Date.now()+1000&&Object.prototype.hasOwnProperty.call(item,"value")){
+          expires=Math.min(expires,item.expires);
+          if(perfCtx_)perfCtx_.phases[field+"CacheHit"]=1;
+          return item.value;
+        }
+      }catch(e){}
+      const value=fn();
+      if(key)try{
+        const until=Date.now()+PERF_CACHE_TTL_*1000;
+        const raw=JSON.stringify({expires:until,value});
+        if(Utilities.newBlob(raw).getBytes().length<=95000)cache.put(key,raw,PERF_CACHE_TTL_);
+        expires=Math.min(expires,until);
+      }catch(e){}
+      return value;
+    },
+    ttl(){return Math.max(0,Math.floor((expires-Date.now())/1000));}
+  };
 }
 function perfStateKey_(w){
   return JSON.stringify([proprieta_().getProperty(PERF_EPOCH_)||"",Utilities.formatDate(new Date(),"Europe/Rome","yyyy-MM-dd"),w.attiva,w.prossima,w.aperte,ccConfig_()]);
@@ -140,20 +190,21 @@ function perfStateSnapshot_(w,fresh){
     }catch(e){}
   }
   if(perfCtx_)perfCtx_.cache=fresh?"fresh":"miss";
-  const state=perfMeasure_("turni",()=>componiStato_(leggiStato_(getFoglio_()),null,w.attiva));
+  const sections=perfSectionReader_(cache,w,fresh);
+  const state=perfMeasure_("turni",()=>componiStato_(sections.read("turni",()=>leggiStato_(getFoglio_())),null,w.attiva));
   state.prenotazioni=perfMeasure_("prenotazioni",()=>prenotazioniStato_(w,null));
   let complete=true;
   const optional=(field,fn)=>{try{state[field]=perfMeasure_(field,fn);}catch(e){complete=false;console.warn("State section unavailable: "+field);}};
-  optional("richieste",()=>leggiRichieste_(getFoglioRichieste_()));
+  optional("richieste",()=>sections.read("richieste",leggiRichiesteSnapshot_));
   optional("avatars",avatarMap_);
   optional("avatarFrames",avatarFrameMap_);
   state.servizi=perfMeasure_("servizi",serviziLeggiSottoLock_);
-  optional("eventiSettimana",()=>calendarioSettimana_(w.attiva));
+  optional("eventiSettimana",()=>sections.read("eventiSettimana",()=>calendarioSettimana_(w.attiva)));
   state.pushAbilitate=perfMeasure_("push",pushConfigurato_);
   optional("avvisi",()=>leggiAvvisi_(getFoglioAvvisi_()));
   if(ccConfig_().ore){try{Object.assign(state,perfMeasure_("ore",()=>statoOre_(getFoglioOre_())));}catch(e){complete=false;}}
   if(cache&&complete){
-    try{const raw=JSON.stringify({key,state});if(Utilities.newBlob(raw).getBytes().length<=95000)perfMeasure_("cacheWrite",()=>cache.put(PERF_CACHE_KEY_,raw,PERF_CACHE_TTL_));}catch(e){}
+    try{const raw=JSON.stringify({key,state});const ttl=sections.ttl();if(ttl>0&&Utilities.newBlob(raw).getBytes().length<=95000)perfMeasure_("cacheWrite",()=>cache.put(PERF_CACHE_KEY_,raw,ttl));}catch(e){}
   }
   return state;
 }

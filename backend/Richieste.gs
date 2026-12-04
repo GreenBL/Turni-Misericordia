@@ -27,8 +27,21 @@ function getFoglioRichieste_() {
 function leggiRichieste_(sh) {
   const n = sh.getLastRow() - 1;
   if (n < 1) return [];
+  return richiesteDaRighe_(sh.getRange(2, 1, n, COL_RICH).getValues());
+}
+// Snapshot path: read header and rows together, retaining legacy schema migration fallback.
+function leggiRichiesteSnapshot_(){
+  const sh=SpreadsheetApp.getActiveSpreadsheet().getSheetByName(FOGLIO_RICHIESTE);
+  if(!sh||sh.getMaxColumns()<COL_RICH)return leggiRichieste_(getFoglioRichieste_());
+  const last=sh.getLastRow();
+  if(last<1)return leggiRichieste_(getFoglioRichieste_());
+  const rows=sh.getRange(1,1,last,COL_RICH).getValues();
+  if(rows[0][9]!=="Da")return leggiRichieste_(getFoglioRichieste_());
+  return richiesteDaRighe_(rows.slice(1));
+}
+function richiesteDaRighe_(rows){
   const lista = [];
-  sh.getRange(2, 1, n, COL_RICH).getValues().forEach(r => {
+  rows.forEach(r => {
     const giorno = NOMI_GIORNI_RICH.indexOf(leggiCella_(r[3]));
     if (!r[0] || giorno < 0) return;
     lista.push({

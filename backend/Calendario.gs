@@ -10,7 +10,7 @@ function calendarioMese_(v){v=String(v||"");if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(v
 function calendarioData_(v){v=String(v||"");if(!/^\d{4}-\d{2}-\d{2}$/.test(v))throw new Error("Data non valida.");const d=new Date(v+"T12:00:00Z");if(!isFinite(d.getTime())||d.toISOString().slice(0,10)!==v)throw new Error("Data non valida.");return v;}
 function calendarioAutore_(v){const n=normalizza_(v);if(!n||!ccConfig_().volontari.includes(n))throw new Error("Volontario non valido.");return n;}
 function calendarioTesto_(v,max,obbligatorio){v=String(v||"").trim();if((obbligatorio&&!v)||v.length>max)throw new Error("Testo non valido.");return v;}
-function calendarioLeggi_(sh){if(!sh||sh.getLastRow()<2)return [];return sh.getRange(2,1,sh.getLastRow()-1,9).getDisplayValues().map((r,i)=>({riga:i+2,id:r[0],data:r[1],ora:r[2],modalita:r[3],titolo:r[4],descrizione:r[5],categoria:r[6],autore:r[7],creatoIl:r[8]}));}
+function calendarioLeggi_(sh){if(!sh)return [];const last=sh.getLastRow();if(last<2)return [];return sh.getRange(2,1,last-1,9).getDisplayValues().map((r,i)=>({riga:i+2,id:r[0],data:r[1],ora:r[2],modalita:r[3],titolo:r[4],descrizione:r[5],categoria:r[6],autore:r[7],creatoIl:r[8]}));}
 function calendarioLista_(p){
   calendarioAutore_(p.volontario);const mese=calendarioMese_(p.mese);
   const sh=getFoglio_().getParent().getSheetByName("Calendario");
@@ -95,7 +95,7 @@ function calendarioSettimana_(settimana,rows){
   const start=calendarioData_(settimana),end=new Date(start+"T12:00:00Z");
   end.setUTCDate(end.getUTCDate()+6);
   const last=end.toISOString().slice(0,10);
-  const source=Array.isArray(rows)?rows:calendarioLeggi_(getFoglio_().getParent().getSheetByName("Calendario"));
+  const source=Array.isArray(rows)?rows:calendarioLeggi_(SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Calendario"));
   return source.filter(e=>e.data>=start&&e.data<=last).map(e=>({id:e.id,data:e.data,ora:e.ora,modalita:e.modalita,titolo:e.titolo,descrizione:e.descrizione,categoria:e.categoria}));
 }
 
