@@ -1982,6 +1982,41 @@ html.startup-reveal #pannello-turni> :nth-child(4){--startup-delay:75ms}
 html.startup-reveal #pannello-turni> :nth-child(n+5){--startup-delay:100ms}
 @media(max-height:500px){#startup-splash .splash-emblem{width:clamp(72px,18vh,110px)}#startup-splash .splash-content{gap:4px}#startup-splash .splash-loading{margin-top:10px;gap:6px;min-height:50px}.splash-build{bottom:calc(5px + env(safe-area-inset-bottom,0px))}}
 @media(prefers-reduced-motion:reduce){#startup-splash,#startup-splash .splash-content{transition:none}#startup-splash :is(.splash-emblem,.splash-emblem img,.splash-title,.splash-subtitle,.splash-loading,.splash-atmosphere,.sp-wave-upper,.sp-wave-lower,.sp-wave-glint,.splash-logo-glint,.splash-progress i),#startup-splash.splash-exit :is(.sp-wave-upper,.sp-wave-lower),html.startup-reveal header.top,html.startup-reveal #pannello-turni> :is(.card,.booking-test-card,.stato){animation:none!important}#startup-splash .splash-progress i{width:38%;transform:translateX(80%)}#startup-splash[data-phase="render"] .splash-progress i,#startup-splash[data-phase="done"] .splash-progress i{width:100%;transform:none}}
+
+/* Refined startup: one entrance, quiet ambient motion, clear brand hierarchy. */
+#startup-splash{--sp-title:#d7e9ef;--sp-subtitle:#d4be80;--sp-muted:#9aafb9;--sp-track:#354b55;--sp-accent:#a3d8e6;background:var(--bg)}
+#startup-splash::before{background:radial-gradient(ellipse at 50% 43%,color-mix(in srgb,#44758b 15%,var(--bg)) 0%,var(--bg) 67%)}
+#startup-splash .splash-atmosphere{background:none;animation:startup-ambient-in 800ms ease-out both}
+#startup-splash .splash-content{gap:0;transform:translateY(-8px);animation:startup-lockup-in 560ms var(--ease-out) both}
+#startup-splash .splash-emblem{width:clamp(112px,32vw,155px);animation:none}
+#startup-splash .splash-emblem::before{background:radial-gradient(ellipse,color-mix(in srgb,#93b9c9 12%,transparent),transparent 72%)}
+#startup-splash .splash-emblem img{animation:none}
+#startup-splash .splash-title{margin:18px 0 0;color:var(--sp-title);font-size:clamp(21px,5.5vw,27px);font-weight:600;letter-spacing:.045em;line-height:1.22;animation:none}
+#startup-splash .splash-subtitle{margin-top:7px;color:var(--sp-subtitle);font-size:10px;font-weight:650;letter-spacing:.19em;line-height:1.4;animation:none}
+#startup-splash .splash-logo-glint,#startup-splash[data-wait="long"] .splash-logo-glint{animation:splash-logo-sweep 1100ms 180ms ease-in-out 1}
+#startup-splash .splash-shine{opacity:.42}
+#startup-splash .sp-wave-upper{animation:startup-premium-upper 10s ease-in-out infinite alternate}
+#startup-splash .sp-wave-lower{animation:startup-premium-lower 12s ease-in-out infinite alternate}
+#startup-splash .sp-wave-glint{animation:sp-ribbon-shine 6s ease-in-out infinite;filter:none}
+#startup-splash .splash-loading{position:relative;width:min(270px,82vw);margin-top:36px;min-height:44px;gap:12px;animation:splash-copy 300ms 240ms var(--ease-out) both}
+#startup-splash .splash-progress{height:2px;width:76px;background:var(--sp-track)}
+#startup-splash .splash-progress i{width:35%;background:var(--sp-accent);animation:startup-progress 1800ms cubic-bezier(.45,0,.55,1) infinite}
+#startup-splash[data-phase="render"] .splash-progress i,#startup-splash[data-phase="done"] .splash-progress i{width:100%;animation:none;transform:none}
+.splash-loading-label{font-size:11px;letter-spacing:.035em;font-weight:500;line-height:1.4;color:var(--sp-muted)}
+#startup-splash #splash-status{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#startup-splash #splash-detail{position:absolute;top:100%;width:100%;min-height:0;font-size:11px;line-height:1.5;color:var(--sp-muted);opacity:0;transform:translateY(3px);transition:opacity 220ms ease,transform 220ms ease}
+#startup-splash[data-wait="long"] #splash-detail{opacity:1;transform:none}
+#startup-splash.splash-exit .splash-content{animation:none;transform:translateY(-16px) scale(.97);opacity:0}
+#startup-splash.splash-exit .sp-wave-upper{animation:startup-wave-out-up 340ms var(--ease-in) both}
+#startup-splash.splash-exit .sp-wave-lower{animation:startup-wave-out-down 340ms var(--ease-in) both}
+#startup-splash.splash-exit .sp-wave-glint{animation:none;opacity:0}
+:root[data-tema="light"] #startup-splash{--sp-title:#224555;--sp-subtitle:#806622;--sp-muted:#526b77;--sp-track:#bacdd5;--sp-accent:#4288a0}
+@keyframes startup-lockup-in{from{opacity:0;transform:translateY(0) scale(.96)}to{opacity:1;transform:translateY(-8px) scale(1)}}
+@keyframes startup-ambient-in{from{opacity:0}to{opacity:.85}}
+@keyframes startup-premium-upper{from{transform:translate(-5px,-3px) rotate(-.6deg)}to{transform:translate(7px,5px) rotate(.6deg)}}
+@keyframes startup-premium-lower{from{transform:translate(6px,4px) rotate(.6deg)}to{transform:translate(-8px,-5px) rotate(-.6deg)}}
+@media(max-height:500px){#startup-splash .splash-emblem{width:clamp(66px,18vh,100px)}#startup-splash .splash-title{margin-top:9px}#startup-splash .splash-loading{margin-top:18px;gap:8px}}
+@media(prefers-reduced-motion:reduce){#startup-splash .splash-content,#startup-splash .splash-loading,#startup-splash .splash-progress i,#startup-splash .splash-atmosphere,#startup-splash .sp-wave-upper,#startup-splash .sp-wave-lower,#startup-splash .sp-wave-glint,#startup-splash .splash-logo-glint{animation:none!important;transition:none!important}#startup-splash #splash-detail{transition:none}}
 </style>
 </head>
 <body>
@@ -1989,9 +2024,9 @@ html.startup-reveal #pannello-turni> :nth-child(n+5){--startup-delay:100ms}
   <div class="splash-atmosphere" aria-hidden="true">
     <svg class="splash-ribbons" viewBox="0 0 480 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" focusable="false">
       <defs>
-        <linearGradient id="sp-cyan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00b8ed" stop-opacity=".04"/><stop offset=".38" stop-color="#20d9ff" stop-opacity=".35"/><stop offset=".65" stop-color="#078dd1" stop-opacity=".16"/><stop offset="1" stop-color="#b6f6ff" stop-opacity=".06"/></linearGradient>
-        <linearGradient id="sp-gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe56b" stop-opacity=".05"/><stop offset=".43" stop-color="#ffd60a" stop-opacity=".33"/><stop offset=".72" stop-color="#eeb900" stop-opacity=".12"/><stop offset="1" stop-color="#fff5a8" stop-opacity=".05"/></linearGradient>
-        <linearGradient id="sp-rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff" stop-opacity="0"/><stop offset=".35" stop-color="#ffffff" stop-opacity=".42"/><stop offset=".68" stop-color="#ffffff" stop-opacity=".07"/><stop offset="1" stop-color="#ffffff" stop-opacity=".25"/></linearGradient>
+        <linearGradient id="sp-cyan" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#173d4d" stop-opacity=".12"/><stop offset=".3" stop-color="#27677e" stop-opacity=".55"/><stop offset=".52" stop-color="#68adbe" stop-opacity=".64"/><stop offset=".63" stop-color="#326f88" stop-opacity=".42"/><stop offset="1" stop-color="#183744" stop-opacity=".12"/></linearGradient>
+        <linearGradient id="sp-gold" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#665527" stop-opacity=".08"/><stop offset=".35" stop-color="#a18b45" stop-opacity=".46"/><stop offset=".56" stop-color="#d5bc79" stop-opacity=".58"/><stop offset=".7" stop-color="#8f793b" stop-opacity=".28"/><stop offset="1" stop-color="#554522" stop-opacity=".08"/></linearGradient>
+        <linearGradient id="sp-rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff" stop-opacity="0"/><stop offset=".35" stop-color="#ffffff" stop-opacity=".22"/><stop offset=".68" stop-color="#ffffff" stop-opacity=".03"/><stop offset="1" stop-color="#ffffff" stop-opacity=".06"/></linearGradient>
         <linearGradient id="sp-glint" gradientUnits="userSpaceOnUse" x1="-260" y1="0" x2="0" y2="170"><stop stop-color="white" stop-opacity="0"/><stop offset=".5" stop-color="white" stop-opacity=".26"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
         <path id="sp-wave-a" d="M-180 70 C20 -75 175 240 350 138 S610 -35 690 76 L690 160 C560 50 490 260 316 230 S12 55 -180 170 Z"/>
         <path id="sp-wave-b" d="M-180 166 C10 28 178 322 348 212 S550 40 690 158 L690 203 C546 108 480 285 326 277 S12 118 -180 222 Z"/>
@@ -2008,9 +2043,8 @@ html.startup-reveal #pannello-turni> :nth-child(n+5){--startup-delay:100ms}
     <div class="splash-emblem"><img src="misericordialogo3.png" alt="" fetchpriority="high"><svg class="splash-shine" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><mask id="splash-logo-alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" style="mask-type:alpha"><image href="misericordialogo3.png" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid meet"/></mask><linearGradient id="splash-logo-beam" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g mask="url(#splash-logo-alpha)"><g class="splash-logo-glint"><rect x="28" y="-35" width="44" height="170" transform="rotate(-35 50 50)" fill="url(#splash-logo-beam)"/></g></g></svg></div>
     <div class="splash-title">Servizio Civile</div>
     <div class="splash-subtitle">Misericordia di Marineo</div>
-    <div class="splash-loading"><div class="splash-progress" aria-hidden="true"><i></i></div><div id="splash-status" role="status" aria-live="polite" aria-atomic="true">Inizializzazione applicazione…</div><small id="splash-detail" aria-hidden="true"></small></div>
+    <div class="splash-loading"><div class="splash-progress" aria-hidden="true"><i></i></div><div class="splash-loading-label" aria-hidden="true">Sincronizzazione</div><div id="splash-status" role="status" aria-live="polite" aria-atomic="true">Inizializzazione applicazione…</div><small id="splash-detail"></small></div>
   </div>
-  <div class="splash-build" aria-hidden="true" id="splash-build"></div>
 </div>
 <section id="identity-view" aria-label="Accesso all’app">
   <div class="access-brand"><img src="misericordialogo3.png" alt="Misericordia" width="56" height="56"><span class="access-brand-rule" aria-hidden="true"></span><span class="access-brand-label">Accesso riservato</span></div>
@@ -3978,7 +4012,7 @@ function splashPhase(phase,label){
 function splashWatch(){
   const el=$("startup-splash");if(!el||el.hidden||splashFinishing||minimalAttiva())return;
   if(splashWaitTimers.length)return;
-  for(const [ms,copy] of [[3000,"Ricezione dei dati in corso"],[6000,"La sincronizzazione richiede più tempo del previsto"],[10000,"Risposta lenta dal server o dalla rete"]]){
+  for(const [ms,copy] of [[5500,"La sincronizzazione richiede più tempo del previsto."],[10000,"Il server o la rete potrebbero essere rallentati."]]){
     splashWaitTimers.push(setTimeout(()=>{
       if(el.hidden||splashFinishing||["render","done"].includes(el.dataset.phase))return;
       el.dataset.wait="long";$("splash-detail").textContent=copy;
@@ -6646,8 +6680,7 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261204.r0257";
-$("splash-build").textContent="Build "+APP_BUILD;
+const APP_BUILD="2.0.20261204.r0258";
 const APP_VERSION=Number(APP_BUILD.match(/\.r(\d+)$/)[1]);
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
