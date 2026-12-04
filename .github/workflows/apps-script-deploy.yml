@@ -92,7 +92,12 @@ jobs:
               print("Publishing version:",new,flush=True)
               updated=True
               request(depurl,config(new,"Git "+os.environ["SOURCE_SHA"][:12]),token,"PUT")
-              if request(depurl,token=token)["deploymentConfig"]["versionNumber"]!=new: raise RuntimeError("Deployment verification failed.")
+              for attempt in range(8):
+                  actual=request(depurl,token=token)["deploymentConfig"]["versionNumber"]
+                  if actual==new: break
+                  print("Deployment propagation:",actual,"expected",new,flush=True)
+                  time.sleep(3)
+              else: raise RuntimeError("Deployment verification failed.")
               url="https://script.google.com/macros/s/"+os.environ["DEPLOYMENT_ID"]+"/exec"
               def smoke():
                   # Anonymous GET and tokenless POST must not return private data.
