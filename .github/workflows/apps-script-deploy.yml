@@ -1,0 +1,117 @@
+name: Apps Script deployment
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/*.gs'
+      - 'backend/*.html'
+      - '.github/workflows/apps-script-deploy.yml'
+permissions:
+  contents: read
+concurrency:
+  group: apps-script-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate, version and update existing deployment
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+          SCRIPT_ID: 1d2ijwOmysMfo94wMaHc8tgDy2L612V4jzRsBSPP1hR9MunzHbFr90sPq
+          DEPLOYMENT_ID: AKfycbwVHZPAAeVCNfInfLYgGzEf0-zmQDCssTAPpu5ufv80CAoQsyQ-xp7nwH0ZSwYPd9jQ
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.parse, pathlib, subprocess, tempfile, time
+          cfg=json.loads(os.environ["CLASPRC_JSON"])
+          creds=cfg.get("tokens",{}).get("default",cfg)
+          required=("client_id","client_secret","refresh_token")
+          if not all(creds.get(k) for k in required): raise SystemExit("Unsupported OAuth credentials.")
+          def request(url, data=None, token=None, method=None, form=False):
+              headers={"Authorization":"Bearer "+token} if token else {}
+              if data is not None:
+                  headers["Content-Type"]="application/x-www-form-urlencoded" if form else "application/json"
+                  data=urllib.parse.urlencode(data).encode() if form else json.dumps(data).encode()
+              req=urllib.request.Request(url,data=data,headers=headers,method=method)
+              try:
+                  with urllib.request.urlopen(req,timeout=45) as res: return json.load(res)
+              except urllib.error.HTTPError as e:
+                  raise RuntimeError("HTTP "+str(e.code)+" from "+urllib.parse.urlsplit(url).hostname) from None
+          token=request("https://oauth2.googleapis.com/token",{**{k:creds[k] for k in required},"grant_type":"refresh_token"},form=True)["access_token"]
+          base="https://script.googleapis.com/v1/projects/"+os.environ["SCRIPT_ID"]
+          depurl=base+"/deployments/"+os.environ["DEPLOYMENT_ID"]
+          def api(path="",data=None,method=None): return request(base+path,data,token,method)
+          def fields(obj): return {k:obj[k] for k in ("name","type","source") if k in obj}
+          def fmap(obj): return {(f["name"],f["type"]):fields(f) for f in obj["files"]}
+          def norm(s): return s.replace("\r\n","\n").rstrip()
+          def equal(a,b): return set(a)==set(b) and all(norm(a[k].get("source",""))==norm(b[k].get("source","")) for k in a)
+          previous=request(depurl,token=token)["deploymentConfig"]
+          old=previous["versionNumber"]
+          print("Current production version:",old,flush=True)
+          live=fmap(api("/content?versionNumber="+str(old)))
+          head=fmap(api("/content"))
+          if ("appsscript","JSON") not in head or ("appsscript","JSON") not in live: raise SystemExit("Missing manifest; refusing to write.")
+          local={}
+          for p in sorted(pathlib.Path("backend").iterdir()):
+              if p.suffix not in (".gs",".html"): continue
+              kind="SERVER_JS" if p.suffix==".gs" else "HTML"
+              local[(p.stem,kind)]={"name":p.stem,"type":kind,"source":p.read_text()}
+          if not all((n,"SERVER_JS") in local for n in ("Auth","Code","Push","Settimane")): raise SystemExit("Required backend files missing.")
+          # Explicit alias: keep Google's existing main script name, not a second doPost.
+          if ("Codice","SERVER_JS") in head or ("Codice","SERVER_JS") in live:
+              f=local.pop(("Code","SERVER_JS")); f["name"]="Codice"; local[("Codice","SERVER_JS")]=f
+              if ("Code","SERVER_JS") in head or ("Code","SERVER_JS") in live: raise SystemExit("Both Code and Codice exist; review manually.")
+          # Never silently remove a remote-only file or deploy an unreviewed remote-only script.
+          unknown=(set(head)|set(live))-set(local)-{("appsscript","JSON")}
+          if unknown: raise SystemExit("Unmanaged files: "+str(sorted(unknown)))
+          # Preserve the production manifest; do not activate unreviewed HEAD manifest changes.
+          local[("appsscript","JSON")]=live[("appsscript","JSON")]
+          with tempfile.TemporaryDirectory() as d:
+              p=pathlib.Path(d)/"backend.js"
+              p.write_text("\n".join(f["source"] for f in local.values() if f["type"]=="SERVER_JS"))
+              subprocess.run(["node","--check",str(p)],check=True)
+          if equal(local,live) and equal(local,head):
+              print("Already synchronized; no deployment needed."); raise SystemExit(0)
+          if request(depurl,token=token)["deploymentConfig"]["versionNumber"]!=old or not equal(fmap(api("/content")),head):
+              raise SystemExit("Concurrent remote change; rerun after review.")
+          # Save editable HEAD as an immutable version before overwriting it.
+          backup=api("/versions",{"description":"Pre-sync HEAD backup "+os.environ["SOURCE_SHA"][:12]},"POST")["versionNumber"]
+          print("HEAD backup version:",backup,flush=True)
+          updated=False
+          def config(version,description):
+              return {"versionNumber":version,"manifestFileName":previous.get("manifestFileName","appsscript"),"description":description}
+          try:
+              api("/content",{"files":list(local.values())},"PUT")
+              if not equal(fmap(api("/content")),local): raise RuntimeError("Source verification failed.")
+              new=api("/versions",{"description":"Git "+os.environ["SOURCE_SHA"][:12]},"POST")["versionNumber"]
+              if not equal(fmap(api("/content?versionNumber="+str(new))),local): raise RuntimeError("Version verification failed.")
+              updated=True
+              request(depurl,config(new,"Git "+os.environ["SOURCE_SHA"][:12]),token,"PUT")
+              if request(depurl,token=token)["deploymentConfig"]["versionNumber"]!=new: raise RuntimeError("Deployment verification failed.")
+              url="https://script.google.com/macros/s/"+os.environ["DEPLOYMENT_ID"]+"/exec"
+              def smoke():
+                  # Anonymous GET and tokenless POST must not return private data.
+                  with urllib.request.urlopen(url+"?azione=auth_status&_="+str(time.time()),timeout=30) as res: public=json.load(res)
+                  req=urllib.request.Request(url,data=b'{"azione":"auth_read","route":"state"}',headers={"Content-Type":"text/plain;charset=utf-8"})
+                  with urllib.request.urlopen(req,timeout=30) as res: denied=json.load(res)
+                  if not (public.get("ok") is True and public.get("authReady") is True and public.get("authProtocol")==1 and set(public)<= {"ok","authReady","authProtocol"} and denied.get("ok") is False and denied.get("authRequired") is True and denied.get("authProtocol")==1 and set(denied)<= {"ok","authRequired","authProtocol","errore"}): raise RuntimeError("Authentication smoke test failed.")
+              for attempt in range(3):
+                  try: smoke(); break
+                  except Exception:
+                      if attempt==2: raise
+                      time.sleep(8)
+              print("DEPLOYED:",new,"; previous production:",old,"; auth smoke test passed.",flush=True)
+          except Exception as e:
+              print("Deployment failed:",type(e).__name__,flush=True)
+              if updated:
+                  request(depurl,config(old,previous.get("description","Rollback")),token,"PUT")
+                  if request(depurl,token=token)["deploymentConfig"]["versionNumber"]!=old: raise RuntimeError("Rollback could not be verified.")
+                  print("Production restored to",old,flush=True)
+              api("/content",{"files":list(head.values())},"PUT")
+              print("Editable HEAD restored; backup version",backup,flush=True)
+              raise SystemExit(1)
+          PY
