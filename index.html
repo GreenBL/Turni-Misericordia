@@ -3,6 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// In the installed mobile app, keep the native-style viewport stable.
+// Ordinary browser tabs retain pinch zoom for accessibility.
+(function(){
+  var mobile=matchMedia("(pointer: coarse)").matches||navigator.maxTouchPoints>0;
+  if(!mobile||!(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true))return;
+  document.documentElement.dataset.appViewport="fixed";
+  var meta=document.querySelector('meta[name="viewport"]');
+  meta.setAttribute("content","width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover");
+  // WebKit can ignore viewport scale limits. Cancel only actual pinch gestures.
+  function stopPinch(e){if(e.cancelable)e.preventDefault();}
+  document.addEventListener("gesturestart",stopPinch,{passive:false});
+  document.addEventListener("gesturechange",stopPinch,{passive:false});
+  document.addEventListener("touchmove",function(e){if(e.touches.length>1)stopPinch(e);},{passive:false});
+})();
+</script>
 <meta name="theme-color" content="#0b131a">
 <style>html{background:#000}html:not(.startup-ready):not([data-minimal="1"]) body{background:#000!important}html[data-minimal="1"]{background:#0b131a}html[data-minimal="1"][data-tema="light"]{background:#eef5fa}html[data-minimal="1"] #startup-splash,html[data-minimal="1"] #app,html[data-minimal="1"] #fab{display:none!important}
 /* Isolated visual prototype: no credential submission or persistence. */
@@ -1805,6 +1821,21 @@ select.native-select{position:absolute!important;width:1px!important;height:1px!
 #net-recovery [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){#net-recovery[open]{animation:none}}
 
+
+/* Global mobile form guard: prevent focus zoom in every fragment, including dynamic inputs. */
+@media (pointer:coarse),(max-width:767px){
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]):not([type=button]):not([type=submit]),textarea,select{
+    font-size:16px!important;font-size:max(16px,1rem)!important;
+    box-sizing:border-box;min-width:0;max-width:100%;
+  }
+  textarea{overflow-wrap:anywhere}
+  #notify-people{min-width:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #notify-people label{min-width:0;overflow-wrap:anywhere}
+  #notify-history,#notify-preview-title,#notify-preview-body{min-width:0;max-width:100%;overflow-wrap:anywhere}
+}
+html[data-app-viewport="fixed"]{touch-action:pan-x pan-y}
+html[data-app-viewport="fixed"] body{touch-action:pan-x pan-y}
+html[data-app-viewport="fixed"] :is(button,input,textarea,select,[role=button]){touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -6193,8 +6224,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=239;
-const APP_BUILD="2.0.20261204.r0239";
+const APP_VERSION=240;
+const APP_BUILD="2.0.20261204.r0240";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
