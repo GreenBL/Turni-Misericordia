@@ -4024,25 +4024,34 @@ function splashWatch(){
     },Math.max(0,ms-(performance.now()-splashStart))));
   }
 }
-// Run once after successful startup, with the home already visible.
-let iosBlurRefreshStarted=false;
+// Match OJapp's original experiment: retain the offscreen panel after closing.
+let iosBlurRefreshStarted=false,iosBlurRefreshQueued=false;
 function iosBlurRefresh(){
-  if(iosBlurRefreshStarted||!IN_IOS||!giaInstallata()||minimalAttiva()||senzaIdentita()||!S.pronto||document.hidden)return;
+  if(iosBlurRefreshStarted||!IN_IOS||!giaInstallata()||minimalAttiva()||senzaIdentita()||!S.pronto)return;
+  if(document.readyState!=="complete"){
+    if(!iosBlurRefreshQueued){iosBlurRefreshQueued=true;window.addEventListener("load",()=>{iosBlurRefreshQueued=false;iosBlurRefresh();},{once:true});}
+    return;
+  }
+  if(document.hidden){
+    if(!iosBlurRefreshQueued){iosBlurRefreshQueued=true;document.addEventListener("visibilitychange",function resume(){if(document.hidden)return;document.removeEventListener("visibilitychange",resume);iosBlurRefreshQueued=false;iosBlurRefresh();});}
+    return;
+  }
   iosBlurRefreshStarted=true;
+  const root=document.documentElement;
+  root.dataset.iosBlurRefresh="created";
   const cover=document.createElement("div"),panel=document.createElement("div");
   cover.id="ojapp-blur-cover";panel.id="ojapp-blur-panel";
   cover.setAttribute("aria-hidden","true");panel.setAttribute("aria-hidden","true");
   document.body.append(cover,panel);
-  const cleanup=()=>{cover.remove();panel.remove();};
-  // Fallback cleanup also covers a suspended animation frame.
-  setTimeout(cleanup,1600);
   void panel.offsetWidth;
   requestAnimationFrame(()=>{
-    if(!panel.isConnected)return;
     cover.style.display="block";panel.style.transform="translateX(0%)";
+    root.dataset.iosBlurRefresh="open";
     setTimeout(()=>{
       cover.style.display="none";panel.style.transform="translateX(110%)";
-      setTimeout(cleanup,350);
+      root.dataset.iosBlurRefresh="closed-retained";
+      // Do not remove either element, disable the panel, or change its visibility:
+      // the retained compositing layer is the point of the original workaround.
     },500);
   });
 }
@@ -6708,7 +6717,7 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261204.r0260";
+const APP_BUILD="2.0.20261204.r0261";
 const APP_VERSION=Number(APP_BUILD.match(/\.r(\d+)$/)[1]);
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
