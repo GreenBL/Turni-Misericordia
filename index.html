@@ -1836,6 +1836,21 @@ select.native-select{position:absolute!important;width:1px!important;height:1px!
 html[data-app-viewport="fixed"]{touch-action:pan-x pan-y}
 html[data-app-viewport="fixed"] body{touch-action:pan-x pan-y}
 html[data-app-viewport="fixed"] :is(button,input,textarea,select,[role=button]){touch-action:manipulation}
+
+/* Native-style pull to refresh: compositor-only movement, no content reflow. */
+#pull-refresh{position:fixed;z-index:18;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);width:44px;height:44px;margin-left:-22px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--brand);box-shadow:0 6px 20px #0003;opacity:0;visibility:hidden;transform:translate3d(0,-54px,0) scale(.8);pointer-events:none;will-change:transform,opacity;transition:opacity 180ms ease,transform 260ms cubic-bezier(.22,1,.36,1),visibility 260ms}
+#pull-refresh[data-state="pull"],#pull-refresh[data-state="armed"]{visibility:visible;opacity:var(--ptr-opacity,1);transform:translate3d(0,var(--ptr-y,0px),0) scale(var(--ptr-scale,1));transition:none}
+#pull-refresh[data-state="armed"]{background:var(--card);border-color:var(--brand)}
+#pull-refresh:is([data-state="loading"],[data-state="done"],[data-state="error"]){visibility:visible;opacity:1;transform:translate3d(0,12px,0) scale(1)}
+#pull-refresh svg{width:24px;height:24px;transform:rotate(var(--ptr-angle,0deg));display:block}
+#pull-refresh[data-state="loading"] svg{animation:ptrSpin .85s linear infinite}
+#pull-refresh[data-state="done"]{color:#10b981}
+#pull-refresh[data-state="error"]{color:var(--warning)}
+#pull-refresh .ptr-result{display:none}
+#pull-refresh:is([data-state="done"],[data-state="error"]) .ptr-arrow{display:none}
+#pull-refresh:is([data-state="done"],[data-state="error"]) .ptr-result{display:block;transform:none}
+@keyframes ptrSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#pull-refresh{transition:none}#pull-refresh svg{transform:none}#pull-refresh[data-state="loading"] svg{animation:none}}
 </style>
 </head>
 <body>
@@ -3660,22 +3675,23 @@ function pollSchedule(delay=pollDelay()){
 }
 function pollBlocked(){return S.caricando||S.invio||S.salvando||bookingBusy||netState.busy||netState.pending>0;}
 function aggiorna(automatic=false){
-  if(document.hidden||!navigator.onLine||$("net-recovery").open||senzaIdentita()||!S.pronto)return Promise.resolve();
+  if(document.hidden||!navigator.onLine||$("net-recovery").open||senzaIdentita()||!S.pronto)return Promise.resolve(false);
   if(pollFlight||pollBlocked()){
     if(!automatic)pollQueued=true;
     pollSchedule(pollQueued?1500:Math.min(pollDelay(),15000));
-    return pollFlight||Promise.resolve();
+    return pollFlight||Promise.resolve(false);
   }
   clearTimeout(pollTimer);pollTimer=null;pollQueued=false;
   const seq=S.seq,epoch=pollEpoch,started=performance.now();
   pollFlight=(async()=>{
     try{
       const st=await getStato(S.volontario);
-      if(seq!==S.seq||epoch!==pollEpoch||S.invio||S.caricando||S.salvando||bookingBusy){pollQueued=true;return;}
+      if(seq!==S.seq||epoch!==pollEpoch||S.invio||S.caricando||S.salvando||bookingBusy){pollQueued=true;return false;}
       applica(st,false);togliPersi();disegnaTutto();profRefreshNext();
       pollFailures=0;pollLast=Date.now();
       if(netState.dismissed&&!netState.uncertain){netState.dismissed=false;netState.fault=null;}
-    }catch(e){pollFailures=Math.min(pollFailures+1,3);}
+      return true;
+    }catch(e){pollFailures=Math.min(pollFailures+1,3);return false;}
     finally{
       pollFlight=null;
       pollSchedule(pollQueued&&!pollFailures?1500:pollDelay());
@@ -6224,8 +6240,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=240;
-const APP_BUILD="2.0.20261204.r0240";
+const APP_VERSION=241;
+const APP_BUILD="2.0.20261204.r0241";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
@@ -6496,6 +6512,68 @@ function initScrollEdge(){
   schedule();
 }
 initScrollEdge();
+
+function initPullRefresh(){
+  if(!("ontouchstart" in window)&&!(navigator.maxTouchPoints>0))return;
+  const el=document.createElement("div");el.id="pull-refresh";el.dataset.state="idle";el.setAttribute("role","status");el.setAttribute("aria-live","polite");el.setAttribute("aria-label","");el.innerHTML='<svg class="ptr-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.2 5.5"/><path d="M20 5v6h-6"/></svg><svg class="ptr-result" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path/></svg>';document.body.append(el);
+  const threshold=68;let gesture=null,busy=false,timer=0;
+  const visible=id=>{const x=$(id);return x&&!x.hidden&&x.getClientRects().length>0&&getComputedStyle(x).visibility!=="hidden";};
+  function blocked(){return !S.pronto||senzaIdentita()||document.hidden||updateReloading||S.invio||S.salvando||S.caricando||sporco()||$("net-recovery").open||["startup-splash","booking-panel","cc-master-dialog","native-sheet","auth-test","cal-modal","servizio","push-panel","scrivi","pin","richiesta","sposta","giorno-menu","profile-panel","guida","settings-panel","tenda","stampa-sede","admin","vista"].some(visible);}
+  function atTop(){return Math.max(0,window.scrollY,(document.scrollingElement||document.documentElement).scrollTop)<=1;}
+  function reset(){clearTimeout(timer);gesture=null;el.dataset.state="idle";el.setAttribute("aria-label","");}
+  function paint(raw){
+    const distance=108*(1-Math.exp(-Math.max(0,raw)/112)),p=Math.min(1,distance/threshold);
+    el.style.setProperty("--ptr-y",(distance-48)+"px");el.style.setProperty("--ptr-angle",(p*360)+"deg");el.style.setProperty("--ptr-opacity",String(Math.min(1,distance/26)));el.style.setProperty("--ptr-scale",String(.8+.2*p));el.dataset.state=distance>=threshold?"armed":"pull";
+    return distance>=threshold;
+  }
+  async function refresh(){
+    if(busy||blocked()){reset();return;}
+    busy=true;el.dataset.state="loading";el.setAttribute("aria-label","Aggiornamento dati in corso");
+    const start=performance.now(),tab=S.tab;let ok=false;
+    try{
+      if(!navigator.onLine)throw Error("Nessuna connessione");
+      // Join polling already in progress. Never start overlapping state requests.
+      ok=await aggiorna(false)===true;
+      if(ok&&tab==="calendario"&&S.tab===tab&&!ospite()){await calLoad();ok=calReady&&!calLoading&&$("cal-retry").hidden;}
+    }catch(e){ok=false;}
+    finally{
+      const remain=Math.max(0,350-(performance.now()-start));if(remain)await new Promise(r=>setTimeout(r,remain));
+      busy=false;if(blocked()){reset();return;}
+      el.querySelector(".ptr-result path").setAttribute("d",ok?"m5 12 4 4L19 6":"M12 7v6m0 4h.01");
+      el.dataset.state=ok?"done":"error";el.setAttribute("aria-label",ok?"Dati aggiornati":"Aggiornamento non riuscito");
+      timer=setTimeout(reset,ok?550:1100);
+    }
+  }
+  function start(e){
+    if(busy||blocked()||!atTop()||e.touches.length!==1)return;
+    const target=e.target instanceof Element?e.target:null;
+    if(!target||!target.closest("#app,#minimal-view")||target.closest("input,textarea,select,[contenteditable=true],.sh-maniglia,.tenda-maniglia,[role=slider]"))return;
+    // Do not steal horizontal galleries or independently scrollable controls.
+    for(let n=target;n&&n!==document.body;n=n.parentElement){const cs=getComputedStyle(n);if(/auto|scroll/.test(cs.overflowY)&&n.scrollHeight>n.clientHeight+2)return;}
+    clearTimeout(timer);const t=e.touches[0];gesture={x:t.clientX,y:t.clientY,id:t.identifier,locked:false,armed:false,tab:S.tab};
+  }
+  function move(e){
+    if(!gesture)return;
+    if(e.touches.length!==1||blocked()||S.tab!==gesture.tab||!atTop()){reset();return;}
+    const t=e.touches[0];if(t.identifier!==gesture.id){reset();return;}
+    const dx=t.clientX-gesture.x,dy=t.clientY-gesture.y;
+    if(!gesture.locked){if(Math.abs(dx)>10&&Math.abs(dx)>=Math.abs(dy)||dy< -8){reset();return;}if(dy<12||dy<Math.abs(dx)*1.3)return;gesture.locked=true;mostraTestata();}
+    if(e.cancelable)e.preventDefault();
+    gesture.armed=paint(dy);
+  }
+  function end(e){
+    if(!gesture)return;
+    const armed=gesture.locked&&gesture.armed&&e.touches.length===0;gesture=null;
+    if(armed)void refresh();else reset();
+  }
+  document.addEventListener("touchstart",start,{passive:true});
+  document.addEventListener("touchmove",move,{passive:false});
+  document.addEventListener("touchend",end,{passive:true});
+  document.addEventListener("touchcancel",()=>{if(gesture)reset();},{passive:true});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&!busy)reset();});
+}
+initPullRefresh();
+
 // Keep the compact booking action attached to the existing collapsing header.
 function initBookingSticky(){
   const sticky=$("booking-sticky"),source=$("booking-home-cta"),label=$("booking-sticky-label"),button=$("booking-sticky-cta");
