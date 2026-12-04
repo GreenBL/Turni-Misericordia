@@ -2376,9 +2376,12 @@ const ID_KEY="turni-identita", AUTH_TOKEN_KEY="turni-auth-session", AUTH_PROTOCO
 let rolesReady=false,authRole="member",anonymousNotices=false;
 const roleAdmin=()=>rolesReady&&authRole==="admin";
 const roleStaff=()=>rolesReady&&["admin","moderator"].includes(authRole);
-let authMode="pending",authToken="",authPinned=false,authPendingToken="",authActivating=false,authEnding=false;
+const AUTH_PENDING_KEY="turni-auth-pending-v1";
+let authMode="pending",authToken="",authPinned=false,authPendingToken="",authActivating=false,authEnding=false,authCheckFlight=null;
 try{authToken=localStorage.getItem(AUTH_TOKEN_KEY)||"";authPinned=localStorage.getItem(AUTH_PROTOCOL_KEY)==="1";}catch(e){}
 if(!/^[a-f0-9]{64}$/.test(authToken))authToken="";
+try{authPendingToken=localStorage.getItem(AUTH_PENDING_KEY)||"";}catch(e){}
+if(!/^[a-f0-9]{64}$/.test(authPendingToken))authPendingToken="";
 let localIdentity="";
 try{localIdentity=localStorage.getItem(ID_KEY)||"";}catch(e){}
 const ospite=()=>localIdentity==="guest";
@@ -2691,7 +2694,7 @@ function netInit(){
 
 async function fetchJson(url, opts) {
   const c=new AbortController(),t=setTimeout(()=>c.abort(),NET_TIMEOUT),started=performance.now();
-  let tracked=false,write=false,sent=false,kind="",detail="",attemptStarted=started;
+  let tracked=false,write=false,sent=false,kind="",detail="",attemptStarted=started,requestAuthToken="";
   const trace={action:"state",phase:"Preparazione",headers:null,body:null,json:null,redirected:null,status:null};
   try{
     let request=Object.assign({signal:c.signal,cache:"no-store"},opts||{}),target=url;
@@ -2705,7 +2708,7 @@ async function fetchJson(url, opts) {
         else payload=JSON.parse(request.body||"{}");
         if(payload.azione!=="auth_activate"){
           if(!authToken)throw Error("Attivazione richiesta.");
-          payload.sessionToken=authToken;
+          payload.sessionToken=authToken;requestAuthToken=authToken;
         }
         target=URL_SCRIPT;request=Object.assign({},request,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
       }
@@ -2754,7 +2757,12 @@ async function fetchJson(url, opts) {
     }
     if(isBackend&&!probe&&authMode==="secure"){
       if(j.authProtocol!==1)throw Error("Backend non compatibile. Contatta l'amministratore.");
-      if(j.authRequired===true&&authToken){authForget(true);throw Error(j.errore||"Sessione scaduta.");}
+      if(j.authRequired===true&&j.ok===false&&requestAuthToken){
+        const outcome=await authConfirmRejection(requestAuthToken);
+        if(outcome==="invalid"&&authToken===requestAuthToken){authForget(true);throw Error("Sessione non valida. Attivazione richiesta.");}
+        kind="recovery";detail="Verifica sessione non conclusiva. La licenza è conservata; riprova la sincronizzazione.";
+        throw Error(detail);
+      }
     }
     return j;
   }catch(e){
@@ -2769,9 +2777,28 @@ async function fetchJson(url, opts) {
   }finally{clearTimeout(t);if(tracked){netState.pending--;if(write)netState.writes--;netRender();}}
 }
 
+// Independent, read-only confirmation; never replay the rejected operation.
+async function authConfirmRejection(token){
+  if(!token||token!==authToken)return "unknown";
+  if(authCheckFlight?.token===token)return authCheckFlight.promise;
+  const promise=(async()=>{
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),NET_TIMEOUT);
+    try{
+      const response=await fetch(URL_SCRIPT,{method:"POST",cache:"no-store",signal:controller.signal,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({azione:"auth_read",route:"state",sessionToken:token})});
+      if(!response.ok)return "unknown";
+      const result=await response.json();
+      if(result?.authProtocol!==1)return "unknown";
+      if(result.ok===true&&typeof result.authNome==="string"&&result.authNome)return "valid";
+      if(result.ok===false&&result.authRequired===true)return "invalid";
+      return "unknown";
+    }catch(e){return "unknown";}finally{clearTimeout(timer);}
+  })();
+  authCheckFlight={token,promise};
+  try{return await promise;}finally{if(authCheckFlight?.promise===promise)authCheckFlight=null;}
+}
 function authForget(reload){
-  authToken="";localIdentity="";
-  try{localStorage.removeItem(AUTH_TOKEN_KEY);localStorage.removeItem(ID_KEY);localStorage.removeItem("turni-push-device");}catch(e){}
+  authToken="";localIdentity="";authPendingToken="";
+  try{localStorage.removeItem(AUTH_PENDING_KEY);localStorage.removeItem(AUTH_TOKEN_KEY);localStorage.removeItem(ID_KEY);localStorage.removeItem("turni-push-device");}catch(e){}
   syncIdentity();document.documentElement.dataset.auth="secure";
   if(reload&&!authEnding){authEnding=true;location.replace(location.href.split("#")[0]);}
 }
@@ -2796,7 +2823,7 @@ async function authBootstrap(){
         // Compatibility only until the protected backend is deployed; never downgrade an activated device.
         authMode="legacy";
       }else throw Error("Backend di autenticazione non disponibile. Riprova.");
-    }catch(e){localIdentity="";syncIdentity();authScreen("boot",e.message);terminaSplash(true);return false;}
+    }catch(e){authScreen("boot",e.message);terminaSplash(true);return false;}
     document.documentElement.dataset.auth=authMode;
   }
   if(authMode==="legacy"){$("identity-legacy").hidden=false;$("auth-boot-card").hidden=true;$("auth-activation").hidden=true;return true;}
@@ -2869,13 +2896,14 @@ async function authActivate(ev){
   try{
     if(!authPendingToken)authPendingToken=authRandomToken();
     // Check persistent storage before consuming a one-time code.
-    localStorage.setItem(AUTH_TOKEN_KEY,authPendingToken);
+    localStorage.setItem(AUTH_PENDING_KEY,authPendingToken);
     const j=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({azione:"auth_activate",key,sessionToken:authPendingToken})});
     if(!j.ok||typeof j.nome!=="string"||!j.nome||(j.nome==="guest"&&j.role!=="guest"))throw Error(j.errore||"Attivazione non riuscita.");
-    authToken=authPendingToken;localStorage.setItem(ID_KEY,j.nome);localStorage.setItem(AUTH_PROTOCOL_KEY,"1");$("auth-key").value="";
+    localStorage.setItem(AUTH_TOKEN_KEY,authPendingToken);authToken=authPendingToken;localStorage.setItem(ID_KEY,j.nome);localStorage.setItem(AUTH_PROTOCOL_KEY,"1");localStorage.removeItem(AUTH_PENDING_KEY);authPendingToken="";$("auth-key").value="";
     location.replace(location.href.split("#")[0]);
-  }catch(e){if(!authToken){try{localStorage.removeItem(AUTH_TOKEN_KEY);}catch(_){}}
-    authFeedback(e.message,"error");
+  }catch(e){
+    // Keep the pending token across reloads: the backend activation is idempotent for the same key/token.
+    authFeedback(e.message+" Riprova con la stessa chiave.","error");
   }finally{authActivating=false;$("auth-key").readOnly=false;$("auth-paste").disabled=false;$("auth-activate").removeAttribute("aria-busy");$("auth-activate").disabled=!/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{24}$/.test(authCanonical($("auth-key").value));$("auth-activate").textContent="Attiva dispositivo";}
 }
 async function authLogout(){
@@ -5964,8 +5992,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=232;
-const APP_BUILD="2.0.20261204.r0232";
+const APP_VERSION=233;
+const APP_BUILD="2.0.20261204.r0233";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
