@@ -125,7 +125,7 @@ function authGate_(d){
   if(az.startsWith("servizio_")||["richiesta_gestisci","richiesta_scambia"].includes(az))authRequireRole_(d,["admin","moderator"]);
   if(az==="auth_read"){
     const route=String(d.route||"state");
-    if(route==="state")return {read:{volontario:actor},actor,role};
+    if(route==="state")return {read:{volontario:actor},actor,role,sessionHash:hash};
     if(route==="calendario_lista")return {read:{azione:route,volontario:actor,mese:String(d.mese||"")},actor};
     if(route==="stampa_sede_pdf")return {read:{azione:route},actor};
     return {reply:{ok:false,errore:"Lettura non autorizzata."}};
