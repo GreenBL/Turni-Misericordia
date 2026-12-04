@@ -153,6 +153,7 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   let preso = false;
   let eventoPush = null;
+  let eventiSelettivi=[];
   try {
     lock.waitLock(20000);
     preso = true;
@@ -177,6 +178,12 @@ function doPost(e) {
     if (String(dati.azione || "").startsWith("profili_")) return risposta_(profAzione_(dati));
     // Calendario: usa il lock esistente, senza impostare eventoPush.
     if (String(dati.azione || "").startsWith("calendario_")) return risposta_(calendarioAzione_(dati));
+    if(dati.azione==="notify_read"||dati.azione==="notify_send"){
+      authRequireRole_(dati,["admin","moderator"]);
+      if(dati.azione==="notify_read")return risposta_(notifyRead_());
+      const job=notifyPrepare_(dati,auth.actor);
+      lock.releaseLock();preso=false;return risposta_(notifySend_(job));
+    }
     if (String(dati.azione || "").startsWith("push_")) {
       lock.releaseLock(); preso = false;
       return risposta_(pushAzione_(dati));
@@ -197,17 +204,7 @@ function doPost(e) {
     if (String(dati.azione || "").startsWith("servizio_")) {
       const prima = serviziLeggiSottoLock_();
       const risultato = serviziAzione_(dati);
-      if (risultato.ok === true && JSON.stringify(prima) !== JSON.stringify(risultato.servizi)) {
-        const titolo = dati.azione === "servizio_elimina" ? "Servizio annullato" : dati.id ? "Servizio aggiornato" : "Nuovo servizio";
-        const servizio = dati.azione === "servizio_elimina"
-          ? prima.find(s => s.id === String(dati.id))
-          : risultato.servizi.find(s => dati.id ? s.id === String(dati.id) : s.data === dati.data && s.ora === dati.ora);
-        if (servizio) {
-          const giorno = pushData_(servizio.data, true);
-          const testo = "Ore " + servizio.ora + (dati.azione === "servizio_elimina" ? "" : " · " + (servizio.volontari || []).join(", "));
-          eventoPush = ["servizi", pushAnteprima_(titolo + " · " + giorno, 90), pushAnteprima_(testo, 150), "turni"];
-        } else eventoPush = ["servizi", titolo, "Controlla i servizi nella settimana.", "turni"];
-      }
+      if(risultato.ok===true)eventiSelettivi=notifyServiceEvents_(prima,risultato.servizi);
       return risposta_(risultato);
     }
     if (String(dati.azione || "").startsWith("ore_") && !ccConfig_().ore) throw new Error("Funzione ore disattivata.");
@@ -216,7 +213,10 @@ function doPost(e) {
       return risposta_({ ok: true, admin: true, settimana: settimanaAttiva_() });
     }
     if(["admin_settimana","turni_blocca","turni_sblocca"].includes(dati.azione))throw Error("Il programma cambia automaticamente. Aggiorna l’app.");
-    if (String(dati.azione || "").indexOf("richiesta_") === 0) return risposta_(gestisciRichiesta_(dati)); // Richieste.gs
+    if (String(dati.azione || "").indexOf("richiesta_") === 0) {
+      const risultato=gestisciRichiesta_(dati,auth.actor);
+      eventiSelettivi=risultato._notifications||[];delete risultato._notifications;return risposta_(risultato);
+    }
     if (dati.azione === "ore_reset") authRequireRole_(dati,["admin"]);
     if (String(dati.azione || "").indexOf("ore_") === 0) return risposta_(gestisciOre_(dati)); // Ore.gs
     if (dati.azione) {
@@ -230,6 +230,7 @@ function doPost(e) {
     return risposta_({ ok: false, errore: err.message });
   } finally {
     if (preso) lock.releaseLock();
+    for(const ev of eventiSelettivi){try{pushBroadcast_(...ev);}catch(errPush){console.error("Push selettivo fallito: "+errPush.name);}}
     if (eventoPush) {
       try { pushBroadcast_(...eventoPush); }
       catch (errPush) { console.error("Invio push fallito: " + errPush.name); }

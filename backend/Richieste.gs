@@ -3,7 +3,7 @@
 // Chiunque può inviare o annullare una richiesta; per gestirla (spostare il volontario) serve il PIN.
 
 const FOGLIO_RICHIESTE = "Richieste";
-const COL_RICH = 9; // ID | Creato | Volontario | Giorno | Tipo | Nota | Stato | Gestita il | Dettaglio
+const COL_RICH = 12; // ID | Creato | Volontario | Giorno | Tipo | Nota | Stato | Gestita il | Dettaglio
 const TIPI_RICHIESTA = ["Spostamento", "Permesso"];
 const NOMI_GIORNI_RICH = ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"];
 const MAX_RICHIESTE_MOSTRATE = 60;
@@ -20,9 +20,10 @@ function getFoglioRichieste_() {
     sh.setColumnWidth(6, 260);
     sh.setColumnWidth(9, 300);
   }
+  if(sh.getMaxColumns()<COL_RICH)sh.insertColumnsAfter(sh.getMaxColumns(),COL_RICH-sh.getMaxColumns());
+  const h=sh.getRange(1,10,1,3);if(h.getValues()[0][0]!=="Da")h.setValues([["Da","A","Disponibilità JSON"]]);
   return sh;
 }
-
 function leggiRichieste_(sh) {
   const n = sh.getLastRow() - 1;
   if (n < 1) return [];
@@ -37,7 +38,7 @@ function leggiRichieste_(sh) {
       giorno: giorno,
       tipo: leggiCella_(r[4]),
       nota: leggiCella_(r[5]),
-      stato: leggiCella_(r[6]) === "Gestita" ? "gestita" : "aperta",
+      stato: ["Gestita","Rifiutata"].includes(leggiCella_(r[6])) ? "gestita" : "aperta",rifiutata:leggiCella_(r[6])==="Rifiutata",da:String(r[9]||""),a:String(r[10]||""),candidati:notifyCandidates_(r[11]),
       gestita: isoData_(r[7]),
       dettaglio: leggiCella_(r[8])
     });
@@ -70,7 +71,7 @@ function scriviTurniVolontario_(sh, st, nome, turni, orari) {
 }
 
 // Chiamata da doPost (lock già preso)
-function gestisciRichiesta_(dati) {
+function gestisciRichiesta_(dati,actor) {
   const sh = getFoglioRichieste_();
   const azione = dati.azione;
 
@@ -83,19 +84,37 @@ function gestisciRichiesta_(dati) {
     const tipo = String(dati.tipo || "");
     if (TIPI_RICHIESTA.indexOf(tipo) < 0) throw new Error("Scegli se è uno spostamento o un permesso.");
     const nota = pulisciTesto_(dati.nota, 120, false);
-    const nomeGiorno = NOMI_GIORNI_RICH[giorno];
+    const nomeGiorno = NOMI_GIORNI_RICH[giorno],st=leggiStato_(getFoglio_()),cfg=ccConfig_();
+    let da="",a="";
+    if(tipo==="Spostamento"){const mine=(st.per[nome]||{}).turni||[],m=giorno+"-M",p=giorno+"-P";if(mine.includes(m)===mine.includes(p))throw Error("Devi avere un solo turno nel giorno scelto.");da=mine.includes(m)?m:p;a=da===m?p:m;if(cfg.chiusi.includes(a))throw Error("Turno richiesto chiuso.");}
+    notifyValidateDay_(giorno);
     const doppia = leggiRichieste_(sh).some(r => r.stato === "aperta" && r.volontario === nome && r.giorno === giorno && r.tipo === tipo);
     if (doppia) throw new Error("Hai già inviato questa richiesta: è in attesa di essere gestita.");
     const riga = sh.getLastRow() + 1;
     sh.getRange(riga, 1, 1, COL_RICH).setNumberFormat("@");
-    sh.getRange(riga, 1, 1, COL_RICH).setValues([[Utilities.getUuid(), new Date(), nome, nomeGiorno, tipo, sicuraCella_(nota), "Aperta", "", ""]]);
+    sh.getRange(riga, 1, 1, COL_RICH).setValues([[Utilities.getUuid(), new Date(), nome, nomeGiorno, tipo, sicuraCella_(nota), "Aperta", "", "",da,a,"[]"]]);
     sh.getRange(riga, 2).setNumberFormat("dd/MM/yyyy HH:mm");
     const totale = sh.getLastRow() - 1;
     if (totale > MAX_RICHIESTE_TENUTE) sh.deleteRows(2, totale - MAX_RICHIESTE_TENUTE);
     SpreadsheetApp.flush();
-    return { ok: true, richieste: leggiRichieste_(sh) };
+    const full=a&&(st.slot[a]||[]).length>=cfg.capacita,dest=[...new Set([...notifyStaff_(),...(full?st.slot[a]:[])])].filter(n=>n!==actor);
+    return {ok:true,richieste:leggiRichieste_(sh),_notifications:[["richieste","Nuova richiesta",nome+" · "+(a?nomeTurno_(da)+" → "+nomeTurno_(a):nomeGiorno)+(full?" · Turno pieno":""),"turni",dest]]};
   }
-
+  if(azione==="richiesta_candidatura"||azione==="richiesta_rifiuta"){
+    if(dati.settimana!==settimanaAttiva_())throw Error("Settimana cambiata.");
+    const row=trovaRigaRichiesta_(sh,String(dati.id||""));if(!row)throw Error("Richiesta non trovata.");
+    const r=sh.getRange(row,1,1,COL_RICH).getValues()[0],nome=String(r[2]),da=String(r[9]),a=String(r[10]);
+    if(leggiCella_(r[6])!=="Aperta")throw Error("Richiesta già gestita.");
+    if(azione==="richiesta_rifiuta"){authRequireRole_(dati,["admin","moderator"]);sh.getRange(row,7,1,3).setValues([["Rifiutata",new Date(),"Richiesta rifiutata."]]);SpreadsheetApp.flush();return {ok:true,richieste:leggiRichieste_(sh),_notifications:[["richieste","Richiesta rifiutata","La richiesta non è stata approvata.","turni",[nome,...notifyCandidates_(r[11])]]]};}
+    if(typeof dati.disponibile!=="boolean"||actor===nome||!da||!a)throw Error("Disponibilità non valida.");
+    const st=leggiStato_(getFoglio_()),mine=(st.per[actor]||{}).turni||[],other=(st.per[nome]||{}).turni||[],cfg=ccConfig_();
+    if(dati.disponibile&&(!mine.includes(a)||mine.includes(da)||!other.includes(da)||other.includes(a)||cfg.chiusi.includes(a)||cfg.chiusi.includes(da)))throw Error("Scambio non compatibile.");
+    notifyValidateDay_(Number(a[0]));
+    const set=new Set(notifyCandidates_(r[11])),had=set.has(actor);
+    if(dati.disponibile)set.add(actor);else set.delete(actor);
+    sh.getRange(row,12).setValue(JSON.stringify([...set]));SpreadsheetApp.flush();
+    return {ok:true,richieste:leggiRichieste_(sh),_notifications:had===dati.disponibile?[]:[["richieste",dati.disponibile?"Disponibilità allo scambio":"Disponibilità ritirata",actor+" · Richiesta di "+nome,"turni",[...new Set([nome,...notifyStaff_()])].filter(n=>n!==actor)]]};
+  }
   if (azione === "richiesta_elimina") {
     const riga = trovaRigaRichiesta_(sh, String(dati.id || ""));
     if (!riga) throw new Error("Questa richiesta non esiste più.");
@@ -109,7 +128,7 @@ function gestisciRichiesta_(dati) {
     const riga = trovaRigaRichiesta_(sh, String(dati.id || ""));
     if (!riga) throw new Error("Questa richiesta non esiste più.");
     const cella = sh.getRange(riga, 1, 1, COL_RICH).getValues()[0];
-    if (leggiCella_(cella[6]) === "Gestita") throw new Error("Questa richiesta è già stata gestita.");
+    if (leggiCella_(cella[6]) !== "Aperta") throw new Error("Questa richiesta è già stata gestita.");
     const nome = normalizza_(leggiCella_(cella[2]));
     if (!nome) throw new Error("Volontario non valido nella richiesta.");
     if (azione === "richiesta_scambia") {
@@ -118,6 +137,8 @@ function gestisciRichiesta_(dati) {
       const partner = normalizza_(dati.partner);
       const da = dati.da, a = dati.a;
       if (!partner || partner === nome || typeof da !== "string" || typeof a !== "string" || !/^[0-6]-[MP]$/.test(da) || !/^[0-6]-[MP]$/.test(a) || da[0] !== a[0] || da === a) throw new Error("Scambio non valido.");
+      if(cella[9]&&(String(cella[9])!==da||String(cella[10])!==a))throw Error("Scambio diverso da quello richiesto.");
+      if(ccConfig_().chiusi.includes(da)||ccConfig_().chiusi.includes(a))throw Error("Turno chiuso.");notifyValidateDay_(Number(da[0]));
       validaTurni_([da, a]);
       const turniSh = getFoglio_();
       const st = leggiStato_(turniSh);
@@ -146,7 +167,7 @@ function gestisciRichiesta_(dati) {
         SpreadsheetApp.flush();
         throw err;
       }
-      return { ok: true, richieste: leggiRichieste_(sh) };
+      return {ok:true,richieste:leggiRichieste_(sh),_notifications:[["richieste","Scambio approvato",dettaglio,"turni",[nome,partner]]]};
     }
     if(dati.settimana!==settimanaAttiva_())throw Error("Settimana cambiata.");
     const nuovi = validaTurni_(dati.turni);
@@ -169,7 +190,7 @@ function gestisciRichiesta_(dati) {
     sh.getRange(riga, 8).setNumberFormat("dd/MM/yyyy HH:mm");
     sh.getRange(riga, 8).setValue(new Date());
     SpreadsheetApp.flush();
-    return { ok: true, richieste: leggiRichieste_(sh) };
+    return {ok:true,richieste:leggiRichieste_(sh),_notifications:[["richieste",tolti.length||aggiunti.length?"Richiesta approvata":"Richiesta chiusa",dettaglio,"turni",[nome]]]};
   }
 
   throw new Error("Azione non valida");

@@ -60,20 +60,21 @@ function pushAzione_(dati) {
 
 // Invio immediato, solo dopo una mutazione riuscita e fuori dal lock di doPost.
 // Non richiamabile come azione HTTP pubblica.
-function pushBroadcast_(tipo, titolo, testo, tab) {
+function pushBroadcast_(tipo, titolo, testo, tab, destinatari) {
+  const target=Array.isArray(destinatari)?new Set(destinatari):null;
   const p = PropertiesService.getScriptProperties();
   const token = p.getProperty('PUSH_TOKEN');
   if (!/^[a-f0-9]{64}$/i.test(token || '')) {
     console.warn('Push: gateway non configurato');
-    return;
+    return {configured:false,devices:0,accepted:0,failed:0};
   }
   const props = p.getProperties();
   const roster=ccConfig_().volontari, now=Date.now();
   const dispositivi = Object.keys(props).filter(k => k.startsWith(PUSH_PREFIX_)).flatMap(k => {
-    try { const r=JSON.parse(props[k]);return authPushRecordActive_(r,props,roster,now)?[{key:k,sub:pushSub_(r.sub),raw:props[k]}]:[]; }
+    try { const r=JSON.parse(props[k]);const owner=authReadRecord_(props[AUTH_S_+r.authSession]);return authPushRecordActive_(r,props,roster,now)&&(!target||target.has(owner.nome))?[{key:k,sub:pushSub_(r.sub),raw:props[k]}]:[]; }
     catch(e) { return []; }
   });
-  if (!dispositivi.length) { console.info('Push: nessun dispositivo registrato'); return; }
+  if (!dispositivi.length) { console.info('Push: nessun dispositivo registrato'); return {configured:true,devices:0,accepted:0,failed:0}; }
   const payload = {title:titolo, body:testo, tag:tipo+'-'+Utilities.getUuid(), tab:tab === 'avvisi' ? 'avvisi' : 'turni'};
   let accettati=0, falliti=0;
   const scaduti=[];
@@ -101,10 +102,11 @@ function pushBroadcast_(tipo, titolo, testo, tab) {
   console.info('Push '+tipo+': accettati '+accettati+', falliti '+falliti+', scaduti '+scaduti.length);
   if (scaduti.length) {
     const lock=LockService.getScriptLock();
-    if (!lock.tryLock(1000)) return;
+    if (!lock.tryLock(1000)) return {configured:true,devices:dispositivi.length,accepted:accettati,failed:falliti};
     try { scaduti.forEach(d=>{if(p.getProperty(d.key)===d.raw)p.deleteProperty(d.key);}); }
     finally { lock.releaseLock(); }
   }
+  return {configured:true,devices:dispositivi.length,accepted:accettati,failed:falliti};
 }
 
 // Migrazione una tantum. Eseguire prima di rimuovere lo scope script.scriptapp.

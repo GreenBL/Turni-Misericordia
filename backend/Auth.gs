@@ -117,6 +117,7 @@ function authGate_(d){
   if(az==="avatar_frame_save")return {reply:avatarFrameSave_(d,actor)};
   if(az==="avatar_save")return {reply:avatarSave_(d,actor)};
   if(az==="mance_read"||az==="mance_save")return {reply:manceAzione_(d,actor)};
+  if(["notify_read","notify_send","richiesta_rifiuta"].includes(az))authRequireRole_(d,["admin","moderator"]);
   if(az.startsWith("auth_admin_")){authRequireRole_(d,["admin"]);return {reply:authAdminAction_(d)};}
   if(az.startsWith("cc_")||az.startsWith("profili_")&&az!=="profili_personali"||["admin_accesso","admin_settimana","turni_blocca","turni_sblocca","ore_reset","prenotazioni_apri"].includes(az))authRequireRole_(d,["admin"]);
   if(az.startsWith("servizio_")||["richiesta_gestisci","richiesta_scambia"].includes(az))authRequireRole_(d,["admin","moderator"]);
