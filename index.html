@@ -842,6 +842,16 @@
   .srv-mark { display:inline-flex; align-items:center; justify-content:center; width:15px; height:15px; color:var(--service-ink); flex:none; margin-right:4px; vertical-align:middle; }
   .srv-mark svg { display:block; width:100%; height:100%; }
   .srv-head .srv-mark { width:17px; height:17px; margin:0; }
+  .sg-nome{display:inline-flex;align-items:center;gap:4px;max-width:100%;min-width:0;padding-left:4px}
+  .shift-avatar{position:relative;display:inline-grid;place-items:center;flex:none;width:18px;height:18px;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--brand) 25%,var(--card));color:var(--ink);font-size:10px;font-weight:800;line-height:1;vertical-align:middle}
+  .shift-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+  .shift-person-copy{display:grid;min-width:0;gap:0;overflow-wrap:anywhere;line-height:1.2}
+  .sg-nome .srv-mark{margin:0 0 0 2px;width:13px;height:13px}
+  .srv-person .shift-avatar{width:18px;height:18px}
+  .slot-person{display:inline-flex;align-items:center;gap:3px;vertical-align:middle}
+  .slot-person .shift-avatar{width:15px;height:15px;font-size:9px}
+  .slot-person .srv-mark{margin:0;width:12px;height:12px}
+  .prof-avatar{overflow:hidden}
   .sg-nome.servizio { background:color-mix(in srgb,var(--service) 20%,var(--card)); color:var(--service-ink); }
   .slot .srv-inline { color:var(--service-ink); background:color-mix(in srgb,var(--service) 15%,var(--card)); border-radius:4px; padding:0 3px; font-weight:800; }
   .slot .srv-inline .srv-mark { width:12px; height:12px; font-size:9px; margin-right:2px; }
@@ -2531,13 +2541,25 @@ const srvMark='<span class="srv-mark" role="img" aria-label="Partecipa a un serv
 const serviceExpanded=new Set();
 let serviceExpandedWeek="";
 function serviceSyncWeek(){if(serviceExpandedWeek!==S.settimana){serviceExpandedWeek=S.settimana;serviceExpanded.clear();}}
+function sharedAvatarFor(n){
+  const id=S.avatars?.[n]||(n===localIdentity&&!S.avatarsReady?careerPrefs().avatar:"initial");
+  return careerAvatars.find(a=>a.id===id)||CAREER_AVATAR_FALLBACK.find(a=>a.id===id);
+}
+function sharedAvatarHTML(n){
+  const a=sharedAvatarFor(n),letter=esc(String(n||"?")[0]);
+  return '<span class="shift-avatar" aria-hidden="true">'+letter+(a?.file?'<img alt="" src="'+esc(careerAvatarURL(a))+'" onerror="this.remove()">':"")+'</span>';
+}
+function sharedAvatarNode(n){const el=profMake("span","prof-avatar");careerAvatarPaint(el,sharedAvatarFor(n),String(n||"?")[0]);return el;}
+function shiftPersonHTML(n,k,d,orari=S.orari){
+  return sharedAvatarHTML(n)+'<span class="shift-person-copy"><span>'+esc(titolo(n))+'</span>'+bookingTimeHTML(k,n,orari)+'</span>'+(partecipaServizio(n,d)?srvMark:"");
+}
 function serviziHTML(d,view="week") {
   serviceSyncWeek();
   const rows=serviziGiorno(d);if(!rows.length)return "";
   const day=spostaData(S.settimana,d),open=serviceExpanded.has(day),id="srv-"+view+"-"+day;
   const personIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>';
   const chevron='<svg class="srv-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
-  return '<section class="srv-band srv-disclosure" data-service-day="'+day+'" data-open="'+open+'" aria-label="Servizi della giornata"><button type="button" class="srv-disclosure-toggle" aria-expanded="'+open+'" aria-controls="'+id+'"><span class="srv-disclosure-icon" aria-hidden="true">'+srvIcon+'</span><span class="srv-disclosure-label">Servizi programmati</span><span class="srv-count">'+rows.length+'</span>'+chevron+'</button><div class="srv-disclosure-body" id="'+id+'" aria-hidden="'+(!open)+'"'+(open?'':' inert')+'><div class="srv-disclosure-inner"><div class="srv-disclosure-list">'+rows.map((x,i)=>'<article class="srv-line"><div class="srv-head"><span class="srv-time">'+esc(x.ora)+'</span><span class="srv-item-label">Servizio'+(rows.length>1?' '+(i+1):'')+'</span></div><div class="srv-people">'+x.volontari.map(n=>'<span class="srv-person">'+personIcon+'<span>'+esc(titolo(n))+'</span></span>').join("")+'</div></article>').join("")+'</div></div></div></section>';
+  return '<section class="srv-band srv-disclosure" data-service-day="'+day+'" data-open="'+open+'" aria-label="Servizi della giornata"><button type="button" class="srv-disclosure-toggle" aria-expanded="'+open+'" aria-controls="'+id+'"><span class="srv-disclosure-icon" aria-hidden="true">'+srvIcon+'</span><span class="srv-disclosure-label">Servizi programmati</span><span class="srv-count">'+rows.length+'</span>'+chevron+'</button><div class="srv-disclosure-body" id="'+id+'" aria-hidden="'+(!open)+'"'+(open?'':' inert')+'><div class="srv-disclosure-inner"><div class="srv-disclosure-list">'+rows.map((x,i)=>'<article class="srv-line"><div class="srv-head"><span class="srv-time">'+esc(x.ora)+'</span><span class="srv-item-label">Servizio'+(rows.length>1?' '+(i+1):'')+'</span></div><div class="srv-people">'+x.volontari.map(n=>'<span class="srv-person">'+sharedAvatarHTML(n)+'<span>'+esc(titolo(n))+'</span></span>').join("")+'</div></article>').join("")+'</div></div></div></section>';
 }
 function toggleServiceDisclosure(section){
   serviceSyncWeek();const day=section.dataset.serviceDay;if(!day||!S.settimana)return;
@@ -3241,6 +3263,7 @@ function applica(st, reset) {
   S.cap = st.capacita;
   S.nonDisp = st.nonDisponibili || [];
   S.slot = st.slot || {};
+  if(st.avatars&&typeof st.avatars==="object"&&!Array.isArray(st.avatars)){S.avatars=st.avatars;S.avatarsReady=true;syncSharedOwnAvatar();}
   S.bloccati = !!st.bloccati;
   S.bloccoQuando = st.bloccoQuando || "";
   S.volontari = st.volontari || [];
@@ -3342,6 +3365,7 @@ function disegnaChips() {
     b.setAttribute("aria-pressed", attivo ? "true" : "false");
     b.disabled = occupato;
     b.querySelector(".fatto").hidden = !v.inviato;
+    const av=b.querySelector(".av"),id=sharedAvatarFor(v.nome)?.id||"initial";if(av.dataset.avatar!==id){av.dataset.avatar=id;careerAvatarPaint(av,sharedAvatarFor(v.nome),v.nome[0]);}
     b.setAttribute("aria-label", titolo(v.nome) + (v.inviato ? ", ha già scelto i turni" : ""));
   });
 }
@@ -3374,7 +3398,7 @@ function disegnaSlot(k) {
   r.st.textContent = testo;
   const nomi = altri.map(titolo).join(", ");
   const d=Number(k.split("-")[0]);
-  setHTMLChanged(r.nomi,altri.map(n=>partecipaServizio(n,d)?'<span class="srv-inline">'+srvMark+esc(titolo(n))+'</span>':esc(titolo(n))).join(", "));
+  setHTMLChanged(r.nomi,altri.map(n=>'<span class="slot-person">'+sharedAvatarHTML(n)+esc(titolo(n))+(partecipaServizio(n,d)?srvMark:"")+'</span>').join(", "));
   r.b.setAttribute("aria-label", etichetta(k) + ": " + testo + (nomi ? ", con " + nomi : ""));
 }
 
@@ -3446,7 +3470,7 @@ function disegnaMinimal(){
     if(d<0)return '<article class="sg '+cls+'">'+heading+'<div class="min-empty">Programma non disponibile per questa data.</div></article>';
     const celle=["M","P"].map(t=>{
       const k=d+"-"+t,nomi=nomiTurno(k),chiuso=S.nonDisp.includes(k);
-      const corpo=chiuso?'<span class="sg-vuoto">Chiuso</span>':nomi.length?nomi.map(n=>'<span class="sg-nome'+(partecipaServizio(n,d)?' servizio':'')+'">'+(partecipaServizio(n,d)?srvMark:"")+esc(titolo(n))+bookingTimeHTML(k,n)+'</span>').join(""):'<span class="sg-vuoto">Nessuno</span>';
+      const corpo=chiuso?'<span class="sg-vuoto">Chiuso</span>':nomi.length?nomi.map(n=>'<span class="sg-nome'+(partecipaServizio(n,d)?' servizio':'')+'">'+shiftPersonHTML(n,k,d)+'</span>').join(""):'<span class="sg-vuoto">Nessuno</span>';
       return '<div class="sg-c'+(!chiuso&&nomi.length>S.cap?' strao':'')+'"><div class="sg-e"><span class="sg-ico">'+(t==="M"?SVG_SOLE:SVG_TRAMONTO)+'</span>'+(t==="M"?"Mattina":"Pomeriggio")+(chiuso?"":'<i>'+nomi.length+'/'+S.cap+'</i>')+'</div><div class="sg-n">'+corpo+'</div></div>';
     }).join("");
     return '<article class="sg '+cls+'">'+heading+'<div class="sg-t">'+celle+'</div>'+serviziHTML(d,"minimal")+'</article>';
@@ -4417,7 +4441,7 @@ function disegnaSettimana() {
       const nomi = nomiTurno(k);
       const chiuso = S.nonDisp.includes(k);
       const corpo = chiuso ? '<span class="sg-vuoto">Chiuso</span>'
-        : (nomi.length ? nomi.map((n) => '<span class="sg-nome' + (rich.has(n + "|" + d) ? " rich" : "") + (partecipaServizio(n,d) ? " servizio" : "") + '">' + (partecipaServizio(n,d)?srvMark:"") + esc(titolo(n)) + bookingTimeHTML(k,n) + "</span>").join("") : '<span class="sg-vuoto">Nessuno</span>');
+        : (nomi.length ? nomi.map((n) => '<span class="sg-nome' + (rich.has(n + "|" + d) ? " rich" : "") + (partecipaServizio(n,d) ? " servizio" : "") + '">' + shiftPersonHTML(n,k,d) + "</span>").join("") : '<span class="sg-vuoto">Nessuno</span>');
       return '<div class="sg-c' + (nomi.length > S.cap ? " strao" : "") + '"><div class="sg-e"><span class="sg-ico">' + (t === "M" ? SVG_SOLE : SVG_TRAMONTO) + "</span>" +
         (t === "M" ? "Mattina" : "Pomeriggio") + (chiuso ? "" : "<i>" + nomi.length + "/" + S.cap + "</i>") + '</div><div class="sg-n">' + corpo + "</div></div>";
     }).join("");
@@ -5928,6 +5952,28 @@ function careerPaintOwnAvatar(){
   const letter=ospite()?"–":localIdentity?.[0]||"?";
   for(const el of [$("profile-avatar"),$("header-profile").querySelector(".id-avatar"),$("min-profile").querySelector(".id-avatar")])careerAvatarPaint(el,a,letter);
 }
+let sharedAvatarBusy=false;
+function syncSharedOwnAvatar(){
+  if(!localIdentity||ospite()||!S.avatarsReady||sharedAvatarBusy)return;
+  // Preserve old local selection until the user explicitly publishes it.
+  if(!Object.prototype.hasOwnProperty.call(S.avatars,localIdentity))return;
+  const id=S.avatars[localIdentity],p=careerPrefs();
+  if(p.avatar!==id){careerSave({...p,avatar:id});careerPaintOwnAvatar();}
+}
+async function saveSharedAvatar(a,c){
+  if(sharedAvatarBusy||c.level<a.level||ospite())return;
+  sharedAvatarBusy=true;const actor=localIdentity;
+  if(profMemberPage==="career")profMemberRender();
+  try{
+    const j=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({azione:"avatar_save",avatar:a.id})});
+    if(!j.ok||j.avatar!==a.id)throw Error(j.errore||"Avatar non salvato.");
+    if(localIdentity!==actor)return;
+    S.avatars={...(S.avatars||{}),[actor]:a.id};
+    careerSave({...careerPrefs(),avatar:a.id,lastLevel:c.level});
+    careerPaintOwnAvatar();disegnaTutto();toast("Avatar sincronizzato","ok");
+  }catch(e){toast(e.message,"err");}
+  finally{sharedAvatarBusy=false;if(profMemberPage==="career")profMemberRender();}
+}
 function careerAppearanceRender(c,card){
   const prefs=careerPrefs(),save=(k,val)=>{if(careerSave({...careerPrefs(),[k]:val,lastLevel:c.level})){careerThemeApply();careerPaintOwnAvatar();profMemberRender();}};
   card.append(profMake("h3","","Temi dell’app"),profMake("p","prof-note","Sblocca le palette con i livelli. Il tema classico segue la modalità chiara o scura."));
@@ -5941,9 +5987,9 @@ function careerAppearanceRender(c,card){
   const colors=profMake("div","career-theme-grid");
   for(const t of [classic,...CAREER_THEMES]){
     const b=profMake("button","career-color-card"),dot=profMake("span","career-color-dot");dot.style.background="linear-gradient(135deg,"+t.brand+","+t.accent+")";b.type="button";b.disabled=c.level<t.level;b.setAttribute("aria-pressed",String((prefs.profileColor||"")===t.id&&!b.disabled));b.append(dot,profMake("span","",t.name),profMake("small","","LVL "+t.level));b.onclick=()=>save("profileColor",t.id);colors.append(b);
-  }card.append(colors,profMake("h3","","Avatar"),profMake("p","prof-note","Immagini locali della PWA. La scelta resta su questo dispositivo."));
+  }card.append(colors,profMake("h3","","Avatar"),profMake("p","prof-note","Gli avatar equipaggiati sono visibili anche nei turni e si sincronizzano tra dispositivi."));
   const ag=profMake("div","career-avatar-grid");for(const a of careerAvatars){
-    const b=profMake("button","career-avatar-card"),ico=profMake("span","career-avatar-preview");b.type="button";b.disabled=c.level<a.level;b.setAttribute("aria-pressed",String((prefs.avatar||"initial")===a.id&&!b.disabled));careerAvatarPaint(ico,a,localIdentity[0]||"?");b.append(ico,profMake("strong","",a.name),profMake("small","","LVL "+a.level));b.onclick=()=>save("avatar",a.id);ag.append(b);
+    const b=profMake("button","career-avatar-card"),ico=profMake("span","career-avatar-preview");b.type="button";b.disabled=c.level<a.level||sharedAvatarBusy;b.setAttribute("aria-pressed",String((prefs.avatar||"initial")===a.id&&c.level>=a.level));careerAvatarPaint(ico,a,localIdentity[0]||"?");b.append(ico,profMake("strong","",a.name),profMake("small","","LVL "+a.level));b.onclick=()=>saveSharedAvatar(a,c);ag.append(b);
   }card.append(ag);
 }
 
@@ -5996,7 +6042,7 @@ function profMemberRender(){
   const card=profMake("div","prof-member-card");
   if(profMemberPage==="home"||profMemberPage==="detail"){
     if(!p){view.append(profMake("p","prof-note","Profilo non disponibile."));return;}
-    if(profMemberPage==="detail"){const row=profMake("div","prof-row");row.append(profMake("span","prof-avatar",p.nome[0]),profMake("strong","",titolo(p.nome)));card.append(row);}
+    if(profMemberPage==="detail"){const row=profMake("div","prof-row");row.append(sharedAvatarNode(p.nome),profMake("strong","",titolo(p.nome)));card.append(row);}
     if(profMemberPage==="home"){view.append(careerHero(p,true));careerCelebrate(careerStats(p));careerAvatar(careerStats(p));}else view.append(careerHero(p,false));
     profMemberStats(p,card);
     card.append(profMemberLink("Storico servizi",profHistoryIcon,()=>{profMemberMonth="";profMemberPageSet(profMemberPage==="home"?"history":"detailHistory");}));
@@ -6017,7 +6063,7 @@ function profMemberRender(){
       if(top.length===3&&value(top[0])>value(top[1])&&value(top[1])>value(top[2])&&(!ranked[3]||value(top[2])>value(ranked[3]))){const pod=profMake("div","prof-podium");for(const i of [1,0,2]){const x=top[i],b=profMake("button");b.type="button";b.style.minHeight=[110,88,70][i]+"px";const rank=profMake("strong","",(i+1)+"°");rank.style.color=["#e9b949","#aab8c5","#bb8057"][i];b.append(rank,profMake("span","",titolo(x.nome)),profMake("small","",value(x)+" servizi"));b.onclick=()=>open(x);pod.append(b);}card.append(pod);}
     }
     const list=profMemberTab==="rank"?ranked:[...people].sort((a,b)=>a.nome.localeCompare(b.nome,"it")),max=Math.max(1,...ranked.map(value));
-    for(const x of list){const row=profMake("div","prof-row"+(x.nome===localIdentity?" mine":""));if(profMemberTab==="rank")row.append(profMake("span","prof-rank",(ranked.findIndex(y=>value(y)===value(x))+1)+"°"));row.append(profMake("span","prof-avatar",x.nome[0]));const c=careerStats(x),b=profMake("button","prof-person career-person");b.dataset.rarity=c.rank[2];b.append(profMake("strong","",titolo(x.nome)+(x.nome===localIdentity?" · Tu":"")));const subtitle=profMake("span","career-person-rank");subtitle.append(profMake("span","career-person-level","LVL "+c.level),profMake("span","",c.rank[1]));b.append(subtitle);b.type="button";b.onclick=()=>open(x);if(profMemberTab==="rank"){const bar=profMake("span","prof-meter"),fill=profMake("i");fill.style.width=100*value(x)/max+"%";bar.append(fill);b.append(bar);}const count=profMake("span","career-person-count");count.append(profMake("strong","",profMemberTab==="rank"?value(x):Number(x.totale)||0),profMake("small","",profMemberTab==="rank"&&profMemberPeriod==="month"?"nel mese":"servizi"));row.append(b,count);card.append(row);}
+    for(const x of list){const row=profMake("div","prof-row"+(x.nome===localIdentity?" mine":""));if(profMemberTab==="rank")row.append(profMake("span","prof-rank",(ranked.findIndex(y=>value(y)===value(x))+1)+"°"));row.append(sharedAvatarNode(x.nome));const c=careerStats(x),b=profMake("button","prof-person career-person");b.dataset.rarity=c.rank[2];b.append(profMake("strong","",titolo(x.nome)+(x.nome===localIdentity?" · Tu":"")));const subtitle=profMake("span","career-person-rank");subtitle.append(profMake("span","career-person-level","LVL "+c.level),profMake("span","",c.rank[1]));b.append(subtitle);b.type="button";b.onclick=()=>open(x);if(profMemberTab==="rank"){const bar=profMake("span","prof-meter"),fill=profMake("i");fill.style.width=100*value(x)/max+"%";bar.append(fill);b.append(bar);}const count=profMake("span","career-person-count");count.append(profMake("strong","",profMemberTab==="rank"?value(x):Number(x.totale)||0),profMake("small","",profMemberTab==="rank"&&profMemberPeriod==="month"?"nel mese":"servizi"));row.append(b,count);card.append(row);}
   }
   view.append(card,profMake("p","prof-note","Servizi assegnati e trascorsi. Non costituiscono un'attestazione di presenza."));
 }
@@ -6073,8 +6119,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=235;
-const APP_BUILD="2.0.20261204.r0235";
+const APP_VERSION=236;
+const APP_BUILD="2.0.20261204.r0236";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
@@ -6276,7 +6322,7 @@ if (TAB_ATTIVE.includes(location.hash.slice(1))) vaiTab(location.hash.slice(1));
 else if (location.hash === "#ore") { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* ambienti senza history */ } }
 $("min-exit").addEventListener("click",()=>impostaMinimal(false));
 syncIdentity();
-careerThemeApply();careerPaintOwnAvatar();careerAvatarCatalog().then(()=>careerPaintOwnAvatar());
+careerThemeApply();careerPaintOwnAvatar();careerAvatarCatalog().then(()=>{careerPaintOwnAvatar();if(S.pronto)disegnaTutto();});
 $("identity-continue").onclick=()=>{if(identityChoice)changeIdentity(identityChoice);};
 $("identity-guest").onclick=()=>changeIdentity("guest");
 $("header-profile").onclick=apriProfilo;$("min-profile").onclick=apriProfilo;
