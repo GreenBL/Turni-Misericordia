@@ -3009,7 +3009,7 @@ async function fetchJson(url, opts) {
         let payload;
         if(!request.method||request.method==="GET")payload={azione:"auth_read",route:u.searchParams.get("azione")||"state",mese:u.searchParams.get("mese")||""};
         else payload=JSON.parse(request.body||"{}");
-        if(payload.azione==="auth_read"&&payload.route==="state"){payload.revision=u.searchParams.get("revision")||"";payload.fresh=u.searchParams.get("fresh")==="1";}
+        if(payload.azione==="auth_read"&&payload.route==="state"){payload.revision=u.searchParams.get("revision")||"";payload.fresh=u.searchParams.get("fresh")==="1";const device=pushToken(false);if(device)payload.pushDeviceToken=device;}
         payload.perf=1;
         if(payload.azione!=="auth_activate"){
           if(!authToken)throw Error("Attivazione richiesta.");
@@ -3103,7 +3103,7 @@ async function authConfirmRejection(token){
   try{return await promise;}finally{if(authCheckFlight?.promise===promise)authCheckFlight=null;}
 }
 function authForget(reload){
-  stateSyncMemo=null;
+  stateSyncMemo=null;pushStateMemo=null;
   authToken="";localIdentity="";authPendingToken="";
   try{localStorage.removeItem(AUTH_PENDING_KEY);localStorage.removeItem(AUTH_TOKEN_KEY);localStorage.removeItem(ID_KEY);localStorage.removeItem("turni-push-device");}catch(e){}
   syncIdentity();document.documentElement.dataset.auth="secure";
@@ -3226,16 +3226,19 @@ async function authLogout(){
 $("auth-activation").addEventListener("submit",authActivate);
 $("auth-boot-retry").onclick=()=>location.reload();
 
-let stateSyncMemo=null;
+let stateSyncMemo=null,pushStateMemo=null;
 async function getStato(nome,fresh=false) {
   if (DEMO) return demoStato(nome);
-  const token=authToken,known=stateSyncMemo?.token===token?stateSyncMemo:null;
+  const token=authToken,device=authMode==="secure"?pushToken(false):"",known=stateSyncMemo?.token===token?stateSyncMemo:null;
   const q = new URLSearchParams();
   if (nome) q.set("volontario", nome);
   q.set("_", Date.now());if(fresh)q.set("fresh","1");if(known?.revision)q.set("revision",known.revision);
   const j = await fetchJson(URL_SCRIPT + "?" + q.toString());
   if (!j.ok) throw new Error(j.errore || "Errore del server.");
   if(authMode==="secure"&&token!==authToken)throw Error("Sessione cambiata.");
+  if(authMode==="secure"&&device&&device===pushToken(false)&&typeof j.pushDeviceRegistered==="boolean")pushStateMemo={token,device,registered:j.pushDeviceRegistered,at:Date.now()};
+  else pushStateMemo=null;
+  delete j.pushDeviceRegistered;
   if(j.stateUnchanged===true){if(!known||known.revision!==j.stateRevision||known.state.authNome!==j.authNome||known.state.authRole!==j.authRole){stateSyncMemo=null;throw Error("Sincronizzazione da ripetere.");}return JSON.parse(JSON.stringify(known.state));}
   if(typeof j.stateRevision==="string"&&authMode==="secure"){const state={...j};delete state.perf;stateSyncMemo={token,revision:j.stateRevision,state:JSON.parse(JSON.stringify(state))};}
   return j;
@@ -5616,9 +5619,9 @@ async function maybePushPrompt(){
     const token=pushToken(false);
     let registered=false;
     if(token&&sub&&Notification.permission==="granted"){
-      const res=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({azione:"push_status",deviceToken:token})});
-      if(!res.ok)return;
-      registered=!!res.registrato;
+      const memo=pushStateMemo;
+      if(memo&&memo.token===authToken&&memo.device===token&&Date.now()-memo.at<30000)registered=memo.registered;
+      else{const res=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({azione:"push_status",deviceToken:token})});if(!res.ok)return;registered=!!res.registrato;}
     }
     if(sub&&registered&&Notification.permission==="granted"){pushPromptShown=true;return;}
     if(pushPromptShown||pushExplicitOff)return;
@@ -5642,6 +5645,7 @@ function pushToken(create=false){
   return /^[a-f0-9]{64}$/.test(token)?token:"";
 }
 async function pushApi(azione,extra={}){
+  if(azione!=="push_status")pushStateMemo=null;
   if(!pushLocalToken)throw Error("Identificativo dispositivo assente.");
   const r=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({azione,deviceToken:pushLocalToken,...extra})});
   if(!r.ok)throw Error(r.errore||"Operazione non riuscita.");
@@ -6559,7 +6563,7 @@ $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
 const APP_VERSION=251;
-const APP_BUILD="2.0.20261204.r0253";
+const APP_BUILD="2.0.20261204.r0254";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
