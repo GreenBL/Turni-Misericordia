@@ -89,3 +89,11 @@ function calendarioImporta_(d,autore){
   }
   return {ok:true,calendario:true,importati:rows.length,duplicati:skipped,date:dates.sort()};
 }
+
+// Member-only calendar summary for the active week, included in the existing state read.
+function calendarioSettimana_(settimana){
+  const start=calendarioData_(settimana),end=new Date(start+"T12:00:00Z");
+  end.setUTCDate(end.getUTCDate()+6);
+  const last=end.toISOString().slice(0,10),sh=getFoglio_().getParent().getSheetByName("Calendario");
+  return calendarioLeggi_(sh).filter(e=>e.data>=start&&e.data<=last).map(e=>({id:e.id,data:e.data,ora:e.ora,modalita:e.modalita,titolo:e.titolo,descrizione:e.descrizione,categoria:e.categoria}));
+}

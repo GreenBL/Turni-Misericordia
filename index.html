@@ -1870,6 +1870,20 @@ html:not([data-role="admin"]):not([data-role="moderator"]) .ci-launch{display:no
 .ci-row{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.ci-row:last-child{border-bottom:0}.ci-row strong{display:block;font-size:14px}.ci-row small{color:var(--muted);font-size:12px}.ci-row p{font-size:13px;margin:4px 0;white-space:pre-wrap}
 @media(max-width:400px){#cal-import-dialog{padding:15px;width:calc(100% - 24px)}.ci-actions button{flex:1}.ci-heading h2{font-size:18px}}
 @media(prefers-reduced-motion:reduce){#cal-import-dialog[open]{animation:none}}
+
+/* Calendar events reuse the service disclosure geometry and motion, but keep independent state. */
+.srv-band.cal-turni-disclosure{--service:#3b82f6;--service-ink:#93c5fd}
+:root[data-tema="light"] .srv-band.cal-turni-disclosure{--service:#2563eb;--service-ink:#1d4ed8}
+.cal-turni-disclosure .srv-line{gap:6px;min-width:0}
+.cal-turni-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cal-turni-time{color:var(--service-ink);font-weight:800;font-size:var(--font-sm);font-variant-numeric:tabular-nums}
+.cal-turni-category{display:inline-flex;align-items:center;gap:5px;font-size:var(--font-xs);color:var(--muted)}
+.cal-turni-category::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--cat);flex:none}
+.cal-turni-title{font-size:var(--font-sm);font-weight:800;color:var(--ink);overflow-wrap:anywhere}
+.cal-turni-desc{margin:0;color:var(--muted);font-size:var(--font-sm);line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.cal-event-giorno:empty{display:none}
+.giorno .cal-event-giorno:not(:empty){margin-top:8px}
+.giorno .srv-giorno:not(:empty)+.cal-event-giorno:not(:empty){margin-top:0}
 </style>
 </head>
 <body>
@@ -2570,6 +2584,7 @@ const S = {
   nonDisp: [],
   slot: {},           // "0-M" -> [nomi]
   servizi: [],
+  eventiSettimana: [],
   serviziDisponibili: false,
   pushDisponibili: false,
   saved: new Set(),   // turni già salvati sul foglio
@@ -2671,8 +2686,45 @@ function toggleServiceDisclosure(section){
     const host=el.closest(".srv-giorno");if(host)nativeHTMLCache.set(host,serviziHTML(Number(GIORNI.findIndex((_,d)=>spostaData(S.settimana,d)===day)),"edit"));
   });
 }
+
+const calendarTurniExpanded=new Set();
+let calendarTurniWeek="";
+function calendarTurniSync(){if(calendarTurniWeek!==S.settimana){calendarTurniWeek=S.settimana;calendarTurniExpanded.clear();}}
+function normalizzaEventiTurni(rows){
+  return rows.filter(e=>e&&typeof e.data==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(e.data)&&typeof e.titolo==="string"&&Object.hasOwn(CAL_CATS,e.categoria)).map(e=>({id:String(e.id||""),data:e.data,titolo:e.titolo,descrizione:typeof e.descrizione==="string"?e.descrizione:"",categoria:e.categoria,modalita:e.modalita,ora:typeof e.ora==="string"?e.ora:""}));
+}
+function eventiTurniHTML(data,view="week"){
+  if(!data||ospite()||senzaIdentita())return "";
+  calendarTurniSync();
+  const rows=S.eventiSettimana.filter(e=>e.data===data).sort((a,b)=>(a.modalita==="all"?"":a.modalita==="time"?a.ora:"99:99").localeCompare(b.modalita==="all"?"":b.modalita==="time"?b.ora:"99:99")||a.titolo.localeCompare(b.titolo,"it"));
+  if(!rows.length)return "";
+  const open=calendarTurniExpanded.has(data),id="cal-turni-"+view+"-"+data;
+  const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10h18m-13 5h3m3 0h2"/></svg>';
+  const chevron='<svg class="srv-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+  return '<section class="srv-band srv-disclosure cal-turni-disclosure" data-event-day="'+data+'" data-open="'+open+'" aria-label="Eventi della giornata"><button type="button" class="srv-disclosure-toggle" aria-expanded="'+open+'" aria-controls="'+id+'"><span class="srv-disclosure-icon">'+icon+'</span><span class="srv-disclosure-label">Eventi in calendario</span><span class="srv-count">'+rows.length+'</span>'+chevron+'</button><div class="srv-disclosure-body" id="'+id+'" aria-hidden="'+(!open)+'"'+(open?'':' inert')+'><div class="srv-disclosure-inner"><div class="srv-disclosure-list">'+rows.map(e=>{
+    const cat=CAL_CATS[e.categoria],time=e.modalita==="time"?e.ora:e.modalita==="all"?"Tutto il giorno":"Orario da definire";
+    return '<article class="srv-line"><div class="cal-turni-meta"><span class="cal-turni-time">'+esc(time)+'</span><span class="cal-turni-category" style="--cat:'+cat[1]+'">'+esc(cat[0])+'</span></div><strong class="cal-turni-title">'+esc(e.titolo)+'</strong>'+(e.descrizione?'<p class="cal-turni-desc">'+esc(e.descrizione)+'</p>':'')+'</article>';
+  }).join("")+'</div></div></div></section>';
+}
+function toggleCalendarTurni(section){
+  calendarTurniSync();const data=section.dataset.eventDay;if(!data)return;
+  const open=!calendarTurniExpanded.has(data);if(open)calendarTurniExpanded.add(data);else calendarTurniExpanded.delete(data);
+  document.querySelectorAll(".cal-turni-disclosure[data-event-day]").forEach(el=>{
+    if(el.dataset.eventDay!==data)return;
+    el.dataset.open=String(open);el.querySelector(".srv-disclosure-toggle").setAttribute("aria-expanded",String(open));const body=el.querySelector(".srv-disclosure-body");body.setAttribute("aria-hidden",String(!open));body.inert=!open;
+    const host=el.closest(".cal-event-giorno");if(host)nativeHTMLCache.set(host,eventiTurniHTML(data,"edit"));
+  });
+}
+function calendarTurniMonthUpdated(month,rows){
+  if(!S.settimana||ospite()||senzaIdentita())return;
+  const end=spostaData(S.settimana,6);
+  if(month<S.settimana.slice(0,7)||month>end.slice(0,7))return;
+  S.eventiSettimana=[...S.eventiSettimana.filter(e=>!e.data.startsWith(month)),...normalizzaEventiTurni(rows).filter(e=>e.data>=S.settimana&&e.data<=end)];
+  disegnaPeriodo();disegnaVistaBloccata();disegnaMinimal();
+}
+
 function initServiceDisclosure(){
-  document.addEventListener("click",e=>{const button=e.target.closest?.(".srv-disclosure-toggle");if(!button)return;e.stopPropagation();toggleServiceDisclosure(button.closest(".srv-disclosure"));},true);
+  document.addEventListener("click",e=>{const button=e.target.closest?.(".srv-disclosure-toggle");if(!button)return;e.stopPropagation();const section=button.closest(".srv-disclosure");if(section?.classList.contains("cal-turni-disclosure"))toggleCalendarTurni(section);else if(section)toggleServiceDisclosure(section);},true);
 }
 // Per-date, in-memory disclosure state: polling cannot collapse an explicitly expanded day.
 const pastDaysExpanded=new Set();
@@ -2711,6 +2763,7 @@ function disegnaPeriodo() {
     if(btn){btn.querySelector(".day-heading").innerHTML=dayCalendarIcon(S.settimana?spostaData(S.settimana,i):"",i)+"<span>"+esc(label)+"</span>";btn.disabled=false;btn.setAttribute("aria-label",passato?label+", trascorso, mostra o nascondi turni":"Azioni per "+label);pastDayApply(el.closest(".giorno"),btn,i);}
     else el.textContent=label;
     setHTMLChanged(el.closest(".giorno").querySelector(".srv-giorno"),serviziHTML(i,"edit"));
+    setHTMLChanged(el.closest(".giorno").querySelector(".cal-event-giorno"),eventiTurniHTML(S.settimana?spostaData(S.settimana,i):"","edit"));
   });
   if ($("admin").classList.contains("aperta")) $("admin-settimana-attiva").textContent = periodoSettimana(S.settimana);
 }
@@ -3356,6 +3409,8 @@ function applica(st, reset) {
   const nuovaSettimana = settimanaValida(st.settimana) ? st.settimana : S.settimana;
   const cambiaSettimana = !!S.settimana && nuovaSettimana !== S.settimana;
   S.settimana = nuovaSettimana;
+  if(cambiaSettimana||ospite()||senzaIdentita())S.eventiSettimana=[];
+  if(!ospite()&&!senzaIdentita()&&Array.isArray(st.eventiSettimana))S.eventiSettimana=normalizzaEventiTurni(st.eventiSettimana);
   if(typeof st.pushAbilitate==="boolean"){const primaPush=S.pushDisponibili;S.pushDisponibili=st.pushAbilitate;if(S.pushDisponibili&&!primaPush)schedulePushPrompt();}
   if(Array.isArray(st.servizi)){S.serviziDisponibili=true;S.servizi=normalizzaServizi(st.servizi);}
   const primo = !S.pronto;
@@ -3450,7 +3505,7 @@ function costruisciGiorni() {
       slotRefs[k] = { b, dots: b.querySelector(".dots"), st: b.querySelector(".st"), nomi: b.querySelector(".nomi") };
       riga.appendChild(b);
     });
-    const servizi=document.createElement("div");servizi.className="srv-giorno";const body=document.createElement("div"),inner=document.createElement("div");body.className="past-day-body";body.id="past-edit-"+d;inner.className="past-day-inner";inner.append(riga,servizi);body.append(inner);sec.append(h,body);
+    const servizi=document.createElement("div");servizi.className="srv-giorno";const body=document.createElement("div"),inner=document.createElement("div");body.className="past-day-body";body.id="past-edit-"+d;inner.className="past-day-inner";const events=document.createElement("div");events.className="cal-event-giorno";inner.append(riga,servizi,events);body.append(inner);sec.append(h,body);
     box.appendChild(sec);
   });
 }
@@ -3574,9 +3629,9 @@ function disegnaMinimal(){
       const corpo=chiuso?'<span class="sg-vuoto">Chiuso</span>':nomi.length?nomi.map(n=>'<span class="sg-nome'+(partecipaServizio(n,d)?' servizio':'')+'">'+shiftPersonHTML(n,k,d)+'</span>').join(""):'<span class="sg-vuoto">Nessuno</span>';
       return '<div class="sg-c'+(!chiuso&&nomi.length>S.cap?' strao':'')+'"><div class="sg-e"><span class="sg-ico">'+(t==="M"?SVG_SOLE:SVG_TRAMONTO)+'</span>'+(t==="M"?"Mattina":"Pomeriggio")+(chiuso?"":'<i>'+nomi.length+'/'+S.cap+'</i>')+'</div><div class="sg-n">'+corpo+'</div></div>';
     }).join("");
-    return '<article class="sg '+cls+'">'+heading+'<div class="sg-t">'+celle+'</div>'+serviziHTML(d,"minimal")+'</article>';
+    return '<article class="sg '+cls+'">'+heading+'<div class="sg-t">'+celle+'</div>'+serviziHTML(d,"minimal")+eventiTurniHTML(data,"minimal")+'</article>';
   }).join("");
-  const signature=JSON.stringify([S.settimana,oggi,S.slot,S.orari,S.nonDisp,S.cap,S.servizi,S.avatars,S.avatarFrames,careerAvatars,localIdentity?careerPrefs().avatar:"",localIdentity?careerPrefs().frame:""]);
+  const signature=JSON.stringify([S.settimana,oggi,S.slot,S.orari,S.nonDisp,S.cap,S.servizi,S.eventiSettimana,S.avatars,S.avatarFrames,careerAvatars,localIdentity?careerPrefs().avatar:"",localIdentity?careerPrefs().frame:""]);
   if(box.dataset.serviceRender!==signature||!box.querySelector(".sg-g")){box.innerHTML=minimalHTML;box.dataset.serviceRender=signature;}
   $("min-updated").textContent="Aggiornato alle "+new Intl.DateTimeFormat("it-IT",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Rome"}).format(S.aggiornato||new Date())+" · Sola lettura";
 }
@@ -4549,12 +4604,12 @@ function disegnaSettimana() {
     }).join("");
     if(passato){
       const open=pastDaysExpanded.has(date[d]),label=g+(date[d]?" "+dataIT(date[d]).slice(0,5):"");
-      return '<div class="sg passato'+(open?' past-expanded':'')+'"><button type="button" class="sg-g past-day-trigger" data-past-toggle="'+d+'" aria-expanded="'+open+'" aria-controls="past-week-'+d+'" aria-label="'+esc(label)+', trascorso, mostra o nascondi turni">'+dayCalendarIcon(date[d],d)+'<strong>'+esc(label)+'</strong><svg class="giorno-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><div class="past-day-body" id="past-week-'+d+'" aria-hidden="'+(!open)+'"'+(open?'':' inert')+'><div class="past-day-inner"><div class="sg-t">'+celle+'</div></div></div></div>';
+      return '<div class="sg passato'+(open?' past-expanded':'')+'"><button type="button" class="sg-g past-day-trigger" data-past-toggle="'+d+'" aria-expanded="'+open+'" aria-controls="past-week-'+d+'" aria-label="'+esc(label)+', trascorso, mostra o nascondi turni">'+dayCalendarIcon(date[d],d)+'<strong>'+esc(label)+'</strong><svg class="giorno-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><div class="past-day-body" id="past-week-'+d+'" aria-hidden="'+(!open)+'"'+(open?'':' inert')+'><div class="past-day-inner"><div class="sg-t">'+celle+'</div>'+serviziHTML(d)+eventiTurniHTML(date[d],"week")+'</div></div></div>';
     }
-    return '<div class="sg' + (passato ? " passato" : d === oggi ? " oggi" : d === domani ? " domani" : "") + '"' + (passato||ospite() ? ' aria-label="' + g + (passato?', trascorso':'')+'"' : '') + '><div class="sg-g"'+(ospite()?'':' data-day="'+d+'" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Azioni per '+g+'"')+'>' + dayCalendarIcon(date[d],d) + '<strong>' + g + (date[d] ? " " + dataIT(date[d]).slice(0, 5) : "") + "</strong>" + (d === oggi ? '<span class="oggi-pill">Oggi</span>' : d === domani ? '<span class="domani-pill">Domani</span>' : "") + '<svg class="giorno-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' + '</div><div class="sg-t">' + celle + "</div>" + serviziHTML(d) + "</div>";
+    return '<div class="sg' + (passato ? " passato" : d === oggi ? " oggi" : d === domani ? " domani" : "") + '"' + (passato||ospite() ? ' aria-label="' + g + (passato?', trascorso':'')+'"' : '') + '><div class="sg-g"'+(ospite()?'':' data-day="'+d+'" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Azioni per '+g+'"')+'>' + dayCalendarIcon(date[d],d) + '<strong>' + g + (date[d] ? " " + dataIT(date[d]).slice(0, 5) : "") + "</strong>" + (d === oggi ? '<span class="oggi-pill">Oggi</span>' : d === domani ? '<span class="domani-pill">Domani</span>' : "") + '<svg class="giorno-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' + '</div><div class="sg-t">' + celle + "</div>" + serviziHTML(d) + eventiTurniHTML(date[d],"week") + "</div>";
   }).join("");
   // Avoid replacing nodes during unchanged polling; preserve focus and any running disclosure transition.
-  const signature=JSON.stringify([S.settimana,dataOggi,S.slot,S.orari,S.nonDisp,S.cap,S.servizi,S.richieste,ospite(),S.avatars,S.avatarFrames,careerAvatars,localIdentity?careerPrefs().avatar:"",localIdentity?careerPrefs().frame:""]);
+  const signature=JSON.stringify([S.settimana,dataOggi,S.slot,S.orari,S.nonDisp,S.cap,S.servizi,S.eventiSettimana,S.richieste,ospite(),S.avatars,S.avatarFrames,careerAvatars,localIdentity?careerPrefs().avatar:"",localIdentity?careerPrefs().frame:""]);
   if(weekBox.dataset.rendered!==signature){
     weekBox.innerHTML=html;weekBox.dataset.rendered=signature;
     if(focusDay!==undefined&&weekBox.contains(focus)===false)weekBox.querySelector('[data-past-toggle="'+focusDay+'"]')?.focus({preventScroll:true});
@@ -6267,8 +6322,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=245;
-const APP_BUILD="2.0.20261204.r0245";
+const APP_VERSION=246;
+const APP_BUILD="2.0.20261204.r0246";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
@@ -6433,7 +6488,7 @@ function calPaint(){
 function calValid(rows){return rows.filter(e=>e&&typeof e.data==="string"&&Object.hasOwn(CAL_CATS,e.categoria)&&typeof e.titolo==="string"&&typeof e.autore==="string");}
 async function calLoad(){
   const month=calMonth,seq=++calSeq;calRows=calCache.get(month)||[];calReady=calCache.has(month);calLoading=true;$("cal-status").dataset.loading="true";$("cal-status").textContent="Caricamento eventi…";$("cal-retry").hidden=true;calPaint();
-  try{const j=DEMO?{ok:true,eventi:calRows}:await fetchJson(URL_SCRIPT+"?"+new URLSearchParams({azione:"calendario_lista",mese:month,volontario:localIdentity,_:Date.now()}));if(!j.ok||!Array.isArray(j.eventi))throw Error(j.errore||"Calendario non disponibile sul server.");const rows=calValid(j.eventi);if(seq!==calSeq)return;calCache.set(month,rows);calRows=rows;calReady=true;calLoading=false;$("cal-status").dataset.loading="false";$("cal-status").textContent="";calPaint();}
+  try{const j=DEMO?{ok:true,eventi:calRows}:await fetchJson(URL_SCRIPT+"?"+new URLSearchParams({azione:"calendario_lista",mese:month,volontario:localIdentity,_:Date.now()}));if(!j.ok||!Array.isArray(j.eventi))throw Error(j.errore||"Calendario non disponibile sul server.");const rows=calValid(j.eventi);if(seq!==calSeq)return;calCache.set(month,rows);calRows=rows;calReady=true;calLoading=false;calendarTurniMonthUpdated(month,rows);$("cal-status").dataset.loading="false";$("cal-status").textContent="";calPaint();}
   catch(e){if(seq!==calSeq)return;calLoading=false;$("cal-status").dataset.loading="false";$("cal-status").textContent=e.message;$("cal-retry").hidden=false;calPaint();}
 }
 function calOpen(){if(!ospite()&&!senzaIdentita())calLoad();}
@@ -6458,7 +6513,7 @@ function calMove(delta){const [y,m]=calMonth.split("-").map(Number),d=new Date(D
 function calControls(){for(const b of $("cal-modes").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.mode===calMode));const time=$("cal-time"),showTime=calMode==="time";if(time.hidden&&showTime){time.classList.remove("cal-time-in");time.hidden=false;void time.offsetWidth;time.classList.add("cal-time-in");}else time.hidden=!showTime;$("cal-time").required=calMode==="time";for(const b of $("cal-categories").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.cat===calCat));}
 function calEdit(e){if(calBusy||ospite()||senzaIdentita())return;calId=e?e.id:"";calMode=e?e.modalita:"none";calCat=e?e.categoria:"altro";$("cal-modal-title").textContent=e?"Modifica evento":"Nuovo evento";$("cal-input-date").value=e?e.data:calDate;$("cal-title").value=e?e.titolo:"";$("cal-desc").value=e?e.descrizione:"";$("cal-time").value=e?e.ora:"";$("cal-error").textContent="";calControls();apriOverlay("cal-modal","cal-sheet",null);}
 function calClose(){if(!calBusy)chiudiOverlay("cal-modal","cal-sheet");}
-async function calWrite(payload){if(DEMO){let rows=[...calCache.values()].flat();if(payload.id)rows=rows.filter(e=>e.id!==payload.id);if(payload.azione!=="calendario_elimina")rows.push(Object.assign({},payload,{id:payload.id||String(Date.now()),autore:localIdentity}));for(const m of new Set([calMonth,...rows.map(e=>e.data.slice(0,7)),...calCache.keys()]))calCache.set(m,rows.filter(e=>e.data.startsWith(m)));return {ok:true};}const j=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});if(!j.ok||j.calendario!==true)throw Error(j.errore||"Calendario non disponibile sul server.");return j;}
+async function calWrite(payload){if(DEMO){let rows=[...calCache.values()].flat();if(payload.id)rows=rows.filter(e=>e.id!==payload.id);if(payload.azione!=="calendario_elimina")rows.push(Object.assign({},payload,{id:payload.id||String(Date.now()),autore:localIdentity}));for(const m of new Set([calMonth,...rows.map(e=>e.data.slice(0,7)),...calCache.keys()]))calCache.set(m,rows.filter(e=>e.data.startsWith(m)));return {ok:true};}const j=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});if(!j.ok||j.calendario!==true)throw Error(j.errore||"Calendario non disponibile sul server.");if(j.settimanaEventi===S.settimana&&Array.isArray(j.eventiSettimana)){S.eventiSettimana=normalizzaEventiTurni(j.eventiSettimana);disegnaPeriodo();disegnaVistaBloccata();disegnaMinimal();}return j;}
 async function calSave(ev){ev.preventDefault();if(calBusy)return;const data=$("cal-input-date").value,t=$("cal-title").value.trim();if(!t)return;$("cal-error").textContent="";calBusy=true;S.salvando=true;$("cal-save").disabled=true;$("cal-save").setAttribute("aria-busy","true");$("cal-cancel").disabled=true;try{await calWrite({azione:calId?"calendario_modifica":"calendario_crea",id:calId,volontario:localIdentity,data,titolo:t,descrizione:$("cal-desc").value.trim(),modalita:calMode,ora:calMode==="time"?$("cal-time").value:"",categoria:calCat});if(!DEMO)calCache.clear();calDate=data;calMonth=data.slice(0,7);calBusy=false;calClose();toast("Evento salvato","ok");await calLoad();}catch(e){$("cal-error").textContent=e.message;}finally{calBusy=false;S.salvando=false;$("cal-save").disabled=false;$("cal-save").removeAttribute("aria-busy");$("cal-cancel").disabled=false;}}
 async function calDelete(e){if(calBusy||!await nativeConfirm("L’evento sarà rimosso dal calendario.",{title:"Eliminare l’evento?",danger:true,ok:"Elimina"}))return;if(calBusy)return;calBusy=true;S.salvando=true;try{await calWrite({azione:"calendario_elimina",id:e.id,volontario:localIdentity});if(!DEMO)calCache.clear();await calLoad();toast("Evento eliminato","ok");}catch(err){toast(err.message,"err");}finally{calBusy=false;S.salvando=false;}}
 for(const [key,[name,color]] of Object.entries(CAL_CATS)){const b=document.createElement("button");b.type="button";b.dataset.cat=key;b.style.setProperty("--cat",color);b.textContent=name;b.onclick=()=>{calCat=key;calControls();};$("cal-categories").append(b);const l=document.createElement("button");l.type="button";l.style.setProperty("--cat",color);l.setAttribute("aria-pressed","true");const dot=document.createElement("b");l.append(dot,document.createTextNode(name));l.onclick=()=>{if(calFilters.has(key))calFilters.delete(key);else calFilters.add(key);l.setAttribute("aria-pressed",String(calFilters.has(key)));calPaint();};$("cal-legend").append(l);}

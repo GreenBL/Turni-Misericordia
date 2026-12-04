@@ -126,6 +126,7 @@ function authDatiGet_(e) {
     try{stato.avatars=avatarMap_();}catch(e){console.warn("Avatar non disponibili");}
     try{stato.avatarFrames=avatarFrameMap_();}catch(e){console.warn("Cornici non disponibili");}
     stato.servizi = serviziStato_();
+    if(nome){try{stato.eventiSettimana=calendarioSettimana_(stato.settimana);}catch(e){console.warn("Eventi settimana non disponibili");}}
     stato.pushAbilitate = pushConfigurato_();
     try { stato.avvisi = leggiAvvisi_(getFoglioAvvisi_()); } catch (e2) { /* gli avvisi non devono bloccare i turni */ }
 
@@ -177,7 +178,11 @@ function doPost(e) {
     if(dati.azione==="prenotazioni_apri"){const r=prenotazioniApriSottoLock_(dati);eventoPush=prenotazioniEventoSottoLock_(settimaneSottoLock_());return risposta_(r);}
     if (String(dati.azione || "").startsWith("profili_")) return risposta_(profAzione_(dati));
     // Calendario: usa il lock esistente, senza impostare eventoPush.
-    if (String(dati.azione || "").startsWith("calendario_")) return risposta_(calendarioAzione_(dati));
+    if (String(dati.azione || "").startsWith("calendario_")) {
+      const out=calendarioAzione_(dati);
+      if(out.ok){try{out.settimanaEventi=settimanaAttiva_();out.eventiSettimana=calendarioSettimana_(out.settimanaEventi);}catch(e){console.warn("Riepilogo calendario non disponibile");}}
+      return risposta_(out);
+    }
     if(dati.azione==="notify_read"||dati.azione==="notify_send"){
       authRequireRole_(dati,["admin","moderator"]);
       if(dati.azione==="notify_read")return risposta_(notifyRead_());
