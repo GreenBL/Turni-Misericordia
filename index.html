@@ -541,6 +541,7 @@
   #cc-banner[hidden] { display:none; }
   html[data-role="member"] .ut:has(#ut-admin),html[data-role="moderator"] .ut:has(#ut-admin),html[data-role="member"] #giorno-menu-servizio,html[data-role="member"] .ric-sposta,html[data-role="member"] #ore-reset,html[data-role="moderator"] #ore-reset,html[data-role="member"] #cc-banner-remove,html[data-role="moderator"] #cc-banner-remove{display:none!important}
   html:is([data-role="admin"],[data-role="moderator"]) label:has(#srv-pin),html:is([data-role="admin"],[data-role="moderator"]) label:has(#sp-pin){display:none!important}
+  html:is([data-role="admin"],[data-role="moderator"]) #sposta.sp-pin-fallback label:has(#sp-pin){display:block!important}
   html[data-role="admin"] label:has(#pin-campo),html[data-role="admin"] #pin-master-wrap{display:none!important}
   .role-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
   .role-row select{max-width:55%}
@@ -4447,6 +4448,7 @@ function apriSposta(id) {
   $("sp-info").innerHTML = fraseRichiesta(r) + (r.nota ? ". Motivo: \u201c" + esc(r.nota) + "\u201d" : "") + (roleStaff()?". Tocca i turni per spostarlo, poi conferma.":". Tocca i turni per spostarlo, poi conferma con il PIN.");
   $("sp-griglia").innerHTML = GIORNI.map((g, d) => '<div class="sp-riga' + (d === r.giorno ? " richiesto" : "") + '"><span class="sp-g">' + g.slice(0, 3) + "</span>" +
     ["M", "P"].map((t) => '<button type="button" class="sp-t" data-k="' + d + "-" + t + '">' + (t === "M" ? "Mattina" : "Pomeriggio") + "</button>").join("") + "</div>").join("");
+  $("sposta").classList.remove("sp-pin-fallback");
   $("sp-pin").value = "";
   $("sp-errore").textContent = "";
   $("sp-giorno").replaceChildren(...GIORNI.map((g,d) => new Option(g + (S.settimana ? " " + dataIT(spostaData(S.settimana,d)).slice(0,5) : ""), String(d))));
@@ -4461,7 +4463,7 @@ async function confermaSposta() {
   if (sp.invio || !sp.r) return;
   const pin = $("sp-pin").value.trim();
   const err = $("sp-errore");
-  if (!roleStaff()&&!/^\d{4,8}$/.test(pin)) { err.textContent = "Inserisci il PIN: da 4 a 8 cifre."; $("sp-pin").focus(); return; }
+  if ((!roleStaff()||$("sposta").classList.contains("sp-pin-fallback"))&&!/^\d{4,8}$/.test(pin)) { err.textContent = "Inserisci il PIN: da 4 a 8 cifre."; $("sp-pin").focus(); return; }
   if (sp.settimana !== S.settimana) { err.textContent = "La settimana è cambiata. Riapri la richiesta."; return; }
   const scambio = sp.modo === "scambio" ? spOpzioni() : null;
   const partner = $("sp-partner").value;
@@ -4480,8 +4482,14 @@ async function confermaSposta() {
     toast(scambio ? "Scambio effettuato" : modificato ? nome + " spostato" : "Richiesta chiusa", "ok");
     aggiorna(); // rilegge i turni: la settimana si aggiorna
   } catch (e) {
-    err.textContent = e.message;
-    $("sp-pin").select();
+    if (roleStaff() && /\bpin\b/i.test(e.message) && /errat|invalid|non valid|richiest|mancant|inserisc|necessari/i.test(e.message)) {
+      $("sposta").classList.add("sp-pin-fallback");
+      err.textContent = pin ? e.message + " Riprova con il PIN corretto." : "Il server richiede ancora il PIN. Inseriscilo e conferma di nuovo.";
+      $("sp-pin").focus();
+      $("sp-pin").select();
+    } else {
+      err.textContent = e.message;
+    }
   } finally {
     sp.invio = false;
     $("sp-conferma").disabled = false;
@@ -5714,8 +5722,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=225;
-const APP_BUILD="2.0.20261203.r0225";
+const APP_VERSION=226;
+const APP_BUILD="2.0.20261204.r0226";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
