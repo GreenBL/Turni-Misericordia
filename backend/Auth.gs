@@ -114,6 +114,7 @@ function authGate_(d){
     if(az==="auth_read"&&String(d.route||"state")==="state")return {guestRead:true,actor:AUTH_GUEST_};
     return {reply:{ok:false,errore:"Operazione non disponibile per gli ospiti."}};
   }
+  if(az==="mance_read"||az==="mance_save")return {reply:manceAzione_(d,actor)};
   if(az.startsWith("auth_admin_")){authRequireRole_(d,["admin"]);return {reply:authAdminAction_(d)};}
   if(az.startsWith("cc_")||az.startsWith("profili_")&&az!=="profili_personali"||["admin_accesso","admin_settimana","turni_blocca","turni_sblocca","ore_reset","prenotazioni_apri"].includes(az))authRequireRole_(d,["admin"]);
   if(az.startsWith("servizio_")||["richiesta_gestisci","richiesta_scambia"].includes(az))authRequireRole_(d,["admin","moderator"]);

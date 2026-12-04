@@ -1082,6 +1082,20 @@ html[data-identity="unset"] body{background:var(--bg)!important}
 .profile-stats[hidden],#prof-bookings-menu[hidden],#prof-bookings-view[hidden],#prof-content[hidden]{display:none}
 #prof-bookings-menu .prof-link{border-top:0;padding:4px 0}
 #prof-bookings-menu .prof-link:active{opacity:.65}
+#prof-tips-view[hidden]{display:none}
+#prof-bookings-menu{gap:0}
+#prof-bookings-menu .prof-link{padding:12px 0}
+#prof-bookings-menu .prof-link+.prof-link{border-top:1px solid var(--line)}
+.tips-total{text-align:center;padding:22px 8px;background:color-mix(in srgb,var(--brand) 7%,var(--card));border-radius:var(--radius-lg)}
+.tips-total strong{display:block;font-size:clamp(36px,10vw,56px);font-weight:800;letter-spacing:-.05em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.tips-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.tips-grid button{min-width:0;min-height:48px;padding:8px 0;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--bg);color:var(--ink);font:inherit;font-weight:750;font-size:clamp(11px,3vw,15px);font-variant-numeric:tabular-nums;cursor:pointer}
+.tips-grid button[data-sign="plus"]{color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,var(--card))}
+.tips-grid button:active:not(:disabled){transform:scale(var(--press-scale))}
+.tips-grid button:disabled{opacity:.35}
+.tips-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tips-status{min-height:1.4em}
+
 #prof-bookings-view .booking-copy{display:grid;gap:4px;flex:1;min-width:0}
 #prof-bookings-view .booking-copy small{color:var(--muted);font-size:var(--font-xs)}
 #prof-bookings-view .booking-past{opacity:.65}
@@ -2073,7 +2087,7 @@ select.native-select{position:absolute!important;width:1px!important;height:1px!
 
 <section id="profile-panel" aria-labelledby="profile-title" aria-hidden="true">
   <header id="profile-nav"><div id="profile-nav-inner"><button type="button" id="profile-back" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><h2 id="profile-title">Il tuo profilo</h2><span aria-hidden="true"></span></div></header>
-  <div id="profile-sheet"><div id="profile-page-content"><div class="profile-summary"><span class="id-avatar" id="profile-avatar">?</span><div><strong id="profile-name"></strong><small id="profile-description"></small></div></div><div id="profile-stats" class="profile-stats" hidden><div id="prof-bookings-menu" class="prof-member-card"></div><div id="prof-bookings-view" hidden></div><div id="prof-content"></div></div><div class="profile-actions"><button type="button" class="min-primary" id="profile-change">Cambia volontario</button><button type="button" class="id-secondary profile-logout" id="profile-logout">Esci dal profilo</button></div><p class="settings-note">Le preferenze del dispositivo restano invariate.</p></div></div>
+  <div id="profile-sheet"><div id="profile-page-content"><div class="profile-summary"><span class="id-avatar" id="profile-avatar">?</span><div><strong id="profile-name"></strong><small id="profile-description"></small></div></div><div id="profile-stats" class="profile-stats" hidden><div id="prof-content"></div><div id="prof-bookings-menu" class="prof-member-card"></div><div id="prof-bookings-view" hidden></div><div id="prof-tips-view" hidden></div></div><div class="profile-actions"><button type="button" class="min-primary" id="profile-change">Cambia volontario</button><button type="button" class="id-secondary profile-logout" id="profile-logout">Esci dal profilo</button></div><p class="settings-note">Le preferenze del dispositivo restano invariate.</p></div></div>
 </section>
 <div id="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
   <div class="tenda-pannello" id="settings-sheet">
@@ -2656,7 +2670,7 @@ function netFault(kind,detail="",uncertain=false){
   const el=$("net-recovery");if(!el.open&&!netState.dismissed){el.showModal();$("net-retry").focus({preventScroll:true});}
 }
 function netIsRead(az,method){
-  return method==="GET"||!method||["auth_read","auth_status","push_status","profili_personali","cc_read","auth_admin_list","calendario_lista","stampa_sede_pdf"].includes(az);
+  return method==="GET"||!method||["auth_read","auth_status","push_status","profili_personali","cc_read","auth_admin_list","calendario_lista","stampa_sede_pdf","mance_read"].includes(az);
 }
 async function netRetry(){
   if(netState.busy||netState.pending)return;
@@ -5659,6 +5673,7 @@ $("prof-admin-profiles").onclick=()=>{profMode="own";profSelected=localIdentity;
 
 let profMemberCache=null,profMemberAt=0,profMemberEpoch=0,profMemberPage="home",profMemberTab="people",profMemberPeriod="all",profMemberName="",profMemberMonth="";
 const profSvg=(path)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
+const profTipsIcon=profSvg('<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="12" cy="12" r="3"/><path d="M6 9h1m10 6h1"/>');
 const profChevron=profSvg('<path d="m9 18 6-6-6-6"/>');
 const profHistoryIcon=profSvg('<path d="M3 12a9 9 0 1 1 3 6.7M3 3v9h9m0-5v5l4 2"/>');
 const profUsersIcon=profSvg('<circle cx="9" cy="8" r="3"/><path d="M3 21v-2a6 6 0 0 1 12 0v2m1-16a3 3 0 0 1 0 6m5 10v-2a6 6 0 0 0-4-5"/>');
@@ -5671,6 +5686,7 @@ function profMemberPageSet(page,direction="forward"){
 }
 function profMemberBack(){
   if(profileClosing)return;
+  if(profMemberPage==="tips"){void tipsBack();return;}
   if(profMemberPage==="home"){chiudiProfilo();return;}
   if(profMemberPage==="bookings"){profMemberPage="home";profMenuOpen();$("profile-sheet").scrollTop=0;profileAnimate("profile-backward");return;}
   if(profMemberPage==="detailHistory")profMemberPageSet("detail","backward");
@@ -5698,8 +5714,73 @@ function profBookingVisibility(){
   const member=!ospite()&&!senzaIdentita(), active=profMemberPage==="bookings";
   $("prof-bookings-menu").hidden=!member||profMemberPage!=="home";
   $("prof-bookings-view").hidden=!member||!active;
-  $("prof-content").hidden=active;
-  if(member&&profMemberPage==="home")$("prof-bookings-menu").replaceChildren(profMemberLink("Le mie prenotazioni",profCalIcon,profOpenBookings));
+  const tips=profMemberPage==="tips";
+  $("prof-content").hidden=active||tips;
+  $("prof-tips-view").hidden=!member||!tips;
+  if(member&&profMemberPage==="home"){
+    const menu=$("prof-bookings-menu");
+    menu.replaceChildren(profMemberLink("Le mie prenotazioni",profCalIcon,profOpenBookings));
+    if(authMode==="secure")menu.append(profMemberLink("Mance in sospeso",profTipsIcon,tipsOpen));
+  }
+}
+const tipsFmt=new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"});
+const tipsAmounts=[10,50,100,200,500];
+let tipsSaved=0,tipsDraft=0,tipsRev=0,tipsReady=false,tipsBusy=false,tipsMessage="",tipsConflict=false,tipsEpoch=0;
+function tipsRender(){
+  if(profMemberPage!=="tips")return;
+  const view=$("prof-tips-view"),card=profMake("div","prof-member-card");view.replaceChildren(card);
+  const total=profMake("div","tips-total");
+  total.append(profMake("small","prof-note","Totale da ricevere"),profMake("strong","",tipsReady?tipsFmt.format(tipsDraft/100):"—"));
+  total.setAttribute("aria-live","polite");card.append(total);
+  card.append(profMake("p","prof-note","Promemoria personale delle mance da ricevere. Aggiungi le nuove somme e sottrai quelle già ricevute."));
+  for(const sign of [1,-1]){
+    card.append(profMake("h3","",sign>0?"Aggiungi mancia":"Sottrai mancia ricevuta"));
+    const grid=profMake("div","tips-grid");
+    for(const n of tipsAmounts){
+      const b=profMake("button","",(sign>0?"+":"−")+(n/100).toLocaleString("it-IT",{minimumFractionDigits:n<100?2:0,maximumFractionDigits:2}));
+      b.type="button";b.dataset.sign=sign>0?"plus":"minus";b.setAttribute("aria-label",(sign>0?"Aggiungi ":"Sottrai ")+tipsFmt.format(n/100));
+      b.disabled=!tipsReady||tipsBusy||tipsConflict||tipsDraft+sign*n<0||tipsDraft+sign*n>1000000;
+      b.onclick=()=>{tipsDraft+=sign*n;tipsMessage="Modifiche non salvate";tipsRender();};grid.append(b);
+    }card.append(grid);
+  }
+  const status=profMake("p","prof-note tips-status",tipsMessage||(tipsReady?"Saldo salvato: "+tipsFmt.format(tipsSaved/100):"Caricamento…"));status.setAttribute("role","status");card.append(status);
+  const actions=profMake("div","tips-actions");
+  const reset=profMake("button","id-secondary",tipsConflict||!tipsReady?"Ricarica":"Annulla modifiche");reset.type="button";reset.disabled=tipsBusy||(!tipsConflict&&tipsReady&&tipsSaved===tipsDraft);
+  reset.onclick=()=>{if(tipsConflict||!tipsReady){void tipsLoad();return;}tipsDraft=tipsSaved;tipsMessage="";tipsRender();};
+  const save=profMake("button","min-primary",tipsBusy?"Attendi…":"Salva");save.type="button";save.disabled=!tipsReady||tipsBusy||tipsConflict||tipsSaved===tipsDraft;save.onclick=tipsSave;
+  actions.append(reset,save);card.append(actions);
+}
+async function tipsApi(azione,extra={}){
+  const j=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({azione,...extra})});
+  if(j.conflict===true)return j;
+  if(!j.ok||!Number.isInteger(j.cents)||j.cents<0||j.cents>1000000||!Number.isInteger(j.revision)||j.revision<0)throw Error(j.errore||"Contatore non disponibile.");
+  return j;
+}
+function tipsOpen(){
+  if(profileClosing||ospite()||senzaIdentita()||authMode!=="secure")return;
+  profMemberPage="tips";$("profile-panel").classList.add("prof-subview");$("profile-title").textContent="Mance in sospeso";profBookingVisibility();
+  $("profile-sheet").scrollTop=0;profileAnimate("profile-forward");void tipsLoad();
+}
+async function tipsLoad(){
+  if(tipsBusy)return;const epoch=++tipsEpoch;tipsReady=false;tipsBusy=true;tipsConflict=false;tipsMessage="Caricamento del saldo…";tipsRender();
+  try{const j=await tipsApi("mance_read");if(epoch!==tipsEpoch)return;tipsSaved=tipsDraft=j.cents;tipsRev=j.revision;tipsReady=true;tipsMessage="";}
+  catch(e){if(epoch===tipsEpoch)tipsMessage=e.message;}
+  finally{if(epoch===tipsEpoch){tipsBusy=false;tipsRender();}}
+}
+async function tipsSave(){
+  if(tipsBusy||!tipsReady||tipsConflict||tipsSaved===tipsDraft)return;
+  tipsBusy=true;tipsMessage="Salvataggio…";tipsRender();
+  try{
+    const j=await tipsApi("mance_save",{cents:tipsDraft,revision:tipsRev});
+    if(j.conflict){tipsConflict=true;tipsMessage="Saldo modificato su un altro dispositivo. Ricarica prima di modificare.";return;}
+    tipsSaved=tipsDraft=j.cents;tipsRev=j.revision;tipsMessage="Saldo salvato e sincronizzato.";toast("Mance aggiornate","ok");
+  }catch(e){tipsMessage=e.message+" Riprova Salva: la stessa cifra non sarà sommata due volte.";}
+  finally{tipsBusy=false;tipsRender();}
+}
+async function tipsBack(){
+  if(tipsBusy)return;
+  if(tipsReady&&tipsSaved!==tipsDraft&&!await nativeConfirm("Il saldo non salvato verrà scartato.",{title:"Scartare le modifiche?",danger:true,ok:"Scarta"}))return;
+  ++tipsEpoch;profMemberPage="home";profMenuOpen();$("profile-sheet").scrollTop=0;profileAnimate("profile-backward");
 }
 function profOpenBookings(){
   if(profileClosing||ospite()||senzaIdentita())return;
@@ -5992,8 +6073,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=233;
-const APP_BUILD="2.0.20261204.r0233";
+const APP_VERSION=234;
+const APP_BUILD="2.0.20261204.r0234";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
