@@ -2022,6 +2022,17 @@ html.startup-reveal #pannello-turni> :nth-child(n+5){--startup-delay:100ms}
 #ojapp-blur-cover{display:none;position:fixed;inset:0;z-index:2147483646;background:rgba(255,255,255,.01);pointer-events:none;animation:ojapp-cover-fade .3s}
 #ojapp-blur-panel{position:fixed;top:0;right:0;bottom:0;width:90%;height:100%;z-index:2147483647;background:rgba(255,255,255,.01);pointer-events:none;transform:translateX(110%);transition:transform .3s}
 @keyframes ojapp-cover-fade{from{opacity:0}to{opacity:1}}
+
+/* Session-only status bar experiments. Default header motion is untouched. */
+#ios-lab-dock{position:fixed;z-index:19;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(94vw,480px);padding:12px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 26px #0005;font-size:12px;display:grid;gap:8px}
+#ios-lab-dock[hidden]{display:none}
+#ios-lab-dock .ios-lab-actions{display:flex;flex-wrap:wrap;gap:6px}
+#ios-lab-dock button{flex:1;min-width:85px;min-height:36px;border:1px solid var(--line);border-radius:9px;color:var(--ink);background:var(--bg);font:600 12px system-ui}
+#ios-lab-dock button[aria-pressed="true"]{border-color:var(--brand);color:var(--brand)}
+#ios-lab-dock pre,#ios-lab-summary{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.5 ui-monospace,monospace;margin:0}
+html[data-ios-lab-no-mask="1"] .testata::before{display:none!important}
+html[data-ios-lab-solid="1"] header.top{background:#075d85!important}
+#ios-lab-strip{position:fixed;inset:0 0 auto;height:11px;z-index:2147483647;pointer-events:none;background:#075d85;-webkit-background-clip:text;background-clip:text}
 </style>
 </head>
 <body>
@@ -2435,6 +2446,7 @@ html.startup-reveal #pannello-turni> :nth-child(n+5){--startup-delay:100ms}
 <p class="perf-note">Tempi registrati sul dispositivo corrente. Il tempo server non comprende necessariamente la consegna HTTP e le notifiche successive.</p>
 </div></section>
 <section class="card"><div class="cc-body perf-body"><h2>Benchmark</h2><p>6 letture sequenziali: una senza cache, quattro con cache e una finale senza cache. Nessuna modifica manuale ai turni.</p><button type="button" id="perf-run">Esegui benchmark</button><button type="button" class="id-secondary" id="perf-stop" hidden>Interrompi dopo la richiesta corrente</button><p id="perf-bench-status" role="status" aria-live="polite"></p><div id="perf-bench-results"></div></div></section>
+<section class="card" id="ios-lab-card" hidden><div class="cc-body perf-body"><h2>Laboratorio status bar iOS</h2><p>Test locali sulla home reale. Nessuna modifica persistente, nessuna richiesta backend. Apri il laboratorio, cambia un solo parametro e scorri per osservare la status bar.</p><pre id="ios-lab-summary"></pre><button type="button" id="ios-lab-launch">Apri laboratorio sulla home</button></div></section>
 <section class="card"><div class="cc-body perf-body"><h2>Storico richieste</h2><div class="perf-buttons"><button type="button" id="perf-copy">Copia diagnostica</button><button type="button" class="id-secondary" id="perf-clear">Azzera statistiche</button></div><p id="perf-copy-status" role="status"></p><div id="perf-history"></div></div></section>
 </section><section class="cc-fragment" data-cc-fragment="test" hidden><section class="card"><div class="cc-body"><button type="button" class="id-secondary" id="auth-test-open">Anteprima primo accesso</button><p>Solo interfaccia. Nessuna modifica all'accesso attuale.</p><div class="booking-test-preview"><p class="booking-test-caption">Anteprima · Prenotazioni settimanali</p><article class="booking-test-card" aria-label="Anteprima prenotazioni"><div class="booking-test-status"><span class="booking-test-dot" aria-hidden="true"></span>Prenotazioni aperte</div><div class="booking-test-copy"><strong>Prossima settimana</strong><span>7 – 13 dicembre · Dati dimostrativi</span></div><button type="button" class="booking-test-cta" aria-label="Prenota (anteprima grafica, nessuna azione)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg>Prenota</button></article></div></div></section></section>
 <section class="cc-fragment" data-cc-fragment="roles" hidden><section class="card" id="roles-admin"><div class="cc-body"><p>PARISI è l’unico amministratore. I moderator gestiscono servizi e richieste.</p><button type="button" id="roles-load">Carica ruoli</button><div id="roles-list"></div><p id="roles-status" role="status"></p></div></section></section>
@@ -2634,6 +2646,7 @@ html.startup-reveal #pannello-turni> :nth-child(n+5){--startup-delay:100ms}
     <button type="button" id="net-dismiss" hidden>Torna ai dati disponibili</button>
   </div>
 </dialog>
+<aside id="ios-lab-dock" hidden aria-label="Laboratorio status bar"><strong>Laboratorio status bar</strong><pre id="ios-lab-info" role="status"></pre><div class="ios-lab-actions"><button type="button" data-ios-lab="panel">Pannello JS</button><button type="button" data-ios-lab="strip">Striscia 11 px</button><button type="button" data-ios-lab="mask">Senza maschera</button><button type="button" data-ios-lab="color">Theme blu</button><button type="button" data-ios-lab="solid">Header opaco</button><button type="button" data-ios-lab="reset">Ripristina</button><button type="button" data-ios-lab="copy">Copia esito</button><button type="button" data-ios-lab="close">Chiudi</button></div></aside>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -4024,35 +4037,69 @@ function splashWatch(){
     },Math.max(0,ms-(performance.now()-splashStart))));
   }
 }
-// Match OJapp's original experiment: retain the offscreen panel after closing.
-let iosBlurRefreshStarted=false,iosBlurRefreshQueued=false;
-function iosBlurRefresh(){
-  if(iosBlurRefreshStarted||!IN_IOS||!giaInstallata()||minimalAttiva()||senzaIdentita()||!S.pronto)return;
-  if(document.readyState!=="complete"){
-    if(!iosBlurRefreshQueued){iosBlurRefreshQueued=true;window.addEventListener("load",()=>{iosBlurRefreshQueued=false;iosBlurRefresh();},{once:true});}
-    return;
-  }
-  if(document.hidden){
-    if(!iosBlurRefreshQueued){iosBlurRefreshQueued=true;document.addEventListener("visibilitychange",function resume(){if(document.hidden)return;document.removeEventListener("visibilitychange",resume);iosBlurRefreshQueued=false;iosBlurRefresh();});}
-    return;
-  }
-  iosBlurRefreshStarted=true;
+// Status-bar lab: no storage writes, no header geometry or scroll changes.
+let iosLabTimer=0,iosLabFrame=0,iosLabOriginalTheme=null,iosLabPanelState="non eseguito";
+function iosLabStatus(){
+  const root=document.documentElement,h=$("testata"),meta=document.querySelector('meta[name="theme-color"]');
+  const panel=$("ojapp-blur-panel");
+  return ["iOS: "+IN_IOS+" · standalone: "+giaInstallata(),
+    "Pannello: "+iosLabPanelState+(panel?" · presente":" · assente"),
+    "Striscia: "+!!$("ios-lab-strip")+" · maschera off: "+(root.dataset.iosLabNoMask==="1"),
+    "Theme: "+meta.content+" · tinta unita: "+(root.dataset.iosLabSolid==="1"),
+    "Sticky top: "+getComputedStyle(h).top+" · scrollY: "+Math.round(window.scrollY),
+    "Meta: "+document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').content].join("\n");
+}
+function iosLabPaint(){
+  $("ios-lab-info").textContent=iosLabStatus();
+  $("ios-lab-summary").textContent=iosLabStatus();
   const root=document.documentElement;
-  root.dataset.iosBlurRefresh="created";
+  for(const [name,on] of [["strip",!!$("ios-lab-strip")],["mask",root.dataset.iosLabNoMask==="1"],["color",iosLabOriginalTheme!==null],["solid",root.dataset.iosLabSolid==="1"]]){
+    $("ios-lab-dock").querySelector('[data-ios-lab="'+name+'"]').setAttribute("aria-pressed",String(on));
+  }
+}
+function iosLabClearPanel(){
+  clearTimeout(iosLabTimer);cancelAnimationFrame(iosLabFrame);
+  $("ojapp-blur-cover")?.remove();$("ojapp-blur-panel")?.remove();iosLabPanelState="non eseguito";
+}
+function iosLabReset(){
+  iosLabClearPanel();$("ios-lab-strip")?.remove();
+  const root=document.documentElement;delete root.dataset.iosLabNoMask;delete root.dataset.iosLabSolid;
+  if(iosLabOriginalTheme!==null){document.querySelector('meta[name="theme-color"]').content=iosLabOriginalTheme;iosLabOriginalTheme=null;}
+  iosLabPaint();
+}
+function iosLabPanel(){
+  iosLabClearPanel();
   const cover=document.createElement("div"),panel=document.createElement("div");
   cover.id="ojapp-blur-cover";panel.id="ojapp-blur-panel";
   cover.setAttribute("aria-hidden","true");panel.setAttribute("aria-hidden","true");
-  document.body.append(cover,panel);
-  void panel.offsetWidth;
-  requestAnimationFrame(()=>{
+  document.body.append(cover,panel);void panel.offsetWidth;
+  iosLabPanelState="creato";iosLabPaint();
+  iosLabFrame=requestAnimationFrame(()=>{
     cover.style.display="block";panel.style.transform="translateX(0%)";
-    root.dataset.iosBlurRefresh="open";
-    setTimeout(()=>{
-      cover.style.display="none";panel.style.transform="translateX(110%)";
-      root.dataset.iosBlurRefresh="closed-retained";
-      // Do not remove either element, disable the panel, or change its visibility:
-      // the retained compositing layer is the point of the original workaround.
-    },500);
+    iosLabPanelState="aperto";iosLabPaint();
+    iosLabTimer=setTimeout(()=>{cover.style.display="none";panel.style.transform="translateX(110%)";iosLabPanelState="chiuso, conservato";iosLabPaint();},500);
+  });
+}
+function iosLabInit(){
+  if(!IN_IOS||!giaInstallata())return;
+  $("ios-lab-card").hidden=false;
+  $("ios-lab-launch").onclick=()=>{
+    if(!roleAdmin()||!S.pronto||minimalAttiva())return;
+    chiudiAdmin();$("ios-lab-dock").hidden=false;iosLabPaint();
+  };
+  $("ios-lab-dock").addEventListener("click",async e=>{
+    const action=e.target.closest("[data-ios-lab]")?.dataset.iosLab;
+    if(!action)return;
+    const root=document.documentElement,meta=document.querySelector('meta[name="theme-color"]');
+    if(action==="close"){iosLabReset();$("ios-lab-dock").hidden=true;return;}
+    if(action==="reset"){iosLabReset();return;}
+    if(action==="panel"){iosLabPanel();return;}
+    if(action==="strip"){const old=$("ios-lab-strip");if(old)old.remove();else{const el=document.createElement("div");el.id="ios-lab-strip";el.setAttribute("aria-hidden","true");document.body.append(el);}}
+    if(action==="mask"){if(root.dataset.iosLabNoMask)delete root.dataset.iosLabNoMask;else root.dataset.iosLabNoMask="1";}
+    if(action==="solid"){if(root.dataset.iosLabSolid)delete root.dataset.iosLabSolid;else root.dataset.iosLabSolid="1";}
+    if(action==="color"){if(iosLabOriginalTheme===null){iosLabOriginalTheme=meta.content;meta.content="#075d85";}else{meta.content=iosLabOriginalTheme;iosLabOriginalTheme=null;}}
+    if(action==="copy"){try{await navigator.clipboard.writeText(APP_BUILD+"\n"+iosLabStatus());toast("Diagnostica iOS copiata","ok");}catch(e){toast("Copia non disponibile","err");}}
+    iosLabPaint();
   });
 }
 function terminaSplash(errore=false){
@@ -4070,7 +4117,7 @@ function terminaSplash(errore=false){
   if(reveal)root.classList.add("startup-reveal");
   el.classList.add("splash-exit");
   el.setAttribute("aria-hidden","true");
-  const finish=()=>{el.hidden=true;if(!errore)iosBlurRefresh();if(S.pushDisponibili)schedulePushPrompt();};
+  const finish=()=>{el.hidden=true;if(S.pushDisponibili)schedulePushPrompt();};
   if(reduced||errore)finish();else setTimeout(finish,350);
   if(reveal)setTimeout(()=>root.classList.remove("startup-reveal"),450);
 }
@@ -4096,7 +4143,6 @@ async function avvia() {
     applica(st, true);
     disegnaTutto();
     terminaSplash();
-    if($("startup-splash").hidden)iosBlurRefresh();
     pollFailures=0;pollLast=Date.now();pollSchedule();
     return true;
   } catch (e) {
@@ -5550,7 +5596,7 @@ function ccNavigate(page,restore=true){
   root.scrollTop=page==="home"&&restore?ccHomeScroll:0;
   if(restore){if(page==="home"&&ccPageOrigin?.isConnected)ccPageOrigin.focus({preventScroll:true});else $("admin-titolo").focus({preventScroll:true});}
   if(["week","override","config","roster","notice","snapshot","log","danger"].includes(page)&&!ccLoaded&&!ccBusy&&roleAdmin())void ccExecute("cc_read",{},null);
-  if(page==="performance")perfDashboardPaint();
+  if(page==="performance"){perfDashboardPaint();if(!$("ios-lab-card").hidden)iosLabPaint();}
   if(page==="notifications")void notifyLoad();
   if(page==="roles"&&!$("roles-list").children.length&&!$("roles-load").disabled)rolesLoad();
   if(page==="licenses"&&!authAdminData&&!authAdminBusy&&!ccBusy)authAdminRequest("auth_admin_list");
@@ -6717,7 +6763,7 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261204.r0261";
+const APP_BUILD="2.0.20261204.r0262";
 const APP_VERSION=Number(APP_BUILD.match(/\.r(\d+)$/)[1]);
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
@@ -7358,6 +7404,7 @@ initServiceDisclosure();
 initSystemBack();
 if(minimalAttiva()||senzaIdentita()){$("startup-splash").hidden=true;document.documentElement.classList.add("startup-ready");}
 netInit();
+iosLabInit();
 avvia();
 </script>
 </body>
