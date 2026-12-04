@@ -1926,6 +1926,19 @@ html:not([data-role="admin"]):not([data-role="moderator"]) .ci-launch{display:no
 #admin .perf-phase-track i{height:100%;display:block;background:var(--brand);border-radius:4px}
 #admin .perf-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #admin #perf-history{max-height:420px;overflow:auto;overscroll-behavior:contain}
+
+/* Consistent spacing between independent menu cards; list rows remain grouped. */
+:root{--menu-card-gap:var(--space-4)}
+#admin .cc-fragment:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:var(--menu-card-gap);align-content:start}
+#admin .cc-fragment>.card{margin:0;min-width:0}
+#admin .cc-tile-grid{gap:var(--space-3)}
+#profile-panel .profile-stats,#profile-panel #prof-content{gap:var(--menu-card-gap)}
+#profile-panel #prof-content:empty{display:none}
+#profile-panel #prof-content>.career-hero,#profile-panel #prof-content>.career-levelup{margin-bottom:0}
+#profile-panel :is(#prof-bookings-view,#prof-tips-view):not([hidden]){display:grid;gap:var(--menu-card-gap)}
+#tenda-pannello>.ut+.ut{margin-top:var(--menu-card-gap)}
+#settings-sheet>.settings-group+.settings-group,#settings-sheet>.ut+.ut{margin-top:var(--menu-card-gap)}
+#stampa-sede .vista-in{gap:var(--menu-card-gap)}
 </style>
 </head>
 <body>
@@ -6562,7 +6575,7 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261204.r0255";
+const APP_BUILD="2.0.20261204.r0256";
 const APP_VERSION=Number(APP_BUILD.match(/\.r(\d+)$/)[1]);
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
