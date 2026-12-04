@@ -1729,6 +1729,37 @@ select.native-select{position:absolute!important;width:1px!important;height:1px!
 .career-theme-copy{display:grid;gap:3px}.career-theme-copy strong,.career-avatar-card strong{font-size:var(--font-xs);overflow-wrap:anywhere}.career-theme-copy small,.career-color-card small,.career-avatar-card small{font-size:10px;color:var(--muted)}
 .career-color-card{grid-template-columns:24px minmax(0,1fr);align-items:center;font-size:var(--font-xs)}.career-color-card small{grid-column:2}.career-color-dot{width:24px;height:24px;border-radius:50%;grid-row:span 2}
 .career-avatar-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2)}.career-avatar-card{justify-items:center;text-align:center}.career-avatar-preview{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--brand);font-weight:800;overflow:hidden}.career-avatar-image{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+
+/* Global transport recovery — independent of application fragments. */
+#net-recovery{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:0;background:var(--bg);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+#net-recovery:not([open]){display:none}
+#net-recovery[open]{display:flex;flex-direction:column;align-items:center;animation:net-enter var(--motion-screen) var(--ease-out) both}
+#net-recovery::backdrop{background:var(--bg)}
+@keyframes net-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+#net-recovery .net-inner{width:min(100%,480px);box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:calc(env(safe-area-inset-top,0px) + 24px) 24px calc(env(safe-area-inset-bottom,0px) + 24px)}
+.net-eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.net-symbol{display:grid;place-items:center;width:68px;height:68px;border-radius:22px;background:color-mix(in srgb,var(--warning) 13%,var(--card));color:var(--warning);border:1px solid color-mix(in srgb,var(--warning) 30%,var(--line))}
+.net-symbol svg{width:34px;height:34px}
+#net-recovery h2{margin:0;font-size:30px;line-height:1.12;letter-spacing:-.035em;color:var(--ink)}
+#net-recovery p{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+.net-status{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--muted)}
+.net-dot{width:8px;height:8px;background:var(--warning);border-radius:50%;flex:none}
+.net-status[data-online="true"] .net-dot{background:var(--brand)}
+.net-panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);padding:16px;display:grid;gap:12px}
+.net-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:750;font-size:14px}
+.net-panel-head small{color:var(--muted);font-weight:500;font-size:11px}
+.net-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.net-metric{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:4px}
+.net-metric span{font-size:12px;color:var(--muted)}
+.net-metric strong{font-size:20px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#net-recovery .net-warn{padding:12px;border-radius:var(--radius-md);background:color-mix(in srgb,var(--warning) 10%,var(--card));color:var(--ink);border:1px solid color-mix(in srgb,var(--warning) 30%,var(--line))}
+#net-recovery button{min-height:52px;border:0;border-radius:var(--radius-md);font:inherit;font-weight:800;cursor:pointer}
+#net-retry{background:var(--sel);color:#fff}
+#net-retry:disabled{opacity:.55;cursor:default}
+#net-dismiss{background:transparent;color:var(--muted)}
+#net-recovery [hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){#net-recovery[open]{animation:none}}
+
 </style>
 </head>
 <body>
@@ -2287,6 +2318,30 @@ select.native-select{position:absolute!important;width:1px!important;height:1px!
 </div>
 
 <div id="native-sheet" role="dialog" aria-modal="true" aria-labelledby="native-title" hidden><div class="native-surface"><div class="native-handle" aria-hidden="true"></div><div class="native-dialog-icon" id="native-icon" aria-hidden="true"></div><h2 id="native-title"></h2><p id="native-message"></p><input id="native-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" hidden><div id="native-options" role="listbox" hidden></div><div class="native-actions"><button type="button" id="native-cancel">Annulla</button><button type="button" id="native-ok">Conferma</button></div></div></div>
+<dialog id="net-recovery" aria-labelledby="net-title" aria-describedby="net-reason">
+  <div class="net-inner">
+    <div class="net-eyebrow">Misericordia Marineo · Connessione</div>
+    <div class="net-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a15 15 0 0 1 4-2.5M10 5.2A15 15 0 0 1 21 9M6 13a10 10 0 0 1 4-2M14 11a10 10 0 0 1 4 2M9 17a5 5 0 0 1 6 0M12 21h.01M3 3l18 18"/></svg></div>
+    <h2 id="net-title">Connessione interrotta</h2>
+    <p id="net-reason" role="status" aria-live="polite"></p>
+    <div class="net-status" id="net-status"><i class="net-dot"></i><span id="net-network"></span></div>
+    <div class="net-panel">
+      <div class="net-panel-head">Diagnostica backend <small id="net-sample">Sessione corrente</small></div>
+      <div class="net-grid">
+        <div class="net-metric"><span>Ultima risposta</span><strong id="net-last">—</strong></div>
+        <div class="net-metric"><span>Media risposte</span><strong id="net-avg">—</strong></div>
+        <div class="net-metric"><span>95° percentile</span><strong id="net-p95">—</strong></div>
+        <div class="net-metric"><span>Errori trasporto</span><strong id="net-rate">—</strong></div>
+        <div class="net-metric"><span>Ultimo tentativo</span><strong id="net-attempt">—</strong></div>
+        <div class="net-metric"><span>Timeout client</span><strong>20 s</strong></div>
+      </div>
+      <p>Tempi misurati dal dispositivo, inclusi rete e lettura della risposta; non equivalgono al tempo di esecuzione interno di Apps Script.</p>
+    </div>
+    <p class="net-warn" id="net-uncertain" hidden>Una modifica potrebbe essere stata ricevuta dal server. Dopo la riconnessione verifica il risultato prima di inviarla di nuovo.</p>
+    <button type="button" id="net-retry">Riprova</button>
+    <button type="button" id="net-dismiss" hidden>Torna ai dati disponibili</button>
+  </div>
+</dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -2530,8 +2585,80 @@ function toast(msg, tipo) {
 }
 
 // ---------- rete ----------
+
+const NET_TIMEOUT=20000,NET_LIMIT=50;
+const netState={samples:[],fault:null,uncertain:false,busy:false,pending:0,writes:0,dismissed:false};
+function netDuration(ms){return Number.isFinite(ms)?(ms<1000?Math.round(ms)+" ms":(ms/1000).toFixed(2).replace(".",",")+" s"):"—";}
+function netRender(){
+  const data=netState.samples,ok=data.filter(x=>x.ok),sorted=ok.map(x=>x.ms).sort((a,b)=>a-b),last=ok[ok.length-1],attempt=data[data.length-1];
+  $("net-last").textContent=netDuration(last?.ms);
+  $("net-avg").textContent=netDuration(sorted.length?sorted.reduce((a,b)=>a+b,0)/sorted.length:NaN);
+  $("net-p95").textContent=netDuration(sorted.length?sorted[Math.ceil(sorted.length*.95)-1]:NaN);
+  $("net-rate").textContent=data.length?Math.round(100*(data.length-ok.length)/data.length)+"%":"—";
+  $("net-attempt").textContent=netDuration(attempt?.ms);
+  $("net-sample").textContent=data.length+" / "+NET_LIMIT+" tentativi";
+  $("net-status").dataset.online=String(navigator.onLine);
+  $("net-network").textContent=navigator.onLine?"Rete rilevata dal dispositivo":"Dispositivo offline";
+  $("net-uncertain").hidden=!netState.uncertain;
+  $("net-retry").disabled=netState.busy||netState.writes>0;
+  $("net-retry").textContent=netState.busy?"Riconnessione…":netState.writes>0?"Attendi operazione in corso…":"Riprova";
+  $("net-dismiss").hidden=!S.pronto||netState.busy;
+  const f=netState.fault;if(f){$("net-title").textContent=f.title;$("net-reason").textContent=f.reason;}
+}
+function netRecord(ms,ok){netState.samples.push({ms,ok});if(netState.samples.length>NET_LIMIT)netState.samples.shift();netRender();}
+function netFault(kind,detail="",uncertain=false){
+  if(DEMO)return;
+  const faults={
+    offline:["Nessuna connessione","Il dispositivo segnala di non essere connesso a Internet. Controlla Wi-Fi o rete mobile."],
+    timeout:["Il server non risponde","La richiesta ha superato il limite di "+NET_TIMEOUT/1000+" secondi. Il backend o la rete potrebbero essere congestionati."],
+    network:["Connessione interrotta","Il browser non è riuscito a raggiungere il backend. Possibili cause: rete instabile, DNS, blocco di rete o servizio non raggiungibile. La causa esatta non è disponibile."],
+    http:["Risposta del server non riuscita","Il backend ha restituito HTTP "+detail+". Controlla la disponibilità del servizio."],
+    invalid:["Risposta non valida","Il backend ha restituito una risposta non leggibile come JSON. Potrebbe esserci un errore del servizio o un'interruzione intermedia."],
+    recovery:["Sincronizzazione non riuscita",detail||"Non è stato possibile aggiornare i dati."]
+  };
+  const pair=faults[kind]||faults.network;
+  netState.fault={title:pair[0],reason:pair[1]};netState.uncertain||=uncertain;
+  netRender();
+  const el=$("net-recovery");if(!el.open&&!netState.dismissed){el.showModal();$("net-retry").focus({preventScroll:true});}
+}
+function netIsRead(az,method){
+  return method==="GET"||!method||["auth_read","auth_status","push_status","profili_personali","cc_read","auth_admin_list","calendario_lista","stampa_sede_pdf"].includes(az);
+}
+async function netRetry(){
+  if(netState.busy||netState.writes)return;
+  netState.dismissed=false;
+  if(!navigator.onLine){netFault("offline");return;}
+  netState.busy=true;netRender();
+  try{
+    if(!S.pronto||authMode==="pending"||senzaIdentita()){
+      if(!await avvia())throw Error("Non è stato possibile completare l'accesso o caricare i dati.");
+    }else{
+      const seq=S.seq;
+      const st=await getStato(S.volontario);
+      if(seq!==S.seq||S.invio||S.caricando||S.salvando||bookingBusy)throw Error("Un'altra operazione è in corso. Riprova.");
+      applica(st,false);togliPersi();disegnaTutto();profRefreshNext();
+    }
+    const uncertain=netState.uncertain;
+    netState.fault=null;netState.uncertain=false;netState.dismissed=false;
+    $("net-recovery").close();
+    if(uncertain)toast("Connessione ripristinata. Verifica le modifiche prima di riprovare.","err");
+    else toast("Connessione ripristinata","ok");
+  }catch(e){if(!e.netKind)netFault("recovery",e.message);}
+  finally{netState.busy=false;netRender();}
+}
+function netInit(){
+  const d=$("net-recovery");
+  $("net-retry").onclick=netRetry;
+  $("net-dismiss").onclick=()=>{if(!S.pronto||netState.busy)return;netState.dismissed=true;d.close();toast("Dati non aggiornati. Riconnetti Internet per sincronizzare.","err");};
+  d.addEventListener("cancel",e=>e.preventDefault());
+  window.addEventListener("offline",()=>{netState.dismissed=false;netFault("offline","",netState.writes>0);});
+  window.addEventListener("online",()=>{netState.dismissed=false;netRender();});
+  if(!navigator.onLine)netFault("offline");
+}
+
 async function fetchJson(url, opts) {
-  const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),NET_TIMEOUT),started=performance.now();
+  let tracked=false,write=false,sent=false,kind="",detail="";
   try{
     let request=Object.assign({signal:c.signal,cache:"no-store"},opts||{}),target=url;
     const u=new URL(url,location.href),backend=new URL(URL_SCRIPT,location.href),isBackend=u.origin===backend.origin&&u.pathname===backend.pathname;
@@ -2549,15 +2676,30 @@ async function fetchJson(url, opts) {
         target=URL_SCRIPT;request=Object.assign({},request,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
       }
     }
-    const response=await fetch(target,request);
-    const j=await response.json();
+    if(isBackend&&!DEMO){
+      tracked=true;const payload=request.body?JSON.parse(request.body):{};
+      write=!netIsRead(payload.azione,request.method);netState.pending++;if(write)netState.writes++;
+      if(!navigator.onLine){kind="offline";throw Error("Nessuna connessione Internet.");}
+    }
+    sent=true;const response=await fetch(target,request);
+    if(!response.ok){kind="http";detail=String(response.status);throw Error("Errore HTTP "+response.status+".");}
+    let j;try{j=await response.json();}catch(e){if(e.name==="AbortError")throw e;kind="invalid";throw Error("Risposta del server non valida.");}
+    if(tracked)netRecord(performance.now()-started,true);
     if(isBackend&&!probe&&authMode==="secure"){
       if(j.authProtocol!==1)throw Error("Backend non compatibile. Contatta l'amministratore.");
       if(j.authRequired===true&&authToken){authForget(true);throw Error(j.errore||"Sessione scaduta.");}
     }
     return j;
-  }catch(e){if(e.name==="AbortError")throw Error("Connessione troppo lenta.");if(e instanceof SyntaxError||e instanceof TypeError)throw Error("Impossibile contattare il server.");throw e;}
-  finally{clearTimeout(t);}
+  }catch(e){
+    if(!kind&&e.name==="AbortError")kind="timeout";
+    if(!kind&&sent&&e instanceof TypeError)kind=navigator.onLine?"network":"offline";
+    if(kind){
+      if(tracked){netRecord(performance.now()-started,false);if(write)netState.dismissed=false;netFault(kind,detail,write&&sent);}
+      const msg=kind==="timeout"?"Connessione troppo lenta.":kind==="offline"?"Nessuna connessione Internet.":kind==="network"?"Impossibile contattare il server.":e.message;
+      const failure=Error(msg);failure.netKind=kind;throw failure;
+    }
+    throw e;
+  }finally{clearTimeout(t);if(tracked){netState.pending--;if(write)netState.writes--;netRender();}}
 }
 
 function authForget(reload){
@@ -3309,7 +3451,7 @@ async function invia() {
 }
 
 async function aggiorna() {
-  if (senzaIdentita()||!S.pronto || S.caricando || S.invio || bookingBusy || document.hidden) return;
+  if (senzaIdentita()||!S.pronto || S.caricando || S.invio || bookingBusy || document.hidden || $("net-recovery").open || netState.pending>0 || !navigator.onLine) return;
   const seq = S.seq;
   try {
     const st = await getStato(S.volontario);
@@ -3336,7 +3478,7 @@ function terminaSplash(errore=false){
   },Math.max(0,min-(performance.now()-splashStart)));
 }
 async function avvia() {
-  if(!await authBootstrap())return;
+  if(!await authBootstrap())return false;
   if(senzaIdentita()&&authMode!=="secure")identityLoading();
   $("errore").classList.remove("show");
   try {
@@ -3354,6 +3496,7 @@ async function avvia() {
     applica(st, true);
     disegnaTutto();
     terminaSplash();
+    return true;
   } catch (e) {
     terminaSplash(true);
     $("errore-msg").textContent = e.message;
@@ -3362,6 +3505,7 @@ async function avvia() {
     if(authMode==="secure"&&senzaIdentita()){authScreen("boot",e.message);}else if(senzaIdentita()){$("identity-names").setAttribute("aria-busy","false");identityChoice="";$("identity-continue").disabled=true;$("identity-continue").textContent="Continua";$("identity-status").textContent="Impossibile caricare i volontari. Riprova o entra come ospite.";const retry=document.createElement("button");retry.className="id-secondary";retry.textContent="Riprova";retry.onclick=()=>{retry.remove();avvia();};$("identity-names").replaceChildren(retry);}
     if(!ospite()&&!senzaIdentita())disegnaAvvisi();
     disegnaMinimal();
+    return false;
   }
 }
 
@@ -5722,8 +5866,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=226;
-const APP_BUILD="2.0.20261204.r0226";
+const APP_VERSION=227;
+const APP_BUILD="2.0.20261204.r0227";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
@@ -6124,6 +6268,7 @@ initNativeControls();
 initServiceDisclosure();
 initSystemBack();
 if(minimalAttiva()||senzaIdentita()){$("startup-splash").hidden=true;document.documentElement.classList.add("startup-ready");}
+netInit();
 avvia();
 </script>
 </body>
