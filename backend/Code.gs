@@ -114,7 +114,7 @@ function risposta_(obj) {
 }
 
 // Read-only snapshot under the script lock. Never used for write validation or authorization.
-const PERF_CACHE_KEY_="turni-state-v2",PERF_CACHE_TTL_=45,PERF_EPOCH_="PERF_STATE_EPOCH";
+const PERF_CACHE_KEY_="turni-state-v3",PERF_CACHE_TTL_=45,PERF_EPOCH_="PERF_STATE_EPOCH";
 var perfCtx_=null;
 function perfStart_(){perfCtx_={start:Date.now(),phases:{},authorized:false,cache:"none"};}
 function perfAuthorize_(d){if(perfCtx_)perfCtx_.authorized=d.perf===1;}
@@ -153,7 +153,7 @@ function perfStateSnapshot_(w,fresh){
   optional("avvisi",()=>leggiAvvisi_(getFoglioAvvisi_()));
   if(ccConfig_().ore){try{Object.assign(state,perfMeasure_("ore",()=>statoOre_(getFoglioOre_())));}catch(e){complete=false;}}
   if(cache&&complete){
-    try{const raw=JSON.stringify({key,state});if(raw.length*3<=95000)perfMeasure_("cacheWrite",()=>cache.put(PERF_CACHE_KEY_,raw,PERF_CACHE_TTL_));}catch(e){}
+    try{const raw=JSON.stringify({key,state});if(Utilities.newBlob(raw).getBytes().length<=95000)perfMeasure_("cacheWrite",()=>cache.put(PERF_CACHE_KEY_,raw,PERF_CACHE_TTL_));}catch(e){}
   }
   return state;
 }
