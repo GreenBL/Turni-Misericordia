@@ -38,13 +38,13 @@ function normalizza_(v) {
 function leggiStato_(sh) {
   const slot = {};
   for (let d = 0; d < 7; d++) ["M", "P"].forEach(t => { slot[d + "-" + t] = []; });
-  const per = {}, orari = {};
+  const per = {}, orari = {}, roster=new Set(ccConfig_().volontari);
   const ultima = sh.getLastRow();
   if (ultima >= 2) {
     const valori = sh.getRange(2, 1, ultima - 1, N_COLONNE).getValues();
     valori.forEach((r, i) => {
       const nome = String(r[1]).trim().toUpperCase();
-      if (ccConfig_().volontari.indexOf(nome) < 0 || per[nome]) return; // ignora righe estranee o duplicate
+      if (!roster.has(nome) || per[nome]) return; // ignora righe estranee o duplicate
       const turni = [];
       for (let d = 0; d < 7; d++) {
         ["M", "P"].forEach(t => {
@@ -85,56 +85,90 @@ function settimanaAttiva_() {
   return iniziale;
 }
 
-function componiStato_(st, nome) {
+function componiStato_(st, nome, settimana) {
+  const cfg=ccConfig_();
   return {
     ok: true,
-    capacita: ccConfig_().capacita,
-    nonDisponibili: ccConfig_().chiusi,
-    oreAbilitate: ccConfig_().ore,
-    manutenzione: ccConfig_().manutenzione,
-    annuncio: ccConfig_().annuncio,
-    annuncioPriorita: ccConfig_().annuncioPriorita || 'info',
+    capacita: cfg.capacita,
+    nonDisponibili: cfg.chiusi,
+    oreAbilitate: cfg.ore,
+    manutenzione: cfg.manutenzione,
+    annuncio: cfg.annuncio,
+    annuncioPriorita: cfg.annuncioPriorita || 'info',
     versione: VERSIONE_CODICE,
-    settimana: settimanaAttiva_(),
+    settimana: settimana||settimanaAttiva_(),
     bloccati: turniBloccati_(),
     bloccoQuando: bloccoQuando_(),
     slot: st.slot,
     orari: st.orari,
-    volontari: ccConfig_().volontari.map(n => ({ nome: n, inviato: !!st.per[n] })),
+    volontari: cfg.volontari.map(n => ({ nome: n, inviato: !!st.per[n] })),
     miei: nome && st.per[nome] ? st.per[nome].turni : []
   };
 }
 
 function risposta_(obj) {
-  return ContentService.createTextOutput(JSON.stringify(Object.assign({}, obj, {authProtocol:1}))).setMimeType(ContentService.MimeType.JSON);
+  const perf=perfInfo_();
+  const out=Object.assign({},obj,{authProtocol:1});
+  if(perf&&obj.ok===true)out.perf=perf;
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
 
-// Restituisce solo i posti occupati (cognomi per turno), mai altri dati del foglio
-function authDatiGet_(e) {
-  try {
-    const p = (e && e.parameter) || {};
-    if (p.azione === "calendario_lista") return risposta_(calendarioLista_(p));
-    if (p.azione === "stampa_sede_pdf") return risposta_(esportaStampaSede_());
-    let nome = null;
-    if (p.volontario) {
-      nome = normalizza_(p.volontario);
-      if (!nome) throw new Error("Volontario non valido");
-    }
-    const lock=LockService.getScriptLock();lock.waitLock(20000);
-    let stato;
-    try{const w=settimaneSottoLock_();stato=componiStato_(leggiStato_(getFoglio_()),nome);stato.prenotazioni=prenotazioniStato_(w,nome);try{stato.richieste=leggiRichieste_(getFoglioRichieste_());}catch(_){} }finally{lock.releaseLock();}
-    try{stato.avatars=avatarMap_();}catch(e){console.warn("Avatar non disponibili");}
-    try{stato.avatarFrames=avatarFrameMap_();}catch(e){console.warn("Cornici non disponibili");}
-    stato.servizi = serviziStato_();
-    if(nome){try{stato.eventiSettimana=calendarioSettimana_(stato.settimana);}catch(e){console.warn("Eventi settimana non disponibili");}}
-    stato.pushAbilitate = pushConfigurato_();
-    try { stato.avvisi = leggiAvvisi_(getFoglioAvvisi_()); } catch (e2) { /* gli avvisi non devono bloccare i turni */ }
-
-    try { if (ccConfig_().ore) Object.assign(stato, statoOre_(getFoglioOre_())); } catch (e4) { /* e per le ore */ }
-    return risposta_(stato);
-  } catch (err) {
-    return risposta_({ ok: false, errore: err.message });
+// Read-only snapshot under the script lock. Never used for write validation or authorization.
+const PERF_CACHE_KEY_="turni-state-v2",PERF_CACHE_TTL_=45,PERF_EPOCH_="PERF_STATE_EPOCH";
+var perfCtx_=null;
+function perfStart_(){perfCtx_={start:Date.now(),phases:{},authorized:false,cache:"none"};}
+function perfAuthorize_(d){if(perfCtx_)perfCtx_.authorized=d.perf===1;}
+function perfMeasure_(label,fn){
+  const t=Date.now();try{return fn();}finally{if(perfCtx_)perfCtx_.phases[label]=(perfCtx_.phases[label]||0)+Date.now()-t;}
+}
+function perfInfo_(){return perfCtx_&&perfCtx_.authorized?{ms:Date.now()-perfCtx_.start,cache:perfCtx_.cache,phases:perfCtx_.phases}:null;}
+function perfStateInvalidate_(){
+  // Durable generation written before mutation, while holding the same lock as readers.
+  // Cache eviction failure cannot allow a previous generation to be reused.
+  proprieta_().setProperty(PERF_EPOCH_,Utilities.getUuid());
+}
+function perfStateKey_(w){
+  return JSON.stringify([proprieta_().getProperty(PERF_EPOCH_)||"",Utilities.formatDate(new Date(),"Europe/Rome","yyyy-MM-dd"),w.attiva,w.prossima,w.aperte,ccConfig_()]);
+}
+function perfStateSnapshot_(w,fresh){
+  const key=perfStateKey_(w);let cache=null;
+  try{cache=CacheService.getScriptCache();}catch(e){}
+  if(cache&&!fresh){
+    try{
+      const raw=perfMeasure_("cacheRead",()=>cache.get(PERF_CACHE_KEY_));
+      if(raw){const item=JSON.parse(raw);if(item.key===key&&item.state&&item.state.ok===true){if(perfCtx_)perfCtx_.cache="hit";return item.state;}}
+    }catch(e){}
   }
+  if(perfCtx_)perfCtx_.cache=fresh?"fresh":"miss";
+  const state=perfMeasure_("turni",()=>componiStato_(leggiStato_(getFoglio_()),null,w.attiva));
+  state.prenotazioni=perfMeasure_("prenotazioni",()=>prenotazioniStato_(w,null));
+  let complete=true;
+  const optional=(field,fn)=>{try{state[field]=perfMeasure_(field,fn);}catch(e){complete=false;console.warn("State section unavailable: "+field);}};
+  optional("richieste",()=>leggiRichieste_(getFoglioRichieste_()));
+  optional("avatars",avatarMap_);
+  optional("avatarFrames",avatarFrameMap_);
+  state.servizi=perfMeasure_("servizi",serviziLeggiSottoLock_);
+  optional("eventiSettimana",()=>calendarioSettimana_(w.attiva));
+  state.pushAbilitate=perfMeasure_("push",pushConfigurato_);
+  optional("avvisi",()=>leggiAvvisi_(getFoglioAvvisi_()));
+  if(ccConfig_().ore){try{Object.assign(state,perfMeasure_("ore",()=>statoOre_(getFoglioOre_())));}catch(e){complete=false;}}
+  if(cache&&complete){
+    try{const raw=JSON.stringify({key,state});if(raw.length*3<=95000)perfMeasure_("cacheWrite",()=>cache.put(PERF_CACHE_KEY_,raw,PERF_CACHE_TTL_));}catch(e){}
+  }
+  return state;
+}
+function perfStateForActor_(state,actor,role,known){
+  let out;
+  if(role==="guest")out=authGuestState_(state);
+  else{
+    const mine=slots=>Object.keys(slots||{}).filter(k=>Array.isArray(slots[k])&&slots[k].includes(actor));
+    out={...state,miei:mine(state.slot),prenotazioni:{...state.prenotazioni,miei:mine(state.prenotazioni?.slot)},authNome:actor,authRole:role||"member",rolesProtocol:1,anonymousNotices:1};
+    if(Array.isArray(state.avvisi))out.avvisi=avvisiPubblici_(state.avvisi,actor);
+  }
+  // Digest the personalized, redacted output only. No raw authors or session tokens in the revision.
+  const revision=perfMeasure_("revision",()=>Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,JSON.stringify(out),Utilities.Charset.UTF_8).map(b=>((b+256)%256).toString(16).padStart(2,"0")).join(""));
+  if(typeof known==="string"&&known===revision)return {ok:true,stateUnchanged:true,stateRevision:revision,authNome:out.authNome,authRole:out.authRole};
+  return {...out,stateRevision:revision};
 }
 
 function validaTurni_(turni) {
@@ -151,29 +185,31 @@ function validaTurni_(turni) {
 // Il controllo dei posti e la scrittura avvengono insieme sotto lock:
 // due invii contemporanei non possono superare la capienza.
 function doPost(e) {
+  perfStart_();ccConfigReset_();
   const lock = LockService.getScriptLock();
   let preso = false;
   let eventoPush = null;
   let eventiSelettivi=[];
   try {
-    lock.waitLock(20000);
-    preso = true;
     const dati = JSON.parse(e.postData.contents);
-    const auth = authGate_(dati);
+    perfMeasure_("lock",()=>lock.waitLock(20000));
+    preso = true;
+    const auth = perfMeasure_("auth",()=>authGate_(dati));
     if (auth.reply) return risposta_(auth.reply);
-    const settimane = settimaneSottoLock_();
-    if (auth.guestRead) {
-      lock.releaseLock(); preso = false;
-      const out = JSON.parse(authDatiGet_({parameter:{}}).getContent());
-      return risposta_(authGuestState_(out));
+    if(auth.guestRead||(auth.read&&!auth.read.azione)){
+      const settimane=perfMeasure_("weeks",settimaneSottoLock_);
+      if(!auth.guestRead)eventoPush=perfMeasure_("bookingNotice",()=>prenotazioniEventoSottoLock_(settimane));
+      const state=perfStateSnapshot_(settimane,dati.fresh===true);
+      return risposta_(perfStateForActor_(state,auth.actor,auth.guestRead?"guest":auth.role,dati.revision));
     }
-  if (auth.read) {
-    if(!auth.read.azione)eventoPush=prenotazioniEventoSottoLock_(settimane);
-    lock.releaseLock(); preso = false;
-    const out = JSON.parse(authDatiGet_({parameter:auth.read}).getContent());
-    if (out.ok) {out.authNome = auth.actor;out.authRole=auth.role||"member";out.rolesProtocol=1;out.anonymousNotices=1;if(Array.isArray(out.avvisi))out.avvisi=avvisiPubblici_(out.avvisi,auth.actor);}
-    return risposta_(out);
-  }
+    if(auth.read){
+      lock.releaseLock();preso=false;
+      const route=auth.read.azione;
+      const out=perfMeasure_(route,()=>route==="calendario_lista"?calendarioLista_(auth.read):esportaStampaSede_());
+      if(out.ok){out.authNome=auth.actor;out.authRole=auth.role||"member";out.rolesProtocol=1;out.anonymousNotices=1;}
+      return risposta_(out);
+    }
+    if(!["cc_read","notify_read"].includes(dati.azione))perfMeasure_("weeks",settimaneSottoLock_);
     if(dati.azione==="prenotazioni_salva")return risposta_(prenotazioniSalvaSottoLock_(dati,auth.actor));
     if(dati.azione==="prenotazioni_apri"){const r=prenotazioniApriSottoLock_(dati);eventoPush=prenotazioniEventoSottoLock_(settimaneSottoLock_());return risposta_(r);}
     if (String(dati.azione || "").startsWith("profili_")) return risposta_(profAzione_(dati));

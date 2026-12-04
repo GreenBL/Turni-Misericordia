@@ -20,13 +20,15 @@ function settimanaScriviRighe_(sh,rows){
 function settimaneSottoLock_(){
   const p=proprieta_(),oggi=lunediCorrente_();
   let active=settimanaAttiva_(),next=p.getProperty("PRENOTAZIONI_SETTIMANA");
-  const sh=getFoglioPrenotazioni_();
   // Never guess the date of existing, unlabelled bookings or silently relabel a future active week.
   if(active>oggi)throw Error("La settimana attiva è nel futuro. Correggi SETTIMANA_ATTIVA prima della migrazione.");
+  let journal=p.getProperty("SETTIMANE_ROLLOVER");
+  if(next){validaSettimana_(active);validaSettimana_(next);if(!journal&&active===oggi){if(next!==settimanaDopo_(active))throw Error("Settimana prenotazioni non coerente. Controlla le proprietà.");return {attiva:active,prossima:next,aperte:prenotazioniAperte_(next)};}}
+  const sh=getFoglioPrenotazioni_();
   if(!next){if(sh.getLastRow()>1)throw Error("Prenotazioni senza settimana associata. Controlla il foglio prima della migrazione.");next=settimanaDopo_(active);p.setProperty("PRENOTAZIONI_SETTIMANA",next);}
   validaSettimana_(active);validaSettimana_(next);
-  let journal=p.getProperty("SETTIMANE_ROLLOVER");
   if(journal){
+    perfStateInvalidate_();
     const j=JSON.parse(journal);validaSettimana_(j.target);
     if(j.phase!=="copy"&&j.phase!=="cleanup")throw Error("Rollover non valido.");
     if(j.phase==="copy"){
@@ -104,8 +106,8 @@ function prenotazioniSalvaSottoLock_(d,actor){
 // Optional clock trigger, in addition to the authoritative check on every API read/write.
 // Google time triggers are approximate, not guaranteed to execute at 00:00.
 function prenotazioniEventoSottoLock_(w){
-  if(!w.aperte||!pushConfigurato_())return null;
-  const p=proprieta_();if(p.getProperty("PRENOTAZIONI_NOTIFICA")===w.prossima)return null;
+  if(!w.aperte)return null;
+  const p=proprieta_();if(p.getProperty("PRENOTAZIONI_NOTIFICA")===w.prossima||!pushConfigurato_())return null;
   p.setProperty("PRENOTAZIONI_NOTIFICA",w.prossima);
   return ["turni","Prenotazioni aperte","Scegli i turni "+pushPeriodo_(w.prossima)+".","turni"];
 }

@@ -2829,6 +2829,7 @@ function netRender(){
   for(const [id,key] of [["net-phase-headers","headers"],["net-phase-body","body"],["net-phase-json","json"]])$(id).textContent=netDuration(trace?.[key]);
   $("net-phase-redirect").textContent=trace?.redirected===true?"Sì":trace?.redirected===false?"No":"—";
   $("net-phase-note").textContent=trace&&!trace.ok?"Interruzione: "+trace.phase+". "+(trace.status?"HTTP "+trace.status+". ":"")+"Le fasi incomplete non hanno durata definitiva.":"L'attesa degli header include rete, code, redirect e backend. Non è possibile isolare i tempi dei redirect cross-origin.";
+  if(trace&&Number.isFinite(trace.serverMs))$("net-phase-note").textContent+=" · Server: "+trace.serverMs+" ms · Cache: "+trace.serverCache+" · "+Object.entries(trace.serverPhases||{}).map(([k,v])=>k+" "+v+" ms").join(" / ");
   $("net-copy").disabled=!trace;
   $("net-sample").textContent=data.length+" / "+NET_LIMIT+" tentativi";
   $("net-status").dataset.online=String(navigator.onLine);
@@ -2877,7 +2878,7 @@ async function netRetry(){
       if(!await avvia())throw Error("Non è stato possibile completare l'accesso o caricare i dati.");
     }else{
       const seq=S.seq;
-      const st=await getStato(S.volontario);
+      const st=await getStato(S.volontario,true);
       if(seq!==S.seq||S.invio||S.caricando||S.salvando||bookingBusy)throw Error("Un'altra operazione è in corso. Riprova.");
       applica(st,false);togliPersi();disegnaTutto();profRefreshNext();
     }
@@ -2915,6 +2916,8 @@ async function fetchJson(url, opts) {
         let payload;
         if(!request.method||request.method==="GET")payload={azione:"auth_read",route:u.searchParams.get("azione")||"state",mese:u.searchParams.get("mese")||""};
         else payload=JSON.parse(request.body||"{}");
+        if(payload.azione==="auth_read"&&payload.route==="state"){payload.revision=u.searchParams.get("revision")||"";payload.fresh=u.searchParams.get("fresh")==="1";}
+        payload.perf=1;
         if(payload.azione!=="auth_activate"){
           if(!authToken)throw Error("Attivazione richiesta.");
           payload.sessionToken=authToken;requestAuthToken=authToken;
@@ -2950,6 +2953,7 @@ async function fetchJson(url, opts) {
         trace.phase="Lettura corpo";const body=await response.text();const bodyAt=performance.now();trace.body=Math.round(bodyAt-headersAt);
         trace.phase="Parsing JSON";try{j=JSON.parse(body);}catch(e){kind="invalid";throw Error("Risposta del server non valida.");}
         trace.json=Math.round(performance.now()-bodyAt);trace.phase="Completata";
+        if(j.perf&&Number.isFinite(j.perf.ms)){trace.serverMs=j.perf.ms;trace.serverCache=j.perf.cache;trace.serverPhases=j.perf.phases||{};}
         if(tracked)netRecord(performance.now()-attemptStarted,true,trace);
         break;
       }catch(e){
@@ -3006,6 +3010,7 @@ async function authConfirmRejection(token){
   try{return await promise;}finally{if(authCheckFlight?.promise===promise)authCheckFlight=null;}
 }
 function authForget(reload){
+  stateSyncMemo=null;
   authToken="";localIdentity="";authPendingToken="";
   try{localStorage.removeItem(AUTH_PENDING_KEY);localStorage.removeItem(AUTH_TOKEN_KEY);localStorage.removeItem(ID_KEY);localStorage.removeItem("turni-push-device");}catch(e){}
   syncIdentity();document.documentElement.dataset.auth="secure";
@@ -3128,13 +3133,18 @@ async function authLogout(){
 $("auth-activation").addEventListener("submit",authActivate);
 $("auth-boot-retry").onclick=()=>location.reload();
 
-async function getStato(nome) {
+let stateSyncMemo=null;
+async function getStato(nome,fresh=false) {
   if (DEMO) return demoStato(nome);
+  const token=authToken,known=stateSyncMemo?.token===token?stateSyncMemo:null;
   const q = new URLSearchParams();
   if (nome) q.set("volontario", nome);
-  q.set("_", Date.now());
+  q.set("_", Date.now());if(fresh)q.set("fresh","1");if(known?.revision)q.set("revision",known.revision);
   const j = await fetchJson(URL_SCRIPT + "?" + q.toString());
   if (!j.ok) throw new Error(j.errore || "Errore del server.");
+  if(authMode==="secure"&&token!==authToken)throw Error("Sessione cambiata.");
+  if(j.stateUnchanged===true){if(!known||known.revision!==j.stateRevision||known.state.authNome!==j.authNome||known.state.authRole!==j.authRole){stateSyncMemo=null;throw Error("Sincronizzazione da ripetere.");}return JSON.parse(JSON.stringify(known.state));}
+  if(typeof j.stateRevision==="string"&&authMode==="secure"){const state={...j};delete state.perf;stateSyncMemo={token,revision:j.stateRevision,state:JSON.parse(JSON.stringify(state))};}
   return j;
 }
 
@@ -3787,7 +3797,7 @@ function aggiorna(automatic=false){
   const seq=S.seq,epoch=pollEpoch,started=performance.now();
   pollFlight=(async()=>{
     try{
-      const st=await getStato(S.volontario);
+      const st=await getStato(S.volontario,!automatic);
       if(seq!==S.seq||epoch!==pollEpoch||S.invio||S.caricando||S.salvando||bookingBusy){pollQueued=true;return false;}
       applica(st,false);togliPersi();disegnaTutto();profRefreshNext();
       pollFailures=0;pollLast=Date.now();
@@ -3810,7 +3820,7 @@ function terminaSplash(errore=false){
   if(!el||el.hidden||splashFinishing)return;
   splashFinishing=true;
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const min=reduced||errore?0:3150;
+  const min=reduced||errore?0:650;
   setTimeout(()=>{
     document.documentElement.classList.add("startup-ready");
     el.classList.add("splash-exit");
@@ -4014,7 +4024,7 @@ function apriVista() {
   $("app").inert = true;
   disegnaVista();
   $("vista-chiudi").focus();
-  aggiorna(); // rilegge i posti: la vista si ridisegna da sola
+  aggiorna(true); // riutilizza lo snapshot condiviso durante l’apertura del prospetto
 }
 
 function chiudiVista() {
@@ -6265,15 +6275,32 @@ function careerPaintOwnAvatar(){
 }
 let sharedAvatarBusy=false,sharedAvatarSavedUntil=0,sharedFrameBusy=false,sharedFrameSavedUntil=0;
 async function saveSharedFrame(key,c){
-  if(sharedFrameBusy||ospite()||(key&&!c.rewards.some(r=>r.key===key&&r.frame&&r.unlocked)))return;
-  sharedFrameBusy=true;const actor=localIdentity;
-  if(profMemberPage==="career")profMemberRender();
+  if(sharedAvatarBusy||sharedFrameBusy||ospite()||(key&&!c.rewards.some(r=>r.key===key&&r.frame&&r.unlocked)))return;
+  return saveCosmeticOptimistic("frame",key,c);
+}
+async function saveCosmeticOptimistic(field,value,c){
+  const actor=localIdentity,token=authToken,isFrame=field==="frame";
+  if(isFrame)sharedFrameBusy=true;else sharedAvatarBusy=true;
+  const pending={actor,field,value,level:c.level};
+  cosmeticPending_=pending;
+  const paint=()=>{careerPaintOwnAvatar();if(S.pronto)disegnaTutto();if(profMemberPage==="career")profMemberRender();};
+  let failed=null;
   try{
-    const j=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({azione:"avatar_frame_save",frame:key})});
-    if(!j.ok||j.frame!==key)throw Error(j.errore||"Cornice non salvata.");if(localIdentity!==actor)return;
-    sharedFrameSavedUntil=Date.now()+25000;S.avatarFrames={...(S.avatarFrames||{}),...(j.avatarFrames||{}),[actor]:key};
-    careerSave({...careerPrefs(),frame:key,lastLevel:c.level});careerAvatar(c);disegnaTutto();toast("Cornice sincronizzata","ok");
-  }catch(e){toast(e.message,"err");}finally{sharedFrameBusy=false;if(profMemberPage==="career")profMemberRender();}
+    paint();
+    const j=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({azione:isFrame?"avatar_frame_save":"avatar_save",[field]:value})});
+    if(!j.ok||j[field]!==value)throw Error(j.errore||"Preferenza non salvata.");
+    if(localIdentity!==actor||authToken!==token)return;
+    cosmeticPending_=null;
+    if(isFrame){sharedFrameSavedUntil=Date.now()+25000;S.avatarFrames={...(S.avatarFrames||{}),...(j.avatarFrames||{}),[actor]:value};}
+    else{sharedAvatarSavedUntil=Date.now()+25000;S.avatars={...(S.avatars||{}),...(j.avatars||{}),[actor]:value};}
+    careerSave({...careerStoredPrefs(),[field]:value,lastLevel:c.level});
+    toast(isFrame?"Cornice sincronizzata":"Avatar sincronizzato","ok");
+  }catch(e){failed=e;if(localIdentity===actor&&authToken===token)toast(e.message,"err");}
+  finally{
+    if(cosmeticPending_===pending)cosmeticPending_=null;
+    if(isFrame)sharedFrameBusy=false;else sharedAvatarBusy=false;
+    if(localIdentity===actor&&authToken===token){paint();if(failed?.netKind)pollQueued=true;}
+  }
 }
 function syncSharedOwnAvatar(){
   if(!localIdentity||ospite()||!S.avatarsReady||sharedAvatarBusy||Date.now()<sharedAvatarSavedUntil)return;
@@ -6283,19 +6310,8 @@ function syncSharedOwnAvatar(){
   if(p.avatar!==id){careerSave({...p,avatar:id});careerPaintOwnAvatar();}
 }
 async function saveSharedAvatar(a,c){
-  if(sharedAvatarBusy||c.level<a.level||ospite())return;
-  sharedAvatarBusy=true;const actor=localIdentity;
-  if(profMemberPage==="career")profMemberRender();
-  try{
-    const j=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({azione:"avatar_save",avatar:a.id})});
-    if(!j.ok||j.avatar!==a.id)throw Error(j.errore||"Avatar non salvato.");
-    if(localIdentity!==actor)return;
-    sharedAvatarSavedUntil=Date.now()+25000;
-    S.avatars={...(S.avatars||{}),...(j.avatars||{}),[actor]:a.id};
-    careerSave({...careerPrefs(),avatar:a.id,lastLevel:c.level});
-    careerPaintOwnAvatar();disegnaTutto();toast("Avatar sincronizzato","ok");
-  }catch(e){toast(e.message,"err");}
-  finally{sharedAvatarBusy=false;if(profMemberPage==="career")profMemberRender();}
+  if(sharedAvatarBusy||sharedFrameBusy||c.level<a.level||ospite())return;
+  return saveCosmeticOptimistic("avatar",a.id,c);
 }
 function careerAppearanceRender(c,card){
   const prefs=careerPrefs(),save=(k,val)=>{if(careerSave({...careerPrefs(),[k]:val,lastLevel:c.level})){careerThemeApply();careerPaintOwnAvatar();profMemberRender();}};
@@ -6316,8 +6332,10 @@ function careerAppearanceRender(c,card){
   }card.append(ag);
 }
 
-function careerPrefs(){try{return JSON.parse(localStorage.getItem(careerKey())||"{}")||{};}catch(e){return {};}}
-function careerSave(p){try{localStorage.setItem(careerKey(),JSON.stringify(p));return true;}catch(e){toast("Preferenza non salvabile.","err");return false;}}
+var cosmeticPending_=null;
+function careerStoredPrefs(){try{return JSON.parse(localStorage.getItem(careerKey())||"{}")||{};}catch(e){return {};}}
+function careerPrefs(){const p=careerStoredPrefs();if(cosmeticPending_?.actor===localIdentity)return {...p,[cosmeticPending_.field]:cosmeticPending_.value,lastLevel:cosmeticPending_.level};return p;}
+function careerSave(p){try{if(cosmeticPending_?.actor===localIdentity){p={...p};const old=careerStoredPrefs(),k=cosmeticPending_.field;if(Object.prototype.hasOwnProperty.call(old,k))p[k]=old[k];else delete p[k];}localStorage.setItem(careerKey(),JSON.stringify(p));return true;}catch(e){toast("Preferenza non salvabile.","err");return false;}}
 function careerEquipped(c){const prefs=careerPrefs(),title=c.rewards.find(r=>r.key===prefs.title&&r.unlocked),frame=c.rewards.find(r=>r.key===prefs.frame&&r.unlocked&&r.frame);return {title,frame,prefs};}
 function careerAvatar(c){const el=$("profile-avatar"),eq=careerEquipped(c);el.dataset.careerFrame=eq.frame?.frame||"";el.title=eq.title?.title||"";careerRefreshAppearance(c);}
 function careerHero(p,own){
@@ -6442,8 +6460,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=248;
-const APP_BUILD="2.0.20261204.r0248";
+const APP_VERSION=249;
+const APP_BUILD="2.0.20261204.r0249";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
@@ -6621,7 +6639,7 @@ const calMotionWait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function calNavigate(date){
   if(calMoving)return;
   const month=date.slice(0,7);
-  if(month===calMonth){calDate=date;calLoad();return;}
+  if(month===calMonth){calDate=date;calPaint();if(!calReady&&!calLoading)calLoad();return;}
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const controls=[$("cal-prev"),$("cal-next"),$("cal-today")],parts=[$("cal-grid"),$("cal-month")];
   const dir=month>calMonth?1:-1;

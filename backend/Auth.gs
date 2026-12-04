@@ -109,6 +109,8 @@ function authGate_(d){
   const actor=session.nome;
   delete d.sessionToken;delete d._authSession;delete d._authRole;
   const role=authRole_(actor);d._authRole=role;
+  perfAuthorize_(d);
+  if(!["auth_read","profili_personali","profili_read","cc_read","notify_read","mance_read","push_status","auth_admin_list","admin_accesso"].includes(az))perfStateInvalidate_();
   if(az==="auth_logout"){authDeleteSession_(hash);return {reply:{ok:true}};}
   if(authGuest_(session)){
     if(az==="auth_read"&&String(d.route||"state")==="state")return {guestRead:true,actor:AUTH_GUEST_};
