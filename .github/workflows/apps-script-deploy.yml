@@ -83,12 +83,13 @@ jobs:
           print("HEAD backup version:",backup,flush=True)
           updated=False
           def config(version,description):
-              return {"versionNumber":version,"manifestFileName":previous.get("manifestFileName","appsscript"),"description":description}
+              return {"deploymentConfig":{"scriptId":os.environ["SCRIPT_ID"],"versionNumber":version,"manifestFileName":previous.get("manifestFileName","appsscript"),"description":description}}
           try:
               api("/content",{"files":list(local.values())},"PUT")
               if not equal(fmap(api("/content")),local): raise RuntimeError("Source verification failed.")
               new=api("/versions",{"description":"Git "+os.environ["SOURCE_SHA"][:12]},"POST")["versionNumber"]
               if not equal(fmap(api("/content?versionNumber="+str(new))),local): raise RuntimeError("Version verification failed.")
+              print("Publishing version:",new,flush=True)
               updated=True
               request(depurl,config(new,"Git "+os.environ["SOURCE_SHA"][:12]),token,"PUT")
               if request(depurl,token=token)["deploymentConfig"]["versionNumber"]!=new: raise RuntimeError("Deployment verification failed.")
@@ -106,9 +107,10 @@ jobs:
                       time.sleep(8)
               print("DEPLOYED:",new,"; previous production:",old,"; auth smoke test passed.",flush=True)
           except Exception as e:
-              print("Deployment failed:",type(e).__name__,flush=True)
+              print("Deployment failed:",str(e) if isinstance(e,RuntimeError) else type(e).__name__,flush=True)
               if updated:
-                  request(depurl,config(old,previous.get("description","Rollback")),token,"PUT")
+                  if request(depurl,token=token)["deploymentConfig"]["versionNumber"]!=old:
+                      request(depurl,config(old,previous.get("description","Rollback")),token,"PUT")
                   if request(depurl,token=token)["deploymentConfig"]["versionNumber"]!=old: raise RuntimeError("Rollback could not be verified.")
                   print("Production restored to",old,flush=True)
               api("/content",{"files":list(head.values())},"PUT")
