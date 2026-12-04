@@ -6137,7 +6137,9 @@ $("profile-back").onclick=profMemberBack;
 async function profMemberLoad(force=false){
   const epoch=++profMemberEpoch,view=$("prof-content");
   if(profMemberCache&&!force&&Date.now()-profMemberAt<60000){profMemberRender();return;}
-  view.innerHTML='<div class="profile-stat-grid"><div class="prof-sk"></div><div class="prof-sk"></div></div><div class="prof-sk"></div><div class="prof-sk"></div>';
+  const cached=profMemberCache?.nome===localIdentity;
+  if(cached){profMemberRender();const note=profMake("p","prof-note","Aggiornamento statistiche…");note.dataset.profSync="1";view.prepend(note);}
+  else view.innerHTML='<div class="profile-stat-grid"><div class="prof-sk"></div><div class="prof-sk"></div></div><div class="prof-sk"></div><div class="prof-sk"></div>';
   try{
     const j=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({azione:"profili_personali"})});
     if(!j.ok||!Array.isArray(j.profili)||j.nome!==localIdentity)throw Error(j.errore||"Statistiche non disponibili.");
@@ -6145,7 +6147,8 @@ async function profMemberLoad(force=false){
     profMemberCache=j;profMemberAt=Date.now();profMemberRender();
   }catch(e){
     if(epoch!==profMemberEpoch)return;
-    view.replaceChildren();const p=document.createElement("p");p.className="prof-note";p.textContent=e.message;view.append(p);
+    if(cached){profMemberRender();const note=profMake("p","prof-note","Statistiche non aggiornate · "+e.message);view.prepend(note);}
+    else{view.replaceChildren();const p=document.createElement("p");p.className="prof-note";p.textContent=e.message;view.append(p);}
     const b=document.createElement("button");b.type="button";b.className="id-secondary";b.textContent="Riprova";b.onclick=()=>profMemberLoad(true);view.append(b);
   }
 }
@@ -6556,7 +6559,7 @@ $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
 const APP_VERSION=251;
-const APP_BUILD="2.0.20261204.r0252";
+const APP_BUILD="2.0.20261204.r0253";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
