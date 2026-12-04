@@ -1,8 +1,25 @@
 // Versionamento e aggiornamenti PWA. Cache esclusiva di questa applicazione.
-const CACHE="turni-v243";
+const CACHE="turni-v244";
 const SCOPE=new URL(self.registration.scope);
 const HOME=new URL("index.html",SCOPE).href;
-const FILE=["index.html","manifest.json","icon-192.png","icon-512.png","misericordialogo3.png","notification-badge-v209.png","avatars/catalog.json","avatars/shield.png","avatars/ambulance.png","avatars/robot.png","avatars/crown.png"];
+const FILE=["index.html","manifest.json","icon-192.png","icon-512.png","misericordialogo3.png","notification-badge-v209.png","avatars/catalog.json"];
+const AVATAR_CATALOG=new URL("avatars/catalog.json",SCOPE).href;
+// The catalog is the only source of avatar assets. Precache missing images in small batches.
+async function cacheAvatarCatalog(cache,response){
+  try{
+    const j=await response.json();
+    if(!Array.isArray(j.avatars))return;
+    const names=[...new Set(j.avatars.map(a=>a?.file).filter(n=>typeof n==="string"&&/^[a-zA-Z0-9_-]+\.png$/i.test(n)))];
+    for(let i=0;i<names.length;i+=6){
+      await Promise.allSettled(names.slice(i,i+6).map(async name=>{
+        const url=new URL("avatars/"+name,SCOPE).href;
+        if(await cache.match(url))return;
+        const res=await fetch(url,{cache:"no-cache"});
+        if(res.ok)await cache.put(url,res);
+      }));
+    }
+  }catch(e){/* An optional avatar must not prevent the PWA from working. */}
+}
 self.addEventListener("install",e=>{
   e.waitUntil((async()=>{
     const c=await caches.open(CACHE);
@@ -12,6 +29,8 @@ self.addEventListener("install",e=>{
       if(!res.ok)throw Error("Installazione incompleta: "+name);
       await c.put(url.href,res);
     }));
+    const catalog=await c.match(AVATAR_CATALOG);
+    if(catalog)await cacheAvatarCatalog(c,catalog);
     await self.skipWaiting();
   })());
 });
@@ -28,6 +47,21 @@ self.addEventListener("fetch",e=>{
   if(req.method!=="GET"||url.origin!==SCOPE.origin||!url.pathname.startsWith(SCOPE.pathname))return;
   if(url.pathname===new URL("version.json",SCOPE).pathname){
     e.respondWith(fetch(req,{cache:"no-store"}));return;
+  }
+  if(url.pathname===new URL(AVATAR_CATALOG).pathname){
+    const result=(async()=>{
+      const c=await caches.open(CACHE);
+      try{
+        const res=await fetch(req,{cache:"no-cache"});
+        if(!res.ok)return {response:(await c.match(AVATAR_CATALOG))||res,warm:Promise.resolve()};
+        // Clone before returning the original response to the page.
+        const warmSource=res.clone();
+        const warm=c.put(AVATAR_CATALOG,res.clone()).then(()=>cacheAvatarCatalog(c,warmSource)).catch(()=>{});
+        return {response:res,warm};
+      }catch(e){return {response:(await c.match(AVATAR_CATALOG))||Response.error(),warm:Promise.resolve()};}
+    })();
+    e.respondWith(result.then(r=>r.response));e.waitUntil(result.then(r=>r.warm));
+    return;
   }
   if(req.mode==="navigate"){
     e.respondWith((async()=>{

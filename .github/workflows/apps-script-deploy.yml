@@ -6,6 +6,8 @@ on:
     paths:
       - 'backend/*.gs'
       - 'backend/*.html'
+      - 'avatars/**'
+      - '.github/scripts/sync-avatars.py'
       - '.github/workflows/apps-script-deploy.yml'
 permissions:
   contents: read
@@ -18,6 +20,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: Validate avatar catalog and generate backend allowlist
+        run: python3 .github/scripts/sync-avatars.py
       - name: Validate, version and update existing deployment
         env:
           CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}

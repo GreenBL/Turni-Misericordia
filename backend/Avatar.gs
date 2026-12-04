@@ -1,4 +1,5 @@
 // Avatar cosmetici condivisi. Identità derivata dal token, mai dal client.
+// Generated at deploy time from avatars/catalog.json; do not edit the allowlist manually.
 const AVATAR_LEVELS_={"initial":1,"shield":1,"ambulance":5,"robot":3,"crown":50};
 const AVATAR_BONUSES_=[[5,50],[10,100],[15,100],[20,150],[25,150],[30,200],[40,200],[50,300],[60,200],[70,250],[75,300],[80,250],[90,300],[100,500]];
 function avatarMap_(){

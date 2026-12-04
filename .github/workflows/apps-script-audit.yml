@@ -13,6 +13,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+      - name: Reproduce generated backend avatar allowlist
+        run: python3 .github/scripts/sync-avatars.py
       - name: Read deployed source and compare (no changes to Google)
         env:
           CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
