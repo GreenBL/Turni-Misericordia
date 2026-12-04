@@ -2333,7 +2333,7 @@ select.native-select{position:absolute!important;width:1px!important;height:1px!
         <div class="net-metric"><span>95° percentile</span><strong id="net-p95">—</strong></div>
         <div class="net-metric"><span>Errori trasporto</span><strong id="net-rate">—</strong></div>
         <div class="net-metric"><span>Ultimo tentativo</span><strong id="net-attempt">—</strong></div>
-        <div class="net-metric"><span>Timeout client</span><strong>20 s</strong></div>
+        <div class="net-metric"><span>Timeout client</span><strong>60 s</strong></div>
       </div>
       <p>Tempi misurati dal dispositivo, inclusi rete e lettura della risposta; non equivalgono al tempo di esecuzione interno di Apps Script.</p>
     </div>
@@ -2351,7 +2351,7 @@ const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbwVHZPAAeVCNfInfLYgG
 const GIORNI = ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"];
 let ORE_ABILITATE = false; // true per riattivare la sezione Ore
 let TAB_ATTIVE = ORE_ABILITATE ? ["turni", "avvisi", "calendario", "ore"] : ["turni", "avvisi", "calendario"];
-const POLL_MS = 15000; // ogni quanto aggiornare i posti liberi
+const POLL_MS = 60000; // intervallo minimo tra sincronizzazioni automatiche
 // Capienza, volontari e turni non disponibili si impostano in Code.gs
 // ==================================================
 
@@ -2586,7 +2586,7 @@ function toast(msg, tipo) {
 
 // ---------- rete ----------
 
-const NET_TIMEOUT=20000,NET_LIMIT=50;
+const NET_TIMEOUT=60000,NET_LIMIT=50;
 const netState={samples:[],fault:null,uncertain:false,busy:false,pending:0,writes:0,dismissed:false};
 function netDuration(ms){return Number.isFinite(ms)?(ms<1000?Math.round(ms)+" ms":(ms/1000).toFixed(2).replace(".",",")+" s"):"—";}
 function netRender(){
@@ -2600,8 +2600,8 @@ function netRender(){
   $("net-status").dataset.online=String(navigator.onLine);
   $("net-network").textContent=navigator.onLine?"Rete rilevata dal dispositivo":"Dispositivo offline";
   $("net-uncertain").hidden=!netState.uncertain;
-  $("net-retry").disabled=netState.busy||netState.writes>0;
-  $("net-retry").textContent=netState.busy?"Riconnessione…":netState.writes>0?"Attendi operazione in corso…":"Riprova";
+  $("net-retry").disabled=netState.busy||netState.pending>0;
+  $("net-retry").textContent=netState.busy?"Riconnessione…":netState.pending>0?"Attendi operazione in corso…":"Riprova";
   $("net-dismiss").hidden=!S.pronto||netState.busy;
   const f=netState.fault;if(f){$("net-title").textContent=f.title;$("net-reason").textContent=f.reason;}
 }
@@ -2625,7 +2625,7 @@ function netIsRead(az,method){
   return method==="GET"||!method||["auth_read","auth_status","push_status","profili_personali","cc_read","auth_admin_list","calendario_lista","stampa_sede_pdf"].includes(az);
 }
 async function netRetry(){
-  if(netState.busy||netState.writes)return;
+  if(netState.busy||netState.pending)return;
   netState.dismissed=false;
   if(!navigator.onLine){netFault("offline");return;}
   netState.busy=true;netRender();
@@ -2641,6 +2641,7 @@ async function netRetry(){
     const uncertain=netState.uncertain;
     netState.fault=null;netState.uncertain=false;netState.dismissed=false;
     $("net-recovery").close();
+    pollFailures=0;pollLast=Date.now();pollSchedule();
     if(uncertain)toast("Connessione ripristinata. Verifica le modifiche prima di riprovare.","err");
     else toast("Connessione ripristinata","ok");
   }catch(e){if(!e.netKind)netFault("recovery",e.message);}
@@ -2649,7 +2650,7 @@ async function netRetry(){
 function netInit(){
   const d=$("net-recovery");
   $("net-retry").onclick=netRetry;
-  $("net-dismiss").onclick=()=>{if(!S.pronto||netState.busy)return;netState.dismissed=true;d.close();toast("Dati non aggiornati. Riconnetti Internet per sincronizzare.","err");};
+  $("net-dismiss").onclick=()=>{if(!S.pronto||netState.busy)return;netState.dismissed=true;d.close();pollSchedule();toast("Dati non aggiornati. Riconnetti Internet per sincronizzare.","err");};
   d.addEventListener("cancel",e=>e.preventDefault());
   window.addEventListener("offline",()=>{netState.dismissed=false;netFault("offline","",netState.writes>0);});
   window.addEventListener("online",()=>{netState.dismissed=false;netRender();});
@@ -3450,16 +3451,42 @@ async function invia() {
   }
 }
 
-async function aggiorna() {
-  if (senzaIdentita()||!S.pronto || S.caricando || S.invio || bookingBusy || document.hidden || $("net-recovery").open || netState.pending>0 || !navigator.onLine) return;
-  const seq = S.seq;
-  try {
-    const st = await getStato(S.volontario);
-    if (seq !== S.seq || S.invio || S.caricando) return;
-    applica(st, false);
-    togliPersi();
-    disegnaTutto();profRefreshNext();
-  } catch (e) { /* aggiornamento silenzioso: riproverà al prossimo giro */ }
+// One completion-driven polling loop; manual refreshes are coalesced, never replay writes.
+let pollTimer=null,pollFlight=null,pollQueued=false,pollFailures=0,pollLast=0,pollEpoch=0;
+function pollDelay(){
+  const successes=netState.samples.filter(x=>x.ok).slice(-8);
+  const mean=successes.length?successes.reduce((sum,x)=>sum+x.ms,0)/successes.length:0;
+  return Math.min(300000,Math.max(POLL_MS,mean*4)*Math.pow(2,Math.min(pollFailures,3)))+Math.random()*8000;
+}
+function pollSchedule(delay=pollDelay()){
+  clearTimeout(pollTimer);pollTimer=null;
+  if(document.hidden||!navigator.onLine||$("net-recovery").open)return;
+  pollTimer=setTimeout(()=>{pollTimer=null;void aggiorna(true);},delay);
+}
+function pollBlocked(){return S.caricando||S.invio||S.salvando||bookingBusy||netState.busy||netState.pending>0;}
+function aggiorna(automatic=false){
+  if(document.hidden||!navigator.onLine||$("net-recovery").open||senzaIdentita()||!S.pronto)return Promise.resolve();
+  if(pollFlight||pollBlocked()){
+    if(!automatic)pollQueued=true;
+    pollSchedule(pollQueued?1500:Math.min(pollDelay(),15000));
+    return pollFlight||Promise.resolve();
+  }
+  clearTimeout(pollTimer);pollTimer=null;pollQueued=false;
+  const seq=S.seq,epoch=pollEpoch,started=performance.now();
+  pollFlight=(async()=>{
+    try{
+      const st=await getStato(S.volontario);
+      if(seq!==S.seq||epoch!==pollEpoch||S.invio||S.caricando||S.salvando||bookingBusy){pollQueued=true;return;}
+      applica(st,false);togliPersi();disegnaTutto();profRefreshNext();
+      pollFailures=0;pollLast=Date.now();
+      if(netState.dismissed&&!netState.uncertain){netState.dismissed=false;netState.fault=null;}
+    }catch(e){pollFailures=Math.min(pollFailures+1,3);}
+    finally{
+      pollFlight=null;
+      pollSchedule(pollQueued&&!pollFailures?1500:pollDelay());
+    }
+  })();
+  return pollFlight;
 }
 
 const splashStart=performance.now();
@@ -3496,6 +3523,7 @@ async function avvia() {
     applica(st, true);
     disegnaTutto();
     terminaSplash();
+    pollFailures=0;pollLast=Date.now();pollSchedule();
     return true;
   } catch (e) {
     terminaSplash(true);
@@ -5866,8 +5894,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=227;
-const APP_BUILD="2.0.20261204.r0227";
+const APP_VERSION=228;
+const APP_BUILD="2.0.20261204.r0228";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
@@ -5975,8 +6003,13 @@ $("settings-panel").addEventListener("click",e=>{if(e.target===$("settings-panel
 abilitaTrascinaSu($("settings-handle"),$("settings-sheet"),chiudiImpostazioni);
 $("settings-dark").addEventListener("change",e=>impostaTema(e.target.checked?"dark":"light",true));
 $("settings-minimal").addEventListener("change",e=>{impostaMinimal(e.target.checked);e.target.checked=minimalAttiva();});
-document.addEventListener("visibilitychange", () => { if (!document.hidden) aggiorna(); });
-setInterval(aggiorna, POLL_MS);
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){clearTimeout(pollTimer);pollTimer=null;return;}
+  if(S.pronto&&Date.now()-Math.max(pollLast,S.aggiornato?.getTime?.()||0)>=POLL_MS)pollSchedule(Math.random()*2500);
+  else pollSchedule();
+});
+window.addEventListener("offline",()=>{clearTimeout(pollTimer);pollTimer=null;});
+window.addEventListener("online",()=>{if(!$("net-recovery").open)pollSchedule(1000+Math.random()*3000);});
 window.addEventListener("beforeunload", (e) => { if (sporco()) { e.preventDefault(); e.returnValue = ""; } });
 misuraTestata();
 if (window.ResizeObserver) {
