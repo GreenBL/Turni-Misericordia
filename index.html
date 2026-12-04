@@ -2336,6 +2336,16 @@ select.native-select{position:absolute!important;width:1px!important;height:1px!
         <div class="net-metric"><span>Timeout client</span><strong>60 s</strong></div>
       </div>
       <p>Tempi misurati dal dispositivo, inclusi rete e lettura della risposta; non equivalgono al tempo di esecuzione interno di Apps Script.</p>
+      <div class="net-panel-head">Ultima richiesta <small id="net-phase-result">—</small></div>
+      <p id="net-phase-action">Nessun tentativo registrato.</p>
+      <div class="net-grid">
+        <div class="net-metric"><span>Attesa header / redirect</span><strong id="net-phase-headers">—</strong></div>
+        <div class="net-metric"><span>Lettura corpo</span><strong id="net-phase-body">—</strong></div>
+        <div class="net-metric"><span>Parsing JSON</span><strong id="net-phase-json">—</strong></div>
+        <div class="net-metric"><span>Redirect rilevato</span><strong id="net-phase-redirect">—</strong></div>
+      </div>
+      <p id="net-phase-note">Le fasi non completate non hanno una durata definitiva. L'attesa degli header comprende anche rete, code e backend.</p>
+      <button type="button" id="net-copy" style="min-height:44px;background:var(--card);color:var(--brand);border:1px solid var(--line)">Copia diagnostica</button>
     </div>
     <p class="net-warn" id="net-uncertain" hidden>Una modifica potrebbe essere stata ricevuta dal server. Dopo la riconnessione verifica il risultato prima di inviarla di nuovo.</p>
     <button type="button" id="net-retry">Riprova</button>
@@ -2587,7 +2597,7 @@ function toast(msg, tipo) {
 // ---------- rete ----------
 
 const NET_TIMEOUT=60000,NET_LIMIT=50;
-const netState={samples:[],fault:null,uncertain:false,busy:false,pending:0,writes:0,dismissed:false};
+const netState={samples:[],fault:null,uncertain:false,busy:false,pending:0,writes:0,dismissed:false,lastFaultSample:null};
 function netDuration(ms){return Number.isFinite(ms)?(ms<1000?Math.round(ms)+" ms":(ms/1000).toFixed(2).replace(".",",")+" s"):"—";}
 function netRender(){
   const data=netState.samples,ok=data.filter(x=>x.ok),sorted=ok.map(x=>x.ms).sort((a,b)=>a-b),last=ok[ok.length-1],attempt=data[data.length-1];
@@ -2596,6 +2606,13 @@ function netRender(){
   $("net-p95").textContent=netDuration(sorted.length?sorted[Math.ceil(sorted.length*.95)-1]:NaN);
   $("net-rate").textContent=data.length?Math.round(100*(data.length-ok.length)/data.length)+"%":"—";
   $("net-attempt").textContent=netDuration(attempt?.ms);
+  const trace=netState.lastFaultSample||attempt;
+  $("net-phase-result").textContent=trace?(trace.ok?"Risposta ricevuta":trace.kind||"Errore"):"—";
+  $("net-phase-action").textContent=trace?trace.action+" · "+new Date(trace.at).toLocaleTimeString("it-IT")+" · "+netDuration(trace.ms):"Nessun tentativo registrato.";
+  for(const [id,key] of [["net-phase-headers","headers"],["net-phase-body","body"],["net-phase-json","json"]])$(id).textContent=netDuration(trace?.[key]);
+  $("net-phase-redirect").textContent=trace?.redirected===true?"Sì":trace?.redirected===false?"No":"—";
+  $("net-phase-note").textContent=trace&&!trace.ok?"Interruzione: "+trace.phase+". "+(trace.status?"HTTP "+trace.status+". ":"")+"Le fasi incomplete non hanno durata definitiva.":"L'attesa degli header include rete, code, redirect e backend. Non è possibile isolare i tempi dei redirect cross-origin.";
+  $("net-copy").disabled=!trace;
   $("net-sample").textContent=data.length+" / "+NET_LIMIT+" tentativi";
   $("net-status").dataset.online=String(navigator.onLine);
   $("net-network").textContent=navigator.onLine?"Rete rilevata dal dispositivo":"Dispositivo offline";
@@ -2605,7 +2622,16 @@ function netRender(){
   $("net-dismiss").hidden=!S.pronto||netState.busy;
   const f=netState.fault;if(f){$("net-title").textContent=f.title;$("net-reason").textContent=f.reason;}
 }
-function netRecord(ms,ok){netState.samples.push({ms,ok});if(netState.samples.length>NET_LIMIT)netState.samples.shift();netRender();}
+function netRecord(ms,ok,trace,kind=""){
+  const sample={...trace,ms,ok,kind,at:Date.now()};
+  netState.samples.push(sample);if(netState.samples.length>NET_LIMIT)netState.samples.shift();
+  if(!ok)netState.lastFaultSample=sample;
+  netRender();
+}
+function netCopyText(){
+  const rows=netState.samples.slice(-10);
+  return ["Turni Misericordia · "+APP_BUILD,"Timeout: "+NET_TIMEOUT+" ms","Rete: "+(navigator.onLine?"online":"offline"),"Ultimi tentativi (ms):",...rows.map(r=>JSON.stringify(r))].join("\n");
+}
 function netFault(kind,detail="",uncertain=false){
   if(DEMO)return;
   const faults={
@@ -2639,7 +2665,7 @@ async function netRetry(){
       applica(st,false);togliPersi();disegnaTutto();profRefreshNext();
     }
     const uncertain=netState.uncertain;
-    netState.fault=null;netState.uncertain=false;netState.dismissed=false;
+    netState.fault=null;netState.uncertain=false;netState.dismissed=false;netState.lastFaultSample=null;
     $("net-recovery").close();
     pollFailures=0;pollLast=Date.now();pollSchedule();
     if(uncertain)toast("Connessione ripristinata. Verifica le modifiche prima di riprovare.","err");
@@ -2650,6 +2676,7 @@ async function netRetry(){
 function netInit(){
   const d=$("net-recovery");
   $("net-retry").onclick=netRetry;
+  $("net-copy").onclick=async()=>{const value=netCopyText();try{await navigator.clipboard.writeText(value);$("net-copy").textContent="Diagnostica copiata";}catch(e){const area=document.createElement("textarea");area.value=value;area.readOnly=true;d.querySelector(".net-inner").append(area);area.select();$("net-copy").textContent="Seleziona e copia il testo";}};
   $("net-dismiss").onclick=()=>{if(!S.pronto||netState.busy)return;netState.dismissed=true;d.close();pollSchedule();toast("Dati non aggiornati. Riconnetti Internet per sincronizzare.","err");};
   d.addEventListener("cancel",e=>e.preventDefault());
   window.addEventListener("offline",()=>{netState.dismissed=false;netFault("offline","",netState.writes>0);});
@@ -2660,6 +2687,7 @@ function netInit(){
 async function fetchJson(url, opts) {
   const c=new AbortController(),t=setTimeout(()=>c.abort(),NET_TIMEOUT),started=performance.now();
   let tracked=false,write=false,sent=false,kind="",detail="";
+  const trace={action:"state",phase:"Preparazione",headers:null,body:null,json:null,redirected:null,status:null};
   try{
     let request=Object.assign({signal:c.signal,cache:"no-store"},opts||{}),target=url;
     const u=new URL(url,location.href),backend=new URL(URL_SCRIPT,location.href),isBackend=u.origin===backend.origin&&u.pathname===backend.pathname;
@@ -2679,13 +2707,18 @@ async function fetchJson(url, opts) {
     }
     if(isBackend&&!DEMO){
       tracked=true;const payload=request.body?JSON.parse(request.body):{};
+      trace.action=String(payload.azione==="auth_read"?payload.route||"state":payload.azione||u.searchParams.get("azione")||"state").replace(/[^a-zA-Z0-9_-]/g,"").slice(0,48)||"state";
       write=!netIsRead(payload.azione,request.method);netState.pending++;if(write)netState.writes++;
       if(!navigator.onLine){kind="offline";throw Error("Nessuna connessione Internet.");}
     }
+    trace.phase="Attesa header / redirect";const sentAt=performance.now();
     sent=true;const response=await fetch(target,request);
+    const headersAt=performance.now();trace.headers=Math.round(headersAt-sentAt);trace.redirected=response.redirected;trace.status=response.status;
     if(!response.ok){kind="http";detail=String(response.status);throw Error("Errore HTTP "+response.status+".");}
-    let j;try{j=await response.json();}catch(e){if(e.name==="AbortError")throw e;kind="invalid";throw Error("Risposta del server non valida.");}
-    if(tracked)netRecord(performance.now()-started,true);
+    trace.phase="Lettura corpo";const body=await response.text();const bodyAt=performance.now();trace.body=Math.round(bodyAt-headersAt);
+    trace.phase="Parsing JSON";let j;try{j=JSON.parse(body);}catch(e){kind="invalid";throw Error("Risposta del server non valida.");}
+    trace.json=Math.round(performance.now()-bodyAt);trace.phase="Completata";
+    if(tracked)netRecord(performance.now()-started,true,trace);
     if(isBackend&&!probe&&authMode==="secure"){
       if(j.authProtocol!==1)throw Error("Backend non compatibile. Contatta l'amministratore.");
       if(j.authRequired===true&&authToken){authForget(true);throw Error(j.errore||"Sessione scaduta.");}
@@ -2695,7 +2728,7 @@ async function fetchJson(url, opts) {
     if(!kind&&e.name==="AbortError")kind="timeout";
     if(!kind&&sent&&e instanceof TypeError)kind=navigator.onLine?"network":"offline";
     if(kind){
-      if(tracked){netRecord(performance.now()-started,false);if(write)netState.dismissed=false;netFault(kind,detail,write&&sent);}
+      if(tracked){netRecord(performance.now()-started,false,trace,kind);if(write)netState.dismissed=false;netFault(kind,detail,write&&sent);}
       const msg=kind==="timeout"?"Connessione troppo lenta.":kind==="offline"?"Nessuna connessione Internet.":kind==="network"?"Impossibile contattare il server.":e.message;
       const failure=Error(msg);failure.netKind=kind;throw failure;
     }
@@ -5894,8 +5927,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=228;
-const APP_BUILD="2.0.20261204.r0228";
+const APP_VERSION=229;
+const APP_BUILD="2.0.20261204.r0229";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
