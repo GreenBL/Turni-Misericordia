@@ -215,8 +215,8 @@ function doPost(e) {
     if (String(dati.azione || "").startsWith("profili_")) return risposta_(profAzione_(dati));
     // Calendario: usa il lock esistente, senza impostare eventoPush.
     if (String(dati.azione || "").startsWith("calendario_")) {
-      const out=calendarioAzione_(dati);
-      if(out.ok){try{out.settimanaEventi=settimanaAttiva_();out.eventiSettimana=calendarioSettimana_(out.settimanaEventi);}catch(e){console.warn("Riepilogo calendario non disponibile");}}
+      const out=perfMeasure_("calendarWrite",()=>calendarioAzione_(dati));
+      if(out.ok){try{perfMeasure_("calendarSnapshot",()=>calendarioRiepilogoScrittura_(out,dati));}catch(e){console.warn("Riepilogo calendario non disponibile");}}
       return risposta_(out);
     }
     if(dati.azione==="notify_read"||dati.azione==="notify_send"){

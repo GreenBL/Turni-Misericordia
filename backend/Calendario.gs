@@ -91,9 +91,25 @@ function calendarioImporta_(d,autore){
 }
 
 // Member-only calendar summary for the active week, included in the existing state read.
-function calendarioSettimana_(settimana){
+function calendarioSettimana_(settimana,rows){
   const start=calendarioData_(settimana),end=new Date(start+"T12:00:00Z");
   end.setUTCDate(end.getUTCDate()+6);
-  const last=end.toISOString().slice(0,10),sh=getFoglio_().getParent().getSheetByName("Calendario");
-  return calendarioLeggi_(sh).filter(e=>e.data>=start&&e.data<=last).map(e=>({id:e.id,data:e.data,ora:e.ora,modalita:e.modalita,titolo:e.titolo,descrizione:e.descrizione,categoria:e.categoria}));
+  const last=end.toISOString().slice(0,10);
+  const source=Array.isArray(rows)?rows:calendarioLeggi_(getFoglio_().getParent().getSheetByName("Calendario"));
+  return source.filter(e=>e.data>=start&&e.data<=last).map(e=>({id:e.id,data:e.data,ora:e.ora,modalita:e.modalita,titolo:e.titolo,descrizione:e.descrizione,categoria:e.categoria}));
+}
+
+// Reuse one authoritative post-write sheet read for both the week and the visible month.
+// This is an optional acknowledgement: a failed projection must not report a committed write as failed.
+function calendarioRiepilogoScrittura_(out,d){
+  const settimana=settimanaAttiva_(),rows=calendarioLeggi_(getFoglio_().getParent().getSheetByName("Calendario"));
+  out.settimanaEventi=settimana;
+  out.eventiSettimana=calendarioSettimana_(settimana,rows);
+  const target=d.azione==="calendario_importa"&&out.date?.length?out.date[0].slice(0,7):
+    d.azione==="calendario_crea"||d.azione==="calendario_modifica"?String(d.data||"").slice(0,7):String(d.meseVista||"");
+  if(/^\d{4}-(0[1-9]|1[0-2])$/.test(target)){
+    out.meseEventi=target;
+    out.eventiMese=rows.filter(e=>e.data.slice(0,7)===target).map(({riga,...e})=>e);
+  }
+  return out;
 }
