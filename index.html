@@ -1851,6 +1851,25 @@ html[data-app-viewport="fixed"] :is(button,input,textarea,select,[role=button]){
 #pull-refresh:is([data-state="done"],[data-state="error"]) .ptr-result{display:block;transform:none}
 @keyframes ptrSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#pull-refresh{transition:none}#pull-refresh svg{transform:none}#pull-refresh[data-state="loading"] .ptr-arrow{animation:none!important}}
+
+.ci-launch{display:flex;justify-content:flex-end;margin-top:4px}
+#cal-import-open{display:grid;place-items:center;width:34px;height:34px;color:var(--muted);background:transparent}
+#cal-import-open svg{width:18px;height:18px}
+html:not([data-role="admin"]):not([data-role="moderator"]) .ci-launch{display:none}
+#cal-import-dialog{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(560px,calc(100% - 32px));max-width:100%;max-height:min(86dvh,780px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:24px;padding:20px;background:var(--card);color:var(--ink);box-shadow:0 20px 70px #0006}
+#cal-import-dialog::backdrop{background:#0009;backdrop-filter:blur(4px)}
+#cal-import-dialog[open]{animation:ciAppear .22s cubic-bezier(.22,1,.36,1) both}
+@keyframes ciAppear{from{opacity:0;transform:scale(.97) translateY(8px)}to{opacity:1;transform:none}}
+.ci-heading{display:flex;align-items:center;gap:12px;margin-bottom:16px}.ci-heading>div:nth-child(2){flex:1;min-width:0}.ci-heading h2{margin:0;font-size:20px}.ci-heading p,.ci-note{margin:4px 0;color:var(--muted);font-size:13px}.ci-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,var(--brand) 13%,var(--card));color:var(--brand);flex:none}.ci-icon svg{width:22px;height:22px}
+.ci-tools,.ci-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.ci-actions{justify-content:flex-end;margin-bottom:0}.ci-tools button,.ci-actions button{min-width:0;min-height:40px;padding:8px 12px}.ci-tools button{font-size:13px}
+#cal-import-dialog label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+#ci-input{width:100%;box-sizing:border-box;min-height:120px;max-height:30dvh;padding:12px;resize:vertical;border:1px solid var(--line);border-radius:12px;color:var(--ink);background:var(--bg);font:500 16px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace}
+#ci-status{font-size:14px;overflow-wrap:anywhere;margin:10px 0;color:var(--muted)}
+#ci-status[data-kind="err"]{color:#ef7777}#ci-status[data-kind="ok"]{color:var(--brand)}
+#ci-preview{max-height:28dvh;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.ci-row{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.ci-row:last-child{border-bottom:0}.ci-row strong{display:block;font-size:14px}.ci-row small{color:var(--muted);font-size:12px}.ci-row p{font-size:13px;margin:4px 0;white-space:pre-wrap}
+@media(max-width:400px){#cal-import-dialog{padding:15px;width:calc(100% - 24px)}.ci-actions button{flex:1}.ci-heading h2{font-size:18px}}
+@media(prefers-reduced-motion:reduce){#cal-import-dialog[open]{animation:none}}
 </style>
 </head>
 <body>
@@ -2022,7 +2041,7 @@ html[data-app-viewport="fixed"] :is(button,input,textarea,select,[role=button]){
   <main id="pannello-calendario" role="tabpanel" aria-labelledby="tab-calendario" hidden>
     <section class="card cal-card" aria-label="Calendario mensile">
       <div class="cal-nav"><button type="button" class="mini" id="cal-prev" aria-label="Mese precedente">‹</button><div><h2 id="cal-month"></h2><button type="button" id="cal-today">Torna a oggi</button></div><button type="button" class="mini" id="cal-next" aria-label="Mese successivo">›</button></div>
-      <div class="cal-grid" id="cal-grid"></div><div class="cal-legend" id="cal-legend"></div>
+      <div class="cal-grid" id="cal-grid"></div><div class="cal-legend" id="cal-legend"></div><div class="ci-launch"><button type="button" id="cal-import-open" class="mini" title="Importa eventi da JSON" aria-label="Importa eventi da JSON"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button></div>
       <p id="cal-status" role="status"></p><button class="id-secondary" id="cal-retry" type="button" hidden>Riprova</button>
     </section>
     <section class="cal-agenda"><div class="cal-heading"><h2 id="cal-date"></h2><small id="cal-count"></small></div><div id="cal-events"></div></section>
@@ -2083,6 +2102,14 @@ html[data-app-viewport="fixed"] :is(button,input,textarea,select,[role=button]){
   Scrivi
 </button>
 
+<dialog id="cal-import-dialog" aria-labelledby="cal-import-heading">
+  <div class="ci-heading"><div class="ci-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></div><div><h2 id="cal-import-heading">Importa eventi</h2><p>Incolla il JSON generato dall'IA.</p></div><button type="button" class="mini" id="ci-close" aria-label="Chiudi">×</button></div>
+  <div class="ci-tools"><button type="button" class="id-secondary" id="ci-prompt">Copia prompt per IA</button><button type="button" class="id-secondary" id="ci-example">Esempio JSON</button></div>
+  <label for="ci-input">JSON degli eventi</label><textarea id="ci-input" rows="7" maxlength="160000" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder='{"versione":1,"eventi":[…]}'></textarea>
+  <p class="ci-note">Massimo 100 eventi. Nessuna notifica push. I duplicati vengono ignorati.</p>
+  <p id="ci-status" role="status" aria-live="polite"></p><div id="ci-preview" hidden></div>
+  <div class="ci-actions"><button type="button" class="id-secondary" id="ci-cancel">Chiudi</button><button type="button" class="id-secondary" id="ci-check">Verifica JSON</button><button type="button" class="min-primary" id="ci-save" disabled>Importa</button></div>
+</dialog>
 <div id="cal-modal" role="dialog" aria-modal="true" aria-labelledby="cal-modal-title"><div class="sh-foglio" id="cal-sheet">
   <div class="sh-maniglia" id="cal-handle" aria-hidden="true"><span></span></div><h2 id="cal-modal-title">Nuovo evento</h2>
   <form id="cal-form"><label class="sh-campo"><span>Data</span><input id="cal-input-date" type="date" required></label>
@@ -6240,12 +6267,12 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=244;
-const APP_BUILD="2.0.20261204.r0244";
+const APP_VERSION=245;
+const APP_BUILD="2.0.20261204.r0245";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
-  return !$("booking-panel").hidden||!$("startup-splash").hidden||sporco()||S.invio||S.caricando||ccBusy||pinInCorso||
+  return $("cal-import-dialog").open||!$("booking-panel").hidden||!$("startup-splash").hidden||sporco()||S.invio||S.caricando||ccBusy||pinInCorso||
     ["admin","pin","scrivi","richiesta","sposta","stampa-sede","vista","giorno-menu","servizio","push-panel","cal-modal","profile-panel"].some(id=>$(id).classList.contains("aperta"))||
     !$("cc-master-dialog").hidden;
 }
@@ -6436,6 +6463,96 @@ async function calSave(ev){ev.preventDefault();if(calBusy)return;const data=$("c
 async function calDelete(e){if(calBusy||!await nativeConfirm("L’evento sarà rimosso dal calendario.",{title:"Eliminare l’evento?",danger:true,ok:"Elimina"}))return;if(calBusy)return;calBusy=true;S.salvando=true;try{await calWrite({azione:"calendario_elimina",id:e.id,volontario:localIdentity});if(!DEMO)calCache.clear();await calLoad();toast("Evento eliminato","ok");}catch(err){toast(err.message,"err");}finally{calBusy=false;S.salvando=false;}}
 for(const [key,[name,color]] of Object.entries(CAL_CATS)){const b=document.createElement("button");b.type="button";b.dataset.cat=key;b.style.setProperty("--cat",color);b.textContent=name;b.onclick=()=>{calCat=key;calControls();};$("cal-categories").append(b);const l=document.createElement("button");l.type="button";l.style.setProperty("--cat",color);l.setAttribute("aria-pressed","true");const dot=document.createElement("b");l.append(dot,document.createTextNode(name));l.onclick=()=>{if(calFilters.has(key))calFilters.delete(key);else calFilters.add(key);l.setAttribute("aria-pressed",String(calFilters.has(key)));calPaint();};$("cal-legend").append(l);}
 $("cal-modes").onclick=e=>{const b=e.target.closest("[data-mode]");if(b){calMode=b.dataset.mode;calControls();}};
+// JSON import schema v1. Keep this validator identical on client and server.
+function calendarImportNormalize(input){
+  if(!input||typeof input!=="object")throw Error("Inserisci un array JSON o un oggetto con eventi.");
+  const list=Array.isArray(input)?input:input.eventi;
+  if(!Array.isArray(list)||!list.length||list.length>100)throw Error("Inserisci da 1 a 100 eventi per importazione.");
+  if(!Array.isArray(input)&&input.versione!==undefined&&input.versione!==1)throw Error("Versione del formato non supportata.");
+  const result=[],keys=new Set();let duplicates=0;
+  for(let i=0;i<list.length;i++){
+    const e=list[i],err=m=>{throw Error("Evento "+(i+1)+": "+m);};
+    if(!e||typeof e!=="object"||Array.isArray(e))err("oggetto non valido.");
+    const fields=["data","titolo","descrizione","categoria","modalita","ora"];
+    if(Object.keys(e).some(k=>!fields.includes(k)))err("campo sconosciuto. Usa il formato documentato.");
+    const data=e.data;
+    if(typeof data!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(data))err("data in formato AAAA-MM-GG.");
+    const date=new Date(data+"T12:00:00Z");
+    if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==data)err("data inesistente.");
+    if(typeof e.titolo!=="string"||!e.titolo.trim()||e.titolo.trim().length>100)err("titolo obbligatorio (max 100 caratteri).");
+    if(e.descrizione!==undefined&&(typeof e.descrizione!=="string"||e.descrizione.trim().length>1000))err("descrizione max 1000 caratteri.");
+    const categoria=e.categoria===undefined?"altro":e.categoria;
+    if(!["convivialita","formazione","ente","volontari","altro"].includes(categoria))err("categoria non valida.");
+    const ora=e.ora===undefined?"":e.ora;
+    if(typeof ora!=="string")err("ora non valida.");
+    const modalita=e.modalita===undefined?(ora?"time":"none"):e.modalita;
+    if(!["time","all","none"].includes(modalita))err("modalita non valida.");
+    if(modalita==="time"&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(ora))err("ora in formato HH:MM.");
+    if(modalita!=="time"&&ora)err("ora incompatibile con modalita.");
+    const row={data,titolo:e.titolo.trim(),descrizione:(e.descrizione||"").trim(),categoria,modalita,ora};
+    const key=calendarImportKey(row);
+    if(keys.has(key)){duplicates++;continue;}keys.add(key);result.push(row);
+  }
+  return {eventi:result,duplicati:duplicates};
+}
+function calendarImportKey(e){return JSON.stringify([e.data,e.modalita||"none",e.ora||"",String(e.titolo||"").trim().toLowerCase()]);}
+
+const CI_EXAMPLE="{\n  \"versione\": 1,\n  \"eventi\": [\n    {\n      \"data\": \"2026-12-08\",\n      \"titolo\": \"Evento di esempio\",\n      \"descrizione\": \"Luogo e dettagli del programma\",\n      \"categoria\": \"ente\",\n      \"modalita\": \"time\",\n      \"ora\": \"10:00\"\n    }\n  ]\n}";
+const CI_PROMPT="Converti esclusivamente il manifesto, la locandina o il PDF allegato in JSON valido per il calendario Turni Misericordia. Rispondi solo con JSON, senza commenti o Markdown. Usa {\"versione\":1,\"eventi\":[{\"data\":\"AAAA-MM-GG\",\"titolo\":\"Nome evento\",\"descrizione\":\"Luogo, dettagli ed eventuale orario di fine\",\"categoria\":\"ente\",\"modalita\":\"time\",\"ora\":\"HH:MM\"}]}. Ogni appuntamento distinto è un evento. Categorie ammesse: convivialita, formazione, ente, volontari, altro. Modalita: time se l'orario di inizio è esplicito, all per eventi esplicitamente di tutto il giorno, none se l'orario non è indicato; per all e none usa ora \"\". Date ISO reali e orari locali italiani, 24 ore. Non inventare date, anni, orari o dettagli non presenti: se l'anno o la data non sono determinabili, chiedi chiarimento prima di generare il JSON. Se un evento copre più giorni, crea una voce per ogni data esplicitamente prevista, senza inventare attività. Includi eventuale luogo e orario di fine nella descrizione. Titolo max 100 caratteri, descrizione max 1000, max 100 eventi.";
+let ciBatch=null,ciRaw="",ciBusy=false;
+function ciStatus(message,kind=""){const el=$("ci-status");el.textContent=message;el.dataset.kind=kind;}
+function ciInvalidate(){ciBatch=null;ciRaw="";$("ci-preview").hidden=true;$("ci-preview").replaceChildren();$("ci-save").disabled=true;ciStatus("");}
+function ciClose(){if(ciBusy)return;if($("cal-import-dialog").open)$("cal-import-dialog").close();}
+function ciOpen(){if(!roleStaff()||calBusy||ciBusy||ospite()||senzaIdentita())return;if(!$("cal-import-dialog").open)$("cal-import-dialog").showModal();$("ci-close").focus({preventScroll:true});}
+function ciCheck(){
+ if(ciBusy)return;ciInvalidate();
+ let raw=$("ci-input").value.trim();
+ try{
+  // Accept JSON pasted from an AI code block, but no arbitrary prose.
+  const fenced=raw.match(/^\x60\x60\x60(?:json)?\s*([\s\S]*?)\s*\x60\x60\x60$/i);if(fenced)raw=fenced[1].trim();
+  ciBatch=calendarImportNormalize(JSON.parse(raw));ciRaw=$("ci-input").value;
+  const preview=$("ci-preview"),frag=document.createDocumentFragment();
+  for(const e of [...ciBatch.eventi].sort((a,b)=>(a.data+a.ora).localeCompare(b.data+b.ora))){
+   const row=document.createElement("article");row.className="ci-row";
+   const meta=document.createElement("small");meta.textContent=calFmt(e.data,{day:"numeric",month:"long",year:"numeric"})+" · "+(e.modalita==="time"?e.ora:e.modalita==="all"?"Tutto il giorno":"Orario da definire")+" · "+CAL_CATS[e.categoria][0];
+   const title=document.createElement("strong");title.textContent=e.titolo;row.append(meta,title);
+   if(e.descrizione){const d=document.createElement("p");d.textContent=e.descrizione;row.append(d);}frag.append(row);
+  }
+  preview.replaceChildren(frag);preview.hidden=false;
+  ciStatus(ciBatch.eventi.length+" eventi validi"+(ciBatch.duplicati?" · "+ciBatch.duplicati+" duplicati nel JSON":"")+" · Controlla l'anteprima prima di importare.","ok");
+  $("ci-save").disabled=false;$("ci-save").textContent="Importa "+ciBatch.eventi.length;
+ }catch(e){ciStatus(e instanceof SyntaxError?"JSON non valido: "+e.message:e.message,"err");}
+}
+async function ciCopy(){
+ try{await navigator.clipboard.writeText(CI_PROMPT);ciStatus("Prompt copiato. Incollalo nella chat insieme al manifesto o PDF.","ok");}
+ catch(e){const input=document.createElement("textarea");input.value=CI_PROMPT;input.readOnly=true;input.style.cssText="position:fixed;left:0;top:0;opacity:0";$("cal-import-dialog").append(input);input.select();let ok=false;try{ok=document.execCommand("copy");}catch(err){}input.remove();ciStatus(ok?"Prompt copiato.":"Copia non disponibile sul dispositivo.",ok?"ok":"err");}
+}
+async function ciSave(){
+ if(ciBusy||calBusy||!roleStaff()||!ciBatch||ciRaw!==$("ci-input").value)return;
+ ciBusy=true;calBusy=true;S.salvando=true;
+ for(const id of ["ci-close","ci-cancel","ci-check","ci-save","ci-prompt","ci-example","ci-input"])$(id).disabled=true;
+ $("ci-save").textContent="Importazione…";ciStatus("Salvataggio nel calendario…");
+ try{
+  const payload={azione:"calendario_importa",eventi:ciBatch.eventi};
+  let j;
+  if(DEMO){
+   const rows=[...calCache.values()].flat(),seen=new Set(rows.map(calendarImportKey)),date=[];let skipped=0;
+   for(const e of payload.eventi){const k=calendarImportKey(e);if(seen.has(k)){skipped++;continue;}seen.add(k);date.push(e.data);rows.push({...e,id:"import-"+Date.now()+"-"+date.length,autore:localIdentity});}
+   for(const m of new Set(rows.map(e=>e.data.slice(0,7))))calCache.set(m,rows.filter(e=>e.data.startsWith(m)));
+   j={importati:date.length,duplicati:skipped,date:date.sort()};
+  }else{
+   j=await calWrite(payload);
+   if(!Number.isInteger(j.importati)||!Number.isInteger(j.duplicati)||!Array.isArray(j.date))throw Error("Risposta di importazione non valida.");
+   calCache.clear();
+  }
+  const first=j.date[0];if(first){calDate=first;calMonth=first.slice(0,7);}
+  $("ci-input").value="";ciInvalidate();ciStatus(j.importati+" importati · "+j.duplicati+" già presenti, ignorati.","ok");await calLoad();
+ }catch(e){ciStatus(e.message+(e.netKind?" · Puoi riprovare lo stesso JSON: gli eventi già salvati verranno ignorati.":""),"err");}
+ finally{ciBusy=false;calBusy=false;S.salvando=false;for(const id of ["ci-close","ci-cancel","ci-check","ci-prompt","ci-example","ci-input"])$(id).disabled=false;$("ci-save").disabled=!ciBatch;$("ci-save").textContent=ciBatch?"Importa "+ciBatch.eventi.length:"Importa";}
+}
+$("cal-import-open").onclick=ciOpen;$("ci-close").onclick=$("ci-cancel").onclick=ciClose;$("ci-check").onclick=ciCheck;$("ci-save").onclick=ciSave;$("ci-prompt").onclick=ciCopy;$("ci-example").onclick=()=>{if(!$("ci-input").value.trim()){$("ci-input").value=CI_EXAMPLE;ciCheck();}else ciStatus("Svuota il campo prima di inserire l'esempio.");};$("ci-input").addEventListener("input",ciInvalidate);
+$("cal-import-dialog").addEventListener("cancel",e=>{e.preventDefault();ciClose();});
+
 $("cal-prev").onclick=()=>calMove(-1);$("cal-next").onclick=()=>calMove(1);$("cal-today").onclick=()=>calNavigate(giornoRoma());$("cal-retry").onclick=calLoad;
 $("cal-form").addEventListener("submit",calSave);$("cal-cancel").onclick=calClose;$("cal-modal").onclick=e=>{if(e.target===$("cal-modal"))calClose();};abilitaTrascina($("cal-handle"),$("cal-sheet"),$("cal-modal"),calClose);
 
@@ -6527,6 +6644,7 @@ function initPullRefresh(){
   const el=document.createElement("div");el.id="pull-refresh";el.dataset.state="idle";el.setAttribute("role","status");el.setAttribute("aria-live","polite");el.setAttribute("aria-label","");el.innerHTML='<svg class="ptr-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.2 8.5A8 8 0 1 0 20 13"/><path d="M19.2 3.5v5h-5"/></svg><svg class="ptr-result" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path/></svg>';document.body.append(el);
   const threshold=56;let gesture=null,busy=false,timer=0;
   function blocked(){
+    if($("cal-import-dialog").open)return true;
     if(!S.pronto||senzaIdentita()||document.hidden||updateReloading||S.invio||S.salvando||S.caricando||$("net-recovery").open)return true;
     if(["startup-splash","booking-panel","cc-master-dialog","native-sheet","auth-test"].some(id=>!$(id).hidden&&getComputedStyle($(id)).display!=="none"))return true;
     return ["cal-modal","servizio","push-panel","scrivi","pin","richiesta","sposta","giorno-menu","profile-panel","guida","settings-panel","tenda","stampa-sede","admin","vista"].some(id=>$(id).classList.contains("aperta")||$(id).classList.contains("chiude"));
@@ -6660,13 +6778,13 @@ function initSystemBack(){
     ["admin",chiudiAdmin],["vista",chiudiVista],["stampa-sede",chiudiStampaSede],["guida",chiudiGuida],
     ["giorno-menu",chiudiGiornoMenu],["scrivi",()=>chiudiScrivi(false)],["richiesta",chiudiRichiesta],
     ["sposta",chiudiSposta],["pin",chiudiPin],["push-panel",chiudiPush],["servizio",chiudiServizio],
-    ["native-sheet",()=>nativeFinish(null)],["cal-modal",calClose],["auth-test",()=>chiudiAuthTest()],["cc-master-dialog",()=>ccMasterClose(null)],["booking-panel",()=>bookingClose()]
+    ["native-sheet",()=>nativeFinish(null)],["cal-import-dialog",ciClose],["cal-modal",calClose],["auth-test",()=>chiudiAuthTest()],["cc-master-dialog",()=>ccMasterClose(null)],["booking-panel",()=>bookingClose()]
   ];
   const close=new Map(routes);
   const hiddenRoutes=new Set(["auth-test","cc-master-dialog","booking-panel","native-sheet"]);
   const session=Date.now().toString(36)+Math.random().toString(36).slice(2);
   let current=[],index=0,waiting=false,handling=false;
-  const visible=id=>{const el=$(id);return hiddenRoutes.has(id)?!el.hidden&&!(id==="booking-panel"&&bookingClosing)&&!(id==="native-sheet"&&el.classList.contains("native-closing")):el.classList.contains("aperta")&&!el.classList.contains("chiude")&&!(id==="profile-panel"&&profileClosing);};
+  const visible=id=>{const el=$(id);if(id==="cal-import-dialog")return el.open;return hiddenRoutes.has(id)?!el.hidden&&!(id==="booking-panel"&&bookingClosing)&&!(id==="native-sheet"&&el.classList.contains("native-closing")):el.classList.contains("aperta")&&!el.classList.contains("chiude")&&!(id==="profile-panel"&&profileClosing);};
   function snapshot(){
     const active=routes.map(r=>r[0]).filter(id=>visible(id)&&!(handling&&id==="native-sheet"));
     // Retain opening order, not DOM order, for nested overlays.
@@ -6692,7 +6810,7 @@ function initSystemBack(){
     write(next,true);
   }
   const observer=new MutationObserver(sync);
-  observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden","class","data-attiva"]});
+  observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden","class","data-attiva","open"]});
   window.addEventListener("popstate",async e=>{
     const state=e.state;
     if(!state||state.turniNav!==session){return;}

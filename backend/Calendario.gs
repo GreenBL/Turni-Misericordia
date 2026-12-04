@@ -19,6 +19,7 @@ function calendarioLista_(p){
 function calendarioAzione_(d){
   if(ccConfig_().manutenzione)throw new Error("Sistema in manutenzione.");
   const autore=calendarioAutore_(d.volontario),azione=d.azione;
+  if(azione==="calendario_importa")return calendarioImporta_(d,autore);
   if(!["calendario_crea","calendario_modifica","calendario_elimina"].includes(azione))throw new Error("Azione non valida.");
   const sh=calendarioFoglio_(),rows=calendarioLeggi_(sh),old=rows.find(e=>e.id===String(d.id||""));
   if(azione!=="calendario_crea"&&(!old||old.autore!==autore))throw new Error("Evento non trovato o non modificabile.");
@@ -31,4 +32,60 @@ function calendarioAzione_(d){
   const safe=v=>/^[=+\-@]/.test(v)?"'"+v:v;
   sh.getRange(riga,1,1,9).setNumberFormat("@").setValues([[id,data,ora,modo,safe(titolo),safe(desc),cat,autore,azione==="calendario_modifica"?old.creatoIl:new Date().toISOString()]]);
   SpreadsheetApp.flush();return {ok:true,calendario:true,id:id};
+}
+
+// JSON import schema v1. Keep this validator identical on client and server.
+function calendarImportNormalize(input){
+  if(!input||typeof input!=="object")throw Error("Inserisci un array JSON o un oggetto con eventi.");
+  const list=Array.isArray(input)?input:input.eventi;
+  if(!Array.isArray(list)||!list.length||list.length>100)throw Error("Inserisci da 1 a 100 eventi per importazione.");
+  if(!Array.isArray(input)&&input.versione!==undefined&&input.versione!==1)throw Error("Versione del formato non supportata.");
+  const result=[],keys=new Set();let duplicates=0;
+  for(let i=0;i<list.length;i++){
+    const e=list[i],err=m=>{throw Error("Evento "+(i+1)+": "+m);};
+    if(!e||typeof e!=="object"||Array.isArray(e))err("oggetto non valido.");
+    const fields=["data","titolo","descrizione","categoria","modalita","ora"];
+    if(Object.keys(e).some(k=>!fields.includes(k)))err("campo sconosciuto. Usa il formato documentato.");
+    const data=e.data;
+    if(typeof data!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(data))err("data in formato AAAA-MM-GG.");
+    const date=new Date(data+"T12:00:00Z");
+    if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==data)err("data inesistente.");
+    if(typeof e.titolo!=="string"||!e.titolo.trim()||e.titolo.trim().length>100)err("titolo obbligatorio (max 100 caratteri).");
+    if(e.descrizione!==undefined&&(typeof e.descrizione!=="string"||e.descrizione.trim().length>1000))err("descrizione max 1000 caratteri.");
+    const categoria=e.categoria===undefined?"altro":e.categoria;
+    if(!["convivialita","formazione","ente","volontari","altro"].includes(categoria))err("categoria non valida.");
+    const ora=e.ora===undefined?"":e.ora;
+    if(typeof ora!=="string")err("ora non valida.");
+    const modalita=e.modalita===undefined?(ora?"time":"none"):e.modalita;
+    if(!["time","all","none"].includes(modalita))err("modalita non valida.");
+    if(modalita==="time"&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(ora))err("ora in formato HH:MM.");
+    if(modalita!=="time"&&ora)err("ora incompatibile con modalita.");
+    const row={data,titolo:e.titolo.trim(),descrizione:(e.descrizione||"").trim(),categoria,modalita,ora};
+    const key=calendarImportKey(row);
+    if(keys.has(key)){duplicates++;continue;}keys.add(key);result.push(row);
+  }
+  return {eventi:result,duplicati:duplicates};
+}
+function calendarImportKey(e){return JSON.stringify([e.data,e.modalita||"none",e.ora||"",String(e.titolo||"").trim().toLowerCase()]);}
+
+function calendarioImporta_(d,autore){
+  authRequireRole_(d,["admin","moderator"]);
+  if(!Array.isArray(d.eventi))throw Error("Eventi non validi.");
+  const batch=calendarImportNormalize(d.eventi);
+  const sh=calendarioFoglio_(),old=calendarioLeggi_(sh),seen=new Set(old.map(calendarImportKey)),now=new Date().toISOString();
+  const safe=v=>/^[=+\-@]/.test(v)?"'"+v:v;
+  let skipped=batch.duplicati;const rows=[],dates=[];
+  for(const e of batch.eventi){
+    const key=calendarImportKey(e);
+    if(seen.has(key)){skipped++;continue;}
+    seen.add(key);dates.push(e.data);
+    rows.push([Utilities.getUuid(),e.data,e.ora,e.modalita,safe(e.titolo),safe(e.descrizione),e.categoria,autore,now]);
+  }
+  if(rows.length){
+    const first=sh.getLastRow()+1,last=first+rows.length-1;
+    if(last>sh.getMaxRows())sh.insertRowsAfter(sh.getMaxRows(),last-sh.getMaxRows());
+    sh.getRange(first,1,rows.length,9).setNumberFormat("@").setValues(rows);
+    SpreadsheetApp.flush();
+  }
+  return {ok:true,calendario:true,importati:rows.length,duplicati:skipped,date:dates.sort()};
 }
