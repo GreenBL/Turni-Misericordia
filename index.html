@@ -305,6 +305,11 @@
   .tabella .g { padding: 3px 2px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: clamp(10px, 3.1vw, 14px); text-align: center; background: color-mix(in srgb, var(--brand) 6%, var(--card)); overflow-wrap: anywhere; }
   .tabella .c { min-width: 0; padding: 3px 5px; border-left: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: clamp(10px, min(3.1vw, 1.65dvh), 15px); line-height: 1.16; text-align: center; }
   .tabella .c .nome { display: block; max-width: 100%; overflow-wrap: anywhere; font-weight: 600; }
+  #vista .tabella .c{gap:3px}
+  #vista .tabella .nome.vista-person{display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;min-width:0}
+  #vista .vista-person-name{max-width:100%;overflow-wrap:anywhere}
+  #vista .vista-person-time{display:block;color:var(--ink);font-size:clamp(9px,2.7vw,12px);font-weight:650;font-variant-numeric:tabular-nums;line-height:1.15;white-space:nowrap;letter-spacing:-.025em}
+  #vista .vista-person-time::before{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--brand);margin-right:4px;vertical-align:middle}
   .tabella .c .mute { color: var(--muted); font-weight: 500; }
   @media (max-height: 550px) {
     .foglio-testa { padding: 4px 10px; }
@@ -3638,7 +3643,7 @@ function disegnaVista() {
       let corpo;
       if (chiuso) corpo = '<span class="nome mute">Chiuso</span>';
       else if (!nomi.length) corpo = '<span class="nome mute">—</span>';
-      else corpo = nomi.map((n) => '<span class="nome">' + esc(titolo(n)) + bookingTimeHTML(k,n,data.orari) + "</span>").join("");
+      else corpo = nomi.map(n=>{const time=bookingTimeLabel(k,n,data.orari);return '<span class="nome vista-person"><span class="vista-person-name">'+esc(titolo(n))+'</span>'+(time?'<small class="vista-person-time">'+esc(String(time).replace(/\s*[-–—]\s*/g,"–"))+'</small>':"")+'</span>';}).join("");
       h += '<div class="c">' + corpo + "</div>";
     });
   });
@@ -5959,8 +5964,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=231;
-const APP_BUILD="2.0.20261204.r0231";
+const APP_VERSION=232;
+const APP_BUILD="2.0.20261204.r0232";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
