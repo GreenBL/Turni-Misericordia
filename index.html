@@ -1183,15 +1183,6 @@ html[data-identity="guest"] .testata{position:relative;transform:none}
 html[data-ios-sticky="1"][data-identity="member"] .testata{
   position:sticky;top:calc(-1 * var(--header-native-travel,0px));transform:none;
 }
-html[data-ios-sticky="1"][data-identity="member"] .testata::before{
-  content:"";position:fixed;top:0;left:50%;width:min(100%,520px);
-  margin-left:calc(-1 * min(50%,260px));height:env(safe-area-inset-top,0px);
-  background:linear-gradient(115deg,#073b59 0%,#075d85 55%,#078fb7 100%);
-  z-index:3;pointer-events:none;
-}
-@media(min-width:768px){
-  html[data-ios-sticky="1"][data-identity="member"] .testata::before{left:0;width:100%;margin-left:0}
-}
 html[data-identity="guest"] #pannello-turni{padding-bottom:24px}
 #guest-login{display:none}html[data-identity="guest"] #guest-login{display:flex;margin-top:16px}
 #pill{display:none}
@@ -2030,7 +2021,6 @@ html.startup-reveal #pannello-turni> :nth-child(n+5){--startup-delay:100ms}
 #ios-lab-dock button{flex:1;min-width:85px;min-height:36px;border:1px solid var(--line);border-radius:9px;color:var(--ink);background:var(--bg);font:600 12px system-ui}
 #ios-lab-dock button[aria-pressed="true"]{border-color:var(--brand);color:var(--brand)}
 #ios-lab-dock pre,#ios-lab-summary{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.5 ui-monospace,monospace;margin:0}
-html[data-ios-lab-no-mask="1"] .testata::before{display:none!important}
 html[data-ios-lab-solid="1"] header.top{background:#075d85!important}
 #ios-lab-strip{position:fixed;inset:0 0 auto;height:11px;z-index:2147483647;pointer-events:none;background:#075d85;-webkit-background-clip:text;background-clip:text}
 </style>
@@ -2646,7 +2636,7 @@ html[data-ios-lab-solid="1"] header.top{background:#075d85!important}
     <button type="button" id="net-dismiss" hidden>Torna ai dati disponibili</button>
   </div>
 </dialog>
-<aside id="ios-lab-dock" hidden aria-label="Laboratorio status bar"><strong>Laboratorio status bar</strong><pre id="ios-lab-info" role="status"></pre><div class="ios-lab-actions"><button type="button" data-ios-lab="panel">Pannello JS</button><button type="button" data-ios-lab="strip">Striscia 11 px</button><button type="button" data-ios-lab="mask">Senza maschera</button><button type="button" data-ios-lab="color">Theme blu</button><button type="button" data-ios-lab="solid">Header opaco</button><button type="button" data-ios-lab="reset">Ripristina</button><button type="button" data-ios-lab="copy">Copia esito</button><button type="button" data-ios-lab="close">Chiudi</button></div></aside>
+<aside id="ios-lab-dock" hidden aria-label="Laboratorio status bar"><strong>Laboratorio status bar</strong><pre id="ios-lab-info" role="status"></pre><div class="ios-lab-actions"><button type="button" data-ios-lab="panel">Pannello JS</button><button type="button" data-ios-lab="strip">Striscia 11 px</button><button type="button" data-ios-lab="color">Theme blu</button><button type="button" data-ios-lab="solid">Header opaco</button><button type="button" data-ios-lab="reset">Ripristina</button><button type="button" data-ios-lab="copy">Copia esito</button><button type="button" data-ios-lab="close">Chiudi</button></div></aside>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -4044,7 +4034,7 @@ function iosLabStatus(){
   const panel=$("ojapp-blur-panel");
   return ["iOS: "+IN_IOS+" · standalone: "+giaInstallata(),
     "Pannello: "+iosLabPanelState+(panel?" · presente":" · assente"),
-    "Striscia: "+!!$("ios-lab-strip")+" · maschera off: "+(root.dataset.iosLabNoMask==="1"),
+    "Striscia: "+!!$("ios-lab-strip")+" · maschera rimossa",
     "Theme: "+meta.content+" · tinta unita: "+(root.dataset.iosLabSolid==="1"),
     "Sticky top: "+getComputedStyle(h).top+" · scrollY: "+Math.round(window.scrollY),
     "Meta: "+document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').content].join("\n");
@@ -4053,7 +4043,7 @@ function iosLabPaint(){
   $("ios-lab-info").textContent=iosLabStatus();
   $("ios-lab-summary").textContent=iosLabStatus();
   const root=document.documentElement;
-  for(const [name,on] of [["strip",!!$("ios-lab-strip")],["mask",root.dataset.iosLabNoMask==="1"],["color",iosLabOriginalTheme!==null],["solid",root.dataset.iosLabSolid==="1"]]){
+  for(const [name,on] of [["strip",!!$("ios-lab-strip")],["color",iosLabOriginalTheme!==null],["solid",root.dataset.iosLabSolid==="1"]]){
     $("ios-lab-dock").querySelector('[data-ios-lab="'+name+'"]').setAttribute("aria-pressed",String(on));
   }
 }
@@ -4063,7 +4053,7 @@ function iosLabClearPanel(){
 }
 function iosLabReset(){
   iosLabClearPanel();$("ios-lab-strip")?.remove();
-  const root=document.documentElement;delete root.dataset.iosLabNoMask;delete root.dataset.iosLabSolid;
+  const root=document.documentElement;delete root.dataset.iosLabSolid;
   if(iosLabOriginalTheme!==null){document.querySelector('meta[name="theme-color"]').content=iosLabOriginalTheme;iosLabOriginalTheme=null;}
   iosLabPaint();
 }
@@ -4095,7 +4085,6 @@ function iosLabInit(){
     if(action==="reset"){iosLabReset();return;}
     if(action==="panel"){iosLabPanel();return;}
     if(action==="strip"){const old=$("ios-lab-strip");if(old)old.remove();else{const el=document.createElement("div");el.id="ios-lab-strip";el.setAttribute("aria-hidden","true");document.body.append(el);}}
-    if(action==="mask"){if(root.dataset.iosLabNoMask)delete root.dataset.iosLabNoMask;else root.dataset.iosLabNoMask="1";}
     if(action==="solid"){if(root.dataset.iosLabSolid)delete root.dataset.iosLabSolid;else root.dataset.iosLabSolid="1";}
     if(action==="color"){if(iosLabOriginalTheme===null){iosLabOriginalTheme=meta.content;meta.content="#075d85";}else{meta.content=iosLabOriginalTheme;iosLabOriginalTheme=null;}}
     if(action==="copy"){try{await navigator.clipboard.writeText(APP_BUILD+"\n"+iosLabStatus());toast("Diagnostica iOS copiata","ok");}catch(e){toast("Copia non disponibile","err");}}
@@ -6763,7 +6752,7 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261204.r0262";
+const APP_BUILD="2.0.20261204.r0263";
 const APP_VERSION=Number(APP_BUILD.match(/\.r(\d+)$/)[1]);
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
