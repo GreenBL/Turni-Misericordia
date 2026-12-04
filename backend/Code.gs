@@ -124,6 +124,7 @@ function authDatiGet_(e) {
     let stato;
     try{const w=settimaneSottoLock_();stato=componiStato_(leggiStato_(getFoglio_()),nome);stato.prenotazioni=prenotazioniStato_(w,nome);try{stato.richieste=leggiRichieste_(getFoglioRichieste_());}catch(_){} }finally{lock.releaseLock();}
     try{stato.avatars=avatarMap_();}catch(e){console.warn("Avatar non disponibili");}
+    try{stato.avatarFrames=avatarFrameMap_();}catch(e){console.warn("Cornici non disponibili");}
     stato.servizi = serviziStato_();
     stato.pushAbilitate = pushConfigurato_();
     try { stato.avvisi = leggiAvvisi_(getFoglioAvvisi_()); } catch (e2) { /* gli avvisi non devono bloccare i turni */ }

@@ -114,6 +114,7 @@ function authGate_(d){
     if(az==="auth_read"&&String(d.route||"state")==="state")return {guestRead:true,actor:AUTH_GUEST_};
     return {reply:{ok:false,errore:"Operazione non disponibile per gli ospiti."}};
   }
+  if(az==="avatar_frame_save")return {reply:avatarFrameSave_(d,actor)};
   if(az==="avatar_save")return {reply:avatarSave_(d,actor)};
   if(az==="mance_read"||az==="mance_save")return {reply:manceAzione_(d,actor)};
   if(az.startsWith("auth_admin_")){authRequireRole_(d,["admin"]);return {reply:authAdminAction_(d)};}
@@ -160,5 +161,5 @@ function authFoglioAzione(d){
 // Allowlist only; never return the underlying member payload verbatim.
 function authGuestState_(out){
   if(!out||out.ok!==true)return {ok:false,errore:"Impossibile caricare i turni."};
-  return {ok:true,authNome:AUTH_GUEST_,authRole:"guest",versione:out.versione,settimana:out.settimana,capacita:out.capacita,nonDisponibili:out.nonDisponibili,slot:out.slot,orari:out.orari||{},avatars:out.avatars||{},bloccati:!!out.bloccati,volontari:Array.isArray(out.volontari)?out.volontari.map(v=>({nome:v.nome})):[],servizi:Array.isArray(out.servizi)?out.servizi.map(v=>({id:v.id,data:v.data,ora:v.ora,volontari:v.volontari})):[],miei:[],oreAbilitate:false,pushAbilitate:false};
+  return {ok:true,authNome:AUTH_GUEST_,authRole:"guest",versione:out.versione,settimana:out.settimana,capacita:out.capacita,nonDisponibili:out.nonDisponibili,slot:out.slot,orari:out.orari||{},avatars:out.avatars||{},avatarFrames:out.avatarFrames||{},bloccati:!!out.bloccati,volontari:Array.isArray(out.volontari)?out.volontari.map(v=>({nome:v.nome})):[],servizi:Array.isArray(out.servizi)?out.servizi.map(v=>({id:v.id,data:v.data,ora:v.ora,volontari:v.volontari})):[],miei:[],oreAbilitate:false,pushAbilitate:false};
 }
