@@ -2333,7 +2333,7 @@ select.native-select{position:absolute!important;width:1px!important;height:1px!
         <div class="net-metric"><span>95° percentile</span><strong id="net-p95">—</strong></div>
         <div class="net-metric"><span>Errori trasporto</span><strong id="net-rate">—</strong></div>
         <div class="net-metric"><span>Ultimo tentativo</span><strong id="net-attempt">—</strong></div>
-        <div class="net-metric"><span>Timeout client</span><strong>60 s</strong></div>
+        <div class="net-metric"><span>Timeout client</span><strong>20 s</strong></div>
       </div>
       <p>Tempi misurati dal dispositivo, inclusi rete e lettura della risposta; non equivalgono al tempo di esecuzione interno di Apps Script.</p>
       <div class="net-panel-head">Ultima richiesta <small id="net-phase-result">—</small></div>
@@ -2596,7 +2596,7 @@ function toast(msg, tipo) {
 
 // ---------- rete ----------
 
-const NET_TIMEOUT=60000,NET_LIMIT=50;
+const NET_TIMEOUT=20000,NET_LIMIT=50;
 const netState={samples:[],fault:null,uncertain:false,busy:false,pending:0,writes:0,dismissed:false,lastFaultSample:null};
 function netDuration(ms){return Number.isFinite(ms)?(ms<1000?Math.round(ms)+" ms":(ms/1000).toFixed(2).replace(".",",")+" s"):"—";}
 function netRender(){
@@ -5927,8 +5927,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=229;
-const APP_BUILD="2.0.20261204.r0229";
+const APP_VERSION=230;
+const APP_BUILD="2.0.20261204.r0230";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
