@@ -5903,10 +5903,10 @@ function careerAvatarCatalog(){
   if(careerAvatarLoading)return careerAvatarLoading;
   careerAvatarLoading=fetch(new URL("avatars/catalog.json",location.href),{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("catalog");return r.json();}).then(j=>{
     if(!Array.isArray(j.avatars))throw Error("catalog");
-    const seen=new Set(["initial"]);careerAvatars=[CAREER_AVATAR_FALLBACK[0],...j.avatars.filter(a=>{
-      if(!a||typeof a.id!=="string"||!/^[a-z0-9_-]{1,48}$/.test(a.id)||seen.has(a.id)||typeof a.name!=="string"||!a.name.trim()||a.name.length>60||!Number.isInteger(a.level)||a.level<1||a.level>100||typeof a.file!=="string"||!/^[a-zA-Z0-9_-]+\\.png$/i.test(a.file))return false;
+    const seen=new Set(["initial"]);const valid=j.avatars.filter(a=>{
+      if(!a||typeof a.id!=="string"||!/^[a-z0-9_-]{1,48}$/.test(a.id)||seen.has(a.id)||typeof a.name!=="string"||!a.name.trim()||a.name.length>60||!Number.isInteger(a.level)||a.level<1||a.level>100||typeof a.file!=="string"||!/^[a-zA-Z0-9_-]+\.png$/i.test(a.file))return false;
       seen.add(a.id);return true;
-    })];careerAvatarLoaded=true;return careerAvatars;
+    });careerAvatars=valid.length?[CAREER_AVATAR_FALLBACK[0],...valid]:CAREER_AVATAR_FALLBACK;careerAvatarLoaded=true;return careerAvatars;
   }).catch(()=>careerAvatars).finally(()=>{careerAvatarLoading=null;});return careerAvatarLoading;
 }
 function careerThemeApply(){
@@ -6073,8 +6073,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=234;
-const APP_BUILD="2.0.20261204.r0234";
+const APP_VERSION=235;
+const APP_BUILD="2.0.20261204.r0235";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
