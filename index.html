@@ -1843,14 +1843,14 @@ html[data-app-viewport="fixed"] :is(button,input,textarea,select,[role=button]){
 #pull-refresh[data-state="armed"]{background:var(--card);border-color:var(--brand)}
 #pull-refresh:is([data-state="loading"],[data-state="done"],[data-state="error"]){visibility:visible;opacity:1;transform:translate3d(0,12px,0) scale(1)}
 #pull-refresh svg{width:24px;height:24px;transform:rotate(var(--ptr-angle,0deg));display:block}
-#pull-refresh[data-state="loading"] svg{animation:ptrSpin .85s linear infinite}
+#pull-refresh[data-state="loading"] .ptr-arrow{transform-origin:50% 50%;transform-box:view-box;animation:ptrSpin .72s linear infinite!important;will-change:transform}
 #pull-refresh[data-state="done"]{color:#10b981}
 #pull-refresh[data-state="error"]{color:var(--warning)}
 #pull-refresh .ptr-result{display:none}
 #pull-refresh:is([data-state="done"],[data-state="error"]) .ptr-arrow{display:none}
 #pull-refresh:is([data-state="done"],[data-state="error"]) .ptr-result{display:block;transform:none}
-@keyframes ptrSpin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){#pull-refresh{transition:none}#pull-refresh svg{transform:none}#pull-refresh[data-state="loading"] svg{animation:none}}
+@keyframes ptrSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#pull-refresh{transition:none}#pull-refresh svg{transform:none}#pull-refresh[data-state="loading"] .ptr-arrow{animation:none!important}}
 </style>
 </head>
 <body>
@@ -6240,8 +6240,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=242;
-const APP_BUILD="2.0.20261204.r0242";
+const APP_VERSION=243;
+const APP_BUILD="2.0.20261204.r0243";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
@@ -6515,7 +6515,7 @@ initScrollEdge();
 
 function initPullRefresh(){
   if(!("ontouchstart" in window)&&!(navigator.maxTouchPoints>0))return;
-  const el=document.createElement("div");el.id="pull-refresh";el.dataset.state="idle";el.setAttribute("role","status");el.setAttribute("aria-live","polite");el.setAttribute("aria-label","");el.innerHTML='<svg class="ptr-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.2 5.5"/><path d="M20 5v6h-6"/></svg><svg class="ptr-result" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path/></svg>';document.body.append(el);
+  const el=document.createElement("div");el.id="pull-refresh";el.dataset.state="idle";el.setAttribute("role","status");el.setAttribute("aria-live","polite");el.setAttribute("aria-label","");el.innerHTML='<svg class="ptr-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.2 8.5A8 8 0 1 0 20 13"/><path d="M19.2 3.5v5h-5"/></svg><svg class="ptr-result" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path/></svg>';document.body.append(el);
   const threshold=56;let gesture=null,busy=false,timer=0;
   function blocked(){
     if(!S.pronto||senzaIdentita()||document.hidden||updateReloading||S.invio||S.salvando||S.caricando||$("net-recovery").open)return true;
@@ -6534,6 +6534,8 @@ function initPullRefresh(){
     if(sporco()){reset();toast("Salva prima le modifiche ai turni.","err");return;}
     busy=true;el.dataset.state="loading";el.setAttribute("aria-label","Aggiornamento dati in corso");
     const start=performance.now(),tab=S.tab;let ok=false;
+    // Give the spinner a rendered frame before applying potentially expensive state updates.
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     try{
       if(!navigator.onLine)throw Error("Nessuna connessione");
       // Join polling already in progress. Never start overlapping state requests.
@@ -6541,11 +6543,12 @@ function initPullRefresh(){
       if(ok&&tab==="calendario"&&S.tab===tab&&!ospite()){await calLoad();ok=calReady&&!calLoading&&$("cal-retry").hidden;}
     }catch(e){ok=false;}
     finally{
-      const remain=Math.max(0,350-(performance.now()-start));if(remain)await new Promise(r=>setTimeout(r,remain));
+      const remain=Math.max(0,800-(performance.now()-start));if(remain)await new Promise(r=>setTimeout(r,remain));
       busy=false;if(blocked()){reset();return;}
-      el.querySelector(".ptr-result path").setAttribute("d",ok?"m5 12 4 4L19 6":"M12 7v6m0 4h.01");
-      el.dataset.state=ok?"done":"error";el.setAttribute("aria-label",ok?"Dati aggiornati":"Aggiornamento non riuscito");
-      timer=setTimeout(reset,ok?550:1100);
+      if(ok){reset();return;}
+      el.querySelector(".ptr-result path").setAttribute("d","M12 7v6m0 4h.01");
+      el.dataset.state="error";el.setAttribute("aria-label","Aggiornamento non riuscito");
+      timer=setTimeout(reset,1100);
     }
   }
   function start(e){
