@@ -36,7 +36,8 @@ jobs:
           required=("client_id","client_secret","refresh_token")
           if not all(creds.get(k) for k in required): raise SystemExit("Unsupported OAuth credentials.")
           def request(url, data=None, token=None, method=None, form=False):
-              headers={"Authorization":"Bearer "+token} if token else {}
+              headers={"Cache-Control":"no-cache, no-store","Pragma":"no-cache"}
+              if token: headers["Authorization"]="Bearer "+token
               if data is not None:
                   headers["Content-Type"]="application/x-www-form-urlencoded" if form else "application/json"
                   data=urllib.parse.urlencode(data).encode() if form else json.dumps(data).encode()
@@ -95,13 +96,18 @@ jobs:
               if not equal(fmap(api("/content?versionNumber="+str(new))),local): raise RuntimeError("Version verification failed.")
               print("Publishing version:",new,flush=True)
               updated=True
-              request(depurl,config(new,"Git "+os.environ["SOURCE_SHA"][:12]),token,"PUT")
-              for attempt in range(8):
-                  actual=request(depurl,token=token)["deploymentConfig"]["versionNumber"]
-                  if actual==new: break
-                  print("Deployment propagation:",actual,"expected",new,flush=True)
-                  time.sleep(3)
-              else: raise RuntimeError("Deployment verification failed.")
+              def deployment_version():
+                  return request(depurl,token=token)["deploymentConfig"]["versionNumber"]
+              def wait_version(expected, attempts=24):
+                  for attempt in range(attempts):
+                      actual=deployment_version()
+                      if actual==expected: return True
+                      print("Deployment propagation:",actual,"expected",expected,flush=True)
+                      if attempt+1<attempts: time.sleep(5)
+                  return False
+              result=request(depurl,config(new,"Git "+os.environ["SOURCE_SHA"][:12]),token,"PUT")
+              print("Update response version:",result.get("deploymentConfig",{}).get("versionNumber"),flush=True)
+              if not wait_version(new): raise RuntimeError("Deployment verification failed after propagation window.")
               url="https://script.google.com/macros/s/"+os.environ["DEPLOYMENT_ID"]+"/exec"
               def smoke():
                   # Anonymous GET and tokenless POST must not return private data.
@@ -118,9 +124,9 @@ jobs:
           except Exception as e:
               print("Deployment failed:",str(e) if isinstance(e,RuntimeError) else type(e).__name__,flush=True)
               if updated:
-                  if request(depurl,token=token)["deploymentConfig"]["versionNumber"]!=old:
-                      request(depurl,config(old,previous.get("description","Rollback")),token,"PUT")
-                  if request(depurl,token=token)["deploymentConfig"]["versionNumber"]!=old: raise RuntimeError("Rollback could not be verified.")
+                  # Send rollback explicitly, even if a stale GET still shows the old version.
+                  request(depurl,config(old,previous.get("description","Rollback")),token,"PUT")
+                  if not wait_version(old): raise RuntimeError("Rollback could not be verified after propagation window.")
                   print("Production restored to",old,flush=True)
               api("/content",{"files":list(head.values())},"PUT")
               print("Editable HEAD restored; backup version",backup,flush=True)
