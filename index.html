@@ -3892,7 +3892,7 @@ function vistaSnapshot(){
     if(withEvents)for(const e of S.eventiSettimana.filter(x=>x.data===date))extra.push({type:"event",label:(e.modalita==="time"?e.ora+" · ":e.modalita==="all"?"Tutto il giorno · ":"")+e.titolo});
     return {day:g,date,shifts,extra};
   });
-  return {next:data.next,week:data.week,days,theme:$("vista").dataset.vistaTema||"light",hd:$("vista-hd").getAttribute("aria-pressed")==="true",updated:quando(S.aggiornato||new Date()),status:data.next?"Prenotazioni registrate":S.bloccati?"Programma definitivo":"Programma settimanale"};
+  return {next:data.next,week:data.week,days,theme:$("vista").dataset.vistaTema||"light",hd:$("vista-hd").getAttribute("aria-pressed")==="true",updated:quando(S.aggiornato||new Date()),status:data.next?"Programma prossima settimana":S.bloccati?"Programma definitivo":"Programma settimanale"};
 }
 function vistaRender(){
   const snap=vistaSnapshot(),logo=$("vista-logo-source");
@@ -3919,7 +3919,7 @@ function vistaRender(){
     const extra=d.extra.map(e=>({...e,lines:wrap(e.label,W-2*p-36,15,650)}));
     return {...d,shifts,extra,h:Math.max(72,...heights.map(v=>v+18))};
   });
-  const title=snap.next?"Prenotazioni SCU":"Turni settimanali";
+  const title="Turni SCU";
   const period=snap.week?periodoSettimana(snap.week):"Settimana non impostata";
   const headH=128,tableH=38,footH=54;
   const H=headH+tableH+plan.reduce((sum,d)=>sum+d.h+d.extra.reduce((a,e)=>a+e.lines.length*20+14,0),0)+footH;
@@ -3927,7 +3927,7 @@ function vistaRender(){
   canvas.width=W*scale;canvas.height=H*scale;ctx.setTransform(scale,0,0,scale,0,0);ctx.textBaseline="top";
   const rect=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h);};
   const text=(v,x,y,size,color,weight=500)=>{ctx.font=font(size,weight);ctx.fillStyle=color;ctx.fillText(String(v),x,y);};
-  rect(0,0,W,H,C.paper);rect(0,0,W,headH-4,"#075681");rect(0,headH-4,W,4,"#facc15");
+  rect(0,0,W,H,C.paper);const headerGradient=ctx.createLinearGradient(0,0,W,headH*.27);headerGradient.addColorStop(0,"#076aa3");headerGradient.addColorStop(.6,"#0b8fd0");headerGradient.addColorStop(1,"#2bb7f0");rect(0,0,W,headH-4,headerGradient);rect(0,headH-4,W,4,"#facc15");
   const hasLogo=logo.complete&&logo.naturalWidth>0,tx=hasLogo?84:20;
   if(hasLogo){const ratio=Math.min(54/logo.naturalWidth,62/logo.naturalHeight);ctx.drawImage(logo,18,19,logo.naturalWidth*ratio,logo.naturalHeight*ratio);}
   text("MISERICORDIA DI MARINEO",tx,16,14,"#ffdf55",800);
@@ -4026,7 +4026,7 @@ function chiudiVista() {
 
 function testoCondiviso() {
   const data=vistaData();
-  const righe = ["*"+(data.next?"Prenotazioni":"Turni")+" Servizio Civile – Misericordia di Marineo*", data.week ? "Settimana: " + periodoSettimana(data.week) : "", "Aggiornato il " + quando(S.aggiornato || new Date()), data.next?"Prenotazioni registrate":bookingV2()?"Programma settimanale":S.bloccati ? "Turni bloccati" : "Turni ancora modificabili", ""];
+  const righe = ["*Turni SCU – Misericordia di Marineo*", data.week ? "Settimana: " + periodoSettimana(data.week) : "", "Aggiornato il " + quando(S.aggiornato || new Date()), data.next?"Programma prossima settimana":bookingV2()?"Programma settimanale":S.bloccati ? "Turni bloccati" : "Turni ancora modificabili", ""];
   GIORNI.forEach((g, d) => {
     righe.push("*" + g + (data.week ? " " + dataIT(spostaData(data.week, d)).slice(0, 5) : "") + "*");
     ["M", "P"].forEach((t) => {
@@ -6442,8 +6442,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_VERSION=247;
-const APP_BUILD="2.0.20261204.r0247";
+const APP_VERSION=248;
+const APP_BUILD="2.0.20261204.r0248";
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
