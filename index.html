@@ -20,7 +20,8 @@
 })();
 </script>
 <meta name="theme-color" content="#0b131a">
-<style>html{background:#000}html:not(.startup-ready):not([data-minimal="1"]) body{background:#000!important}html[data-minimal="1"]{background:#0b131a}html[data-minimal="1"][data-tema="light"]{background:#eef5fa}html[data-minimal="1"] #startup-splash,html[data-minimal="1"] #app,html[data-minimal="1"] #fab{display:none!important}
+<script>try{if(localStorage.getItem("turni-tema")==="light"){document.documentElement.dataset.tema="light";document.querySelector('meta[name="theme-color"]').content="#eef5fa";}}catch(e){}</script>
+<style>html{background:var(--bg,#0b131a)}html[data-tema="light"]{background:var(--bg,#eef5fa)}html:not(.startup-ready):not([data-minimal="1"]) body{background:var(--bg,#0b131a)!important}html[data-minimal="1"]{background:#0b131a}html[data-minimal="1"][data-tema="light"]{background:#eef5fa}html[data-minimal="1"] #startup-splash,html[data-minimal="1"] #app,html[data-minimal="1"] #fab{display:none!important}
 /* Isolated visual prototype: no credential submission or persistence. */
 #auth-test[hidden]{display:none}
 #auth-test{position:fixed;inset:0;z-index:60;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:var(--bg);color:var(--ink);isolation:isolate;animation:sfondo .22s ease both}
@@ -1939,10 +1940,52 @@ html:not([data-role="admin"]):not([data-role="moderator"]) .ci-launch{display:no
 #tenda-pannello>.ut+.ut{margin-top:var(--menu-card-gap)}
 #settings-sheet>.settings-group+.settings-group,#settings-sheet>.ut+.ut{margin-top:var(--menu-card-gap)}
 #stampa-sede .vista-in{gap:var(--menu-card-gap)}
+
+/* Startup motion is isolated from activation, dialogs and the minimal view. */
+#startup-splash{background:var(--bg);transition:opacity 340ms var(--ease-spring)}
+#startup-splash::before{animation:none}
+#startup-splash .splash-content{gap:8px;transition:transform 340ms var(--ease-spring),opacity 300ms ease}
+#startup-splash .splash-emblem{animation:startup-logo-in 550ms var(--ease-out) both}
+#startup-splash .splash-emblem img{animation:splash-focus 200ms ease-out both}
+#startup-splash .splash-title{margin-top:12px;animation:splash-copy 390ms 160ms var(--ease-out) both}
+#startup-splash .splash-subtitle{animation:splash-copy 420ms 230ms var(--ease-out) both}
+#startup-splash .splash-logo-glint{animation:splash-logo-sweep 850ms 150ms ease-in-out 1}
+#startup-splash[data-wait="long"] .splash-logo-glint{animation:splash-logo-sweep 2600ms ease-in-out infinite}
+#startup-splash .splash-atmosphere{animation:sp-atmosphere-in 500ms ease both}
+#startup-splash .sp-wave-upper{animation:startup-wave-upper 7s ease-in-out infinite alternate}
+#startup-splash .sp-wave-lower{animation:startup-wave-lower 9s ease-in-out -2s infinite alternate}
+#startup-splash .sp-wave-glint{animation:sp-ribbon-shine 4s ease-in-out infinite}
+#startup-splash.splash-exit .splash-content{transform:scale(.94) translateY(-10px);opacity:0}
+#startup-splash.splash-exit .sp-wave-upper{animation:startup-wave-out-up 340ms var(--ease-in) both}
+#startup-splash.splash-exit .sp-wave-lower{animation:startup-wave-out-down 340ms var(--ease-in) both}
+#startup-splash.splash-exit .sp-wave-glint{opacity:0;animation:none}
+.splash-loading{width:min(270px,78vw);display:grid;justify-items:center;gap:12px;margin-top:22px;animation:splash-copy 350ms 280ms var(--ease-out) both;min-height:77px}
+.splash-progress{height:3px;width:100%;border-radius:8px;overflow:hidden;background:color-mix(in srgb,var(--brand) 18%,var(--line));position:relative}
+.splash-progress i{position:absolute;inset:0 auto 0 0;width:38%;border-radius:inherit;background:linear-gradient(90deg,#0b92cf,#22d3ee);animation:startup-progress 1250ms ease-in-out infinite}
+#startup-splash[data-phase="render"] .splash-progress i,#startup-splash[data-phase="done"] .splash-progress i{width:100%;transform:none;animation:none;transition:width 150ms ease}
+#splash-status{font-size:var(--font-sm);font-weight:650;color:var(--ink);text-align:center;line-height:1.35}
+#splash-detail{font-size:var(--font-xs);color:var(--muted);text-align:center;min-height:16px;line-height:1.35}
+.splash-build{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;color:var(--muted);font-size:11px;letter-spacing:.04em;opacity:.8}
+@keyframes startup-logo-in{from{transform:scale(1.7);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes startup-wave-upper{from{transform:translate(-9px,-7px) rotate(-1deg)}to{transform:translate(11px,8px) rotate(1deg)}}
+@keyframes startup-wave-lower{from{transform:translate(10px,8px) rotate(1deg)}to{transform:translate(-12px,-6px) rotate(-1deg)}}
+@keyframes startup-wave-out-up{to{transform:translateY(-45px);opacity:0}}
+@keyframes startup-wave-out-down{to{transform:translateY(45px);opacity:0}}
+@keyframes startup-progress{0%{transform:translateX(-105%)}100%{transform:translateX(265%)}}
+@keyframes startup-home-in{from{opacity:0}to{opacity:1}}
+@keyframes startup-card-in{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
+html.startup-reveal header.top{animation:startup-home-in 290ms ease-out both}
+html.startup-reveal #pannello-turni:not([hidden])> :is(.card,.booking-test-card,.stato):not([hidden]){animation:startup-card-in 280ms var(--ease-out) var(--startup-delay,0ms) both}
+html.startup-reveal #pannello-turni> :nth-child(2){--startup-delay:25ms}
+html.startup-reveal #pannello-turni> :nth-child(3){--startup-delay:50ms}
+html.startup-reveal #pannello-turni> :nth-child(4){--startup-delay:75ms}
+html.startup-reveal #pannello-turni> :nth-child(n+5){--startup-delay:100ms}
+@media(max-height:500px){#startup-splash .splash-emblem{width:clamp(72px,18vh,110px)}#startup-splash .splash-content{gap:4px}#startup-splash .splash-loading{margin-top:10px;gap:6px;min-height:50px}.splash-build{bottom:calc(5px + env(safe-area-inset-bottom,0px))}}
+@media(prefers-reduced-motion:reduce){#startup-splash,#startup-splash .splash-content{transition:none}#startup-splash :is(.splash-emblem,.splash-emblem img,.splash-title,.splash-subtitle,.splash-loading,.splash-atmosphere,.sp-wave-upper,.sp-wave-lower,.sp-wave-glint,.splash-logo-glint,.splash-progress i),#startup-splash.splash-exit :is(.sp-wave-upper,.sp-wave-lower),html.startup-reveal header.top,html.startup-reveal #pannello-turni> :is(.card,.booking-test-card,.stato){animation:none!important}#startup-splash .splash-progress i{width:38%;transform:translateX(80%)}#startup-splash[data-phase="render"] .splash-progress i,#startup-splash[data-phase="done"] .splash-progress i{width:100%;transform:none}}
 </style>
 </head>
 <body>
-<div id="startup-splash" role="status" aria-live="polite" aria-label="Caricamento turni">
+<div id="startup-splash" data-phase="init" aria-label="Caricamento turni">
   <div class="splash-atmosphere" aria-hidden="true">
     <svg class="splash-ribbons" viewBox="0 0 480 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" focusable="false">
       <defs>
@@ -1965,7 +2008,9 @@ html:not([data-role="admin"]):not([data-role="moderator"]) .ci-launch{display:no
     <div class="splash-emblem"><img src="misericordialogo3.png" alt="" fetchpriority="high"><svg class="splash-shine" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><mask id="splash-logo-alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" style="mask-type:alpha"><image href="misericordialogo3.png" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid meet"/></mask><linearGradient id="splash-logo-beam" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g mask="url(#splash-logo-alpha)"><g class="splash-logo-glint"><rect x="28" y="-35" width="44" height="170" transform="rotate(-35 50 50)" fill="url(#splash-logo-beam)"/></g></g></svg></div>
     <div class="splash-title">Servizio Civile</div>
     <div class="splash-subtitle">Misericordia di Marineo</div>
+    <div class="splash-loading"><div class="splash-progress" aria-hidden="true"><i></i></div><div id="splash-status" role="status" aria-live="polite" aria-atomic="true">Inizializzazione applicazione…</div><small id="splash-detail" aria-hidden="true"></small></div>
   </div>
+  <div class="splash-build" aria-hidden="true" id="splash-build"></div>
 </div>
 <section id="identity-view" aria-label="Accesso all’app">
   <div class="access-brand"><img src="misericordialogo3.png" alt="Misericordia" width="56" height="56"><span class="access-brand-rule" aria-hidden="true"></span><span class="access-brand-label">Accesso riservato</span></div>
@@ -3922,26 +3967,52 @@ function aggiorna(automatic=false){
 }
 
 const splashStart=performance.now();
-let splashFinishing=false;
+let splashFinishing=false,splashWaitTimers=[];
+function splashPhase(phase,label){
+  const el=$("startup-splash");
+  if(!el||el.hidden||splashFinishing||minimalAttiva())return;
+  el.dataset.phase=phase;
+  $("splash-status").textContent=label;
+  if(phase==="render"||phase==="done")$("splash-detail").textContent="";
+}
+function splashWatch(){
+  const el=$("startup-splash");if(!el||el.hidden||splashFinishing||minimalAttiva())return;
+  if(splashWaitTimers.length)return;
+  for(const [ms,copy] of [[3000,"Ricezione dei dati in corso"],[6000,"La sincronizzazione richiede più tempo del previsto"],[10000,"Risposta lenta dal server o dalla rete"]]){
+    splashWaitTimers.push(setTimeout(()=>{
+      if(el.hidden||splashFinishing||["render","done"].includes(el.dataset.phase))return;
+      el.dataset.wait="long";$("splash-detail").textContent=copy;
+    },Math.max(0,ms-(performance.now()-splashStart))));
+  }
+}
 function terminaSplash(errore=false){
   const el=$("startup-splash");
-  if(minimalAttiva()){el.hidden=true;document.documentElement.classList.add("startup-ready");return;}
-  if(!el||el.hidden||splashFinishing)return;
+  for(const timer of splashWaitTimers)clearTimeout(timer);splashWaitTimers=[];
+  if(!el)return;
+  const root=document.documentElement;
+  if(minimalAttiva()){el.hidden=true;el.setAttribute("aria-hidden","true");root.classList.add("startup-ready");return;}
+  if(el.hidden||splashFinishing)return;
+  if(!errore)splashPhase("done","Pronto");
   splashFinishing=true;
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const min=reduced||errore?0:650;
-  setTimeout(()=>{
-    document.documentElement.classList.add("startup-ready");
-    el.classList.add("splash-exit");
-    setTimeout(()=>{el.hidden=true;el.setAttribute("aria-hidden","true");if(S.pushDisponibili)schedulePushPrompt();},reduced?0:400);
-  },Math.max(0,min-(performance.now()-splashStart)));
+  const reveal=!errore&&!reduced&&!senzaIdentita()&&S.pronto;
+  root.classList.add("startup-ready");
+  if(reveal)root.classList.add("startup-reveal");
+  el.classList.add("splash-exit");
+  el.setAttribute("aria-hidden","true");
+  const finish=()=>{el.hidden=true;if(S.pushDisponibili)schedulePushPrompt();};
+  if(reduced||errore)finish();else setTimeout(finish,350);
+  if(reveal)setTimeout(()=>root.classList.remove("startup-reveal"),450);
 }
 async function avvia() {
+  splashPhase("auth","Verifica dispositivo…");splashWatch();
   if(!await authBootstrap())return false;
   if(senzaIdentita()&&authMode!=="secure")identityLoading();
   $("errore").classList.remove("show");
   try {
+    splashPhase("state","Sincronizzazione turni…");
     const st = await getStato(ospite()||senzaIdentita()?null:localIdentity);
+    splashPhase("render","Preparazione interfaccia…");
     if(authMode==="secure"){
       if(typeof st.authNome!=="string"||!st.authNome||(st.authNome==="guest"&&st.authRole!=="guest"))throw Error("Identità del server non valida.");
       localIdentity=st.authNome;try{localStorage.setItem(ID_KEY,localIdentity);}catch(e){}syncIdentity();$("guest-login").textContent=authMode==="secure"?"Disattiva dispositivo":"Accedi come volontario";
@@ -6575,7 +6646,8 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261204.r0256";
+const APP_BUILD="2.0.20261204.r0257";
+$("splash-build").textContent="Build "+APP_BUILD;
 const APP_VERSION=Number(APP_BUILD.match(/\.r(\d+)$/)[1]);
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
