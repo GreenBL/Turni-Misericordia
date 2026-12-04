@@ -6,7 +6,7 @@ function profSheet_(name,headers){
 }
 function profStorico_(){return profSheet_("StoricoServizi",["ID","Data","Ora","Volontari JSON","Origine"]);}
 function profSaldi_(){return profSheet_("SaldiServizi",["Volontario","Saldo iniziale"]);}
-function profRows_(sh,n){return sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,n).getValues():[];}
+function profRows_(sh,n){const last=sh.getLastRow();return last>1?sh.getRange(2,1,last-1,n).getValues():[];}
 function profData_(v){return v instanceof Date?Utilities.formatDate(v,"Europe/Rome","yyyy-MM-dd"):String(v);}
 function profOra_(v){return v instanceof Date?Utilities.formatDate(v,"Europe/Rome","HH:mm"):String(v||"");}
 function profDecode_(r){const volontari=JSON.parse(String(r[3]));if(!Array.isArray(volontari))throw Error("Storico non valido.");return {id:String(r[0]),data:profData_(r[1]),ora:profOra_(r[2]),volontari:[...new Set(volontari)],origine:String(r[4])};}
@@ -56,4 +56,21 @@ function profAzione_(d){
     }else throw Error("Azione non valida.");
   }
   SpreadsheetApp.flush();return profSnapshot_();
+}
+
+// Personal profile reads only; never use cached statistics for reward authorization or writes.
+function profPersonalCached_(){
+  let cache,key;
+  try{
+    const epoch=proprieta_().getProperty(PERF_EPOCH_)||"";
+    const minute=Utilities.formatDate(new Date(),"Europe/Rome","yyyy-MM-dd'T'HH:mm");
+    key="prof-personal-v1-"+authHash_(JSON.stringify([epoch,minute,ccConfig_().volontari]));
+    cache=CacheService.getScriptCache();
+    const raw=cache.get(key);
+    if(raw){const result=JSON.parse(raw);if(Array.isArray(result.profili)){if(perfCtx_)perfCtx_.cache="hit";return result;}}
+  }catch(e){}
+  if(perfCtx_)perfCtx_.cache="miss";
+  const snapshot=profSnapshot_(),result={profili:snapshot.profili,oggi:snapshot.oggi};
+  try{const raw=JSON.stringify(result);if(cache&&key&&Utilities.newBlob(raw).getBytes().length<=95000)cache.put(key,raw,60);}catch(e){}
+  return result;
 }
