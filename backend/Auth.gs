@@ -131,7 +131,7 @@ function authGate_(d){
     return {reply:{ok:false,errore:"Lettura non autorizzata."}};
   }
   if(az==="profili_personali"){
-    const snapshot=profSnapshot_();
+    const snapshot=perfMeasure_("profiles",profPersonalCached_);
     return {reply:{ok:true,profili:snapshot.profili,oggi:snapshot.oggi,nome:actor}};
   }
   // Nessuna fiducia nell'identità fornita dal client. Le azioni admin esistenti conservano PIN/Master.
