@@ -6810,7 +6810,7 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261205.r0265";
+const APP_BUILD="2.0.20261205.r0266";
 const APP_VERSION=Number(APP_BUILD.match(/\.r(\d+)$/)[1]);
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
@@ -7452,6 +7452,25 @@ function hoursInit(){
   $("hours-tool").addEventListener("click",e=>{
     const all=e.target.closest("[data-hours-all]");if(all){hoursApply(Array.from({length:6},(_,i)=>hoursPreset(all.dataset.hoursAll,i)));return;}
   });
+  // Seed the native picker before its default activation, never from the device clock.
+  // An empty field becomes a real, saved value so the visible UI matches the model.
+  const seed=e=>{
+    const el=e.target;if(!el.matches("[data-hours-field]")||el.value||hoursClosing)return;
+    const i=Number(el.closest("[data-hours-day]").dataset.hoursDay),f=Number(el.dataset.hoursField),row=hoursRows[i];
+    if(!row)return;
+    if(f===0){
+      const exit=hoursMinutes(row[1]);
+      const start=exit!==null&&exit>=240?hoursClock(exit-240):"09:00";
+      row[0]=start;el.value=start;
+      if(!row[1]){row[1]=hoursClock(hoursMinutes(start)+240);$("hours-out-"+i).value=row[1];}
+    }else{
+      const start=hoursMinutes(row[0]);
+      row[1]=start===null?"13:00":hoursClock(start+240)||"23:59";el.value=row[1];
+    }
+    hoursSave();hoursPaint(false);
+  };
+  $("hours-days").addEventListener("pointerdown",seed,true);
+  $("hours-days").addEventListener("focusin",seed);
   const input=e=>{const el=e.target;if(!el.matches("[data-hours-field]"))return;const i=Number(el.closest("[data-hours-day]").dataset.hoursDay),f=Number(el.dataset.hoursField);hoursRows[i][f]=el.value; if(f===0&&el.value&&!hoursRows[i][1]){const end=hoursClock(hoursMinutes(el.value)+240);if(end){hoursRows[i][1]=end;$("hours-out-"+i).value=end;}} hoursSave();hoursPaint(false);};
   $("hours-days").addEventListener("input",input);$("hours-days").addEventListener("change",input);
   $("hours-complete").onclick=()=>{const plan=hoursPlan(hoursRows);if(plan)hoursApply(plan.rows);};
