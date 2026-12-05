@@ -2023,6 +2023,59 @@ html.startup-reveal #pannello-turni> :nth-child(n+5){--startup-delay:100ms}
 #ios-lab-dock pre,#ios-lab-summary{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.5 ui-monospace,monospace;margin:0}
 html[data-ios-lab-solid="1"] header.top{background:#075d85!important}
 #ios-lab-strip{position:fixed;inset:0 0 auto;height:11px;z-index:2147483647;pointer-events:none;background:#075d85;-webkit-background-clip:text;background-clip:text}
+
+/* Local six-day hours calculator. Independent of bookings and attendance records. */
+#hours-tool{position:fixed;inset:0;z-index:25;background:var(--bg);color:var(--ink);display:none;flex-direction:column;overflow:hidden}
+#hours-tool.aperta{display:flex;animation:hours-enter var(--motion-screen) var(--ease-out) both}
+#hours-tool.chiude{animation:hours-exit var(--motion-exit) var(--ease-in) both;pointer-events:none}
+@keyframes hours-enter{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+@keyframes hours-exit{to{transform:translateX(18px);opacity:0}}
+.hours-nav{flex:none;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:var(--card);border-bottom:1px solid var(--line);display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px}
+.hours-nav h2{margin:0;font-size:var(--font-heading)}
+.hours-nav small{color:var(--muted);font-size:10px;letter-spacing:.1em;font-weight:700}
+#hours-back{width:44px;height:44px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--bg);color:var(--ink);display:grid;place-items:center}
+#hours-back svg{width:22px;height:22px}
+#hours-reset{background:none;color:var(--muted);border:0;font:600 13px inherit;min-height:44px}
+#hours-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.hours-inner{max-width:660px;margin:auto;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}
+.hours-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-xl);padding:16px;min-width:0}
+.hours-total{display:flex;align-items:baseline;gap:8px;margin:6px 0 12px}
+#hours-total{font-size:clamp(34px,10vw,46px);font-weight:800;letter-spacing:-.05em;color:var(--brand);font-variant-numeric:tabular-nums;line-height:1.15}
+#hours-tool[data-result="over"] #hours-total{color:var(--err)}
+#hours-tool[data-result="complete"] #hours-total{color:var(--ok,#28b87a)}
+.hours-muted{color:var(--muted);font-size:12px}
+.hours-meter{height:6px;background:var(--line);border-radius:8px;overflow:hidden}
+#hours-meter-fill{height:100%;width:0;background:var(--brand);border-radius:8px;transition:width 180ms ease,background 180ms ease}
+#hours-tool[data-result="over"] #hours-meter-fill{background:var(--err)}
+#hours-tool[data-result="complete"] #hours-meter-fill{background:var(--ok,#28b87a)}
+.hours-kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.hours-kpis strong{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.hours-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px}
+#hours-tool button.hours-chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:40px;padding:6px 5px;border-radius:var(--radius-md);font:600 12px/1.2 inherit;font-family:inherit;font-weight:650;font-size:12px;touch-action:manipulation}
+#hours-tool button.hours-chip[aria-pressed="true"]{border-color:var(--brand);color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,var(--card))}
+#hours-tool button:active:not(:disabled){scale:.97}
+#hours-tool button:disabled{opacity:.45}
+.hours-day{padding:12px 0;display:grid;gap:8px;border-top:1px solid var(--line)}
+.hours-day:first-child{border-top:0;padding-top:0}
+.hours-day:last-child{padding-bottom:0}
+.hours-day-head{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700}
+.hours-day-output{font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.hours-day[data-valid="ok"] .hours-day-output{color:var(--ok,#28b87a)}
+.hours-day[data-valid="bad"] .hours-day-output{color:var(--err)}
+.hours-fields{display:grid;grid-template-columns:minmax(0,1fr) 12px minmax(0,1fr);align-items:end;gap:8px}
+.hours-fields label{min-width:0;display:grid;gap:4px;font-size:11px;color:var(--muted)}
+.hours-fields input{width:100%;min-width:0;box-sizing:border-box;min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:var(--radius-md);padding:6px 8px;font:700 16px/1.3 inherit;font-family:inherit;font-size:16px;font-weight:700;text-align:center;appearance:none;-webkit-appearance:none;font-variant-numeric:tabular-nums}
+.hours-fields input::-webkit-date-and-time-value{text-align:center}
+.hours-arrow{align-self:end;height:44px;display:grid;place-items:center;color:var(--muted)}
+.hours-row-actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.hours-day-note{font-size:11px;color:var(--err);margin:0}
+.hours-day-note:empty{display:none}
+.hours-suggest{display:grid;gap:8px}
+#hours-status{font-size:13px;line-height:1.45;color:var(--muted)}
+#hours-tool[data-result="over"] #hours-status{color:var(--err)}
+.hours-copy-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hours-copy-row button{min-height:44px}
+@media(prefers-reduced-motion:reduce){#hours-tool.aperta,#hours-tool.chiude{animation:none}#hours-meter-fill{transition:none}}
 </style>
 </head>
 <body>
@@ -2322,6 +2375,7 @@ html[data-ios-lab-solid="1"] header.top{background:#075d85!important}
         <span class="ut-nome">Copia programma<small>Copia il riepilogo negli appunti.</small></span>
       </button>
     </section>
+    <section class="ut"><button type="button" class="ut-testa" id="ut-hours"><span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="ut-nome">Contatore ore<small>Calcola le 25 ore settimanali in 6 giorni.</small></span></button></section>
     <section class="ut">
       <button type="button" class="ut-testa" id="ut-stampa">
         <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6zM18 12h1"/></svg></span>
@@ -2382,6 +2436,11 @@ html[data-ios-lab-solid="1"] header.top{background:#075d85!important}
   </div>
 </div>
 
+<section id="hours-tool" role="dialog" aria-modal="true" aria-labelledby="hours-title" aria-hidden="true"><header class="hours-nav"><button type="button" id="hours-back" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><div><small>UTILITÀ</small><h2 id="hours-title">Contatore ore</h2></div><button type="button" id="hours-reset">Azzera</button></header><div id="hours-scroll"><div class="hours-inner">
+<section class="hours-card"><span class="hours-muted">Totale settimanale</span><div class="hours-total"><strong id="hours-total">0h 00m</strong><span class="hours-muted">/ 25h</span></div><div class="hours-meter" role="progressbar" aria-label="Ore settimanali" aria-valuemin="0" aria-valuemax="1500" aria-valuenow="0" id="hours-meter"><div id="hours-meter-fill"></div></div><div class="hours-kpis"><div><span class="hours-muted" id="hours-left-label">Ore rimanenti</span><strong id="hours-left">25h 00m</strong></div><div><span class="hours-muted">Giorni validi</span><strong id="hours-valid">0 / 6</strong></div></div><div class="hours-quick"><button type="button" class="hours-chip" data-hours-all="morning">Tutte mattine</button><button type="button" class="hours-chip" data-hours-all="afternoon">Tutti pomeriggi</button><button type="button" class="hours-chip" data-hours-all="mixed">Alternate</button></div><p class="hours-muted" style="margin:9px 0 0">Preset: 6 giorni da 4h. Personalizza gli orari qui sotto.</p></section>
+<section class="hours-card" id="hours-days"></section>
+<section class="hours-card hours-suggest"><strong>Verifica settimana</strong><div id="hours-status" role="status" aria-live="polite"></div><button type="button" id="hours-complete" class="min-primary">Completa a 25 ore</button><small id="hours-hint" class="hours-muted"></small><div class="hours-copy-row"><button type="button" class="id-secondary" id="hours-copy">Copia riepilogo</button><button type="button" class="id-secondary" id="hours-share">Condividi</button></div><small class="hours-muted">Calcolo locale, non modifica turni o presenze. Gli orari vengono salvati su questo dispositivo.</small></section>
+</div></div></section>
 <div id="stampa-sede" role="dialog" aria-modal="true" aria-labelledby="stampa-titolo">
   <div class="vista-in">
     <div class="vista-barra"><button type="button" class="tasto" id="stampa-chiudi">Chiudi</button></div>
@@ -6752,13 +6811,13 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261204.r0263";
+const APP_BUILD="2.0.20261205.r0264";
 const APP_VERSION=Number(APP_BUILD.match(/\.r(\d+)$/)[1]);
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
 function updateBlocked(){
   return $("cal-import-dialog").open||!$("booking-panel").hidden||!$("startup-splash").hidden||sporco()||S.invio||S.caricando||ccBusy||pinInCorso||
-    ["admin","pin","scrivi","richiesta","sposta","stampa-sede","vista","giorno-menu","servizio","push-panel","cal-modal","profile-panel"].some(id=>$(id).classList.contains("aperta"))||
+    ["admin","pin","scrivi","richiesta","sposta","stampa-sede","vista","giorno-menu","servizio","push-panel","cal-modal","profile-panel","hours-tool"].some(id=>$(id).classList.contains("aperta"))||
     !$("cc-master-dialog").hidden;
 }
 function updateReload(){
@@ -7322,10 +7381,99 @@ function queuePickers(){if(!pickerFrame)pickerFrame=requestAnimationFrame(syncPi
 function initNativeControls(){document.addEventListener("click",e=>{const b=e.target.closest(".slot,.booking-slot,.opz");if(!b||b.disabled||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const before=b.getAttribute("aria-pressed");queueMicrotask(()=>{if(!b.isConnected||b.getAttribute("aria-pressed")===before)return;b.classList.remove("motion-selected");void b.offsetWidth;b.classList.add("motion-selected");motionAfter("select",()=>b.classList.remove("motion-selected"));});},true);syncPickers();new MutationObserver(queuePickers).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["disabled","hidden","selected"]});}
 function setHTMLChanged(el,html){if(nativeHTMLCache.get(el)===html)return;el.innerHTML=html;nativeHTMLCache.set(el,html);}
 
+
+/* Hours calculator: minute arithmetic, six days, no backend access. */
+const HOURS_KEY="turni-hours-utility-v1",HOURS_MIN=240,HOURS_MAX=300,HOURS_WEEK=1500;
+let hoursRows=[],hoursClosing=false,hoursPreviousOverflow="",hoursOwner="",hoursStorageOK=true;
+const hoursBlank=()=>Array.from({length:6},()=>["",""]);
+function hoursMinutes(v){return typeof v==="string"&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v)?Number(v.slice(0,2))*60+Number(v.slice(3)):null;}
+function hoursClock(n){return Number.isInteger(n)&&n>=0&&n<1440?String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0"):"";}
+function hoursDuration(row){const a=hoursMinutes(row[0]),b=hoursMinutes(row[1]);return a===null||b===null?null:b-a;}
+function hoursFmt(n){n=Math.abs(n);return Math.floor(n/60)+"h "+String(n%60).padStart(2,"0")+"m";}
+function hoursStats(rows){const ds=rows.map(hoursDuration);return {ds,total:ds.reduce((s,n)=>s+(n!==null&&n>0?n:0),0),valid:ds.filter(n=>n!==null&&n>=HOURS_MIN&&n<=HOURS_MAX).length};}
+function hoursPlan(rows){
+  const st=hoursStats(rows);
+  if(st.valid!==6||st.total>=HOURS_WEEK)return null;
+  let left=HOURS_WEEK-st.total,copy=rows.map(r=>r.slice()),changed=[];
+  // Prefer the last day; distribute only if needed. Never exceed a day's maximum or midnight.
+  for(let i=5;i>=0&&left>0;i--){
+    const exit=hoursMinutes(copy[i][1]),add=Math.min(left,HOURS_MAX-st.ds[i],1439-exit);
+    if(add>0){copy[i][1]=hoursClock(exit+add);changed.push(i);left-=add;}
+  }
+  return left===0?{rows:copy,changed}:null;
+}
+function hoursPreset(mode,i){return mode==="afternoon"||mode==="mixed"&&i%2===1?["15:00","19:00"]:["09:00","13:00"];}
+function hoursLoad(){
+  hoursOwner=String(localIdentity||"guest");hoursRows=hoursBlank();hoursStorageOK=true;
+  try{const x=JSON.parse(localStorage.getItem(HOURS_KEY+":"+hoursOwner)||"null");if(Array.isArray(x)&&x.length===6&&x.every(r=>Array.isArray(r)&&r.length===2&&r.every(v=>v===""||hoursMinutes(v)!==null)))hoursRows=x.map(r=>r.slice());}catch(e){hoursStorageOK=false;}
+}
+function hoursSave(){try{localStorage.setItem(HOURS_KEY+":"+hoursOwner,JSON.stringify(hoursRows));hoursStorageOK=true;}catch(e){hoursStorageOK=false;}}
+function hoursBuild(){
+  $("hours-days").innerHTML=GIORNI.slice(0,6).map((day,i)=>'<div class="hours-day" data-hours-day="'+i+'"><div class="hours-day-head"><span>'+day+'</span><span class="hours-day-output" id="hours-duration-'+i+'">—</span></div><div class="hours-fields"><label>Entrata<input type="time" step="60" aria-label="'+day+' entrata" data-hours-field="0" id="hours-in-'+i+'"></label><span class="hours-arrow" aria-hidden="true">→</span><label>Uscita<input type="time" step="60" aria-label="'+day+' uscita" data-hours-field="1" id="hours-out-'+i+'"></label></div><div class="hours-row-actions"><button type="button" class="hours-chip" data-hours-action="morning">09–13</button><button type="button" class="hours-chip" data-hours-action="afternoon">15–19</button><button type="button" class="hours-chip" data-hours-action="4">4h</button><button type="button" class="hours-chip" data-hours-action="5">5h</button><button type="button" class="hours-chip" data-hours-action="previous" aria-label="'+(i?"Copia giorno precedente":"Svuota lunedì")+'">'+(i?"Come ieri":"Svuota")+'</button></div><p class="hours-day-note" id="hours-note-'+i+'"></p></div>').join("");
+}
+function hoursPaint(sync=true){
+  const st=hoursStats(hoursRows),over=st.total>HOURS_WEEK,complete=st.valid===6&&st.total===HOURS_WEEK;
+  $("hours-tool").dataset.result=over?"over":complete?"complete":"normal";
+  $("hours-total").textContent=hoursFmt(st.total);$("hours-left-label").textContent=over?"Ore in eccesso":"Ore rimanenti";
+  $("hours-left").textContent=hoursFmt(HOURS_WEEK-st.total);$("hours-valid").textContent=st.valid+" / 6";
+  $("hours-meter-fill").style.width=Math.min(100,st.total/HOURS_WEEK*100)+"%";
+  $("hours-meter").setAttribute("aria-valuenow",String(Math.min(HOURS_WEEK,st.total)));
+  $("hours-meter").setAttribute("aria-valuetext",hoursFmt(st.total)+" su 25 ore");
+  for(let i=0;i<6;i++){
+    const [a,b]=hoursRows[i],n=st.ds[i],valid=n!==null&&n>=HOURS_MIN&&n<=HOURS_MAX;
+    if(sync){$("hours-in-"+i).value=a;$("hours-out-"+i).value=b;}
+    const day=$("hours-days").children[i];day.dataset.valid=valid?"ok":n===null?"empty":"bad";
+    $("hours-duration-"+i).textContent=n===null?"—":n<0?"Non valido":hoursFmt(n);
+    $("hours-note-"+i).textContent=n===null?(a||b?"Completa gli orari.":""):n<0?"L’uscita deve essere successiva all’entrata.":n<HOURS_MIN?"Minimo 4 ore.":n>HOURS_MAX?"Massimo 5 ore.":"";
+    for(const action of ["morning","afternoon","4","5"]){
+      const on=action==="4"?n===240:action==="5"?n===300:JSON.stringify(hoursRows[i])===JSON.stringify(hoursPreset(action,i));
+      day.querySelector('[data-hours-action="'+action+'"]').setAttribute("aria-pressed",String(on));
+    }
+  }
+  const plan=hoursPlan(hoursRows);$("hours-complete").disabled=!plan;
+  $("hours-status").textContent=over?"Superato il massimo settimanale di "+hoursFmt(st.total-HOURS_WEEK)+".":complete?"Settimana completa · tutti i vincoli rispettati.":st.valid===6?"Orari conformi. Puoi arrivare a 25 ore.":"Compila sei giornate da 4–5 ore.";
+  $("hours-hint").textContent=(plan?"Suggerimento: "+plan.changed.map(i=>GIORNI[i]+" uscita "+plan.rows[i][1]).join(" · ")+".":complete?"25 ore esatte.":st.valid===6&&!over?"Nessuna estensione disponibile entro i limiti.":"Compila tutti i giorni prima del completamento automatico.")+(hoursStorageOK?"":" Salvataggio locale non disponibile.");
+}
+function hoursApply(rows){hoursRows=rows;hoursSave();hoursPaint();}
+function hoursOpen(){
+  if(senzaIdentita()||hoursClosing||$("hours-tool").classList.contains("aperta"))return;
+  hoursLoad();hoursBuild();hoursPaint();hoursPreviousOverflow=document.body.style.overflow;
+  const panel=$("hours-tool");panel.classList.add("aperta");panel.setAttribute("aria-hidden","false");$("hours-scroll").scrollTop=0;document.body.style.overflow="hidden";$("app").inert=true;$("fab").inert=true;$("hours-back").focus({preventScroll:true});
+}
+function hoursClose(){
+  const panel=$("hours-tool");if(!panel.classList.contains("aperta")||hoursClosing)return;
+  hoursClosing=true;panel.classList.add("chiude");panel.inert=true;
+  const finish=()=>{panel.classList.remove("aperta","chiude");panel.setAttribute("aria-hidden","true");panel.inert=false;document.body.style.overflow=hoursPreviousOverflow;$("app").inert=false;$("fab").inert=false;hoursClosing=false;$("apri-tenda").focus({preventScroll:true});};
+  motionAfter("exit",finish);
+}
+function hoursText(){
+  const st=hoursStats(hoursRows);
+  return ["Contatore ore · SCU",...hoursRows.map((r,i)=>GIORNI[i]+": "+(r[0]||"—")+"–"+(r[1]||"—")+" · "+(st.ds[i]===null||st.ds[i]<0?"—":hoursFmt(st.ds[i]))),"Totale: "+hoursFmt(st.total)+" / 25h","Giorni validi: "+st.valid+"/6",st.total>HOURS_WEEK?"Limite settimanale superato":st.valid===6?"Orari conformi":"Orari incompleti o non conformi"].join("\n");
+}
+async function hoursCopy(){try{await navigator.clipboard.writeText(hoursText());toast("Riepilogo copiato","ok");}catch(e){const t=document.createElement("textarea");t.value=hoursText();t.style.cssText="position:fixed;opacity:0;top:0;left:0";$("hours-tool").append(t);t.select();let ok=false;try{ok=document.execCommand("copy");}catch(_){}t.remove();toast(ok?"Riepilogo copiato":"Copia non disponibile",ok?"ok":"err");}}
+function hoursInit(){
+  $("ut-hours").addEventListener("click",()=>{chiudiTenda();motionAfter("exit",()=>requestAnimationFrame(hoursOpen));});
+  $("hours-back").onclick=hoursClose;
+  $("hours-reset").onclick=async()=>{if(hoursRows.some(r=>r.some(Boolean))&&!await nativeConfirm("Svuotare tutti e sei i giorni?",{title:"Azzera contatore",danger:true,ok:"Azzera"}))return;hoursApply(hoursBlank());};
+  $("hours-tool").addEventListener("click",e=>{
+    const all=e.target.closest("[data-hours-all]");if(all){hoursApply(Array.from({length:6},(_,i)=>hoursPreset(all.dataset.hoursAll,i)));return;}
+    const btn=e.target.closest("[data-hours-action]");if(!btn)return;
+    const i=Number(btn.closest("[data-hours-day]").dataset.hoursDay),action=btn.dataset.hoursAction,rows=hoursRows.map(r=>r.slice());
+    if(action==="morning"||action==="afternoon")rows[i]=hoursPreset(action,i);
+    else if(action==="previous")rows[i]=i?rows[i-1].slice():["",""];
+    else if(action==="4"||action==="5"){const start=hoursMinutes(rows[i][0])??540,end=hoursClock(start+Number(action)*60);if(!end){toast("L’uscita supererebbe la mezzanotte","err");return;}rows[i]=[hoursClock(start),end];}
+    hoursApply(rows);
+  });
+  const input=e=>{const el=e.target;if(!el.matches("[data-hours-field]"))return;const i=Number(el.closest("[data-hours-day]").dataset.hoursDay),f=Number(el.dataset.hoursField);hoursRows[i][f]=el.value;hoursSave();hoursPaint(false);};
+  $("hours-days").addEventListener("input",input);$("hours-days").addEventListener("change",input);
+  $("hours-complete").onclick=()=>{const plan=hoursPlan(hoursRows);if(plan)hoursApply(plan.rows);};
+  $("hours-copy").onclick=hoursCopy;$("hours-share").onclick=async()=>{if(!navigator.share){await hoursCopy();return;}try{await navigator.share({text:hoursText()});}catch(e){if(e.name!=="AbortError")await hoursCopy();}};
+}
+
 function initSystemBack(){
   const routes=[
     ["tenda",chiudiTenda],["settings-panel",chiudiImpostazioni],["profile-panel",chiudiProfilo],
-    ["admin",chiudiAdmin],["vista",chiudiVista],["stampa-sede",chiudiStampaSede],["guida",chiudiGuida],
+    ["admin",chiudiAdmin],["vista",chiudiVista],["hours-tool",hoursClose],["stampa-sede",chiudiStampaSede],["guida",chiudiGuida],
     ["giorno-menu",chiudiGiornoMenu],["scrivi",()=>chiudiScrivi(false)],["richiesta",chiudiRichiesta],
     ["sposta",chiudiSposta],["pin",chiudiPin],["push-panel",chiudiPush],["servizio",chiudiServizio],
     ["native-sheet",()=>nativeFinish(null)],["cal-import-dialog",ciClose],["cal-modal",calClose],["auth-test",()=>chiudiAuthTest()],["cc-master-dialog",()=>ccMasterClose(null)],["booking-panel",()=>bookingClose()]
@@ -7390,6 +7538,7 @@ function initSystemBack(){
 initBookingSticky();
 initNativeControls();
 initServiceDisclosure();
+hoursInit();
 initSystemBack();
 if(minimalAttiva()||senzaIdentita()){$("startup-splash").hidden=true;document.documentElement.classList.add("startup-ready");}
 netInit();
