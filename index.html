@@ -2086,7 +2086,7 @@ html[data-ios-lab-solid="1"] header.top{background:#075d85!important}
   .top-headrow{min-width:0;flex-wrap:nowrap!important}
   .top .brand{min-width:0}
   .top-context{min-width:0;margin:0}
-  #desktop-fullscreen:not([hidden]){display:inline-flex}
+  #desktop-fullscreen:not([hidden]){display:grid;place-items:center;flex:none}
   .tabs{padding-inline:var(--desktop-pad)}
   .tab-ind{left:var(--desktop-pad);width:calc((100% - 2 * var(--desktop-pad)) / var(--numero-tab,2))}
   .tab{min-height:44px}
@@ -2193,7 +2193,7 @@ html[data-ios-lab-solid="1"] header.top{background:#075d85!important}
 #guest-saver[hidden]{display:none!important}
 #guest-saver{display:none}
 @media(min-width:900px) and (hover:hover) and (pointer:fine){
-html[data-identity="guest"] #guest-saver-launch:not([hidden]){display:inline-flex}
+html[data-identity="guest"] #guest-saver-launch:not([hidden]){display:grid;place-items:center;flex:none}
 html[data-identity="guest"] #guest-saver:not([hidden]){display:flex}
 #guest-saver{position:fixed;inset:0;z-index:70;isolation:isolate;overflow:auto;align-items:center;justify-content:center;min-height:100vh;background:#081823;color:#f0f8fc;box-sizing:border-box;padding:40px 5vw;animation:guest-saver-enter .5s ease both}
 @keyframes guest-saver-enter{from{opacity:0}to{opacity:1}}
@@ -6981,7 +6981,7 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261205.r0270";
+const APP_BUILD="2.0.20261205.r0271";
 const APP_VERSION=Number(APP_BUILD.match(/\.r(\d+)$/)[1]);
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
