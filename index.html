@@ -2187,6 +2187,50 @@ html[data-ios-lab-solid="1"] header.top{background:#075d85!important}
   html[data-identity="guest"] #settimana>.sg .sg-g{font-size:clamp(14px,1vw,18px)}
   html[data-identity="guest"] #settimana>.sg .sg-e{font-size:clamp(12px,.85vw,16px)}
 }
+
+/* Guest-only desktop presentation; independent of the authenticated schedule model. */
+#guest-saver-launch{display:none}
+#guest-saver[hidden]{display:none!important}
+#guest-saver{display:none}
+@media(min-width:900px) and (hover:hover) and (pointer:fine){
+html[data-identity="guest"] #guest-saver-launch:not([hidden]){display:inline-flex}
+html[data-identity="guest"] #guest-saver:not([hidden]){display:flex}
+#guest-saver{position:fixed;inset:0;z-index:70;isolation:isolate;overflow:auto;align-items:center;justify-content:center;min-height:100vh;background:#081823;color:#f0f8fc;box-sizing:border-box;padding:40px 5vw;animation:guest-saver-enter .5s ease both}
+@keyframes guest-saver-enter{from{opacity:0}to{opacity:1}}
+#guest-saver .gs-atmosphere{position:fixed;inset:0;overflow:hidden;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,#113449 0%,#091d2b 55%,#06131e 100%)}
+.gs-ribbons{position:absolute;width:120%;height:120%;left:-10%;top:-10%;overflow:visible}
+.gs-wave-a{animation:gs-wave-a 25s ease-in-out infinite alternate;transform-origin:center}
+.gs-wave-b{animation:gs-wave-b 34s ease-in-out infinite alternate;transform-origin:center}
+@keyframes gs-wave-a{from{transform:translate(-3%,-1%) rotate(-3deg)}to{transform:translate(4%,5%) rotate(5deg)}}
+@keyframes gs-wave-b{from{transform:translate(3%,2%) rotate(4deg)}to{transform:translate(-5%,-3%) rotate(-4deg)}}
+.gs-layout{width:100%;max-width:1450px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(28px,6vw,110px);position:relative;margin:auto;animation:gs-drift 85s ease-in-out infinite alternate}
+@keyframes gs-drift{0%{transform:translate(-6px,-5px)}50%{transform:translate(5px,7px)}100%{transform:translate(-3px,3px)}}
+.gs-identity{text-align:center;min-width:0}
+.gs-logo{display:block;width:clamp(140px,18vw,300px);max-height:30vh;object-fit:contain;margin:0 auto 20px;filter:drop-shadow(0 12px 25px #0005)}
+.gs-org{font-size:clamp(19px,2.2vw,35px);font-weight:750;letter-spacing:-.03em;margin:0}
+.gs-sub{font-size:clamp(12px,1.1vw,18px);color:#aac9d9;letter-spacing:.18em;text-transform:uppercase;margin:8px 0 0}
+.gs-info{min-width:0}
+#gs-clock{font-size:clamp(64px,9vw,150px);font-weight:750;letter-spacing:-.07em;font-variant-numeric:tabular-nums;line-height:1;margin:0 0 8px}
+#gs-date{font-size:clamp(15px,1.5vw,25px);color:#b4cfdf;margin:0 0 30px;text-transform:capitalize}
+.gs-shift{border-top:1px solid #cceeff35;padding-top:20px}
+.gs-shift-head{display:flex;align-items:center;gap:10px;font-size:clamp(16px,1.5vw,24px);font-weight:750}
+.gs-indicator{width:9px;height:9px;border-radius:50%;background:#7c9bab;flex:none}
+#guest-saver[data-live="yes"] .gs-indicator{background:#5ad2b3;box-shadow:0 0 10px #5ad2b366}
+#gs-shift-sub{font-size:clamp(12px,1vw,16px);color:#a7c3d2;margin:8px 0 15px}
+#gs-people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gs-person{min-width:0;display:grid;gap:4px;padding:12px 14px;border:1px solid #c6e7ff24;background:#d1eeff0b;border-radius:12px}
+.gs-person strong{font-size:clamp(15px,1.4vw,25px);overflow-wrap:anywhere;line-height:1.2}
+.gs-person small{font-size:clamp(11px,.95vw,15px);color:#a8c9da;font-variant-numeric:tabular-nums}
+#gs-empty{margin:0;color:#b8cfda;font-size:clamp(14px,1.2vw,20px)}
+#gs-empty[hidden],#gs-people[hidden]{display:none}
+.gs-foot{position:fixed;left:5vw;right:5vw;bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:20px;color:#a8c2d0;font-size:12px}
+#gs-exit{position:fixed;right:20px;top:20px;background:#d5efff12;border:1px solid #d5efff40;border-radius:12px;color:#e9f8ff;min-height:42px;padding:0 16px;font:inherit;cursor:pointer}
+#gs-exit:hover,#gs-exit:focus-visible{background:#d5efff30;outline:2px solid #5cccf0}
+#gs-fullscreen{position:fixed;right:120px;top:20px;background:#d5efff12;border:1px solid #d5efff40;border-radius:12px;color:#e9f8ff;min-height:42px;padding:0 16px;font:inherit;cursor:pointer}
+#gs-fullscreen[hidden]{display:none}
+@media(max-height:650px){#guest-saver{padding:62px 4vw 45px}.gs-logo{max-height:25vh}.gs-person{padding:8px 10px}#gs-date{margin-bottom:15px}.gs-shift{padding-top:12px}.gs-foot{position:absolute;bottom:9px}}
+@media(prefers-reduced-motion:reduce){#guest-saver,.gs-layout,.gs-wave-a,.gs-wave-b{animation:none!important}}
+}
 </style>
 </head>
 <body>
@@ -2261,6 +2305,7 @@ html[data-ios-lab-solid="1"] header.top{background:#075d85!important}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
         </button>
         <button type="button" class="icona" id="apri-impostazioni" aria-label="Impostazioni" title="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m9.5 3-.6 2.4-2 .9-2.2-1.2-2 3.4 1.8 1.7v2.5l-1.8 1.7 2 3.4 2.2-1.2 2 .9.6 2.5h5l.6-2.5 2-.9 2.2 1.2 2-3.4-1.8-1.7v-2.5l1.8-1.7-2-3.4-2.2 1.2-2-.9-.6-2.4z" transform="translate(0 1)"/></svg></button>
+        <button type="button" class="icona" id="guest-saver-launch" hidden aria-label="Screensaver" title="Screensaver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4m-5-8 3-3 3 2 4-5"/></svg></button>
         <button type="button" class="icona" id="desktop-fullscreen" hidden aria-label="Schermo intero" title="Schermo intero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
         <button type="button" class="icona" id="apri-tenda" aria-label="Utilità" title="Utilità">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
@@ -2548,6 +2593,13 @@ html[data-ios-lab-solid="1"] header.top{background:#075d85!important}
   </div>
 </div>
 
+<section id="guest-saver" role="dialog" aria-modal="true" aria-label="Screensaver Misericordia" hidden>
+<div class="gs-atmosphere" aria-hidden="true"><svg class="gs-ribbons" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gs-cyan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0d6083" stop-opacity=".12"/><stop offset=".45" stop-color="#2aa9c9" stop-opacity=".52"/><stop offset=".65" stop-color="#6bd7e9" stop-opacity=".3"/><stop offset="1" stop-color="#0d6083" stop-opacity=".08"/></linearGradient><linearGradient id="gs-gold" x1="0" y1="0" x2="1" y2=".6"><stop stop-color="#79622b" stop-opacity=".08"/><stop offset=".48" stop-color="#ebc760" stop-opacity=".45"/><stop offset="1" stop-color="#b18c35" stop-opacity=".08"/></linearGradient></defs>
+<g class="gs-wave-a"><path d="M-180 60 C280 -180 440 325 830 130 S1390 -35 1790 75 L1790 155 C1400 45 1220 355 790 225 S240 -20 -180 170Z" fill="url(#gs-cyan)"/><path d="M-180 145 C260 -40 460 385 845 205 S1410 5 1790 155 L1790 188 C1410 80 1190 410 800 260 S240 10 -180 205Z" fill="url(#gs-gold)"/></g>
+<g class="gs-wave-b"><path d="M-180 680 C260 450 510 980 950 735 S1440 560 1790 710 L1790 820 C1390 670 1220 1010 900 840 S250 590 -180 795Z" fill="url(#gs-cyan)"/><path d="M-180 760 C250 600 490 1030 960 820 S1440 655 1790 795 L1790 850 C1380 760 1180 1050 900 890 S230 665 -180 835Z" fill="url(#gs-gold)"/></g></svg></div>
+<div class="gs-layout"><div class="gs-identity"><img class="gs-logo" src="misericordialogo3.png" alt="Logo Misericordia"><p class="gs-org">Misericordia di Marineo</p><p class="gs-sub">Servizio Civile Universale</p></div><div class="gs-info"><p id="gs-clock">--:--</p><p id="gs-date"></p><section class="gs-shift"><div class="gs-shift-head"><span class="gs-indicator" aria-hidden="true"></span><span id="gs-shift-title">Programma di oggi</span></div><p id="gs-shift-sub"></p><div id="gs-people" hidden></div><p id="gs-empty"></p></section></div></div>
+<div class="gs-foot"><span>Consultazione ospite · Presenze previste, non rilevate</span><span id="gs-sync"></span></div><button type="button" id="gs-fullscreen" hidden>Schermo intero</button><button type="button" id="gs-exit" aria-label="Esci dallo screensaver">Esci · Esc</button>
+</section>
 <section id="hours-tool" role="dialog" aria-modal="true" aria-labelledby="hours-title" aria-hidden="true"><header class="hours-nav"><button type="button" id="hours-back" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><div><small>UTILITÀ</small><h2 id="hours-title">Contatore ore</h2></div><button type="button" id="hours-reset">Azzera</button></header><div id="hours-scroll"><div class="hours-inner">
 <section class="hours-card"><span class="hours-muted">Totale settimanale</span><div class="hours-total"><strong id="hours-total">0h 00m</strong><span class="hours-muted">/ 25h</span></div><div class="hours-meter" role="progressbar" aria-label="Ore settimanali" aria-valuemin="0" aria-valuemax="1500" aria-valuenow="0" id="hours-meter"><div id="hours-meter-fill"></div></div><p id="hours-status" role="status" aria-live="polite"></p></section>
 <div class="hours-quick"><button type="button" class="hours-chip" data-hours-all="morning">Tutte 09–13</button><button type="button" class="hours-chip" data-hours-all="afternoon">Tutte 15–19</button></div>
@@ -6928,7 +6980,7 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261205.r0268";
+const APP_BUILD="2.0.20261205.r0269";
 const APP_VERSION=Number(APP_BUILD.match(/\.r(\d+)$/)[1]);
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
@@ -7618,16 +7670,84 @@ function desktopInit(){
   paint();
 }
 
+
+/* Screen saver uses only the already authorized guest snapshot. No new network calls or persistent data. */
+let gsTimer=0,gsPrevious=null,gsSignature="";
+function gsRome(now){
+  const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(now);
+  const a={};for(const x of parts)a[x.type]=x.value;
+  return {date:a.year+"-"+a.month+"-"+a.day,minutes:(Number(a.hour)%24)*60+Number(a.minute),clock:String(Number(a.hour)%24).padStart(2,"0")+":"+a.minute};
+}
+function gsRange(value){
+  const m=String(value||"").trim().match(/^([01]\d|2[0-3]):([0-5]\d)\s*[-–—]\s*([01]\d|2[0-3]):([0-5]\d)$/);
+  if(!m)return null;const a=Number(m[1])*60+Number(m[2]),b=Number(m[3])*60+Number(m[4]);return b>a?[a,b]:null;
+}
+function gsPeriod(minutes){return minutes>=420&&minutes<840?"M":minutes>=900&&minutes<1200?"P":"";}
+function gsEligible(range,minutes){return !range||minutes>=range[0]&&minutes<range[1];}
+function gsAllowed(){return desktopWorkspace()&&ospite()&&!minimalAttiva()&&S.pronto&&!authEnding&&(authMode!=="secure"||!!authToken);}
+function gsPaint(){
+  const panel=$("guest-saver");if(panel.hidden)return;
+  if(!gsAllowed()){gsClose();return;}
+  const now=new Date(),r=gsRome(now),period=gsPeriod(r.minutes);
+  $("gs-clock").textContent=r.clock;
+  $("gs-date").textContent=new Intl.DateTimeFormat("it-IT",{timeZone:"Europe/Rome",weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(now);
+  const day=S.settimana?Array.from({length:7},(_,i)=>spostaData(S.settimana,i)).indexOf(r.date):-1;
+  let title=period==="M"?"Turno mattutino":period==="P"?"Turno pomeridiano":r.minutes>=840&&r.minutes<900?"Pausa tra i turni":"Fuori fascia di turno";
+  let sub=period==="M"?"Fascia 07:00 – 14:00":period==="P"?"Fascia 15:00 – 20:00":r.minutes>=840&&r.minutes<900?"Il turno pomeridiano inizia alle 15:00":"";
+  let people=[],empty=period?"Nessun volontario previsto in questa fascia.":"";
+  if(period&&day<0){empty="Programma di oggi non disponibile.";sub="In attesa della settimana attiva.";}
+  else if(period){
+    const k=day+"-"+period;
+    if(S.nonDisp.includes(k))empty="Turno non disponibile.";
+    else people=nomiTurno(k).map(n=>({name:titolo(n),time:bookingTimeLabel(k,n)})).filter(n=>gsEligible(gsRange(n.time),r.minutes));
+  }
+  if(!period)empty=r.minutes>=840&&r.minutes<900?"Nessun turno ordinario in questa fascia.":"Nessun turno ordinario attivo.";
+  const signature=JSON.stringify([title,sub,people,empty]);
+  if(signature!==gsSignature){
+    gsSignature=signature;panel.dataset.live=people.length?"yes":"no";
+    $("gs-shift-title").textContent=title;$("gs-shift-sub").textContent=sub;
+    $("gs-people").replaceChildren();
+    for(const n of people){const card=document.createElement("div");card.className="gs-person";const name=document.createElement("strong");name.textContent=n.name;card.append(name);if(n.time){const time=document.createElement("small");time.textContent=n.time;card.append(time);}$("gs-people").append(card);}
+    $("gs-people").hidden=!people.length;$("gs-empty").hidden=!!people.length;$("gs-empty").textContent=empty;
+  }
+  $("gs-sync").textContent=!navigator.onLine?"Offline · Ultimo programma ricevuto":S.aggiornato?"Programma aggiornato: "+quando(S.aggiornato):"Programma settimanale";
+}
+function gsOpen(){
+  if(!gsAllowed()||!$("guest-saver").hidden)return;
+  gsPrevious={overflow:document.body.style.overflow,app:$("app").inert,fab:$("fab").inert,focus:document.activeElement};
+  $("guest-saver").hidden=false;document.body.style.overflow="hidden";$("app").inert=true;$("fab").inert=true;
+  gsSignature="";gsPaint();gsTimer=setInterval(gsPaint,1000);$("gs-exit").focus({preventScroll:true});
+}
+function gsClose(){
+  clearInterval(gsTimer);gsTimer=0;
+  const panel=$("guest-saver");panel.hidden=true;gsSignature="";$("gs-people").replaceChildren();$("gs-empty").textContent="";
+  if(gsPrevious){const prev=gsPrevious;gsPrevious=null;document.body.style.overflow=prev.overflow;$("app").inert=prev.app;$("fab").inert=prev.fab;if(ospite())prev.focus?.focus({preventScroll:true});}
+}
+function gsInit(){
+  const launch=$("guest-saver-launch"),root=document.documentElement,b=$("gs-fullscreen");
+  const enter=root.requestFullscreen||root.webkitRequestFullscreen,exit=document.exitFullscreen||document.webkitExitFullscreen,active=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+  const paint=()=>{launch.hidden=!desktopWorkspace()||!ospite();b.hidden=!enter||!exit||(document.fullscreenEnabled===false&&!root.webkitRequestFullscreen);b.textContent=active()?"Esci da fullscreen":"Schermo intero";if(!$("guest-saver").hidden&&!gsAllowed())gsClose();};
+  launch.onclick=gsOpen;$("gs-exit").onclick=gsClose;
+  b.onclick=async()=>{try{if(active())await exit.call(document);else await enter.call(root);}catch(e){b.textContent="Usa F11";}paint();};
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("guest-saver").hidden){e.preventDefault();gsClose();}});
+  document.addEventListener("fullscreenchange",paint);document.addEventListener("webkitfullscreenchange",paint);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)gsPaint();});
+  const mq=matchMedia("(min-width:900px) and (hover:hover) and (pointer:fine)");
+  if(mq.addEventListener)mq.addEventListener("change",paint);else mq.addListener(paint);
+  new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:["data-identity","data-minimal","data-auth"]});
+  paint();
+}
+
 function initSystemBack(){
   const routes=[
     ["tenda",chiudiTenda],["settings-panel",chiudiImpostazioni],["profile-panel",chiudiProfilo],
-    ["admin",chiudiAdmin],["vista",chiudiVista],["hours-tool",hoursClose],["stampa-sede",chiudiStampaSede],["guida",chiudiGuida],
+    ["admin",chiudiAdmin],["vista",chiudiVista],["guest-saver",gsClose],["hours-tool",hoursClose],["stampa-sede",chiudiStampaSede],["guida",chiudiGuida],
     ["giorno-menu",chiudiGiornoMenu],["scrivi",()=>chiudiScrivi(false)],["richiesta",chiudiRichiesta],
     ["sposta",chiudiSposta],["pin",chiudiPin],["push-panel",chiudiPush],["servizio",chiudiServizio],
     ["native-sheet",()=>nativeFinish(null)],["cal-import-dialog",ciClose],["cal-modal",calClose],["auth-test",()=>chiudiAuthTest()],["cc-master-dialog",()=>ccMasterClose(null)],["booking-panel",()=>bookingClose()]
   ];
   const close=new Map(routes);
-  const hiddenRoutes=new Set(["auth-test","cc-master-dialog","booking-panel","native-sheet"]);
+  const hiddenRoutes=new Set(["auth-test","cc-master-dialog","booking-panel","native-sheet","guest-saver"]);
   const session=Date.now().toString(36)+Math.random().toString(36).slice(2);
   let current=[],index=0,waiting=false,handling=false;
   const visible=id=>{const el=$(id);if(id==="cal-import-dialog")return el.open;return hiddenRoutes.has(id)?!el.hidden&&!(id==="booking-panel"&&bookingClosing)&&!(id==="native-sheet"&&el.classList.contains("native-closing")):el.classList.contains("aperta")&&!el.classList.contains("chiude")&&!(id==="profile-panel"&&profileClosing);};
@@ -7688,6 +7808,7 @@ initNativeControls();
 initServiceDisclosure();
 hoursInit();
 desktopInit();
+gsInit();
 initSystemBack();
 if(minimalAttiva()||senzaIdentita()){$("startup-splash").hidden=true;document.documentElement.classList.add("startup-ready");}
 netInit();
