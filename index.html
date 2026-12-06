@@ -2883,7 +2883,71 @@ const roleAdmin=()=>rolesReady&&authRole==="admin";
 const roleStaff=()=>rolesReady&&["admin","moderator"].includes(authRole);
 const AUTH_PENDING_KEY="turni-auth-pending-v1";
 let authMode="pending",authToken="",authPinned=false,authPendingToken="",authActivating=false,authEnding=false,authCheckFlight=null;
-try{authToken=localStorage.getItem(AUTH_TOKEN_KEY)||"";authPinned=localStorage.getItem(AUTH_PROTOCOL_KEY)==="1";}catch(e){}
+
+/* Device credential redundancy. Same token, same server-side validation.
+   Never store roster, state snapshots, or activation codes in this database. */
+const AUTH_DB="turni-device-credential-v1",AUTH_STORE="credentials",AUTH_RECORD="session",AUTH_TOMBSTONE="turni-auth-revoked-v1";
+let authStorageReadFailed=false,authStorageStatus="Non verificato",authStorageEvent="Avvio",authBackupQueue=Promise.resolve(),authPersistRequested=false;
+function authTokenValid(t){return typeof t==="string"&&/^[a-f0-9]{64}$/.test(t);}
+function authDbOperation(mode,operation){
+  return new Promise((resolve,reject)=>{
+    let db=null,tx=null,done=false;
+    const finish=(ok,value)=>{if(done)return;done=true;clearTimeout(timer);if(db)db.close();ok?resolve(value):reject(value);};
+    const timer=setTimeout(()=>{try{tx?.abort();}catch(e){}finish(false,Error("Archivio locale non disponibile"));},2200);
+    try{
+      const req=indexedDB.open(AUTH_DB,1);
+      req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(AUTH_STORE))req.result.createObjectStore(AUTH_STORE);};
+      req.onerror=()=>finish(false,Error("Accesso IndexedDB non riuscito"));
+      req.onblocked=()=>finish(false,Error("Archivio locale occupato"));
+      req.onsuccess=()=>{
+        if(done){req.result.close();return;}
+        db=req.result;
+        try{
+          tx=db.transaction(AUTH_STORE,mode);const r=operation(tx.objectStore(AUTH_STORE));
+          tx.oncomplete=()=>finish(true,r.result);
+          tx.onabort=tx.onerror=()=>finish(false,Error("Transazione locale non riuscita"));
+        }catch(e){finish(false,e);}
+      };
+    }catch(e){finish(false,e);}
+  });
+}
+function authBackupWrite(token){
+  if(!authTokenValid(token))return Promise.resolve(false);
+  const task=async()=>{
+    if(authEnding||authToken!==token)return false;
+    try{await authDbOperation("readwrite",s=>s.put({token,protocol:1},AUTH_RECORD));authStorageStatus="Backup IndexedDB disponibile";return true;}
+    catch(e){authStorageStatus="Backup IndexedDB non disponibile";return false;}
+  };
+  authBackupQueue=authBackupQueue.then(task,task);return authBackupQueue;
+}
+function authBackupClear(){
+  const task=async()=>{try{await authDbOperation("readwrite",s=>s.delete(AUTH_RECORD));authStorageStatus="Backup rimosso";return true;}catch(e){authStorageStatus="Backup non cancellabile; verifica server obbligatoria";return false;}};
+  authBackupQueue=authBackupQueue.then(task,task);return authBackupQueue;
+}
+function authPersistRequest(){
+  if(authPersistRequested)return;authPersistRequested=true;
+  try{if(navigator.storage?.persist)navigator.storage.persist().then(ok=>{authStorageStatus+=(ok?" · Persistente":" · Persistenza non concessa");}).catch(()=>{});}catch(e){}
+}
+async function authRestoreBackup(){
+  if(authTokenValid(authToken)){authStorageEvent="Token locale disponibile";return true;}
+  let record;
+  try{record=await authDbOperation("readonly",s=>s.get(AUTH_RECORD));}
+  catch(e){authStorageStatus="Lettura IndexedDB non riuscita";authStorageEvent="Recupero non conclusivo";return !authStorageReadFailed&&!authPinned;}
+  if(record?.protocol===1&&authTokenValid(record.token)){
+    // A previously revoked token must never be revived by the fallback.
+    let tombstone=false;
+    try{tombstone=localStorage.getItem(AUTH_TOMBSTONE)==="1";}catch(e){}
+    if(!tombstone){
+      authToken=record.token;authPinned=true;localIdentity="";syncIdentity();
+      try{localStorage.setItem(AUTH_TOKEN_KEY,authToken);localStorage.setItem(AUTH_PROTOCOL_KEY,"1");}catch(e){}
+      authStorageStatus="Token recuperato da IndexedDB";authStorageEvent="Recupero automatico";
+      return true;
+    }
+  }
+  authStorageStatus="Nessun backup utilizzabile";authStorageEvent="Token assente";return !authStorageReadFailed;
+}
+
+try{authToken=localStorage.getItem(AUTH_TOKEN_KEY)||"";authPinned=localStorage.getItem(AUTH_PROTOCOL_KEY)==="1";}catch(e){authStorageReadFailed=true;}
 if(!/^[a-f0-9]{64}$/.test(authToken))authToken="";
 try{authPendingToken=localStorage.getItem(AUTH_PENDING_KEY)||"";}catch(e){}
 if(!/^[a-f0-9]{64}$/.test(authPendingToken))authPendingToken="";
@@ -3390,7 +3454,7 @@ async function fetchJson(url, opts) {
       if(j.authProtocol!==1)throw Error("Backend non compatibile. Contatta l'amministratore.");
       if(j.authRequired===true&&j.ok===false&&requestAuthToken){
         const outcome=await authConfirmRejection(requestAuthToken);
-        if(outcome==="invalid"&&authToken===requestAuthToken){authForget(true);throw Error("Sessione non valida. Attivazione richiesta.");}
+        if(outcome==="invalid"&&authToken===requestAuthToken){await authForget(true);throw Error("Sessione non valida. Attivazione richiesta.");}
         kind="recovery";detail="Verifica sessione non conclusiva. La licenza è conservata; riprova la sincronizzazione.";
         throw Error(detail);
       }
@@ -3427,12 +3491,16 @@ async function authConfirmRejection(token){
   authCheckFlight={token,promise};
   try{return await promise;}finally{if(authCheckFlight?.promise===promise)authCheckFlight=null;}
 }
-function authForget(reload){
+async function authForget(reload){
+  if(authEnding)return;
+  authEnding=true;authStorageEvent="Sessione disattivata o rifiutata dal server";
+  try{localStorage.setItem(AUTH_TOMBSTONE,"1");}catch(e){}
   stateSyncMemo=null;pushStateMemo=null;
   authToken="";localIdentity="";authPendingToken="";
   try{localStorage.removeItem(AUTH_PENDING_KEY);localStorage.removeItem(AUTH_TOKEN_KEY);localStorage.removeItem(ID_KEY);localStorage.removeItem("turni-push-device");}catch(e){}
   syncIdentity();document.documentElement.dataset.auth="secure";
-  if(reload&&!authEnding){authEnding=true;location.replace(location.href.split("#")[0]);}
+  await authBackupClear();
+  if(reload)location.replace(location.href.split("#")[0]);
 }
 function authScreen(kind,msg){
   $("identity-legacy").hidden=true;$("auth-boot-card").hidden=kind!=="boot";$("auth-activation").hidden=kind!=="activate";
@@ -3440,6 +3508,7 @@ function authScreen(kind,msg){
   else {authFieldUpdate();if(msg)authFeedback(msg,"error");}
 }
 async function authBootstrap(){
+  if(!DEMO&&!await authRestoreBackup()){localIdentity="";syncIdentity();authScreen("boot","Archivio della licenza temporaneamente non disponibile. Riprova senza inserire una nuova chiave.");terminaSplash(true);return false;}
   if(DEMO){authMode="legacy";document.documentElement.dataset.auth="legacy";return true;}
   if(authMode==="pending"&&authPinned&&authToken){
     // Previously confirmed secure protocol. The authenticated state request still validates the session server-side.
@@ -3532,6 +3601,8 @@ async function authActivate(ev){
     const j=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({azione:"auth_activate",key,sessionToken:authPendingToken})});
     if(!j.ok||typeof j.nome!=="string"||!j.nome||(j.nome==="guest"&&j.role!=="guest"))throw Error(j.errore||"Attivazione non riuscita.");
     localStorage.setItem(AUTH_TOKEN_KEY,authPendingToken);authToken=authPendingToken;localStorage.setItem(ID_KEY,j.nome);localStorage.setItem(AUTH_PROTOCOL_KEY,"1");localStorage.removeItem(AUTH_PENDING_KEY);authPendingToken="";$("auth-key").value="";
+    try{localStorage.removeItem(AUTH_TOMBSTONE);}catch(e){}
+    await authBackupWrite(authToken);authPersistRequest();
     location.replace(location.href.split("#")[0]);
   }catch(e){
     // Keep the pending token across reloads: the backend activation is idempotent for the same key/token.
@@ -3545,7 +3616,7 @@ async function authLogout(){
     const j=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({azione:"auth_logout"})});
     if(!j.ok)throw Error(j.errore||"Disattivazione non riuscita.");
     try{const reg=await navigator.serviceWorker?.getRegistration();const sub=await reg?.pushManager.getSubscription();if(sub)await sub.unsubscribe();}catch(e){}
-    authForget(true);
+    await authForget(true);
   }catch(e){toast(e.message,"err");}
 }
 $("auth-activation").addEventListener("submit",authActivate);
@@ -4346,7 +4417,8 @@ async function avvia() {
     splashPhase("render","Preparazione interfaccia…");
     if(authMode==="secure"){
       if(typeof st.authNome!=="string"||!st.authNome||(st.authNome==="guest"&&st.authRole!=="guest"))throw Error("Identità del server non valida.");
-      localIdentity=st.authNome;try{localStorage.setItem(ID_KEY,localIdentity);}catch(e){}syncIdentity();$("guest-login").textContent=authMode==="secure"?"Disattiva dispositivo":"Accedi come volontario";
+      localIdentity=st.authNome;try{localStorage.setItem(ID_KEY,localIdentity);localStorage.removeItem(AUTH_TOMBSTONE);}catch(e){}syncIdentity();
+      if(authMode==="secure"&&authTokenValid(authToken)){authBackupWrite(authToken);authPersistRequest();}$("guest-login").textContent=authMode==="secure"?"Disattiva dispositivo":"Accedi come volontario";
       $("auth-activation").hidden=true;$("auth-boot-card").hidden=true;
     }
     const roster=(st.volontari||[]).map(x=>x.nome).filter(n=>typeof n==="string"&&n);
@@ -6981,7 +7053,7 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261205.r0271";
+const APP_BUILD="2.0.20261206.r0272";
 const APP_VERSION=Number(APP_BUILD.match(/\.r(\d+)$/)[1]);
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
