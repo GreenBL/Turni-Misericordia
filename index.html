@@ -4486,7 +4486,7 @@ function vistaCustomPaint(){
     label.append(box,document.createTextNode(" "+titolo(n)));return label;
   }));
 }
-function vistaNextAvailable(){const p=S.prenotazioni;return bookingV2()&&!!p?.settimana&&!!p.slot&&(p.aperte||Object.values(p.slot).some(a=>Array.isArray(a)&&a.length>0));}
+function vistaNextAvailable(){const p=S.prenotazioni;return bookingV2()&&!!p?.settimana&&!!p.slot&&(p.aperte||S.disponibilitaProtocol||Object.values(p.slot).some(a=>Array.isArray(a)&&a.length>0));}
 function vistaData(){
   const next=vistaWeek==="next"&&vistaNextAvailable(),p=S.prenotazioni;
   return {next,week:next?p.settimana:S.settimana,slot:next?p.slot:S.slot,orari:next?(p.orari||{}):(S.orari||{})};
@@ -4665,9 +4665,10 @@ function testoCondiviso() {
     righe.push("*" + g + (data.week ? " " + dataIT(spostaData(data.week, d)).slice(0, 5) : "") + "*");
     ["M", "P"].forEach((t) => {
       const k = d + "-" + t;
-      const elenco = S.nonDisp.includes(k) ? "chiuso" : (vistaNames(data,k).map(n=>titolo(n)+(bookingTimeLabel(k,n,data.orari)?" ("+bookingTimeLabel(k,n,data.orari)+")":"")).join(", ") || "—");
+      const elenco = availabilityHoliday(data.week,d)?"FESTIVO":S.nonDisp.includes(k) ? "chiuso" : (vistaNames(data,k).map(n=>titolo(n)+(bookingTimeLabel(k,n,data.orari)?" ("+bookingTimeLabel(k,n,data.orari)+")":"")).join(", ") || "—");
       righe.push((t === "M" ? "Mattina" : "Pomeriggio") + ": " + elenco);
     });
+    if(!availabilityHoliday(data.week,d))for(const [n,t] of Object.entries(availabilityAbsences(data.week,d)))righe.push(t+" · "+titolo(n));
     righe.push("");
   });
   return righe.join("\n").trim();
