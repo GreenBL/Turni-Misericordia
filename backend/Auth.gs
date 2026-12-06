@@ -164,5 +164,13 @@ function authFoglioAzione(d){
 // Allowlist only; never return the underlying member payload verbatim.
 function authGuestState_(out){
   if(!out||out.ok!==true)return {ok:false,errore:"Impossibile caricare i turni."};
-  return {ok:true,authNome:AUTH_GUEST_,authRole:"guest",versione:out.versione,settimana:out.settimana,capacita:out.capacita,nonDisponibili:out.nonDisponibili,disponibilitaProtocol:out.disponibilitaProtocol,disponibilita:{festivi:out.disponibilita?.festivi||[],assenze:Object.fromEntries(Object.entries(out.disponibilita?.assenze||{}).map(([d,a])=>[d,Object.fromEntries(Object.keys(a).map(n=>[n,"Assente"]))]))},slot:out.slot,orari:out.orari||{},avatars:out.avatars||{},avatarFrames:out.avatarFrames||{},bloccati:!!out.bloccati,volontari:Array.isArray(out.volontari)?out.volontari.map(v=>({nome:v.nome})):[],servizi:Array.isArray(out.servizi)?out.servizi.map(v=>({id:v.id,data:v.data,ora:v.ora,volontari:v.volontari})):[],miei:[],oreAbilitate:false,pushAbilitate:false};
+  // Guests receive only Monday's read-only preview on Sunday, not the booking state.
+  const next=out.prenotazioni,today=Utilities.formatDate(new Date(),"Europe/Rome","yyyy-MM-dd");
+  const tomorrow=new Date(today+"T12:00:00Z");tomorrow.setUTCDate(tomorrow.getUTCDate()+1);
+  const nextDate=tomorrow.toISOString().slice(0,10);
+  let sundayPreview=null;
+  if(tomorrow.getUTCDay()===1&&next?.settimana===nextDate&&next.slot){
+    sundayPreview={settimana:nextDate,slot:{"0-M":next.slot["0-M"]||[],"0-P":next.slot["0-P"]||[]},orari:{"0-M":next.orari?.["0-M"]||{},"0-P":next.orari?.["0-P"]||{}},disponibilita:{festivi:(next.disponibilita?.festivi||[]).filter(d=>d===0),assenze:{0:Object.fromEntries(Object.keys(next.disponibilita?.assenze?.[0]||{}).map(n=>[n,"Assente"]))}}};
+  }
+  return {ok:true,sundayPreview,authNome:AUTH_GUEST_,authRole:"guest",versione:out.versione,settimana:out.settimana,capacita:out.capacita,nonDisponibili:out.nonDisponibili,disponibilitaProtocol:out.disponibilitaProtocol,disponibilita:{festivi:out.disponibilita?.festivi||[],assenze:Object.fromEntries(Object.entries(out.disponibilita?.assenze||{}).map(([d,a])=>[d,Object.fromEntries(Object.keys(a).map(n=>[n,"Assente"]))]))},slot:out.slot,orari:out.orari||{},avatars:out.avatars||{},avatarFrames:out.avatarFrames||{},bloccati:!!out.bloccati,volontari:Array.isArray(out.volontari)?out.volontari.map(v=>({nome:v.nome})):[],servizi:Array.isArray(out.servizi)?out.servizi.map(v=>({id:v.id,data:v.data,ora:v.ora,volontari:v.volontari})):[],miei:[],oreAbilitate:false,pushAbilitate:false};
 }
