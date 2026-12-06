@@ -92,6 +92,17 @@
 #availability-status:empty{display:none}#availability-status{margin:0;padding:10px;border-radius:var(--radius-sm);background:var(--bg);color:var(--ink);font-size:var(--font-sm)}
 @media(max-width:360px){#rq-tipo .opz{padding:7px;gap:6px}#rq-tipo .opz .avail-icon{width:27px;height:27px}.avail-holiday-content{gap:9px;padding:10px}}
 
+
+/* Sunday handoff: one read-only preview, never mixed with the active week. */
+.sunday-preview{margin-bottom:var(--space-3);min-width:0}
+.sunday-preview-kicker{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px;color:var(--muted);font-size:var(--font-xs);font-weight:750}
+.sunday-preview-kicker span:first-child{display:flex;gap:6px;align-items:center;color:var(--brand)}
+.sunday-preview-kicker svg{width:15px;height:15px;flex:none}
+.sunday-preview .sg{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
+.sunday-preview .sg-g{background:color-mix(in srgb,var(--ok) 10%,var(--card))}
+.sunday-preview-note{padding:9px 12px;border-top:1px solid var(--line);font-size:var(--font-xs);color:var(--muted);line-height:1.35}
+.sunday-preview-kicker span:last-child{white-space:nowrap}
+#min-days .sunday-preview{margin:0}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -3835,7 +3846,7 @@ const bookingClockSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor
 function bookingTimeLabel(k,n,orari=S.orari){return orari?.[k]?.[n]||"";}
 function bookingTimeHTML(k,n,orari=S.orari){const v=bookingTimeLabel(k,n,orari);return v?'<small class="shift-custom-time">'+esc(v)+'</small>':"";}
 function bookingSnapshot(p){const keys=(p?.miei||[]).slice().sort(),orari={};keys.forEach(k=>{const v=bookingTimeLabel(k,localIdentity,p?.orari);if(v)orari[k]=v;});return {keys,orari};}
-function availabilityFor(week){return week===S.settimana?(S.disponibilita||{}):(S.prenotazioni?.settimana===week?S.prenotazioni.disponibilita||{}:{});}
+function availabilityFor(week){return week===S.settimana?(S.disponibilita||{}):(S.prenotazioni?.settimana===week?S.prenotazioni.disponibilita||{}:S.sundayGuestPreview?.settimana===week?S.sundayGuestPreview.disponibilita||{}:{});}
 function availabilityHoliday(week,d){return (availabilityFor(week).festivi||[]).includes(Number(d));}
 function availabilityAbsences(week,d){return availabilityFor(week).assenze?.[d]||{};}
 function availabilityBlocked(week,n,k){return availabilityHoliday(week,k[0])||!!availabilityAbsences(week,k[0])[n];}
@@ -3982,7 +3993,7 @@ function applica(st, reset) {
     $("tabs").style.setProperty("--numero-tab",TAB_ATTIVE.length);
   }
   S.versione = st.versione || "";
-  S.orari=st.orari||{};S.prenotazioni=st.prenotazioni||null;
+  S.orari=st.orari||{};S.prenotazioni=st.prenotazioni||null;S.sundayGuestPreview=st.sundayPreview||null;
   document.documentElement.dataset.bookingV2=bookingV2()?"1":"0";
   if(!ospite()&&!senzaIdentita())disegnaAnnuncio(st);
   const eraSporco = sporco();
@@ -4203,7 +4214,7 @@ function disegnaMinimal(){
     const d=date.indexOf(data),label=i?"Domani":"Oggi",cls=i?"domani":"oggi";
     const dayName=new Intl.DateTimeFormat("it-IT",{weekday:"long",day:"numeric",month:"long",timeZone:"Europe/Rome"}).format(new Date(data+"T12:00:00Z"));
     const heading='<div class="sg-g">'+dayCalendarIcon(data,d)+'<strong>'+esc(dayName.charAt(0).toUpperCase()+dayName.slice(1))+'</strong><span class="'+cls+'-pill">'+label+'</span></div>';
-    if(d<0)return '<article class="sg '+cls+'">'+heading+'<div class="min-empty">Programma non disponibile per questa data.</div></article>';
+    if(d<0){const preview=i===1?sundayMondayData(oggi):null;if(preview)return sundayMondayHTML(preview);return '<article class="sg '+cls+'">'+heading+'<div class="min-empty">Programma non disponibile per questa data.</div></article>';}
     if(availabilityHoliday(S.settimana,d))return '<article class="sg avail-holiday-day '+cls+'">'+heading+availabilityHolidayHTML()+'</article>';
     const celle=["M","P"].map(t=>{
       const k=d+"-"+t,nomi=nomiTurno(k),chiuso=S.nonDisp.includes(k);
@@ -4212,7 +4223,7 @@ function disegnaMinimal(){
     }).join("");
     return '<article class="sg '+cls+'">'+heading+'<div class="sg-t">'+celle+'</div>'+availabilityHTML(S.settimana,d)+serviziHTML(d,"minimal")+eventiTurniHTML(data,"minimal")+'</article>';
   }).join("");
-  const signature=JSON.stringify([S.settimana,oggi,S.slot,S.orari,S.nonDisp,S.cap,S.servizi,S.eventiSettimana,S.disponibilita,S.avatars,S.avatarFrames,careerAvatars,localIdentity?careerPrefs().avatar:"",localIdentity?careerPrefs().frame:""]);
+  const signature=JSON.stringify([S.settimana,oggi,sundayMondayData(oggi),S.slot,S.orari,S.nonDisp,S.cap,S.servizi,S.eventiSettimana,S.disponibilita,S.avatars,S.avatarFrames,careerAvatars,localIdentity?careerPrefs().avatar:"",localIdentity?careerPrefs().frame:""]);
   if(box.dataset.serviceRender!==signature||!box.querySelector(".sg-g")){box.innerHTML=minimalHTML;box.dataset.serviceRender=signature;}
   $("min-updated").textContent="Aggiornato alle "+new Intl.DateTimeFormat("it-IT",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Rome"}).format(S.aggiornato||new Date())+" · Sola lettura";
 }
@@ -5378,6 +5389,22 @@ function disegnaVistaBloccata() {
   if (b) disegnaSettimana();if(S.pronto&&!ospite())disegnaRichieste();
 }
 
+function sundayMondayData(today=giornoRoma()){
+  if(!settimanaValida(S.settimana)||today!==spostaData(S.settimana,6))return null;
+  const next=spostaData(today,1),p=S.prenotazioni||S.sundayGuestPreview;
+  return p?.settimana===next&&p.slot?p:null;
+}
+function sundayMondayHTML(p){
+  if(!p)return "";
+  const day=p.settimana,holiday=availabilityHoliday(day,0);
+  const heading='<div class="sg-g">'+dayCalendarIcon(day,-1)+'<strong>'+esc("Lunedì "+dataIT(day).slice(0,5))+'</strong><span class="domani-pill">Domani</span></div>';
+  const cells=holiday?availabilityHolidayHTML():('<div class="sg-t">'+["M","P"].map(t=>{
+    const k="0-"+t,closed=S.nonDisp.includes(k),names=(p.slot[k]||[]).filter(n=>!availabilityBlocked(day,n,k));
+    const body=closed?'<span class="sg-vuoto">Chiuso</span>':names.length?names.map(n=>'<span class="sg-nome">'+sharedAvatarHTML(n)+'<span class="shift-person-copy"><span>'+esc(titolo(n))+'</span>'+bookingTimeHTML(k,n,p.orari||{})+'</span></span>').join(""):'<span class="sg-vuoto">Nessun volontario prenotato</span>';
+    return '<div class="sg-c'+(!closed&&names.length>S.cap?' strao':'')+'"><div class="sg-e"><span class="sg-ico">'+(t==="M"?SVG_SOLE:SVG_TRAMONTO)+'</span>'+(t==="M"?"Mattina":"Pomeriggio")+(closed?"":"<i>"+names.length+"/"+S.cap+"</i>")+'</div><div class="sg-n">'+body+'</div></div>';
+  }).join("")+'</div>'+availabilityHTML(day,0));
+  return '<section class="sunday-preview" aria-label="Anteprima del lunedì"><div class="sunday-preview-kicker"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>Prossima settimana</span><span>Provvisorio</span></div><article class="sg domani'+(holiday?' avail-holiday-day':'')+'">'+heading+cells+'<div class="sunday-preview-note">Il programma definitivo sarà disponibile da lunedì.</div></article></section>';
+}
 function disegnaSettimana() {
   pastDaysSyncWeek();
   const dataOggi = giornoRoma();
@@ -5388,7 +5415,8 @@ function disegnaSettimana() {
   const rich = new Set();
   (S.richieste || []).forEach((r) => { if (r.stato === "aperta"&&(!r.settimana||r.settimana===S.settimana)) rich.add(r.volontario + "|" + r.giorno); });
   const weekBox=$("settimana"),focus=document.activeElement,focusDay=focus?.dataset?.pastToggle,guestBoard=ospite()&&desktopWorkspace();
-  const html = GIORNI.map((g, d) => {
+  const preview=sundayMondayData(dataOggi);
+  const html = sundayMondayHTML(preview)+GIORNI.map((g, d) => {
     const passato=giornoPassato(d);
     if(availabilityHoliday(S.settimana,d))return '<div class="sg avail-holiday-day'+(passato?' passato':d===oggi?' oggi':d===domani?' domani':'')+'"><div class="sg-g">'+dayCalendarIcon(date[d],d)+'<strong>'+esc(g+" "+dataIT(date[d]).slice(0,5))+'</strong>'+(d===oggi?'<span class="oggi-pill">Oggi</span>':d===domani?'<span class="domani-pill">Domani</span>':'')+'</div>'+availabilityHolidayHTML()+'</div>';
     const celle = ["M", "P"].map((t) => {
@@ -5411,7 +5439,7 @@ function disegnaSettimana() {
     return '<div class="sg' + (passato ? " passato" : d === oggi ? " oggi" : d === domani ? " domani" : "") + '"' + (passato||ospite() ? ' aria-label="' + g + (passato?', trascorso':'')+'"' : '') + '><div class="sg-g"'+(ospite()?'':' data-day="'+d+'" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Azioni per '+g+'"')+'>' + dayCalendarIcon(date[d],d) + '<strong>' + g + (date[d] ? " " + dataIT(date[d]).slice(0, 5) : "") + "</strong>" + (d === oggi ? '<span class="oggi-pill">Oggi</span>' : d === domani ? '<span class="domani-pill">Domani</span>' : "") + '<svg class="giorno-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' + '</div><div class="sg-t">' + celle + "</div>" + availabilityHTML(S.settimana,d) + serviziHTML(d) + eventiTurniHTML(date[d],"week") + "</div>";
   }).join("");
   // Avoid replacing nodes during unchanged polling; preserve focus and any running disclosure transition.
-  const signature=JSON.stringify([S.settimana,dataOggi,S.slot,S.orari,S.nonDisp,S.cap,S.servizi,S.eventiSettimana,S.disponibilita,S.richieste,ospite(),guestBoard,S.avatars,S.avatarFrames,careerAvatars,localIdentity?careerPrefs().avatar:"",localIdentity?careerPrefs().frame:""]);
+  const signature=JSON.stringify([S.settimana,dataOggi,preview,S.slot,S.orari,S.nonDisp,S.cap,S.servizi,S.eventiSettimana,S.disponibilita,S.richieste,ospite(),guestBoard,S.avatars,S.avatarFrames,careerAvatars,localIdentity?careerPrefs().avatar:"",localIdentity?careerPrefs().frame:""]);
   if(weekBox.dataset.rendered!==signature){
     weekBox.innerHTML=html;weekBox.dataset.rendered=signature;
     if(focusDay!==undefined&&weekBox.contains(focus)===false)weekBox.querySelector('[data-past-toggle="'+focusDay+'"]')?.focus({preventScroll:true});
@@ -7163,7 +7191,7 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261206.r0275";
+const APP_BUILD="2.0.20261206.r0276";
 const APP_VERSION=Number(APP_BUILD.match(/\.r(\d+)$/)[1]);
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
