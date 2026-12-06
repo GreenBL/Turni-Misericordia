@@ -1892,6 +1892,7 @@ html:not([data-role="admin"]):not([data-role="moderator"]) .ci-launch{display:no
 #vista-export-status:empty{display:none}
 #vista .export-preview{width:100%;margin:0 auto;background:var(--card);overflow:hidden}
 #vista-canvas{display:block;width:100%;height:auto;max-width:100%;touch-action:pan-y}
+#vista.pulita #vista-custom{display:none!important}
 #vista.pulita .export-options,#vista.pulita .export-actions,#vista.pulita #vista-export-status{display:none}
 .export-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:pre-wrap}
 @media(min-width:768px){#vista .vista-in{max-width:740px}}
@@ -2450,8 +2451,10 @@ html[data-identity="guest"] #guest-saver:not([hidden]){display:flex}
     <div class="export-options">
       <label><input type="checkbox" id="vista-services"> Servizi</label>
       <label><input type="checkbox" id="vista-events"> Eventi</label>
+      <button type="button" class="tasto" id="vista-custom-toggle" aria-expanded="false">Personalizza</button>
       <button type="button" id="vista-hd" aria-pressed="false">HD</button>
     </div>
+    <div id="vista-custom" hidden style="padding:10px;display:none;gap:8px;flex-direction:column;border:1px solid var(--line);border-radius:12px;margin:8px 0"><label>Giorno <select id="vista-custom-day"></select></label><label><input type="checkbox" id="vista-custom-holiday"> Festivo (intera giornata)</label><label>Volontari in permesso</label><div id="vista-custom-people" style="display:flex;flex-wrap:wrap;gap:10px"></div><small>Solo anteprima ed esportazione. Nessuna modifica ai turni.</small><button type="button" class="tasto" id="vista-custom-reset">Ripristina settimana</button></div>
     <div class="export-actions"><button type="button" class="min-primary" id="vista-copy-image">Copia immagine</button><button type="button" class="tasto" id="vista-download">Salva PNG</button><button type="button" class="tasto" id="vista-share">Condividi</button></div>
     <p id="vista-export-status" role="status" aria-live="polite"></p>
     <div class="export-preview" id="vista-preview">
@@ -4449,6 +4452,26 @@ const p2 = (n) => String(n).padStart(2, "0");
 const quando = (d) => p2(d.getDate()) + "/" + p2(d.getMonth() + 1) + "/" + d.getFullYear() + " alle " + p2(d.getHours()) + ":" + p2(d.getMinutes());
 const nomiTurno = (k) => (S.slot[k] || []).slice().sort((a, b) => a.localeCompare(b, "it"));
 let apertoDa = null,vistaWeek="current",vistaActiveWeek="",vistaExplicitChoice=false;
+const vistaOverrides=new Map();
+function vistaOverride(d,create=false){
+  const week=vistaData().week||"",key=week+":"+d;
+  if(create&&!vistaOverrides.has(key))vistaOverrides.set(key,{holiday:false,permits:new Set()});
+  return vistaOverrides.get(key)||{holiday:false,permits:new Set()};
+}
+function vistaCustomPaint(){
+  const day=$("vista-custom-day"),d=Number(day.value)||0, data=vistaData();
+  day.replaceChildren(...GIORNI.map((g,i)=>new Option(g+(data.week?" "+dataIT(spostaData(data.week,i)).slice(0,5):""),String(i))));
+  day.value=String(d);
+  const ov=vistaOverride(d),holiday=$("vista-custom-holiday");
+  holiday.checked=ov.holiday;
+  const names=[...new Set([...S.volontari.map(v=>v.nome),...vistaNames(data,d+"-M"),...vistaNames(data,d+"-P")])].sort((a,b)=>a.localeCompare(b,"it"));
+  $("vista-custom-people").replaceChildren(...names.map(n=>{
+    const label=document.createElement("label"),box=document.createElement("input");
+    box.type="checkbox";box.checked=ov.permits.has(n);box.disabled=ov.holiday;
+    box.onchange=()=>{const p=vistaOverride(d,true).permits;if(box.checked)p.add(n);else p.delete(n);vistaExportRefresh();};
+    label.append(box,document.createTextNode(" "+titolo(n)));return label;
+  }));
+}
 function vistaNextAvailable(){const p=S.prenotazioni;return bookingV2()&&!!p?.settimana&&!!p.slot&&(p.aperte||Object.values(p.slot).some(a=>Array.isArray(a)&&a.length>0));}
 function vistaData(){
   const next=vistaWeek==="next"&&vistaNextAvailable(),p=S.prenotazioni;
@@ -4467,7 +4490,7 @@ function disegnaVista() {
   $("vista-current").setAttribute("aria-pressed",String(!data.next));
   $("vista-next").setAttribute("aria-pressed",String(data.next));
   $("vista-services").disabled=data.next;$("vista-events").disabled=data.next||ospite();
-  vistaExportRefresh();
+  vistaCustomPaint();vistaExportRefresh();
 }
 
 
@@ -4476,14 +4499,16 @@ function vistaSnapshot(){
   const data=vistaData(),withServices=$("vista-services").checked&&!data.next,withEvents=$("vista-events").checked&&!data.next&&!ospite();
   const days=GIORNI.map((g,d)=>{
     const date=data.week?spostaData(data.week,d):"";
+    const ov=vistaOverride(d);
     const shifts=["M","P"].map(t=>{
       const k=d+"-"+t,closed=S.nonDisp.includes(k);
-      return {closed,people:closed?[]:vistaNames(data,k).map(n=>({name:titolo(n),time:String(bookingTimeLabel(k,n,data.orari)||"").replace(/\s*[-–—]\s*/g,"–")}))};
+      return {closed,people:closed||ov.holiday?[]:vistaNames(data,k).filter(n=>!ov.permits.has(n)).map(n=>({name:titolo(n),time:String(bookingTimeLabel(k,n,data.orari)||"").replace(/\s*[-–—]\s*/g,"–")}))};
     });
     const extra=[];
     if(withServices)for(const e of serviziGiorno(d))extra.push({type:"service",label:"Servizio · "+e.ora+" · "+e.volontari.map(titolo).join(", ")});
     if(withEvents)for(const e of S.eventiSettimana.filter(x=>x.data===date))extra.push({type:"event",label:(e.modalita==="time"?e.ora+" · ":e.modalita==="all"?"Tutto il giorno · ":"")+e.titolo});
-    return {day:g,date,shifts,extra};
+    if(!ov.holiday&&ov.permits.size)extra.unshift({type:"permit",label:"Permesso · "+[...ov.permits].sort((a,b)=>a.localeCompare(b,"it")).map(titolo).join(", ")});
+    return {day:g,date,shifts,extra,holiday:ov.holiday};
   });
   return {next:data.next,week:data.week,days,theme:$("vista").dataset.vistaTema||"light",hd:$("vista-hd").getAttribute("aria-pressed")==="true",updated:quando(S.aggiornato||new Date()),status:data.next?"Programma prossima settimana":S.bloccati?"Programma definitivo":"Programma settimanale"};
 }
@@ -4535,7 +4560,8 @@ function vistaRender(){
     rect(p+dayW,y,1,d.h,C.line);rect(p+dayW+colW,y,1,d.h,C.line);
     text(d.day.slice(0,3).toUpperCase(),p+10,y+12,14,C.sub,750);
     text(d.date?d.date.slice(8,10):"—",p+10,y+31,31,C.date,800);
-    for(let j=0;j<2;j++){
+    if(d.holiday){rect(p+dayW+1,y+1,2*colW-1,d.h-1,dark?"#482b30":"#fce5e3");ctx.font=font(22,800);text("FESTIVO",p+dayW+(2*colW-ctx.measureText("FESTIVO").width)/2,y+(d.h-26)/2,22,C.serviceInk,800);}
+    else for(let j=0;j<2;j++){
       const sh=d.shifts[j],x=p+dayW+j*colW+12;let cy=y+10;
       if(sh.closed||!sh.people.length){text(sh.closed?"Chiuso":"—",x,cy+9,17,C.sub,600);continue;}
       for(const n of sh.people){
@@ -4545,10 +4571,10 @@ function vistaRender(){
       }
     }
     y+=d.h;
-    for(const e of d.extra){const h=e.lines.length*20+14;rect(p,y,W-2*p,h,e.type==="service"?C.service:C.event);rect(p,y,4,h,e.type==="service"?"#ef4444":"#3b82f6");let ey=y+7;for(const line of e.lines){text(line,p+16,ey,15,e.type==="service"?C.serviceInk:C.eventInk,650);ey+=20;}y+=h;}
+    for(const e of d.extra){const h=e.lines.length*20+14;rect(p,y,W-2*p,h,e.type==="permit"?C.am:e.type==="service"?C.service:C.event);rect(p,y,4,h,e.type==="permit"?"#d99b18":e.type==="service"?"#ef4444":"#3b82f6");let ey=y+7;for(const line of e.lines){text(line,p+16,ey,15,e.type==="permit"?C.amInk:e.type==="service"?C.serviceInk:C.eventInk,650);ey+=20;}y+=h;}
   }
   rect(p,y,W-2*p,1,C.line);text(snap.status,p,y+10,14,C.ink,750);text("Aggiornato il "+snap.updated,p,y+30,12,C.sub,500);
-  $("vista-accessible").textContent=snap.days.map(d=>d.day+" "+d.date+": "+d.shifts.map((sh,i)=>(i?"Pomeriggio: ":"Mattina: ")+(sh.closed?"Chiuso":sh.people.map(n=>n.name+(n.time?" "+n.time:"")).join(", ")||"Nessuno")).join("; ")+" "+d.extra.map(e=>e.label).join("; ")).join("\n");
+  $("vista-accessible").textContent=snap.days.map(d=>d.day+" "+d.date+": "+(d.holiday?"Festivo":d.shifts.map((sh,i)=>(i?"Pomeriggio: ":"Mattina: ")+(sh.closed?"Chiuso":sh.people.map(n=>n.name+(n.time?" "+n.time:"")).join(", ")||"Nessuno")).join("; "))+" "+d.extra.map(e=>e.label).join("; ")).join("\n");
   vistaImageKey=key;vistaImageBlob=null;
   vistaImagePromise=new Promise((resolve,reject)=>canvas.toBlob(blob=>{if(!blob){reject(Error("Immagine non generata."));return;}if(vistaImageKey===key)vistaImageBlob=blob;resolve(blob);},"image/png"));
   vistaImagePromise.catch(()=>{if(vistaImageKey===key){vistaImageKey="";vistaImagePromise=null;}});
@@ -4598,6 +4624,7 @@ function apriVista() {
   apertoDa = document.activeElement;
   const vista = $("vista");
   vista.classList.remove("pulita");
+  vistaOverrides.clear();$("vista-custom-day").value="0";$("vista-custom").hidden=true;$("vista-custom").style.display="none";$("vista-custom-toggle").setAttribute("aria-expanded","false");
   vistaActiveWeek=S.settimana;vistaExplicitChoice=false;vistaWeek=vistaNextAvailable()?"next":"current";
   impostaTemaVista("light");
   vistaExportStatus("");
@@ -7053,7 +7080,7 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261206.r0272";
+const APP_BUILD="2.0.20261206.r0273";
 const APP_VERSION=Number(APP_BUILD.match(/\.r(\d+)$/)[1]);
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
@@ -7125,6 +7152,10 @@ if(new URL(location.href).searchParams.has("_app")){
 $("vista-chiudi").addEventListener("click", chiudiVista);
 $("vista-copia").addEventListener("click", copiaTesto);
 $("vista-copy-image").onclick=vistaCopyImage;$("vista-download").onclick=vistaDownload;$("vista-share").onclick=vistaShare;
+$("vista-custom-toggle").onclick=()=>{const p=$("vista-custom"),open=p.hidden;p.hidden=!open;p.style.display=open?"flex":"none";$("vista-custom-toggle").setAttribute("aria-expanded",String(open));if(open)vistaCustomPaint();};
+$("vista-custom-day").onchange=vistaCustomPaint;
+$("vista-custom-holiday").onchange=()=>{vistaOverride(Number($("vista-custom-day").value),true).holiday=$("vista-custom-holiday").checked;vistaCustomPaint();vistaExportRefresh();};
+$("vista-custom-reset").onclick=()=>{for(const key of vistaOverrides.keys())if(key.startsWith((vistaData().week||"")+":"))vistaOverrides.delete(key);vistaCustomPaint();vistaExportRefresh();};
 $("vista-services").onchange=$("vista-events").onchange=vistaExportRefresh;
 $("vista-hd").onclick=()=>{const b=$("vista-hd");b.setAttribute("aria-pressed",String(b.getAttribute("aria-pressed")!=="true"));vistaExportRefresh();};
 $("vista-logo-source").addEventListener("load",()=>{if($("vista").classList.contains("aperta"))vistaExportRefresh();});
