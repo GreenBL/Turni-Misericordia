@@ -38,7 +38,7 @@ function normalizza_(v) {
 function leggiStato_(sh) {
   const slot = {};
   for (let d = 0; d < 7; d++) ["M", "P"].forEach(t => { slot[d + "-" + t] = []; });
-  const per = {}, orari = {}, roster=new Set(ccConfig_().volontari);
+  const per = {}, orari = {}, roster=new Set(ccConfig_().volontari),week=disponibilitaSettimanaFoglio_(sh);
   const ultima = sh.getLastRow();
   if (ultima >= 2) {
     const valori = sh.getRange(2, 1, ultima - 1, N_COLONNE).getValues();
@@ -51,6 +51,7 @@ function leggiStato_(sh) {
           const cella = String(r[colonna_(d, t) - 1]).trim(), orario = orarioValido_(cella);
           if (cella.toUpperCase() === "X" || orario) {
             const k = d + "-" + t;
+            if(disponibilitaBloccato_(week,nome,k))return;
             turni.push(k);
             slot[k].push(nome);
             if(orario)(orari[k]||(orari[k]={}))[nome]=orario;
@@ -114,7 +115,7 @@ function risposta_(obj) {
 }
 
 // Read-only snapshot under the script lock. Never used for write validation or authorization.
-const PERF_CACHE_KEY_="turni-state-v4",PERF_CACHE_TTL_=45,PERF_EPOCH_="PERF_STATE_EPOCH";
+const PERF_CACHE_KEY_="turni-state-v5",PERF_CACHE_TTL_=45,PERF_EPOCH_="PERF_STATE_EPOCH";
 const PERF_SECTION_EPOCH_="PERF_SECTION_EPOCH_V1",PERF_SECTIONS_=["turni","richieste","eventiSettimana"];
 var perfCtx_=null;
 function perfStart_(){perfCtx_={start:Date.now(),phases:{},authorized:false,cache:"none"};}
@@ -151,7 +152,7 @@ function perfSectionReader_(cache,w,fresh){
   let expires=Date.now()+PERF_CACHE_TTL_*1000;
   if(cache)try{
     const epochs=perfSectionEpochs_(proprieta_());
-    for(const field of PERF_SECTIONS_)keys[field]="state-section-v1-"+field+"-"+authHash_(JSON.stringify([epochs[field]||"",w.attiva,ccConfig_().volontari]));
+    for(const field of PERF_SECTIONS_)keys[field]="state-section-v2-"+field+"-"+authHash_(JSON.stringify([epochs[field]||"",w.attiva,ccConfig_().volontari]));
     if(!fresh)Object.assign(stored,perfMeasure_("sectionRead",()=>cache.getAll(Object.values(keys))));
   }catch(e){for(const field of PERF_SECTIONS_)delete keys[field];}
   return {
@@ -192,6 +193,7 @@ function perfStateSnapshot_(w,fresh){
   if(perfCtx_)perfCtx_.cache=fresh?"fresh":"miss";
   const sections=perfSectionReader_(cache,w,fresh);
   const state=perfMeasure_("turni",()=>componiStato_(sections.read("turni",()=>leggiStato_(getFoglio_())),null,w.attiva));
+  state.disponibilita=disponibilitaLeggi_(w.attiva);state.disponibilitaProtocol=1;
   state.prenotazioni=perfMeasure_("prenotazioni",()=>prenotazioniStato_(w,null));
   let complete=true;
   const optional=(field,fn)=>{try{state[field]=perfMeasure_(field,fn);}catch(e){complete=false;console.warn("State section unavailable: "+field);}};
@@ -236,7 +238,7 @@ function validaTurni_(turni) {
 // Il controllo dei posti e la scrittura avvengono insieme sotto lock:
 // due invii contemporanei non possono superare la capienza.
 function doPost(e) {
-  perfStart_();ccConfigReset_();
+  perfStart_();ccConfigReset_();disponibilitaMemo_={};
   const lock = LockService.getScriptLock();
   let preso = false;
   let eventoPush = null;
@@ -270,6 +272,7 @@ function doPost(e) {
       return risposta_(out);
     }
     if(!["cc_read","notify_read","push_status"].includes(dati.azione))perfMeasure_("weeks",settimaneSottoLock_);
+    if(String(dati.azione||"").startsWith("disponibilita_"))return risposta_(disponibilitaAdmin_(dati));
     if(dati.azione==="prenotazioni_salva")return risposta_(prenotazioniSalvaSottoLock_(dati,auth.actor));
     if(dati.azione==="prenotazioni_apri"){const r=prenotazioniApriSottoLock_(dati);eventoPush=prenotazioniEventoSottoLock_(settimaneSottoLock_());return risposta_(r);}
     if (String(dati.azione || "").startsWith("profili_")) return risposta_(profAzione_(dati));
