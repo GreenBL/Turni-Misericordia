@@ -93,7 +93,8 @@
 @media(max-width:360px){#rq-tipo .opz{padding:7px;gap:6px}#rq-tipo .opz .avail-icon{width:27px;height:27px}.avail-holiday-content{gap:9px;padding:10px}}
 
 
-/* Sunday handoff: one read-only preview, never mixed with the active week. */
+/* Sunday handoff: an independent card outside the active schedule grid. */
+#sez-anteprima-lunedi[hidden]{display:none!important}#sez-anteprima-lunedi{min-width:0}#sez-anteprima-lunedi .sunday-preview{margin:0}#sez-anteprima-lunedi .sunday-preview-kicker{display:none}#sez-anteprima-lunedi .head{margin-bottom:12px}.sunday-preview-status{font-size:var(--font-xs);color:var(--muted);font-weight:650;white-space:nowrap}#sez-anteprima-lunedi .sg{min-width:0}#sez-anteprima-lunedi .sg-t{grid-template-columns:repeat(2,minmax(0,1fr))}
 .sunday-preview{margin-bottom:var(--space-3);min-width:0}
 .sunday-preview-kicker{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px;color:var(--muted);font-size:var(--font-xs);font-weight:750}
 .sunday-preview-kicker span:first-child{display:flex;gap:6px;align-items:center;color:var(--brand)}
@@ -2406,6 +2407,8 @@ html[data-identity="guest"] #guest-saver:not([hidden]){display:flex}
       <p class="sub" id="errore-msg"></p>
       <button type="button" id="riprova">Riprova</button>
     </section>
+
+    <section class="card" id="sez-anteprima-lunedi" hidden aria-labelledby="t-anteprima-lunedi"><div class="head"><h2 id="t-anteprima-lunedi">Turni di domani</h2><span class="sunday-preview-status">Provvisori</span></div><div id="anteprima-lunedi"></div></section>
 
     <section class="card" id="sez-chi" aria-labelledby="t-chi">
       <h2 id="t-chi">Volontario</h2>
@@ -5382,6 +5385,7 @@ function disegnaVistaBloccata() {
   const b = (S.bloccati||ospite()) && S.pronto;
   ["sez-chi", "sez-turni", "legenda"].forEach((id) => $(id).classList.toggle("nascosto-b", b));
   $("sez-settimana").hidden = !b;
+  disegnaAnteprimaLunedi();
   $("sez-richieste").hidden = !S.pronto||ospite();
   $("stato-rich").hidden = !S.pronto||ospite();
   $("week-caption").textContent=ospite()?(S.bloccati?"Programma definitivo · Sola lettura":"Programma provvisorio · Sola lettura"):"Il contorno arancione indica una richiesta di variazione in attesa.";
@@ -5405,6 +5409,15 @@ function sundayMondayHTML(p){
   }).join("")+'</div>'+availabilityHTML(day,0));
   return '<section class="sunday-preview" aria-label="Anteprima del lunedì"><div class="sunday-preview-kicker"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>Prossima settimana</span><span>Provvisorio</span></div><article class="sg domani'+(holiday?' avail-holiday-day':'')+'">'+heading+cells+'<div class="sunday-preview-note">Il programma definitivo sarà disponibile da lunedì.</div></article></section>';
 }
+function disegnaAnteprimaLunedi(){
+  const section=$("sez-anteprima-lunedi"),box=$("anteprima-lunedi");
+  if(!section||!box)return;
+  const preview=S.pronto?sundayMondayData():null;
+  section.hidden=!preview;
+  if(!preview){if(box.childElementCount)box.replaceChildren();delete box.dataset.rendered;return;}
+  const html=sundayMondayHTML(preview);
+  if(box.dataset.rendered!==html){box.innerHTML=html;box.dataset.rendered=html;}
+}
 function disegnaSettimana() {
   pastDaysSyncWeek();
   const dataOggi = giornoRoma();
@@ -5415,8 +5428,7 @@ function disegnaSettimana() {
   const rich = new Set();
   (S.richieste || []).forEach((r) => { if (r.stato === "aperta"&&(!r.settimana||r.settimana===S.settimana)) rich.add(r.volontario + "|" + r.giorno); });
   const weekBox=$("settimana"),focus=document.activeElement,focusDay=focus?.dataset?.pastToggle,guestBoard=ospite()&&desktopWorkspace();
-  const preview=sundayMondayData(dataOggi);
-  const html = sundayMondayHTML(preview)+GIORNI.map((g, d) => {
+  const html = GIORNI.map((g, d) => {
     const passato=giornoPassato(d);
     if(availabilityHoliday(S.settimana,d))return '<div class="sg avail-holiday-day'+(passato?' passato':d===oggi?' oggi':d===domani?' domani':'')+'"><div class="sg-g">'+dayCalendarIcon(date[d],d)+'<strong>'+esc(g+" "+dataIT(date[d]).slice(0,5))+'</strong>'+(d===oggi?'<span class="oggi-pill">Oggi</span>':d===domani?'<span class="domani-pill">Domani</span>':'')+'</div>'+availabilityHolidayHTML()+'</div>';
     const celle = ["M", "P"].map((t) => {
@@ -5439,7 +5451,7 @@ function disegnaSettimana() {
     return '<div class="sg' + (passato ? " passato" : d === oggi ? " oggi" : d === domani ? " domani" : "") + '"' + (passato||ospite() ? ' aria-label="' + g + (passato?', trascorso':'')+'"' : '') + '><div class="sg-g"'+(ospite()?'':' data-day="'+d+'" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Azioni per '+g+'"')+'>' + dayCalendarIcon(date[d],d) + '<strong>' + g + (date[d] ? " " + dataIT(date[d]).slice(0, 5) : "") + "</strong>" + (d === oggi ? '<span class="oggi-pill">Oggi</span>' : d === domani ? '<span class="domani-pill">Domani</span>' : "") + '<svg class="giorno-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' + '</div><div class="sg-t">' + celle + "</div>" + availabilityHTML(S.settimana,d) + serviziHTML(d) + eventiTurniHTML(date[d],"week") + "</div>";
   }).join("");
   // Avoid replacing nodes during unchanged polling; preserve focus and any running disclosure transition.
-  const signature=JSON.stringify([S.settimana,dataOggi,preview,S.slot,S.orari,S.nonDisp,S.cap,S.servizi,S.eventiSettimana,S.disponibilita,S.richieste,ospite(),guestBoard,S.avatars,S.avatarFrames,careerAvatars,localIdentity?careerPrefs().avatar:"",localIdentity?careerPrefs().frame:""]);
+  const signature=JSON.stringify([S.settimana,dataOggi,S.slot,S.orari,S.nonDisp,S.cap,S.servizi,S.eventiSettimana,S.disponibilita,S.richieste,ospite(),guestBoard,S.avatars,S.avatarFrames,careerAvatars,localIdentity?careerPrefs().avatar:"",localIdentity?careerPrefs().frame:""]);
   if(weekBox.dataset.rendered!==signature){
     weekBox.innerHTML=html;weekBox.dataset.rendered=signature;
     if(focusDay!==undefined&&weekBox.contains(focus)===false)weekBox.querySelector('[data-past-toggle="'+focusDay+'"]')?.focus({preventScroll:true});
@@ -7191,7 +7203,7 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261206.r0276";
+const APP_BUILD="2.0.20261206.r0277";
 const APP_VERSION=Number(APP_BUILD.match(/\.r(\d+)$/)[1]);
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
