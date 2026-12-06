@@ -33,7 +33,7 @@ function settimaneSottoLock_(){
     if(j.phase!=="copy"&&j.phase!=="cleanup")throw Error("Rollover non valido.");
     if(j.phase==="copy"){
       settimanaScriviRighe_(getFoglio_(),next===j.target?settimanaRighe_(sh):[]);
-      azzeraRichieste_();SpreadsheetApp.flush();
+      azzeraRichieste_(j.target);SpreadsheetApp.flush();
       p.setProperties({SETTIMANA_ATTIVA:j.target,SETTIMANE_ROLLOVER:JSON.stringify({target:j.target,phase:"cleanup"})});
       active=j.target;
     }
@@ -84,7 +84,7 @@ function prenotazioniOrari_(turni,orari){
 }
 function prenotazioniStato_(w,nome){
   const st=leggiStato_(getFoglioPrenotazioni_());
-  return {settimana:w.prossima,aperte:w.aperte,slot:st.slot,orari:st.orari,miei:nome&&st.per[nome]?st.per[nome].turni:[]};
+  return {settimana:w.prossima,aperte:w.aperte,disponibilita:disponibilitaLeggi_(w.prossima),slot:st.slot,orari:st.orari,miei:nome&&st.per[nome]?st.per[nome].turni:[]};
 }
 function prenotazioniSalvaSottoLock_(d,actor){
   const w=settimaneSottoLock_();
@@ -92,7 +92,7 @@ function prenotazioniSalvaSottoLock_(d,actor){
   if(ccConfig_().manutenzione)throw Error("Sistema in manutenzione.");
   const nome=normalizza_(actor);if(!nome)throw Error("Volontario non valido.");
   const sh=getFoglioPrenotazioni_(),st=leggiStato_(sh);
-  const turni=validaTurni_(d.turni),orari=prenotazioniOrari_(turni,d.orari);
+  const turni=validaTurni_(d.turni),orari=prenotazioniOrari_(turni,d.orari);disponibilitaValida_(w.prossima,nome,turni);
   const fingerprint=(keys,times)=>JSON.stringify(keys.slice().sort().map(k=>[k,times[k]||""]));
   const mine=st.per[nome]?.turni||[],old={};mine.forEach(k=>{if(st.orari[k]?.[nome])old[k]=st.orari[k][nome];});
   const current=fingerprint(mine,old),desired=fingerprint(turni,orari);
