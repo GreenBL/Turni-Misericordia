@@ -2307,6 +2307,30 @@ html[data-identity="guest"] #guest-saver:not([hidden]){display:flex}
 @media(max-height:650px){#guest-saver{padding:62px 4vw 45px}.gs-logo{max-height:25vh}.gs-person{padding:8px 10px}#gs-date{margin-bottom:15px}.gs-shift{padding-top:12px}.gs-foot{position:absolute;bottom:9px}}
 @media(prefers-reduced-motion:reduce){#guest-saver,.gs-layout,.gs-wave-a,.gs-wave-b{animation:none!important}}
 }
+
+/* December edition — independent, reversible seasonal overlay */
+.xmas-offer[hidden],#xmas-settings[hidden],#xmas-motion-row[hidden],#xmas-snow[hidden]{display:none!important}
+.xmas-offer{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:12px;padding:13px;margin:10px 0 14px;border:1px solid #bca56888;border-radius:20px;background:radial-gradient(ellipse at 10% 110%,#396e51 0,transparent 58%),linear-gradient(115deg,#112e29,#1c3e32 65%,#513238);color:#fff7e5;box-shadow:0 6px 20px #0002}
+.xmas-offer::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(circle at 15% 13%,#fff5b9 0 1px,transparent 2px),radial-gradient(circle at 57% 23%,#fff5b9 0 1px,transparent 2px),radial-gradient(circle at 86% 76%,#fff5b9 0 1px,transparent 2px)}
+.xmas-art{width:48px;height:48px;flex:none;filter:drop-shadow(0 3px 8px #0005)}.xmas-art svg{width:100%;height:100%}
+.xmas-copy{display:grid;gap:2px;min-width:0;flex:1}.xmas-copy small{color:#f0d496;font-size:9px;letter-spacing:.11em;font-weight:800}.xmas-copy strong{font-size:clamp(12px,3.8vw,16px);line-height:1.25}.xmas-copy span{font-size:11px;color:#d4e5d8}
+.xmas-toggle{min-height:44px;padding:8px 13px;border:1px solid #f0d49688;border-radius:99px;background:#ffe5a7;color:#23372d;font:inherit;font-size:12px;font-weight:800;cursor:pointer;flex:none}.xmas-toggle[aria-pressed=true]{background:transparent;color:#ffe5a7}
+.xmas-toggle:focus-visible{outline:2px solid #fff;outline-offset:3px}
+:root[data-xmas="1"]{--bg:#0e211c;--card:#18312a;--ink:#f6f1e7;--muted:#b9cec0;--line:#3a5549;--brand:#94d9ad;--brand-2:#b7e9c6;--accent:#f4cd80;--sel-a:#25694e;--sel-b:#36805d;--sel:linear-gradient(135deg,var(--sel-a),var(--sel-b));color-scheme:dark}
+:root[data-xmas="1"][data-tema="light"]:not([data-career-theme]:not([data-career-theme=""])){--bg:#f4f3e9;--card:#fffdf6;--ink:#213b2e;--muted:#526b5b;--line:#cbd9c8;--brand:#287b53;--brand-2:#3f9467;--accent:#a26b26;--sel-a:#236444;--sel-b:#327650;color-scheme:light}
+:root[data-xmas="1"] header.top{background:linear-gradient(120deg,#153f32,#236048 70%,#78404a);border-bottom-color:#cfb475;color:#fff9e8}
+:root[data-xmas="1"] header.top::after{content:"";display:block;position:absolute;bottom:0;left:0;right:0;height:3px;pointer-events:none;background:repeating-linear-gradient(90deg,#f6cc78 0 3px,transparent 3px 15px,#f48482 15px 18px,transparent 18px 30px,#a2dfb6 30px 33px,transparent 33px 45px);filter:drop-shadow(0 0 3px #f7d188)}
+:root[data-xmas="1"] .marchio{position:relative}
+:root[data-xmas="1"] .marchio::after{content:"";position:absolute;right:-5px;top:-7px;width:25px;height:18px;pointer-events:none;transform:rotate(22deg);background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30'%3E%3Cpath d='M5 22Q7 3 22 5Q33 5 35 20L28 21L23 12L19 24Z' fill='%23dc454d'/%3E%3Crect x='3' y='20' width='24' height='7' rx='3.5' fill='%23fff8ed'/%3E%3Ccircle cx='35' cy='21' r='5' fill='%23fff8ed'/%3E%3C/svg%3E")}
+:root[data-xmas="1"] .xmas-offer{box-shadow:0 0 18px #d6bd6322}
+#xmas-snow{position:fixed;inset:0;z-index:23;pointer-events:none;overflow:hidden;contain:strict}
+#xmas-snow i{position:absolute;top:-12px;left:var(--x);width:var(--s);height:var(--s);background:#fff;border-radius:50%;box-shadow:0 0 4px #a4d5e999;opacity:var(--o);animation:xmas-fall var(--t) linear var(--d) infinite;will-change:transform}
+@keyframes xmas-fall{0%{transform:translate3d(0,-12px,0)}50%{transform:translate3d(20px,50vh,0)}100%{transform:translate3d(-12px,105vh,0)}}
+@keyframes xmas-glow{0%,100%{filter:drop-shadow(0 0 2px #f7d188)}50%{filter:drop-shadow(0 0 6px #f7d188)}}
+:root[data-xmas="1"][data-xmas-motion="1"] header.top::after{animation:xmas-glow 3.8s ease-in-out infinite}
+:root[data-xmas="1"] #guest-saver{background:radial-gradient(ellipse at 20% 20%,#265e45,transparent 60%),linear-gradient(125deg,#102820,#35242b)}
+@media(prefers-reduced-motion:reduce){#xmas-snow{display:none!important}:root[data-xmas="1"] header.top::after{animation:none!important}}
+@media print{.xmas-offer,#xmas-snow{display:none!important}}
 </style>
 </head>
 <body>
@@ -2354,10 +2378,12 @@ html[data-identity="guest"] #guest-saver:not([hidden]){display:flex}
 <section id="minimal-view" aria-label="Modalità Minimal">
   <header class="min-head"><img src="misericordialogo3.png" alt=""><div class="min-head-copy"><div class="min-kicker">Misericordia di Marineo</div><h1>Servizio Civile</h1></div><button type="button" class="mini min-settings" id="min-settings" aria-label="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m9.5 3-.6 2.4-2 .9-2.2-1.2-2 3.4 1.8 1.7v2.5l-1.8 1.7 2 3.4 2.2-1.2 2 .9.6 2.5h5l.6-2.5 2-.9 2.2 1.2 2-3.4-1.8-1.7v-2.5l1.8-1.7-2-3.4-2.2 1.2-2-.9-.6-2.4z" transform="translate(0 1)"/></svg></button></header>
   <div class="min-profile-line"><button type="button" class="profile-trigger" id="min-profile" aria-label="Profilo e logout" aria-haspopup="dialog"><span class="id-avatar">?</span><span class="profile-name">Profilo</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+<section class="xmas-offer" id="xmas-minimal" hidden aria-label="Tema natalizio"><div class="xmas-art"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 12 18h6L8 30h8L5 41h38L32 30h8L30 18h6Z" fill="#287b60" stroke="#a9e3bc" stroke-width="1.2"/><path d="M24 3l2 5 5 .4-4 3 1 5-4-3-4 3 1-5-4-3 5-.4Z" fill="#ffe19a"/><path d="M15 27 33 33M19 18l11 5" stroke="#ffd88b" stroke-width="1.5" stroke-linecap="round"/><circle cx="18" cy="31" r="2" fill="#ff777a"/><circle cx="28" cy="27" r="2" fill="#ffca70"/><circle cx="25" cy="37" r="2" fill="#ef7274"/></svg></div><div class="xmas-copy"><small>EDIZIONE DI DICEMBRE</small><strong>Un Natale in Misericordia</strong><span>Accendi la magia delle feste.</span></div><button type="button" class="xmas-toggle" aria-pressed="false">Attiva</button></section>
   <p class="min-status" id="min-status" role="status">Caricamento programma…</p>
   <div id="min-days" aria-busy="true"><div class="sg"><div class="sg-g"><span class="min-sk short"></span></div><div class="sg-t"><div class="sg-c"><span class="min-sk short"></span><span class="min-sk name"></span><span class="min-sk name"></span></div><div class="sg-c"><span class="min-sk short"></span><span class="min-sk name"></span><span class="min-sk name"></span></div></div></div><div class="sg"><div class="sg-g"><span class="min-sk short"></span></div><div class="sg-t"><div class="sg-c"><span class="min-sk short"></span><span class="min-sk name"></span><span class="min-sk name"></span></div><div class="sg-c"><span class="min-sk short"></span><span class="min-sk name"></span><span class="min-sk name"></span></div></div></div></div>
   <footer class="min-footer"><button type="button" class="min-primary" id="min-exit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Torna all’app completa</button><p class="min-updated" id="min-updated">Modalità Minimal · Sola lettura</p></footer>
 </section>
+<div id="xmas-snow" aria-hidden="true" hidden></div>
 <div class="app" id="app">
   <div class="testata" id="testata">
   <div class="header-collapse">
@@ -2414,6 +2440,7 @@ html[data-identity="guest"] #guest-saver:not([hidden]){display:flex}
   </div>
 
   <main id="pannello-turni" role="tabpanel" aria-labelledby="tab-turni">
+<section class="xmas-offer" id="xmas-home" hidden aria-label="Tema natalizio"><div class="xmas-art"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 12 18h6L8 30h8L5 41h38L32 30h8L30 18h6Z" fill="#287b60" stroke="#a9e3bc" stroke-width="1.2"/><path d="M24 3l2 5 5 .4-4 3 1 5-4-3-4 3 1-5-4-3 5-.4Z" fill="#ffe19a"/><path d="M15 27 33 33M19 18l11 5" stroke="#ffd88b" stroke-width="1.5" stroke-linecap="round"/><circle cx="18" cy="31" r="2" fill="#ff777a"/><circle cx="28" cy="27" r="2" fill="#ffca70"/><circle cx="25" cy="37" r="2" fill="#ef7274"/></svg></div><div class="xmas-copy"><small>EDIZIONE DI DICEMBRE</small><strong>Un Natale in Misericordia</strong><span>Accendi la magia delle feste.</span></div><button type="button" class="xmas-toggle" aria-pressed="false">Attiva</button></section>
     <section class="card" id="cc-banner" hidden aria-live="polite"></section>
     <div class="demo" id="demo" hidden>Modalità demo: i dati sono di prova e non vengono salvati. PIN di prova: 1234. Imposta URL_SCRIPT per collegare il Google Sheet.</div>
 
@@ -2642,6 +2669,7 @@ html[data-identity="guest"] #guest-saver:not([hidden]){display:flex}
       <label class="settings-row"><span class="settings-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><span class="settings-copy"><strong>Modalità scura</strong><small>Usa il tema scuro.</small></span><input type="checkbox" role="switch" class="ios-switch" id="settings-dark"></label>
       <label class="settings-row"><span class="settings-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span class="settings-copy"><strong>Modalità Minimal</strong><small>Mostra soltanto i turni di oggi e domani.</small></span><input type="checkbox" role="switch" class="ios-switch" id="settings-minimal"></label>
     </div>
+    <div class="settings-group" id="xmas-settings" hidden><label class="settings-row"><span class="settings-icon" aria-hidden="true">❄</span><span class="settings-copy"><strong>Tema natalizio</strong><small>Palette, luci e neve · solo a dicembre</small></span><input type="checkbox" role="switch" class="ios-switch" id="xmas-switch"></label><label class="settings-row" id="xmas-motion-row"><span class="settings-icon" aria-hidden="true">✦</span><span class="settings-copy"><strong>Effetti animati</strong><small>Neve e lucine</small></span><input type="checkbox" role="switch" class="ios-switch" id="xmas-motion"></label></div>
     <p class="settings-section">Applicazione</p>
     <section class="ut">
       <button type="button" class="ut-testa" id="ut-update">
@@ -7235,7 +7263,7 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261207.r0279";
+const APP_BUILD="2.0.20261207.r0280";
 const APP_VERSION=Number(APP_BUILD.match(/\.r(\d+)$/)[1]);
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
@@ -8069,7 +8097,36 @@ function initSystemBack(){
     }finally{handling=false;}
   });
 }
+
+/* Seasonal preference is local and scoped to the current December (Rome). */
+function xmasInit(){
+  const root=document.documentElement,snow=$("xmas-snow"),offers=[$("xmas-home"),$("xmas-minimal")],toggle=$("xmas-switch"),motion=$("xmas-motion"),reduce=matchMedia("(prefers-reduced-motion: reduce)");
+  const season=()=>{const d=giornoRoma();return d.slice(5,7)==="12"?d.slice(0,4):"";};
+  let saved="",effects=true;
+  try{saved=localStorage.getItem("turni-xmas-season")||"";effects=localStorage.getItem("turni-xmas-motion")!=="0";}catch(e){}
+  function paint(){
+    const year=season(),on=!!year&&saved===year,animated=on&&effects&&!reduce.matches&&!document.hidden;
+    root.dataset.xmas=on?"1":"0";root.dataset.xmasMotion=animated?"1":"0";
+    for(const offer of offers){offer.hidden=!year;const b=offer.querySelector("button");b.setAttribute("aria-pressed",String(on));b.textContent=on?"Disattiva":"Attiva";offer.querySelector(".xmas-copy span").textContent=on?"Buone feste dalla Misericordia!":"Accendi la magia delle feste.";}
+    $("xmas-settings").hidden=!year;$("xmas-motion-row").hidden=!on;toggle.checked=on;motion.checked=effects;motion.disabled=reduce.matches;
+    snow.hidden=!animated;
+    if(animated&&!snow.children.length){
+      const count=matchMedia("(min-width: 900px)").matches?30:18;
+      for(let j=0;j<count;j++){const f=document.createElement("i");f.style.cssText="--x:"+((j*37+11)%100)+"%;--s:"+(2+j%3)+"px;--o:"+(.17+(j%4)*.08)+";--t:"+(12+j%9)+"s;--d:-"+(j*2.7%19)+"s";snow.append(f);}
+    }
+    if(!animated&&snow.children.length)snow.replaceChildren();
+  }
+  function set(on){saved=on?season():"";try{localStorage.setItem("turni-xmas-season",saved);}catch(e){}paint();}
+  for(const offer of offers)offer.querySelector("button").addEventListener("click",()=>set(!toggle.checked));
+  toggle.addEventListener("change",()=>set(toggle.checked));
+  motion.addEventListener("change",()=>{effects=motion.checked;try{localStorage.setItem("turni-xmas-motion",effects?"1":"0");}catch(e){}paint();});
+  document.addEventListener("visibilitychange",paint);window.addEventListener("pageshow",paint);window.addEventListener("focus",paint);
+  if(reduce.addEventListener)reduce.addEventListener("change",paint);else reduce.addListener(paint);
+  setInterval(paint,60000);paint();
+}
+
 initBookingSticky();
+xmasInit();
 initNativeControls();
 initServiceDisclosure();
 hoursInit();
