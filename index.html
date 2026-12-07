@@ -72,16 +72,34 @@
 .avail-list{display:grid;gap:6px;padding:8px 10px 10px;border-top:1px solid var(--line)}.avail-list-title{font-size:var(--font-xs);font-weight:750;color:var(--muted);padding:0 3px}
 .avail-row{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--radius-sm);background:color-mix(in srgb,var(--avail) 8%,var(--card));border:1px solid color-mix(in srgb,var(--avail) 18%,var(--line));min-width:0}
 .avail-row .avail-icon{width:28px;height:28px;border-radius:9px}.avail-row .avail-icon svg{width:16px;height:16px}.avail-row .avail-copy strong{font-size:var(--font-sm)}.avail-row .avail-copy small{color:var(--avail)}
-#rq-tipo .opz{min-height:76px;padding:10px;display:flex;justify-content:flex-start;align-items:center;text-align:left;gap:9px;min-width:0}
-#rq-tipo .opz[hidden]{display:none!important}#rq-tipo .opz .avail-icon{width:32px;height:32px;border-radius:10px}#rq-tipo .opz .avail-icon svg{width:18px;height:18px}
-#rq-tipo .opz[aria-pressed=true]{background:color-mix(in srgb,var(--brand) 13%,var(--card));border-color:var(--brand);color:var(--ink);box-shadow:inset 0 0 0 1px var(--brand)}
-#rq-tipo .opz .avail-copy small{font-weight:500;white-space:normal}#rq-tipo .opz .avail-copy strong{font-size:var(--font-sm)}
-#rq-giorno .opz{flex-direction:column;position:relative;gap:3px;padding:8px 3px;min-height:57px}
-#rq-giorno .opz small{font-size:var(--font-xs);font-weight:600;opacity:.8}#rq-giorno .opz .pt{position:absolute;right:6px;top:6px}
-#rq-giorno .opz:disabled{opacity:.55;cursor:not-allowed;background:var(--bg)}#rq-giorno .opz[data-holiday=true]{color:var(--avail-holiday);border-color:color-mix(in srgb,var(--avail-holiday) 30%,var(--line))}
-#rq-week{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;min-height:0}#rq-week-segments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-md)}
-#rq-week-segments button{border:0;background:transparent;color:var(--muted);border-radius:var(--radius-sm);padding:9px 5px;font:inherit;display:grid;gap:3px;text-align:center;min-width:0}#rq-week-segments button[aria-pressed=true]{background:var(--card);color:var(--brand);box-shadow:0 1px 5px #0002}#rq-week-segments button small{font-size:var(--font-xs);font-weight:500;justify-self:center}
-.rq-context{display:flex;gap:9px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--bg);margin-top:12px}.rq-context .avail-icon{width:30px;height:30px}.rq-context .avail-icon svg{width:17px;height:17px}
+#rq-foglio{padding-inline:18px}
+#rq-foglio .sh-campo{margin-top:20px;gap:8px;color:var(--ink)}
+#rq-foglio [hidden]{display:none!important}
+#rq-foglio .sh-info{color:var(--muted);font-weight:500}
+#rq-tipo{gap:8px}
+#rq-tipo .opz{min-height:68px;padding:10px;display:flex;justify-content:flex-start;align-items:center;text-align:left;gap:8px;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+#rq-tipo .opz .avail-icon{width:30px;height:30px;border-radius:9px;flex:none}
+#rq-tipo .opz .avail-icon svg{width:18px;height:18px}
+#rq-tipo .opz[aria-pressed=true],#rq-giorno .opz[aria-pressed=true]{background:color-mix(in srgb,var(--brand) 13%,var(--card));border-color:var(--brand);color:var(--ink);box-shadow:inset 0 0 0 1px var(--brand)}
+#rq-tipo .avail-copy{min-width:0}#rq-tipo .avail-copy small{font-weight:500;white-space:normal;font-size:var(--font-xs)}#rq-tipo .avail-copy strong{font-size:var(--font-sm)}
+#rq-giorno{display:grid;gap:12px}
+.rq-date-week{display:grid;gap:6px}
+.rq-date-heading{display:flex;justify-content:space-between;align-items:baseline;gap:5px;font-size:var(--font-xs);color:var(--muted);font-weight:600}
+.rq-date-heading strong{color:var(--ink);font-weight:750}
+.rq-date-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#rq-giorno .opz{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:5px 0;min-width:0;min-height:54px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+#rq-giorno .opz span{font-size:10px;font-weight:600;color:var(--muted)}
+#rq-giorno .opz strong{font-size:15px;line-height:1.2}
+#rq-giorno .opz i{height:4px;width:4px;border-radius:50%;background:transparent}
+#rq-giorno .opz.ha i{background: #22a06b}
+#rq-giorno .opz:disabled{opacity:.42;cursor:not-allowed}
+#rq-giorno .opz[data-holiday=true] strong{text-decoration:line-through}
+#rq-giorno .rq-date-legend{font-size:var(--font-xs);color:var(--muted);font-weight:500}
+#rq-giorno .rq-date-legend i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#22a06b;margin-right:5px;vertical-align:1px}
+#rq-foglio .rq-context{font-size:var(--font-xs);line-height:1.5;color:var(--muted);font-weight:500;margin:12px 0 4px;display:block;padding:0;border:0;background:none}
+#rq-foglio .sh-azioni{position:sticky;bottom:0;background:var(--card);padding-top:10px;padding-bottom:4px;z-index:2}
+#rq-foglio .opz:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
 .ric-type-line{display:flex;align-items:center;gap:8px;margin-bottom:9px;flex-wrap:wrap}.ric-type-line .avail-icon{width:28px;height:28px;border-radius:9px}.ric-type-line svg{width:16px;height:16px}.ric-type-line strong{font-size:var(--font-sm);color:var(--avail)}.ric-week{margin-left:auto;color:var(--muted);font-size:var(--font-xs);font-weight:650}
 .ric[data-request-type]{border-left-color:var(--avail,var(--warning))}.ric.gestita[data-request-type]{border-left-color:var(--ok);opacity:1}.ric[data-rejected=true]{border-left-color:var(--err)}
 #availability-admin{display:grid;gap:12px;margin:12px 0 0}#availability-admin[hidden]{display:none!important}
@@ -2829,18 +2847,18 @@ html[data-identity="guest"] #guest-saver:not([hidden]){display:flex}
 <div id="richiesta" role="dialog" aria-modal="true" aria-labelledby="rq-titolo">
   <div class="sh-foglio" id="rq-foglio">
     <div class="sh-maniglia" id="rq-maniglia" aria-hidden="true"><span></span></div>
-    <h2 id="rq-titolo">Richiesta di variazione</h2><label class="sh-campo"><span>Settimana</span><select id="rq-week" tabindex="-1" aria-hidden="true"></select><div id="rq-week-segments" role="group" aria-label="Settimana"></div></label>
-    <p class="sh-info">La richiesta rimane visibile nell’elenco fino alla sua gestione.</p>
-    <div class="sh-campo"><span>Volontario</span><div class="rq-chips" id="rq-chi" role="group" aria-label="Volontario"></div></div>
-    <div class="sh-campo"><span>Giorno <em>(in verde i giorni con un turno assegnato)</em></span><div class="rq-giorni" id="rq-giorno" role="group" aria-label="Giorno"></div></div>
+    <h2 id="rq-titolo">Richiedi variazione</h2>
+    <p class="sh-info">Scegli cosa vuoi modificare e per quale giorno.</p>
+    <div class="sh-campo" id="rq-person-field" hidden><span>Per chi</span><div class="rq-chips" id="rq-chi" role="group" aria-label="Volontario"></div></div>
     <div class="sh-campo"><span>Tipo di richiesta</span>
       <div class="rq-tipo" id="rq-tipo" role="group" aria-label="Tipo di richiesta">
         <button type="button" class="opz avail-move" data-t="Spostamento" aria-pressed="true"><span class="avail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg></span><span class="avail-copy"><strong>Spostamento</strong><small>Cambia fascia</small></span></button>
         <button type="button" class="opz avail-permit" data-t="Permesso" aria-pressed="false"><span class="avail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-12 5h6"/></svg></span><span class="avail-copy"><strong>Permesso</strong><small>Assenza programmata</small></span></button><button type="button" class="opz avail-sick" data-t="Malattia" aria-pressed="false"><span class="avail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.6c0 4.7-8.8 10.4-8.8 10.4S3.2 13.3 3.2 8.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.8 1.9Z"/><path d="M7 11h3l1-2 2 4 1-2h3"/></svg></span><span class="avail-copy"><strong>Malattia</strong><small>Assenza per salute</small></span></button><button type="button" class="opz avail-swap" data-t="Scambio" aria-pressed="false"><span class="avail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16l-4-4m4 12H4l4 4"/></svg></span><span class="avail-copy"><strong>Scambio</strong><small>Con un volontario</small></span></button>
       </div>
     </div>
-    <label class="sh-campo"><span>Motivo <em>(facoltativo)</em></span><input id="rq-nota" type="text" maxlength="120" enterkeyhint="done"></label>
-    <div id="rq-context" class="rq-context" aria-live="polite"></div><p class="sh-errore" id="rq-errore" role="alert"></p>
+    <div class="sh-campo"><span>Quando?</span><div id="rq-giorno" role="group" aria-label="Data della richiesta"></div></div>
+    <label class="sh-campo" id="rq-note-field"><span>Nota <em>(facoltativa)</em></span><input id="rq-nota" type="text" maxlength="120" enterkeyhint="done" placeholder="Aggiungi un dettaglio utile"></label>
+    <p id="rq-context" class="rq-context" aria-live="polite"></p><p class="sh-errore" id="rq-errore" role="alert"></p>
     <div class="sh-azioni">
       <button type="button" class="sec" id="rq-annulla">Annulla</button>
       <button type="button" class="pieno" id="rq-invia">Invia richiesta</button>
@@ -5632,41 +5650,45 @@ async function salvaServizio(elimina=""){
   finally{srv.busy=false;srvPaint();srvLista();}
 }
 const rq = { vol: null, giorno: null, tipo: "Spostamento", invio: false, settimana:"" };
-const chiudiRichiesta = () => chiudiOverlay("richiesta", "rq-foglio");
-
+const chiudiRichiesta = () => {if(!rq.invio) return chiudiOverlay("richiesta", "rq-foglio");};
+function rqWeeks(){return [...new Set([S.settimana,S.disponibilitaProtocol?S.prenotazioni?.settimana:null].filter(Boolean))];}
+function rqUnavailable(week,d){return spostaData(week,d)<giornoRoma()||availabilityHoliday(week,d)||!!availabilityAbsences(week,d)[rq.vol];}
 function rqPaint() {
-  const ha = new Set();
-  $("rq-nota").disabled=rq.tipo==="Malattia";if(rq.tipo==="Malattia")$("rq-nota").value="";
-  if (rq.vol) weekMine(rq.settimana,rq.vol).forEach((k) => ha.add(Number(k.split("-")[0])));
-  $("rq-chi").querySelectorAll(".opz").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === rq.vol)));
-  $("rq-giorno").querySelectorAll(".opz").forEach((b) => {
-    const d = Number(b.dataset.g);
-    b.setAttribute("aria-pressed", String(rq.giorno === d));
-    b.classList.toggle("ha", ha.has(d));b.disabled=spostaData(rq.settimana,d)<giornoRoma()||availabilityHoliday(rq.settimana,d)||!!availabilityAbsences(rq.settimana,d)[rq.vol];if(b.disabled&&rq.giorno===d)rq.giorno=null;
+  const sick=rq.tipo==="Malattia";
+  $("rq-note-field").hidden=sick;
+  $("rq-nota").disabled=sick||rq.invio;if(sick)$("rq-nota").value="";
+  if(rq.giorno!==null&&rqUnavailable(rq.settimana,rq.giorno))rq.giorno=null;
+  $("rq-chi").querySelectorAll(".opz").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.v===rq.vol));b.disabled=rq.invio;});
+  $("rq-tipo").querySelectorAll(".opz").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.t===rq.tipo));b.disabled=rq.invio;});
+  $("rq-giorno").querySelectorAll(".opz").forEach(b=>{
+    const d=Number(b.dataset.g),w=b.dataset.w,holiday=availabilityHoliday(w,d),absence=!!availabilityAbsences(w,d)[rq.vol],past=spostaData(w,d)<giornoRoma();
+    const assigned=!!rq.vol&&weekMine(w,rq.vol).some(k=>Number(k.split("-")[0])===d);
+    b.setAttribute("aria-pressed",String(rq.settimana===w&&rq.giorno===d));
+    b.classList.toggle("ha",assigned);b.dataset.holiday=String(holiday);
+    b.disabled=rq.invio||rqUnavailable(w,d);
+    const status=holiday?"Festivo":absence?"Assenza già registrata":past?"Data trascorsa":assigned?"Turno assegnato":"Nessun turno assegnato";
+    b.setAttribute("aria-label",GIORNI[d]+" "+dataIT(spostaData(w,d))+" · "+status);b.title=status;
   });
-  $("rq-tipo").querySelectorAll(".opz").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.t === rq.tipo)));
-  const segments=$("rq-week-segments");segments.replaceChildren(...Array.from($("rq-week").options).map(o=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-pressed",String(o.value===rq.settimana));b.innerHTML='<strong>'+esc(o.value===S.settimana?"Corrente":"Prossima")+'</strong><small>'+esc(periodoSettimana(o.value))+'</small>';b.onclick=()=>{$("rq-week").value=o.value;$("rq-week").onchange();};return b;}));
-  $("rq-giorno").querySelectorAll(".opz").forEach(b=>{const d=Number(b.dataset.g),holiday=availabilityHoliday(rq.settimana,d);b.dataset.holiday=String(holiday);b.innerHTML='<span>'+esc(GIORNI[d].slice(0,3))+'</span><small>'+esc(holiday?"Festivo":dataIT(spostaData(rq.settimana,d)).slice(0,5))+'</small><i class="pt"></i>';});
-  const kind=availabilityKind(rq.tipo),ctx=$("rq-context");ctx.className="rq-context avail-"+kind;ctx.innerHTML=availabilityIcon(kind)+'<div class="avail-copy"><strong>'+esc(rq.tipo)+(rq.giorno!==null?' · '+esc(GIORNI[rq.giorno]+' '+dataIT(spostaData(rq.settimana,rq.giorno)).slice(0,5)):'')+'</strong><small>'+esc(({Permesso:"Blocca entrambi i turni dopo l’approvazione.",Malattia:"Assenza per l’intera giornata; non indicare dati sanitari.",Spostamento:"Richiedi un cambio di fascia oraria.",Scambio:"Proponi uno scambio con un altro volontario."})[rq.tipo]||"")+'</small></div>';
+  const hint=({Permesso:"L’assenza copre l’intera giornata dopo l’approvazione.",Malattia:"L’assenza copre l’intera giornata. Non inserire dati sanitari.",Spostamento:"Richiedi il cambio della fascia oraria.",Scambio:"Proponi uno scambio con un altro volontario."})[rq.tipo];
+  $("rq-context").textContent=hint+" La richiesta resta in attesa di gestione.";
+  $("rq-invia").disabled=rq.invio||!rq.vol||rq.giorno===null;
+  $("rq-annulla").disabled=rq.invio;
 }
-
 function apriRichiesta(giorno = null) {
-  if(ospite()||senzaIdentita())return;
-  if (!S.pronto) return;
-  let ultimo = "";
-  try { ultimo = localStorage.getItem("turni-ultimo-vol") || ""; } catch (e) { /* niente */ }
-  rq.vol = authMode==="secure"?localIdentity:S.volontario || (S.volontari.some((v) => v.nome === ultimo) ? ultimo : null);
+  if(ospite()||senzaIdentita()||!S.pronto||rq.invio)return;
+  let ultimo="";
+  try{ultimo=localStorage.getItem("turni-ultimo-vol")||"";}catch(e){}
+  rq.vol=authMode==="secure"?localIdentity:S.volontario||(S.volontari.some(v=>v.nome===ultimo)?ultimo:null);
   rq.settimana=S.settimana;
-  $("rq-week").replaceChildren(new Option("Settimana corrente",S.settimana),...(S.disponibilitaProtocol&&S.prenotazioni?.settimana?[new Option("Settimana prossima",S.prenotazioni.settimana)]:[]));$("rq-week").value=rq.settimana;
   $("rq-tipo").querySelectorAll("[data-t=Malattia],[data-t=Scambio]").forEach(b=>b.hidden=!S.disponibilitaProtocol);
-  rq.giorno = Number.isInteger(giorno) && giorno >= 0 && giorno <= 6 ? giorno : null;
-  rq.tipo = "Spostamento";
-  $("rq-nota").value = "";
-  $("rq-errore").textContent = "";
-  $("rq-chi").innerHTML = S.volontari.filter(v=>authMode!=="secure"||v.nome===localIdentity).map((v) => '<button type="button" class="opz" data-v="' + esc(v.nome) + '" aria-pressed="false">' + esc(titolo(v.nome)) + "</button>").join("");
-  $("rq-giorno").innerHTML = GIORNI.map((g, d) => '<button type="button" class="opz" data-g="' + d + '" aria-pressed="false" aria-label="' + g + '">' + g.slice(0, 3) + '<i class="pt"></i></button>').join("");
+  rq.giorno=Number.isInteger(giorno)&&giorno>=0&&giorno<=6?giorno:null;
+  rq.tipo="Spostamento";
+  $("rq-nota").value="";$("rq-errore").textContent="";
+  $("rq-person-field").hidden=authMode==="secure";
+  $("rq-chi").innerHTML=authMode==="secure"?"":S.volontari.map(v=>'<button type="button" class="opz" data-v="'+esc(v.nome)+'" aria-pressed="false">'+esc(titolo(v.nome))+'</button>').join("");
+  $("rq-giorno").innerHTML=rqWeeks().map(w=>'<div class="rq-date-week"><div class="rq-date-heading"><strong>'+esc(w===S.settimana?"Questa settimana":"Prossima settimana")+'</strong><span>'+esc(periodoSettimana(w))+'</span></div><div class="rq-date-grid">'+GIORNI.map((g,d)=>'<button type="button" class="opz" data-w="'+esc(w)+'" data-g="'+d+'" aria-pressed="false"><span>'+esc(g.slice(0,3))+'</span><strong>'+esc(dataIT(spostaData(w,d)).slice(0,2))+'</strong><i aria-hidden="true"></i></button>').join("")+'</div></div>').join("")+'<div class="rq-date-legend"><i></i>Turno assegnato · Le date non disponibili sono attenuate</div>';
   rqPaint();
-  apriOverlay("richiesta", "rq-foglio", null);
+  apriOverlay("richiesta","rq-foglio",null);
 }
 
 async function inviaRichiesta() {
@@ -5675,7 +5697,9 @@ async function inviaRichiesta() {
   if (!rq.vol) { err.textContent = "Scegli il tuo cognome."; return; }
   if (rq.giorno === null) { err.textContent = "Scegli il giorno."; return; }
   err.textContent = "";
+  if(rqUnavailable(rq.settimana,rq.giorno)){err.textContent="Data non disponibile.";rqPaint();return;}
   rq.invio = true;
+  rqPaint();
   $("rq-invia").disabled = true;
   $("rq-annulla").disabled = true;
   $("rq-invia").textContent = "Invio…";
@@ -5683,14 +5707,14 @@ async function inviaRichiesta() {
     const r = await richiestaApi({ azione: "richiesta_crea", settimana:rq.settimana, volontario: rq.vol, giorno: rq.giorno, tipo: rq.tipo, nota: $("rq-nota").value.trim() });
     try { localStorage.setItem("turni-ultimo-vol", rq.vol); } catch (e) { /* niente */ }
     impostaRichieste(r.richieste, true);
+    rq.invio=false;
     chiudiRichiesta();
     toast("Richiesta inviata", "ok");
   } catch (e) {
     err.textContent = e.message;
   } finally {
     rq.invio = false;
-    $("rq-invia").disabled = false;
-    $("rq-annulla").disabled = false;
+    rqPaint();
     $("rq-invia").textContent = "Invia richiesta";
   }
 }
@@ -6583,7 +6607,7 @@ $("ore-lista").addEventListener("focusin", (e) => { if (e.target.matches("input"
 abilitaTrascina($("rq-maniglia"), $("rq-foglio"), $("richiesta"), chiudiRichiesta);
 abilitaTrascina($("sp-maniglia"), $("sp-foglio"), $("sposta"), chiudiSposta);
 $("rq-annulla").addEventListener("click", chiudiRichiesta);
-$("rq-week").onchange=()=>{rq.settimana=$("rq-week").value;rq.giorno=null;rqPaint();};
+
 function availabilityAdminPaint(){const date=$("availability-date").value,adate=$("availability-absence-date").value,weekFor=v=>[S.settimana,S.prenotazioni?.settimana].find(w=>w&&v>=w&&v<=spostaData(w,6)),dayFor=(w,v)=>GIORNI.findIndex((_,i)=>spostaData(w,i)===v),w=weekFor(date),aw=weekFor(adate),closed=w&&availabilityHoliday(w,dayFor(w,date)),absence=aw&&availabilityAbsences(aw,dayFor(aw,adate))[$("availability-person").value];
   $("availability-date-hint").textContent=w?(closed?"Giornata già chiusa per festività.":"Giornata attualmente aperta."):"Data futura · la chiusura verrà applicata alla settimana corrispondente.";
   $("availability-absence-hint").textContent=aw?(absence?"Stato attuale: "+absence:"Nessuna assenza registrata."):"Scegli una data della settimana corrente o prossima.";
@@ -6602,9 +6626,9 @@ $("availability-open").onclick=()=>availabilityAdminSave({azione:"disponibilita_
 $("availability-save").onclick=()=>{const date=$("availability-absence-date").value,week=[S.settimana,S.prenotazioni?.settimana].find(w=>w&&date>=w&&date<=spostaData(w,6));if(!week){$("availability-status").textContent="Seleziona una data della settimana corrente o prossima.";return;}const day=GIORNI.findIndex((g,i)=>spostaData(week,i)===date);availabilityAdminSave({azione:"disponibilita_assenza",settimana:week,giorno:day,volontario:$("availability-person").value,tipo:$("availability-type").value},"La disponibilità del volontario sarà aggiornata. I turni rimossi non saranno ripristinati automaticamente.");};
 $("rq-invia").addEventListener("click", inviaRichiesta);
 $("richiesta").addEventListener("click", (e) => { if (e.target === $("richiesta")) chiudiRichiesta(); });
-$("rq-chi").addEventListener("click", (e) => { const b = e.target.closest(".opz"); if (b) { rq.vol = b.dataset.v; rqPaint(); } });
-$("rq-giorno").addEventListener("click", (e) => { const b = e.target.closest(".opz"); if (b) { rq.giorno = Number(b.dataset.g); rqPaint(); } });
-$("rq-tipo").addEventListener("click", (e) => { const b = e.target.closest(".opz"); if (b) { rq.tipo = b.dataset.t; rqPaint(); } });
+$("rq-chi").addEventListener("click", (e) => { const b = e.target.closest(".opz"); if (b&&!b.disabled&&!rq.invio) { rq.vol = b.dataset.v; $("rq-errore").textContent=""; rqPaint(); } });
+$("rq-giorno").addEventListener("click", (e) => { const b = e.target.closest(".opz"); if (b&&!b.disabled&&!rq.invio) { rq.settimana=b.dataset.w; rq.giorno = Number(b.dataset.g); $("rq-errore").textContent=""; rqPaint(); } });
+$("rq-tipo").addEventListener("click", (e) => { const b = e.target.closest(".opz"); if (b&&!b.disabled&&!rq.invio) { rq.tipo = b.dataset.t; $("rq-errore").textContent=""; rqPaint(); } });
 $("sp-modo-sposta").addEventListener("click", () => spModo("sposta"));
 $("sp-modo-scambio").addEventListener("click", () => spModo("scambio"));
 $("sp-giorno").addEventListener("change", () => { $("sp-partner").value = ""; spPaintScambio(); });
@@ -7211,7 +7235,7 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261207.r0278";
+const APP_BUILD="2.0.20261207.r0279";
 const APP_VERSION=Number(APP_BUILD.match(/\.r(\d+)$/)[1]);
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
