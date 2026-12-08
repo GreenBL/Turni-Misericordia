@@ -2486,7 +2486,7 @@ html[data-identity="guest"] #guest-saver:not([hidden]){display:flex}
 <section id="identity-view" aria-label="Accesso all’app">
   <div class="access-brand"><img src="misericordialogo3.png" alt="Misericordia" width="56" height="56"><span class="access-brand-rule" aria-hidden="true"></span><span class="access-brand-label">Accesso riservato</span></div>
   <div class="card id-card" id="identity-legacy"><h2>Seleziona profilo</h2><p>Scegli il tuo profilo dall’elenco.</p><div id="identity-names" role="group" aria-label="Volontario" aria-busy="true"><div class="id-loading"><span class="id-spinner" aria-hidden="true"></span><span>Caricamento elenco…</span></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div></div><button type="button" class="min-primary" id="identity-continue" disabled>Continua</button><button type="button" class="id-secondary" id="identity-guest">Entra come ospite</button><p class="id-foot" id="identity-status" role="status">Puoi consultare i turni anche come ospite.</p></div>
-  <div class="card id-card" id="auth-boot-card" hidden><h2>Verifica accesso</h2><p id="auth-boot-status" role="status">Connessione al server…</p><button class="id-secondary" type="button" id="auth-boot-retry" hidden>Riprova</button></div>
+  <div class="card id-card" id="auth-boot-card" hidden><h2 id="auth-boot-title">Verifica accesso</h2><p id="auth-boot-status" role="status">Connessione al server…</p><button class="id-secondary" type="button" id="auth-boot-retry" hidden>Riprova</button><button class="id-secondary" type="button" id="auth-boot-copy" hidden>Copia diagnostica accesso</button><button class="id-secondary" type="button" id="auth-boot-new" hidden>Ho una nuova chiave</button><p id="auth-boot-copy-status" role="status"></p></div>
   <form class="card id-card" id="auth-activation" hidden novalidate>
     <div class="access-heading"><h2>Attiva il dispositivo</h2><p>Inserisci la chiave che hai ricevuto dall’amministratore.</p></div>
     <div class="access-field">
@@ -3118,12 +3118,16 @@ let authMode="pending",authToken="",authPinned=false,authPendingToken="",authAct
    Never store roster, state snapshots, or activation codes in this database. */
 const AUTH_DB="turni-device-credential-v1",AUTH_STORE="credentials",AUTH_RECORD="session",AUTH_TOMBSTONE="turni-auth-revoked-v1";
 let authStorageReadFailed=false,authStorageStatus="Non verificato",authStorageEvent="Avvio",authBackupQueue=Promise.resolve(),authPersistRequested=false;
+let authRecoveryWait=false,authRecoveryFlight=null,authStartFlight=null,authRecoveryTimer=0,authRecoveryAuto=0;
+const authRecoveryLog=[];
+function authLog(message){authRecoveryLog.push(new Date().toISOString()+" · "+message);if(authRecoveryLog.length>20)authRecoveryLog.shift();}
+function authDiagnostics(){return ["Archivio licenza: "+authStorageStatus,"Evento accesso: "+authStorageEvent,"Protocollo: "+authMode,"Token presente: "+(authTokenValid(authToken)?"sì":"no"),...authRecoveryLog].join("\n");}
 function authTokenValid(t){return typeof t==="string"&&/^[a-f0-9]{64}$/.test(t);}
-function authDbOperation(mode,operation){
+function authDbOperation(mode,operation,timeout=6500){
   return new Promise((resolve,reject)=>{
     let db=null,tx=null,done=false;
     const finish=(ok,value)=>{if(done)return;done=true;clearTimeout(timer);if(db)db.close();ok?resolve(value):reject(value);};
-    const timer=setTimeout(()=>{try{tx?.abort();}catch(e){}finish(false,Error("Archivio locale non disponibile"));},2200);
+    const timer=setTimeout(()=>{try{tx?.abort();}catch(e){}finish(false,Error("Archivio locale non disponibile"));},timeout);
     try{
       const req=indexedDB.open(AUTH_DB,1);
       req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(AUTH_STORE))req.result.createObjectStore(AUTH_STORE);};
@@ -3158,27 +3162,53 @@ function authPersistRequest(){
   if(authPersistRequested)return;authPersistRequested=true;
   try{if(navigator.storage?.persist)navigator.storage.persist().then(ok=>{authStorageStatus+=(ok?" · Persistente":" · Persistenza non concessa");}).catch(()=>{});}catch(e){}
 }
-async function authRestoreBackup(){
-  if(authTokenValid(authToken)){authStorageEvent="Token locale disponibile";return true;}
-  let record;
-  try{record=await authDbOperation("readonly",s=>s.get(AUTH_RECORD));}
-  catch(e){authStorageStatus="Lettura IndexedDB non riuscita";authStorageEvent="Recupero non conclusivo";return !authStorageReadFailed&&!authPinned;}
-  if(record?.protocol===1&&authTokenValid(record.token)){
-    // A previously revoked token must never be revived by the fallback.
-    let tombstone=false;
-    try{tombstone=localStorage.getItem(AUTH_TOMBSTONE)==="1";}catch(e){}
-    if(!tombstone){
-      authToken=record.token;authPinned=true;localIdentity="";syncIdentity();
-      try{localStorage.setItem(AUTH_TOKEN_KEY,authToken);localStorage.setItem(AUTH_PROTOCOL_KEY,"1");}catch(e){}
-      authStorageStatus="Token recuperato da IndexedDB";authStorageEvent="Recupero automatico";
-      return true;
-    }
-  }
-  authStorageStatus="Nessun backup utilizzabile";authStorageEvent="Token assente";return !authStorageReadFailed;
+function authLocalRead(){
+  try{
+    const token=localStorage.getItem(AUTH_TOKEN_KEY)||"",pinned=localStorage.getItem(AUTH_PROTOCOL_KEY)==="1",revoked=localStorage.getItem(AUTH_TOMBSTONE)==="1";
+    authStorageReadFailed=false;authPinned=authPinned||pinned;
+    return {ok:true,token:authTokenValid(token)?token:"",revoked};
+  }catch(e){authStorageReadFailed=true;return {ok:false,token:"",revoked:false};}
 }
-
-try{authToken=localStorage.getItem(AUTH_TOKEN_KEY)||"";authPinned=localStorage.getItem(AUTH_PROTOCOL_KEY)==="1";}catch(e){authStorageReadFailed=true;}
-if(!/^[a-f0-9]{64}$/.test(authToken))authToken="";
+async function authRestoreBackup(){
+  if(authEnding)return false;
+  if(authTokenValid(authToken)){authStorageEvent="Token locale disponibile";return true;}
+  if(authRecoveryFlight)return authRecoveryFlight;
+  const task=(async()=>{
+    let cleanEmpty=0;
+    for(let i=0;i<3;i++){
+      if(authEnding)return false;
+      const local=authLocalRead();
+      if(local.ok&&!local.revoked&&local.token){authToken=local.token;authPinned=true;authStorageEvent="Token locale riletto";authLog("LocalStorage: recuperato");return true;}
+      if(local.ok&&local.revoked){authStorageEvent="Disattivazione precedente confermata";authLog("Marcatore disattivazione presente");return true;}
+      authStorageEvent="Ripristino credenziali · tentativo "+(i+1)+"/3";
+      authScreen("boot","Ripristino della licenza in corso ("+(i+1)+"/3)…",true);
+      splashPhase("auth","Ripristino sessione…");
+      let record,dbOK=false;
+      try{record=await authDbOperation("readonly",store=>store.get(AUTH_RECORD),[3000,5000,8000][i]);dbOK=true;authLog("IndexedDB: "+(record?"record presente":"vuoto"));}
+      catch(e){authStorageStatus="Lettura IndexedDB non riuscita";authLog("IndexedDB: "+e.message);}
+      if(authEnding)return false;
+      const check=authLocalRead();
+      if(check.ok&&check.revoked){authStorageEvent="Disattivazione precedente confermata";return true;}
+      if(check.ok&&check.token){authToken=check.token;authPinned=true;authStorageEvent="Token locale riletto";authLog("LocalStorage: recuperato dopo IndexedDB");return true;}
+      if(dbOK&&record?.protocol===1&&authTokenValid(record.token)&&check.ok){
+        authToken=record.token;authPinned=true;
+        try{localStorage.setItem(AUTH_TOKEN_KEY,authToken);localStorage.setItem(AUTH_PROTOCOL_KEY,"1");}catch(e){authLog("LocalStorage: scrittura non riuscita");}
+        authStorageStatus="Token recuperato da IndexedDB";authStorageEvent="Recupero automatico";authLog("Backup ripristinato; verifica server obbligatoria");return true;
+      }
+      if(local.ok&&check.ok&&dbOK&&!record){cleanEmpty++;}else{cleanEmpty=0;}
+      // A new installation can proceed after two independent successful empty reads.
+      if(cleanEmpty>=2&&!authPinned&&!localIdentity){authStorageStatus="Archivi locali vuoti";authStorageEvent="Nessuna licenza locale rilevata";return true;}
+      if(i<2)await new Promise(resolve=>setTimeout(resolve,i===0?350:900));
+    }
+    authStorageEvent="Recupero non conclusivo";
+    if(cleanEmpty===3){authStorageStatus="Archivi vuoti su dispositivo già noto";authLog("Licenza locale non trovata; nessuna cancellazione eseguita");}
+    else authLog("Archivio non verificabile; attivazione automatica bloccata");
+    return false;
+  })();
+  authRecoveryFlight=task;
+  try{return await task;}finally{if(authRecoveryFlight===task)authRecoveryFlight=null;}
+}
+const authInitial=authLocalRead();if(authInitial.ok&&!authInitial.revoked)authToken=authInitial.token;
 try{authPendingToken=localStorage.getItem(AUTH_PENDING_KEY)||"";}catch(e){}
 if(!/^[a-f0-9]{64}$/.test(authPendingToken))authPendingToken="";
 let localIdentity="";
@@ -3551,7 +3581,7 @@ async function perfBenchmark(){
 }
 function perfDashboardText(){
  const rows=netState.samples,stats=perfStats(rows);
- return ["Turni Misericordia · "+APP_BUILD,"Timeout: "+NET_TIMEOUT+" ms","Sessione corrente · "+rows.length+" tentativi","Statistiche: "+JSON.stringify(stats),"Benchmark:",...perfBenchRows.map(r=>JSON.stringify(r)),"Tentativi (ms):",...rows.map(r=>JSON.stringify(r))].join("\n");
+ return ["Turni Misericordia · "+APP_BUILD,"Timeout: "+NET_TIMEOUT+" ms","Sessione corrente · "+rows.length+" tentativi","Statistiche: "+JSON.stringify(stats),authDiagnostics(),"Benchmark:",...perfBenchRows.map(r=>JSON.stringify(r)),"Tentativi (ms):",...rows.map(r=>JSON.stringify(r))].join("\n");
 }
 $("perf-run").onclick=perfBenchmark;
 $("perf-stop").onclick=()=>{perfBenchStop=true;$("perf-bench-status").textContent="Interruzione dopo la richiesta corrente…";};
@@ -3560,7 +3590,7 @@ $("perf-copy").onclick=async()=>{const value=perfDashboardText();try{await navig
 
 function netCopyText(){
   const rows=netState.samples.slice(-10);
-  return ["Turni Misericordia · "+APP_BUILD,"Timeout: "+NET_TIMEOUT+" ms","Rete: "+(navigator.onLine?"online":"offline"),"Ultimi tentativi (ms):",...rows.map(r=>JSON.stringify(r))].join("\n");
+  return ["Turni Misericordia · "+APP_BUILD,"Timeout: "+NET_TIMEOUT+" ms","Rete: "+(navigator.onLine?"online":"offline"),authDiagnostics(),"Ultimi tentativi (ms):",...rows.map(r=>JSON.stringify(r))].join("\n");
 }
 function netFault(kind,detail="",uncertain=false){
   if(DEMO)return;
@@ -3723,7 +3753,7 @@ async function authConfirmRejection(token){
 }
 async function authForget(reload){
   if(authEnding)return;
-  authEnding=true;authStorageEvent="Sessione disattivata o rifiutata dal server";
+  authEnding=true;authStorageEvent="Sessione disattivata o rifiutata dal server";authRecoveryWait=false;clearTimeout(authRecoveryTimer);authLog("Disattivazione esplicita o rifiuto server confermato");
   try{localStorage.setItem(AUTH_TOMBSTONE,"1");}catch(e){}
   stateSyncMemo=null;pushStateMemo=null;
   authToken="";localIdentity="";authPendingToken="";
@@ -3732,13 +3762,14 @@ async function authForget(reload){
   await authBackupClear();
   if(reload)location.replace(location.href.split("#")[0]);
 }
-function authScreen(kind,msg){
+function authScreen(kind,msg,busy=false){
   $("identity-legacy").hidden=true;$("auth-boot-card").hidden=kind!=="boot";$("auth-activation").hidden=kind!=="activate";
-  if(kind==="boot"){$("auth-boot-status").textContent=msg||"Verifica accesso…";$("auth-boot-retry").hidden=!msg;}
+  if(kind==="boot"){$("auth-boot-title").textContent=busy||authRecoveryWait?"Ripristino sessione":"Verifica accesso";$("auth-boot-status").textContent=msg||"Verifica accesso…";$("auth-boot-retry").hidden=busy||!msg;$("auth-boot-copy").hidden=busy||!msg;$("auth-boot-new").hidden=busy||authStorageStatus!=="Archivi vuoti su dispositivo già noto";}
   else {authFieldUpdate();if(msg)authFeedback(msg,"error");}
 }
 async function authBootstrap(){
-  if(!DEMO&&!await authRestoreBackup()){localIdentity="";syncIdentity();authScreen("boot","Archivio della licenza temporaneamente non disponibile. Riprova senza inserire una nuova chiave.");terminaSplash(true);return false;}
+  if(!DEMO&&!await authRestoreBackup()){authRecoveryWait=true;document.documentElement.dataset.identity="unset";authScreen("boot","Non è stato possibile recuperare la licenza. Non inserire un nuovo codice: riprova il ripristino.");terminaSplash(true);authScheduleRecovery();return false;}
+  authRecoveryWait=false;authRecoveryAuto=0;clearTimeout(authRecoveryTimer);
   if(DEMO){authMode="legacy";document.documentElement.dataset.auth="legacy";return true;}
   if(authMode==="pending"&&authPinned&&authToken){
     // Previously confirmed secure protocol. The authenticated state request still validates the session server-side.
@@ -3758,7 +3789,7 @@ async function authBootstrap(){
     document.documentElement.dataset.auth=authMode;
   }
   if(authMode==="legacy"){$("identity-legacy").hidden=false;$("auth-boot-card").hidden=true;$("auth-activation").hidden=true;return true;}
-  if(!authToken){localIdentity="";try{localStorage.removeItem(ID_KEY);}catch(e){}syncIdentity();authScreen("activate");terminaSplash(true);return false;}
+  if(!authToken){localIdentity="";syncIdentity();authLog("Attivazione richiesta dopo verifica archivi locali");authScreen("activate");terminaSplash(true);return false;}
   return true;
 }
 function authRandomToken(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("");}
@@ -3850,7 +3881,16 @@ async function authLogout(){
   }catch(e){toast(e.message,"err");}
 }
 $("auth-activation").addEventListener("submit",authActivate);
-$("auth-boot-retry").onclick=()=>location.reload();
+function authScheduleRecovery(){
+  clearTimeout(authRecoveryTimer);
+  if(!authRecoveryWait||document.hidden||authRecoveryAuto>=2||authEnding)return;
+  authRecoveryTimer=setTimeout(()=>{if(!authRecoveryWait||document.hidden||authEnding)return;authRecoveryAuto++;avvia();},authRecoveryAuto===0?3500:10000);
+}
+function authResumeRecovery(){if(authRecoveryWait&&!document.hidden&&!authEnding){authRecoveryAuto=0;avvia();}}
+$("auth-boot-retry").onclick=()=>{authRecoveryAuto=0;avvia();};
+$("auth-boot-new").onclick=async()=>{if(authStorageStatus!=="Archivi vuoti su dispositivo già noto"||authStartFlight||authEnding)return;authRecoveryWait=false;clearTimeout(authRecoveryTimer);authMode="secure";authPinned=true;localIdentity="";syncIdentity();document.documentElement.dataset.auth="secure";authLog("Nuova attivazione scelta esplicitamente");authScreen("activate");};
+$("auth-boot-copy").onclick=async()=>{const value="Turni Misericordia · "+APP_BUILD+"\n"+authDiagnostics();try{await navigator.clipboard.writeText(value);$("auth-boot-copy-status").textContent="Diagnostica copiata.";}catch(e){$("auth-boot-copy-status").textContent=value;}};
+document.addEventListener("visibilitychange",authResumeRecovery);window.addEventListener("pageshow",authResumeRecovery);window.addEventListener("online",authResumeRecovery);
 
 let stateSyncMemo=null,pushStateMemo=null;
 async function getStato(nome,fresh=false) {
@@ -4656,7 +4696,8 @@ function terminaSplash(errore=false){
   if(reduced||errore)finish();else setTimeout(finish,350);
   if(reveal)setTimeout(()=>root.classList.remove("startup-reveal"),450);
 }
-async function avvia() {
+function avvia(){if(authStartFlight)return authStartFlight;const task=avviaInternal();authStartFlight=task;task.then(()=>{if(authStartFlight===task)authStartFlight=null;},()=>{if(authStartFlight===task)authStartFlight=null;});return task;}
+async function avviaInternal() {
   splashPhase("auth","Verifica dispositivo…");splashWatch();
   if(!await authBootstrap())return false;
   if(senzaIdentita()&&authMode!=="secure")identityLoading();
@@ -7386,7 +7427,7 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261208.r0285";
+const APP_BUILD="2.0.20261208.r0286";
 const APP_VERSION=Number(APP_BUILD.match(/\.r(\d+)$/)[1]);
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
