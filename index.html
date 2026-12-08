@@ -2438,6 +2438,22 @@ html[data-identity="guest"] #guest-saver:not([hidden]){display:flex}
 #guest-saver[data-services="yes"] .gs-person strong{font-size:clamp(15px,1.55vw,26px)}
 #guest-saver[data-services="yes"] .gs-person-avatar{width:32px;height:32px;font-size:16px}
 @media(max-height:650px){#gs-services{margin-top:10px;padding:8px 10px}.gs-service-heading{margin-bottom:6px}.gs-service-row{padding:5px 7px}.gs-service-icon{width:30px;height:30px}.gs-service-icon svg{width:19px;height:19px}#guest-saver[data-services="yes"] .gs-logo{max-height:16vh}}
+
+/* Ruby Christmas: dominant warm reds, champagne gold, evergreen status accents. */
+.xmas-offer{background:radial-gradient(ellipse at 5% 110%,#a72c3d 0,transparent 58%),linear-gradient(115deg,#541624,#8b2033 65%,#4c1925);border-color:#e4b46eaa}
+:root[data-xmas="1"]{--bg:#291016;--card:#3b1921;--ink:#fff5e9;--muted:#e0bfc0;--line:#6b3540;--brand:#ffa8aa;--brand-2:#ffc4b9;--accent:#f4cd80;--sel-a:#a32236;--sel-b:#c13749;--sel:linear-gradient(135deg,var(--sel-a),var(--sel-b));color-scheme:dark}
+:root[data-xmas="1"][data-tema="light"]:not([data-career-theme]:not([data-career-theme=""])){--bg:#fff0eb;--card:#fffaf6;--ink:#421d25;--muted:#78505a;--line:#e6c6c5;--brand:#a21c32;--brand-2:#b82e40;--accent:#926021;--sel-a:#a51d35;--sel-b:#bd3043;color-scheme:light}
+:root[data-xmas="1"] header.top{background:linear-gradient(120deg,#751427,#af263c 66%,#67192a);border-bottom-color:#e1bd7b;color:#fff9e8}
+:root[data-xmas="1"] #guest-saver{background:#260c14}
+:root[data-xmas="1"] #guest-saver .gs-xmas-scene{background:radial-gradient(ellipse at 18% 40%,#8d2337 0,transparent 62%),radial-gradient(ellipse at 95% 95%,#52202c 0,transparent 55%),#260c14}
+:root[data-xmas="1"] #guest-saver .gs-info{background:#411923;border-color:#e8c67b77}
+:root[data-xmas="1"] #guest-saver .gs-person{background:#5b2530;border-color:#d6bd7966;border-left-color:#80c8a0}
+:root[data-xmas="1"] #guest-saver .gs-person[data-state="upcoming"]{background:#58252b;border-left-color:#e4c782}
+:root[data-xmas="1"] #guest-saver .gs-person-avatar{background:#74323d;color:#fff1e8}
+:root[data-xmas="1"] #guest-saver #gs-services{background:#622333;border-color:#e0b878aa;border-left-color:#f6cb83}
+:root[data-xmas="1"] #guest-saver .gs-service-row{background:#7d2c3b}
+:root[data-xmas="1"] #guest-saver .gs-service-name{background:#9b3b4b}
+:root[data-xmas="1"] #guest-saver .gs-service-icon{background:#973849;color:#ffe0a2}
 </style>
 </head>
 <body>
@@ -7370,7 +7386,7 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261207.r0284";
+const APP_BUILD="2.0.20261208.r0285";
 const APP_VERSION=Number(APP_BUILD.match(/\.r(\d+)$/)[1]);
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
