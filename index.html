@@ -3175,6 +3175,7 @@ async function authRestoreBackup(){
   if(authRecoveryFlight)return authRecoveryFlight;
   const task=(async()=>{
     let cleanEmpty=0;
+    authStorageStatus="Verifica archivi locali in corso";
     for(let i=0;i<3;i++){
       if(authEnding)return false;
       const local=authLocalRead();
@@ -3202,7 +3203,7 @@ async function authRestoreBackup(){
     }
     authStorageEvent="Recupero non conclusivo";
     if(cleanEmpty===3){authStorageStatus="Archivi vuoti su dispositivo già noto";authLog("Licenza locale non trovata; nessuna cancellazione eseguita");}
-    else authLog("Archivio non verificabile; attivazione automatica bloccata");
+    else {authStorageStatus="Archivio non verificabile";authLog("Archivio non verificabile; attivazione automatica bloccata");}
     return false;
   })();
   authRecoveryFlight=task;
