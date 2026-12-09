@@ -1,8 +1,8 @@
 // Versionamento e aggiornamenti PWA. Cache esclusiva di questa applicazione.
-const CACHE="turni-v286";
+const CACHE="turni-v287";
 const SCOPE=new URL(self.registration.scope);
 const HOME=new URL("index.html",SCOPE).href;
-const FILE=["index.html","manifest.json","icon-192.png","icon-512.png","misericordialogo3.png","notification-badge-v209.png","avatars/catalog.json"];
+const FILE=["index.html","assets/r0287/early.css","assets/r0287/app.css","assets/r0287/app.js","manifest.json","icon-192.png","icon-512.png","misericordialogo3.png","notification-badge-v209.png","avatars/catalog.json"];
 const AVATAR_CATALOG=new URL("avatars/catalog.json",SCOPE).href;
 // The catalog is the only source of avatar assets. Precache missing images in small batches.
 async function cacheAvatarCatalog(cache,response){
@@ -62,6 +62,10 @@ self.addEventListener("fetch",e=>{
     })();
     e.respondWith(result.then(r=>r.response));e.waitUntil(result.then(r=>r.warm));
     return;
+  }
+  // Immutable release assets: never mix cached CSS/JS with a different build.
+  if(/^assets\/r\d+\/(?:early\.css|app\.css|app\.js)$/.test(url.pathname.slice(SCOPE.pathname.length))&&!url.search){
+    e.respondWith((async()=>{const c=await caches.open(CACHE);const hit=await c.match(req);if(hit)return hit;return fetch(req,{cache:"no-cache"});})());return;
   }
   if(req.mode==="navigate"){
     e.respondWith((async()=>{
