@@ -282,7 +282,7 @@ function initSystemBack(){
       if(prefix(target,previous)){
         for(let i=previous.length-1;i>=target.length;i--){
           const key=previous[i];
-          if(key.startsWith("profile:"))profMemberBack();else if(key.startsWith("admin:"))ccNavigate("home");else await close.get(key)?.();
+          if(key.startsWith("profile:"))await profMemberBack();else if(key.startsWith("admin:"))ccNavigate("home");else await close.get(key)?.();
           const actual=snapshot();
           if(actual.includes(key)){ // Busy operation or discard confirmation declined.
             current=actual;waiting=true;history.go(oldIndex-index);return;
