@@ -10,5 +10,8 @@ assert.ok(js.includes('const APP_BUILD="'+v.build+'"'));
 assert.ok(sw.includes('const CACHE="turni-v'+v.version+'"'));
 for(const name of ["early.css","app.css","app.js"]){assert.ok(html.includes(prefix+name));assert.ok(sw.includes('"'+prefix+name+'"'));assert.ok(read(prefix+name).length>0);}
 for(const match of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(match[1]);
-assert.ok(!html.includes("user-scalable=no"));
+assert.ok(html.includes("user-scalable=no"));
+assert.ok(html.includes("maximum-scale=1"));
+assert.ok(html.includes("gesturestart"));
+assert.ok(!read(prefix+"app.css").includes("touch-action:pan-x pan-y pinch-zoom"));
 console.log("Static frontend regression checks passed");
