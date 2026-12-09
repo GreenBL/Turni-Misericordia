@@ -681,29 +681,29 @@
   #giorno-menu .sh-azioni { grid-template-columns:1fr; }
   @media(max-width:350px){.top .icona{width:36px;height:36px}.top .azioni{gap:4px}#admin .admin-nav{grid-template-columns:36px minmax(0,1fr) 36px;gap:4px}#admin .cc-icon{width:36px;height:36px}.ric-sposta{font-size:var(--font-sm)}}
   @media(prefers-reduced-motion:reduce){button:active,.sg[data-day]:active{transform:none!important;}}
-  /* Institutional Compact — solo la fascia blu, nessun override delle tab. */
-  .top { gap:12px; padding:calc(16px + env(safe-area-inset-top,0px)) 16px 14px; background:linear-gradient(115deg,#073b59 0%,#075d85 55%,#078fb7 100%); color:#fff; border-bottom:3px solid var(--accent); border-radius:0 0 var(--radius-xl) var(--radius-xl); isolation:isolate; box-shadow:0 8px 26px #00283b35; }
+  /* Compact institutional header — preserve all existing actions and sticky geometry. */
+  .top { gap:4px; padding:calc(8px + env(safe-area-inset-top,0px)) 16px 7px; background:linear-gradient(115deg,#073b59 0%,#075d85 55%,#078fb7 100%); color:#fff; border-bottom:3px solid var(--accent); border-radius:0 0 var(--radius-md) var(--radius-md); isolation:isolate; box-shadow:0 3px 12px #00283b25; }
   .top::before { inset:-160px -60px auto auto; width:300px; height:300px; border:1px solid #ffffff24; background:none; box-shadow:0 0 0 32px #ffffff07,0 0 0 64px #ffffff05; z-index:var(--z-base,0); }
   .top::after { display:none; }
   .top-headrow { display:flex; align-items:center; gap:8px; }
-  .top .brand { flex:1; min-width:0; gap:10px; }
-  .top .marchio { width:44px; height:48px; }
+  .top .brand { flex:1; min-width:0; gap:8px; }
+  .top .marchio { width:38px; height:40px; }
   .top .marchio img { width:100%; height:100%; max-width:none; object-fit:contain; filter:drop-shadow(0 2px 3px #00283b55); }
   .top .marchio svg { width:36px; height:36px; }
   .top .titoli { flex:1; min-width:0; }
   .top .org { margin:0; font-family:"Plus Jakarta Sans",system-ui,sans-serif; font-size:var(--font-micro,10px); line-height:1.35; font-weight:800; letter-spacing:.085em; text-transform:uppercase; color:var(--accent); text-shadow:none; }
-  .top h1 { margin:3px 0 0; font-family:"Plus Jakarta Sans",system-ui,sans-serif; font-size:clamp(16px,4.7vw,22px); line-height:1.2; font-weight:800; letter-spacing:-.045em; text-shadow:none; }
+  .top h1 { margin:1px 0 0; font-family:"Plus Jakarta Sans",system-ui,sans-serif; font-size:clamp(16px,4.7vw,22px); line-height:1.2; font-weight:800; letter-spacing:-.045em; text-shadow:none; }
   .top .azioni { flex:none; gap:4px; }
   .top .icona { width:40px; height:44px; border:0; border-radius:var(--radius-sm); background:transparent; }
   .top .icona:hover,.top .icona:active { background:#ffffff19; }
   .top .icona svg { width:var(--icon-sm); height:var(--icon-sm); }
-  .top-context { gap:8px; padding:8px 10px; background:#002f484d; border:1px solid #ffffff1b; border-radius:var(--radius-sm); }
+  .top-context { gap:6px; padding:0; min-height:34px; background:none; border:0; border-radius:0; }
   .top-week { display:flex; align-items:center; gap:6px; min-width:0; font-size:var(--font-xs,12px); font-weight:700; line-height:1.3; }
   .top-week svg { flex:none; width:16px; height:16px; color:#8de5ff; }
   .top .pill,.top .pill.bloccata { display:flex; flex:none; align-items:center; gap:6px; padding:0; border:0; border-radius:0; background:none; color:var(--accent); font-size:var(--font-compact,11px); font-weight:700; white-space:nowrap; }
-  .top .pill::before { content:""; flex:none; width:7px; height:7px; border-radius:50%; background:var(--accent); box-shadow:0 0 9px #ffd60a80; }
+  .top .pill::before { content:""; flex:none; width:6px; height:6px; border-radius:50%; background:var(--accent); }
   .top .pill svg { display:none; }
-  @media(max-width:365px){.top{padding-inline:12px}.top-headrow{gap:6px}.top .brand{gap:7px}.top .marchio{width:35px;height:44px}.top h1{font-size:var(--font-body,16px)}.top .org{font-size:9px}.top .azioni{gap:1px}.top .icona{width:34px;height:44px}.top-week{font-size:var(--font-compact,11px)}.top .pill{font-size:var(--font-micro,10px)}.top-context{padding:7px 8px}}
+  @media(max-width:365px){.top{padding-inline:12px}.top-headrow{gap:6px}.top .brand{gap:7px}.top .marchio{width:32px;height:36px}.top h1{font-size:var(--font-body,16px)}.top .org{font-size:9px}.top .azioni{gap:1px}.top .icona{width:34px;height:44px}.top-week{font-size:var(--font-compact,11px)}.top .pill{font-size:var(--font-micro,10px)}.top-context{padding:0;flex-wrap:wrap}}
   /* Su schermi stretti il quarto controllo (installazione) non deve comprimere il titolo. */
   .top-headrow:has(#installa:not([hidden])) { flex-wrap:wrap; }
   /* Responsive workspace — deliberately opt in only at tablet widths.
@@ -712,11 +712,11 @@
     .app { width:100%; max-width:none; }
     .top { padding-inline:24px; }
     .top .brand { gap:16px; }
-    .top .marchio { width:52px; height:52px; }
+    .top .marchio { width:44px; height:44px; }
     .top h1 { font-size:var(--font-display,24px); }
     .top .org { font-size:var(--font-xs,12px); }
     .top .azioni { gap:8px; }
-    .top-context { padding-inline:16px; }
+    .top-context { padding-inline:0; }
     .top-week,.top .pill { font-size:var(--font-xs,12px); }
     main { padding:24px 24px 150px; gap:20px; }
     #pannello-turni { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; }

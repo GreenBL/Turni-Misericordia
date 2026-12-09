@@ -56,7 +56,7 @@
   :root{--desktop-pad:clamp(20px,2.2vw,48px)}
   .app{max-width:none;width:100%;min-height:100dvh}
   .testata{top:0;transform:none!important}
-  header.top{border-radius:0;padding:14px var(--desktop-pad);gap:10px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(240px,.7fr);align-items:center}
+  header.top{border-radius:0;padding:7px var(--desktop-pad);gap:12px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(240px,.7fr);align-items:center}
   .top-headrow{min-width:0;flex-wrap:nowrap!important}
   .top .brand{min-width:0}
   .top-context{min-width:0;margin:0}
@@ -117,7 +117,7 @@
   #pannello-avvisi .avvisi{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media(min-width:900px) and (hover:hover) and (pointer:fine) and (max-height:650px){
-  header.top{padding-block:8px}
+  header.top{padding-block:5px}
   .top .marchio{width:42px;height:42px}
   #app>main:not([hidden]){padding-top:12px}
   .cal-day{min-height:42px}
