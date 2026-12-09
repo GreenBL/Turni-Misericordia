@@ -323,6 +323,9 @@ function xmasInit(){
   setInterval(paint,60000);paint();
 }
 
+// Suspend decorative animation while the PWA is backgrounded.
+function syncUiVisibility(){document.documentElement.dataset.uiHidden=document.hidden?"1":"0";}
+document.addEventListener("visibilitychange",syncUiVisibility);syncUiVisibility();
 initBookingSticky();
 xmasInit();
 initNativeControls();

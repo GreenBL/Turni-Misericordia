@@ -13,5 +13,5 @@ const files=[
   "src/js/09-hours-desktop-christmas.js"
 ];
 const output=files.map(p=>readFileSync(new URL(p,root),"utf8")).join("");
-const target=new URL("assets/r0287/app.js",root);
+const target=new URL("assets/r0288/app.js",root);
 if(process.argv.includes("--check")){if(readFileSync(target,"utf8")!==output)throw Error("Bundle out of sync");console.log("Bundle matches sources");}else{writeFileSync(target,output);}
