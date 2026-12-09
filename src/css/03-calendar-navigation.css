@@ -245,7 +245,7 @@ html[data-booking-v2="1"] #legacy-week-controls,html[data-booking-v2="1"] #admin
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
  .booking-nav{position:relative;z-index:var(--z-actions);background:var(--glass-surface);-webkit-backdrop-filter:var(--glass-nav);backdrop-filter:var(--glass-nav)}
  #booking-scroll{margin-top:calc(-1 * var(--booking-nav-h,calc(var(--nav-control) + 21px + env(safe-area-inset-top,0px))));scroll-padding-top:var(--booking-nav-h,calc(var(--nav-control) + 21px + env(safe-area-inset-top,0px)))}
- #booking-scroll>.booking-content{margin-top:var(--booking-nav-h,calc(var(--nav-control) + 21px + env(safe-area-inset-top,0px)))}
+ #booking-scroll::before{content:"";display:block;height:var(--booking-nav-h,calc(var(--nav-control) + 21px + env(safe-area-inset-top,0px)));pointer-events:none}
  #admin .cc-nav{background:var(--glass-surface);-webkit-backdrop-filter:var(--glass-nav);backdrop-filter:var(--glass-nav)}
  #native-sheet.native-open{ -webkit-backdrop-filter:var(--glass-overlay);backdrop-filter:var(--glass-overlay) }
 }

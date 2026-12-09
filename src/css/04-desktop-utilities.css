@@ -14,7 +14,7 @@
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
  .hours-nav{position:relative;z-index:var(--z-actions);background:var(--glass-surface);-webkit-backdrop-filter:var(--glass-nav);backdrop-filter:var(--glass-nav)}
  #hours-scroll{margin-top:calc(-1 * var(--hours-nav-h,calc(var(--nav-control) + 21px + env(safe-area-inset-top,0px))));scroll-padding-top:var(--hours-nav-h,calc(var(--nav-control) + 21px + env(safe-area-inset-top,0px)))}
- #hours-scroll>.hours-inner{margin-top:var(--hours-nav-h,calc(var(--nav-control) + 21px + env(safe-area-inset-top,0px)))}
+ #hours-scroll::before{content:"";display:block;height:var(--hours-nav-h,calc(var(--nav-control) + 21px + env(safe-area-inset-top,0px)));pointer-events:none}
 }
 .hours-inner{max-width:660px;margin:auto;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}
 .hours-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-xl);padding:16px;min-width:0}

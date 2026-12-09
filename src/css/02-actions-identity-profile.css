@@ -99,7 +99,8 @@ html[data-identity="unset"] body{background:var(--bg)!important}
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
  #profile-nav{position:relative;z-index:var(--z-actions);background:var(--glass-surface);-webkit-backdrop-filter:var(--glass-nav);backdrop-filter:var(--glass-nav)}
  #profile-sheet{margin-top:calc(-1 * var(--profile-nav-h,calc(var(--nav-height) + env(safe-area-inset-top,0px) + 1px)));scroll-padding-top:var(--profile-nav-h,calc(var(--nav-height) + env(safe-area-inset-top,0px) + 1px))}
- #profile-page-content{position:relative;margin-top:var(--profile-nav-h,calc(var(--nav-height) + env(safe-area-inset-top,0px) + 1px))}
+ #profile-sheet::before{content:"";display:block;height:var(--profile-nav-h,calc(var(--nav-height) + env(safe-area-inset-top,0px) + 1px));pointer-events:none}
+ #profile-page-content{position:relative}
 }
 #profile-nav-inner{box-sizing:border-box;display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;min-height:var(--nav-height);max-width:760px;margin:auto;padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px))}
 #profile-title{margin:0;text-align:center;font-size:17px;font-weight:800;line-height:1.3}
