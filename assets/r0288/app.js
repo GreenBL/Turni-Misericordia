@@ -4421,12 +4421,14 @@ $("vista-pulito").addEventListener("click", (e) => {
 });
 $("vista").addEventListener("click", () => { $("vista").classList.remove("pulita"); });
 document.addEventListener("keydown", (e) => {
-  if (e.key !== "Escape") return;
+  if (e.key !== "Escape" || e.defaultPrevented) return;
+  if ($("cal-import-dialog").open || $("net-recovery").open || !$("guest-saver").hidden) return;
   if(nativePending||$("native-sheet").classList.contains("native-closing")){nativeFinish(null);return;}
   if(!$("booking-panel").hidden){bookingClose();return;}
   if (!$("auth-test").hidden){chiudiAuthTest();return;}
   if (!$("cc-master-dialog").hidden) {ccMasterClose(null);return;}
-  if ($("sposta").classList.contains("aperta")) chiudiSposta();
+  if ($("cal-modal").classList.contains("aperta")) calClose();
+  else if ($("sposta").classList.contains("aperta")) chiudiSposta();
   else if ($("richiesta").classList.contains("aperta")) chiudiRichiesta();
   else if ($("push-panel").classList.contains("aperta")) chiudiPush();
   else if ($("servizio").classList.contains("aperta")) chiudiServizio();
@@ -4438,6 +4440,7 @@ document.addEventListener("keydown", (e) => {
   else if ($("stampa-sede").classList.contains("aperta")) chiudiStampaSede();
   else if ($("admin").classList.contains("aperta")) ccBack();
   else if ($("profile-panel").classList.contains("aperta")) profMemberBack();
+  else if ($("hours-tool").classList.contains("aperta")) hoursClose();
   else if ($("settings-panel").classList.contains("aperta")) chiudiImpostazioni();
   else if ($("tenda").classList.contains("aperta")) chiudiTenda();
 });
@@ -5163,6 +5166,16 @@ function initSystemBack(){
     if(active.includes("admin")&&ccPage!=="home")ordered.splice(ordered.indexOf("admin")+1,0,"admin:"+ccPage);
     return ["tab:"+S.tab,...ordered];
   }
+  // Trap keyboard focus within the top custom overlay; native dialogs manage their own focus.
+  document.addEventListener("keydown",e=>{
+    if(e.key!=="Tab"||e.defaultPrevented||document.querySelector("dialog[open]"))return;
+    const stack=snapshot(),id=stack.slice().reverse().find(k=>close.has(k));
+    if(!id||id==="native-sheet"||id==="cal-import-dialog")return;
+    const root=$(id),nodes=[...root.querySelectorAll("button,input,select,textarea,a[href],[tabindex],[contenteditable=true]")].filter(el=>el.tabIndex>=0&&!el.disabled&&!el.closest("[hidden],[inert],[aria-hidden=true]")&&el.getClientRects().length&&getComputedStyle(el).visibility!=="hidden");
+    if(!nodes.length)return;
+    const active=document.activeElement,first=nodes[0],last=nodes[nodes.length-1];
+    if(!root.contains(active)||(e.shiftKey&&active===first)||(!e.shiftKey&&active===last)){e.preventDefault();(e.shiftKey?last:first).focus({preventScroll:true});}
+  });
   const equal=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
   const prefix=(a,b)=>a.length<=b.length&&a.every((x,i)=>x===b[i]);
   const url=stack=>location.pathname+location.search+(stack[0]==="tab:turni"?"":"#"+stack[0].slice(4));

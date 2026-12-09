@@ -247,6 +247,16 @@ function initSystemBack(){
     if(active.includes("admin")&&ccPage!=="home")ordered.splice(ordered.indexOf("admin")+1,0,"admin:"+ccPage);
     return ["tab:"+S.tab,...ordered];
   }
+  // Trap keyboard focus within the top custom overlay; native dialogs manage their own focus.
+  document.addEventListener("keydown",e=>{
+    if(e.key!=="Tab"||e.defaultPrevented||document.querySelector("dialog[open]"))return;
+    const stack=snapshot(),id=stack.slice().reverse().find(k=>close.has(k));
+    if(!id||id==="native-sheet"||id==="cal-import-dialog")return;
+    const root=$(id),nodes=[...root.querySelectorAll("button,input,select,textarea,a[href],[tabindex],[contenteditable=true]")].filter(el=>el.tabIndex>=0&&!el.disabled&&!el.closest("[hidden],[inert],[aria-hidden=true]")&&el.getClientRects().length&&getComputedStyle(el).visibility!=="hidden");
+    if(!nodes.length)return;
+    const active=document.activeElement,first=nodes[0],last=nodes[nodes.length-1];
+    if(!root.contains(active)||(e.shiftKey&&active===first)||(!e.shiftKey&&active===last)){e.preventDefault();(e.shiftKey?last:first).focus({preventScroll:true});}
+  });
   const equal=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
   const prefix=(a,b)=>a.length<=b.length&&a.every((x,i)=>x===b[i]);
   const url=stack=>location.pathname+location.search+(stack[0]==="tab:turni"?"":"#"+stack[0].slice(4));

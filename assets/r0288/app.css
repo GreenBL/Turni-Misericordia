@@ -1888,8 +1888,6 @@ html:not([data-role="admin"]):not([data-role="moderator"]) .ci-launch{display:no
 #startup-splash .sp-wave-lower{animation:startup-wave-lower 9s ease-in-out -2s infinite alternate}
 #startup-splash .sp-wave-glint{animation:sp-ribbon-shine 4s ease-in-out infinite}
 #startup-splash.splash-exit .splash-content{transform:scale(.94) translateY(-10px);opacity:0}
-#startup-splash.splash-exit .sp-wave-upper{animation:startup-wave-out-up 340ms var(--ease-in) both}
-#startup-splash.splash-exit .sp-wave-lower{animation:startup-wave-out-down 340ms var(--ease-in) both}
 #startup-splash.splash-exit .sp-wave-glint{opacity:0;animation:none}
 .splash-loading{width:min(270px,78vw);display:grid;justify-items:center;gap:12px;margin-top:22px;animation:splash-copy 350ms 280ms var(--ease-out) both;min-height:77px}
 .splash-progress{height:3px;width:100%;border-radius:8px;overflow:hidden;background:color-mix(in srgb,var(--brand) 18%,var(--line));position:relative}
@@ -2145,7 +2143,6 @@ html[data-identity="guest"] #guest-saver:not([hidden]){display:flex}
 @keyframes gs-wave-a{from{transform:translate(-3%,-1%) rotate(-3deg)}to{transform:translate(4%,5%) rotate(5deg)}}
 @keyframes gs-wave-b{from{transform:translate(3%,2%) rotate(4deg)}to{transform:translate(-5%,-3%) rotate(-4deg)}}
 .gs-layout{width:100%;max-width:1450px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(28px,6vw,110px);position:relative;margin:auto;animation:none}
-@keyframes gs-drift{0%{transform:translate(-6px,-5px)}50%{transform:translate(5px,7px)}100%{transform:translate(-3px,3px)}}
 .gs-identity{text-align:center;min-width:0}
 .gs-logo{display:block;width:clamp(140px,18vw,300px);max-height:30vh;object-fit:contain;margin:0 auto 20px;filter:drop-shadow(0 12px 25px #0005)}
 .gs-org{font-size:clamp(19px,2.2vw,35px);font-weight:750;letter-spacing:-.03em;margin:0}
