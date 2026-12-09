@@ -4,6 +4,7 @@
     /* Corner radius: shared semantic scale across all views. */
     /* Shared typography, spacing, touch targets, motion and elevation. */
     --font-micro: 10px; --font-compact: 11px; --font-label: 13px;
+    --glass-nav: blur(14px) saturate(135%); --glass-overlay: blur(4px); --glass-surface: color-mix(in srgb,var(--card) 82%,transparent);
     --nav-height: 56px; --nav-control: var(--control-md); --nav-icon: var(--icon-sm);
     --status-ok-bg: #13734f; --status-error-bg: #aa2634; --status-on: #fff;
     --z-overlay-toast: 80; --z-base: 0; --z-content: 1; --z-local-raised: 2; --z-actions: 5; --z-fab: 6; --z-header: 12; --z-refresh: 18; --z-lab-dock: 19; --z-screen: 20; --z-seasonal: 23; --z-drawer: 24; --z-panel: 25; --z-sheet: 26; --z-scroll-edge: 29; --z-toast: 30; --z-privileged: 40; --z-booking: 45; --z-admin-toast: 60; --z-signage: 70; --z-critical: 1000; --z-diagnostic-cover: 1100; --z-diagnostic-panel: 1101; --z-behind: -1;

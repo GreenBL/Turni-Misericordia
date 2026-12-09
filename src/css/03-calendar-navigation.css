@@ -242,6 +242,13 @@ html[data-booking-v2="1"] #legacy-week-controls,html[data-booking-v2="1"] #admin
 .booking-nav button{background:transparent;border:0;color:var(--ink);height:var(--nav-control);width:var(--nav-control);border-radius:var(--radius-md);display:grid;place-items:center;cursor:pointer}
 .booking-nav svg{width:var(--nav-icon);height:var(--nav-icon)}
 #booking-scroll{overflow:auto;overscroll-behavior:contain;flex:1;min-height:0}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .booking-nav{position:relative;z-index:var(--z-actions);background:var(--glass-surface);-webkit-backdrop-filter:var(--glass-nav);backdrop-filter:var(--glass-nav)}
+ #booking-scroll{margin-top:calc(-1 * var(--booking-nav-h,calc(var(--nav-control) + 21px + env(safe-area-inset-top,0px))));scroll-padding-top:var(--booking-nav-h,calc(var(--nav-control) + 21px + env(safe-area-inset-top,0px)))}
+ #booking-scroll>.booking-content{margin-top:var(--booking-nav-h,calc(var(--nav-control) + 21px + env(safe-area-inset-top,0px)))}
+ #admin .cc-nav{background:var(--glass-surface);-webkit-backdrop-filter:var(--glass-nav);backdrop-filter:var(--glass-nav)}
+ #native-sheet.native-open{ -webkit-backdrop-filter:var(--glass-overlay);backdrop-filter:var(--glass-overlay) }
+}
 .booking-content{max-width:760px;margin:auto;padding:20px 16px 24px}
 .booking-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .booking-heading h2{margin:0;font-size:clamp(18px,4.7vw,24px)}

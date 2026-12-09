@@ -1,8 +1,8 @@
 // Versionamento e aggiornamenti PWA. Cache esclusiva di questa applicazione.
-const CACHE="turni-v291";
+const CACHE="turni-v292";
 const SCOPE=new URL(self.registration.scope);
 const HOME=new URL("index.html",SCOPE).href;
-const FILE=["index.html","assets/r0291/early.css","assets/r0291/app.css","assets/r0291/app.js","manifest.json","icon-192.png","icon-512.png","misericordialogo3.png","notification-badge-v209.png","avatars/catalog.json"];
+const FILE=["index.html","assets/r0292/early.css","assets/r0292/app.css","assets/r0292/app.js","manifest.json","icon-192.png","icon-512.png","misericordialogo3.png","notification-badge-v209.png","avatars/catalog.json"];
 const AVATAR_CATALOG=new URL("avatars/catalog.json",SCOPE).href;
 // The catalog is the only source of avatar assets. Precache missing images in small batches.
 async function cacheAvatarCatalog(cache,response){

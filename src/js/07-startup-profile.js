@@ -778,7 +778,15 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261209.r0291";
+const APP_BUILD="2.0.20261209.r0292";
+// Measure only fragment navigation bars; no scroll listeners or animation-frame loops.
+function initFragmentGlass(){
+ if(typeof ResizeObserver!=="function")return;
+ const pairs=[["#profile-nav","--profile-nav-h"],[".booking-nav","--booking-nav-h"],[".hours-nav","--hours-nav-h"]];
+ const observer=new ResizeObserver(entries=>{for(const entry of entries){const h=entry.target.offsetHeight;if(h>0)document.documentElement.style.setProperty(entry.target.dataset.glassHeight,h+"px");}});
+ for(const [selector,token] of pairs){const node=document.querySelector(selector);if(node){node.dataset.glassHeight=token;observer.observe(node);}}
+}
+initFragmentGlass();
 const APP_VERSION=Number(APP_BUILD.match(/\.r(\d+)$/)[1]);
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;

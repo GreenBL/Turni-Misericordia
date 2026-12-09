@@ -13,7 +13,7 @@ const files=[
   "src/js/09-hours-desktop-christmas.js"
 ];
 const output=files.map(p=>readFileSync(new URL(p,root),"utf8")).join("");
-const release="r0291";
+const release="r0292";
 const target=new URL("assets/"+release+"/app.js",root);
 const cssFiles=[
   "src/css/01-base-components.css",

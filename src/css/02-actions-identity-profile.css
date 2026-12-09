@@ -96,6 +96,11 @@ html[data-identity="unset"] body{background:var(--bg)!important}
 @media(prefers-reduced-motion:reduce){#profile-panel #profile-nav,#profile-panel #profile-page-content,#profile-panel #profile-title,#profile-panel .prof-member-card{animation:none!important}}
 
 #profile-nav{flex:none;padding-top:env(safe-area-inset-top,0px);background:var(--card);border-bottom:1px solid var(--line)}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ #profile-nav{position:relative;z-index:var(--z-actions);background:var(--glass-surface);-webkit-backdrop-filter:var(--glass-nav);backdrop-filter:var(--glass-nav)}
+ #profile-sheet{margin-top:calc(-1 * var(--profile-nav-h,calc(var(--nav-height) + env(safe-area-inset-top,0px) + 1px)));scroll-padding-top:var(--profile-nav-h,calc(var(--nav-height) + env(safe-area-inset-top,0px) + 1px))}
+ #profile-page-content{position:relative;margin-top:var(--profile-nav-h,calc(var(--nav-height) + env(safe-area-inset-top,0px) + 1px))}
+}
 #profile-nav-inner{box-sizing:border-box;display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;min-height:var(--nav-height);max-width:760px;margin:auto;padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px))}
 #profile-title{margin:0;text-align:center;font-size:17px;font-weight:800;line-height:1.3}
 #profile-back{display:grid;place-items:center;width:var(--nav-control);height:var(--nav-control);padding:0;border:0;border-radius:var(--radius-md);background:transparent;color:var(--ink);cursor:pointer}
