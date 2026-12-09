@@ -241,7 +241,7 @@ function initSystemBack(){
     // Retain opening order, not DOM order, for nested overlays.
     const ordered=current.filter(k=>active.includes(k));for(const k of active)if(!ordered.includes(k))ordered.push(k);
     if(active.includes("profile-panel")){
-      const chain={home:[],history:["history"],people:["people"],detail:["people","detail"],detailHistory:["people","detail","detailHistory"],bookings:["bookings"],career:["career"]}[profMemberPage]||[];
+      const chain={home:[],history:["history"],people:["people"],detail:["people","detail"],detailHistory:["people","detail","detailHistory"],bookings:["bookings"],tips:["tips"],career:["career"]}[profMemberPage]||[];
       ordered.splice(ordered.indexOf("profile-panel")+1,0,...chain.map(k=>"profile:"+k));
     }
     if(active.includes("admin")&&ccPage!=="home")ordered.splice(ordered.indexOf("admin")+1,0,"admin:"+ccPage);

@@ -350,21 +350,26 @@ function profMemberBack(){
 $("profile-back").onclick=profMemberBack;
 async function profMemberLoad(force=false){
   const epoch=++profMemberEpoch,view=$("prof-content");
-  if(profMemberCache&&!force&&Date.now()-profMemberAt<60000){profMemberRender();return;}
+  if(profMemberCache?.nome===localIdentity&&!force&&Date.now()-profMemberAt<60000){view.setAttribute("aria-busy","false");profBookingVisibility();profMemberRender();return;}
   const cached=profMemberCache?.nome===localIdentity;
-  if(cached){profMemberRender();const note=profMake("p","prof-note","Aggiornamento statistiche…");note.dataset.profSync="1";view.prepend(note);}
-  else view.innerHTML='<div class="profile-stat-grid"><div class="prof-sk"></div><div class="prof-sk"></div></div><div class="prof-sk"></div><div class="prof-sk"></div>';
+  if(cached){profMemberRender();profStatus("Aggiornamento statistiche…",false);}
+  else{profMemberCache=null;profSkeleton();}
+  view.setAttribute("aria-busy","true");
   try{
     const j=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({azione:"profili_personali"})});
     if(!j.ok||!Array.isArray(j.profili)||j.nome!==localIdentity)throw Error(j.errore||"Statistiche non disponibili.");
     if(epoch!==profMemberEpoch)return;
-    profMemberCache=j;profMemberAt=Date.now();profMemberRender();
+    profMemberCache=j;profMemberAt=Date.now();view.setAttribute("aria-busy","false");profBookingVisibility();profMemberRender();
   }catch(e){
     if(epoch!==profMemberEpoch)return;
-    if(cached){profMemberRender();const note=profMake("p","prof-note","Statistiche non aggiornate · "+e.message);view.prepend(note);}
-    else{view.replaceChildren();const p=document.createElement("p");p.className="prof-note";p.textContent=e.message;view.append(p);}
-    const b=document.createElement("button");b.type="button";b.className="id-secondary";b.textContent="Riprova";b.onclick=()=>profMemberLoad(true);view.append(b);
+    view.setAttribute("aria-busy","false");if(cached)profMemberRender();else profSkeleton(false);profStatus((cached?"Statistiche non aggiornate · ":"")+e.message,true);
   }
+}
+function profStatus(message,retry){
+  const view=$("prof-content");let status=view.querySelector(".prof-home-status");if(!status){status=profMake("div","prof-home-status");status.setAttribute("role","status");view.append(status);}status.replaceChildren(profMake("span","",message));if(retry){const b=profMake("button","id-secondary","Riprova");b.type="button";b.onclick=()=>profMemberLoad(true);status.append(b);}
+}
+function profSkeleton(loading=true){
+  const view=$("prof-content");view.replaceChildren();const section=profMake("section","prof-home-overview");section.append(profMake("h3","","Attività di servizio"));const card=profMake("div","prof-member-card prof-home-data"),grid=profMake("div","profile-stat-grid");card.append(profNextCard(profNextService(localIdentity)));for(const label of ["Servizi totali","Questo mese"]){const stat=profMake("div","profile-stat");stat.append(profMake("span","prof-placeholder-icon"),profMake("strong",loading?"prof-placeholder-number":"","—"),profMake("small","",label));grid.append(stat);}card.append(grid,profMake("h3","","Attività mensile"));const chart=profMake("div","prof-chart prof-chart-placeholder");chart.setAttribute("aria-hidden","true");for(let i=0;i<6;i++){const col=profMake("div","prof-chart-col"),bar=profMake("i");bar.style.height=[24,43,32,55,38,48][i]+"px";col.append(profMake("span","","—"),bar,profMake("span","","—"));chart.append(col);}card.append(chart);section.append(card);view.append(section);const career=profMake("section","prof-home-career");career.append(profMake("h3","","Carriera"),profMake("div","prof-career-placeholder",loading?"Caricamento progressi…":"Progressi non disponibili"));view.append(career);if(loading)profStatus("Caricamento statistiche…",false);
 }
 function profMake(tag,cls,txt){const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;}
 function profBookingVisibility(){
@@ -376,8 +381,9 @@ function profBookingVisibility(){
   $("prof-tips-view").hidden=!member||!tips;
   if(member&&profMemberPage==="home"){
     const menu=$("prof-bookings-menu");
-    menu.replaceChildren(profMemberLink("Le mie prenotazioni",profCalIcon,profOpenBookings));
-    if(authMode==="secure")menu.append(profMemberLink("Mance in sospeso",profTipsIcon,tipsOpen));
+    const links=[profMemberLink("Le mie prenotazioni",profCalIcon,profOpenBookings,"Turni salvati e prossima settimana")];
+    if(authMode==="secure"){links.push(profMemberLink("Mance in sospeso",profTipsIcon,tipsOpen,"Contatore personale"));const ready=profMemberCache?.nome===localIdentity;const history=profMemberLink("Storico servizi",profHistoryIcon,()=>{profMemberMonth="";profMemberPageSet("history");},"Archivio delle attività");const people=profMemberLink("Altri volontari",profUsersIcon,()=>{profMemberTab="people";profMemberPeriod="all";profMemberPageSet("people");},"Profili e classifica");const career=profMemberLink("Carriera e ricompense",CAREER_ICON,()=>profMemberPageSet("career"),"Livelli, avatar e temi");for(const b of [history,people,career])b.disabled=!ready;links.push(history,people,career);}
+    menu.replaceChildren(profMake("h3","prof-home-section-label","Attività e strumenti"),...links);
   }
 }
 const tipsFmt=new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"});
@@ -479,8 +485,8 @@ function profRenderBookings(){
   if(next&&(next.aperte||next.miei?.length))cardWeek("Prossima settimana",next.settimana,next.miei||[],next.orari||{});
   view.append(profMake("p","prof-note","Sono mostrati solo i turni salvati, non le modifiche ancora da confermare."));
 }
-function profMemberLink(label,ico,onClick){
-  const b=profMake("button","prof-link");b.type="button";b.innerHTML=ico+'<span>'+esc(label)+'</span>'+profChevron;b.onclick=onClick;return b;
+function profMemberLink(label,ico,onClick,detail=""){
+  const b=profMake("button","prof-link");b.type="button";if(detail){const icon=profMake("span","prof-menu-icon");icon.innerHTML=ico;const copy=profMake("span","prof-menu-copy");copy.append(profMake("strong","",label),profMake("small","",detail));const arrow=profMake("span","prof-menu-chevron");arrow.innerHTML=profChevron;b.append(icon,copy,arrow);}else b.innerHTML=ico+'<span>'+esc(label)+'</span>'+profChevron;b.onclick=onClick;return b;
 }
 // The weekly schedule keeps today's elapsed entries visible. Filter by Rome local start time only for the next-service card.
 const profRomeClock=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
@@ -519,8 +525,8 @@ function profMemberStats(p,card){
   const grid=profMake("div","profile-stat-grid");
   for(const [v,label,ico,c] of [[p.totale,"Servizi totali",srvIcon,"var(--service-ink)"],[p.mese,"Questo mese",profCalIcon,"var(--brand)"]]){
     const stat=profMake("div","profile-stat"),icon=profMake("span","prof-stat-icon");icon.style.color=c;icon.innerHTML=ico;stat.append(icon,profMake("strong","",Number(v)||0),profMake("small","",label));grid.append(stat);
-  }card.append(grid);
-  card.append(profNextCard(profNextService(p.nome,p.prossimo)));
+  }card.append(profNextCard(profNextService(p.nome,p.prossimo)));
+  card.append(grid);
   card.append(profMake("h3","","Attività mensile"));
   const chart=profMake("div","prof-chart"),months=[],now=giornoRoma().slice(0,7),d=new Date(now+"-01T12:00:00Z");
   for(let i=5;i>=0;i--){const a=new Date(d);a.setUTCMonth(d.getUTCMonth()-i);const k=a.toISOString().slice(0,7);months.push([k,Number(p.mesi?.[k])||0]);}
@@ -696,10 +702,9 @@ function profMemberRender(){
   if(profMemberPage==="home"||profMemberPage==="detail"){
     if(!p){view.append(profMake("p","prof-note","Profilo non disponibile."));return;}
     if(profMemberPage==="detail"){const row=profMake("div","prof-row");row.append(sharedAvatarNode(p.nome),profMake("strong","",titolo(p.nome)));card.append(row);}
-    if(profMemberPage==="home"){view.append(careerHero(p,true));careerCelebrate(careerStats(p));careerAvatar(careerStats(p));}else view.append(careerHero(p,false));
+    if(profMemberPage==="home"){const overview=profMake("section","prof-home-overview"),career=profMake("section","prof-home-career");card.classList.add("prof-home-data");profMemberStats(p,card);overview.append(profMake("h3","","Attività di servizio"),card);career.append(profMake("h3","","Carriera"),careerHero(p,false));view.append(overview,career,profMake("p","prof-note","Servizi assegnati e trascorsi. Non costituiscono un’attestazione di presenza."));careerCelebrate(careerStats(p));careerAvatar(careerStats(p));return;}else view.append(careerHero(p,false));
     profMemberStats(p,card);
-    card.append(profMemberLink("Storico servizi",profHistoryIcon,()=>{profMemberMonth="";profMemberPageSet(profMemberPage==="home"?"history":"detailHistory");}));
-    if(profMemberPage==="home")card.append(profMemberLink("Altri volontari",profUsersIcon,()=>{profMemberTab="people";profMemberPeriod="all";profMemberPageSet("people");}));
+    card.append(profMemberLink("Storico servizi",profHistoryIcon,()=>{profMemberMonth="";profMemberPageSet("detailHistory");}));
   }else if(profMemberPage==="history"||profMemberPage==="detailHistory"){
     if(!p)return;
     card.append(profMake("h3","",titolo(p.nome)));
@@ -772,7 +777,7 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261209.r0290";
+const APP_BUILD="2.0.20261209.r0291";
 const APP_VERSION=Number(APP_BUILD.match(/\.r(\d+)$/)[1]);
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;

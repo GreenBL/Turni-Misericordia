@@ -21,7 +21,7 @@
 </script>
 <meta name="theme-color" content="#0b131a">
 <script>try{if(localStorage.getItem("turni-tema")==="light"){document.documentElement.dataset.tema="light";document.querySelector('meta[name="theme-color"]').content="#eef5fa";}}catch(e){}</script>
-<link rel="stylesheet" href="assets/r0290/early.css">
+<link rel="stylesheet" href="assets/r0291/early.css">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -35,7 +35,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>try{if(localStorage.getItem("turni-tema")==="light")document.documentElement.dataset.tema="light";if(localStorage.getItem("turni-minimal")==="1")document.documentElement.dataset.minimal="1";const p=localStorage.getItem("turni-identita");document.documentElement.dataset.auth="pending";document.documentElement.dataset.identity=p==="guest"?"guest":p?"member":"unset"}catch(e){}</script>
-<link rel="stylesheet" href="assets/r0290/app.css">
+<link rel="stylesheet" href="assets/r0291/app.css">
 </head>
 <body>
 <div id="startup-splash" data-phase="init" aria-label="Caricamento turni">
@@ -363,7 +363,7 @@
 
 <section id="profile-panel" aria-labelledby="profile-title" aria-hidden="true">
   <header id="profile-nav"><div id="profile-nav-inner"><button type="button" id="profile-back" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><h2 id="profile-title">Il tuo profilo</h2><span aria-hidden="true"></span></div></header>
-  <div id="profile-sheet"><div id="profile-page-content"><div class="profile-summary"><span class="id-avatar" id="profile-avatar">?</span><div><strong id="profile-name"></strong><small id="profile-description"></small></div></div><div id="profile-stats" class="profile-stats" hidden><div id="prof-content"></div><div id="prof-bookings-menu" class="prof-member-card"></div><div id="prof-bookings-view" hidden></div><div id="prof-tips-view" hidden></div></div><div class="profile-actions"><button type="button" class="min-primary" id="profile-change">Cambia volontario</button><button type="button" class="id-secondary profile-logout" id="profile-logout">Esci dal profilo</button></div><p class="settings-note">Le preferenze del dispositivo restano invariate.</p></div></div>
+  <div id="profile-sheet"><div id="profile-page-content"><div class="profile-summary"><span class="id-avatar" id="profile-avatar">?</span><div><strong id="profile-name"></strong><small id="profile-description"></small></div></div><div id="profile-stats" class="profile-stats" hidden><section id="prof-bookings-menu" class="prof-member-card" aria-label="Attività e strumenti"></section><div id="prof-content"></div><div id="prof-bookings-view" hidden></div><div id="prof-tips-view" hidden></div></div><section class="profile-account"><h3>Account e dispositivo</h3><div class="profile-actions"><button type="button" class="id-secondary" id="profile-change">Cambia volontario</button><button type="button" class="id-secondary profile-logout" id="profile-logout">Esci dal profilo</button></div><p class="settings-note">Le preferenze del dispositivo restano invariate.</p></section></div></div>
 </section>
 <div id="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
   <div class="tenda-pannello" id="settings-sheet">
@@ -675,6 +675,6 @@
 <aside id="ios-lab-dock" hidden aria-label="Laboratorio status bar"><strong>Laboratorio status bar</strong><pre id="ios-lab-info" role="status"></pre><div class="ios-lab-actions"><button type="button" data-ios-lab="panel">Pannello JS</button><button type="button" data-ios-lab="strip">Striscia 11 px</button><button type="button" data-ios-lab="color">Theme blu</button><button type="button" data-ios-lab="solid">Header opaco</button><button type="button" data-ios-lab="reset">Ripristina</button><button type="button" data-ios-lab="copy">Copia esito</button><button type="button" data-ios-lab="close">Chiudi</button></div></aside>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/r0290/app.js"></script>
+<script src="assets/r0291/app.js"></script>
 </body>
 </html>
