@@ -13,5 +13,15 @@ const files=[
   "src/js/09-hours-desktop-christmas.js"
 ];
 const output=files.map(p=>readFileSync(new URL(p,root),"utf8")).join("");
-const target=new URL("assets/r0287/app.js",root);
-if(process.argv.includes("--check")){if(readFileSync(target,"utf8")!==output)throw Error("Bundle out of sync");console.log("Bundle matches sources");}else{writeFileSync(target,output);}
+const release="r0288";
+const target=new URL("assets/"+release+"/app.js",root);
+const cssFiles=[
+  "src/css/01-base-components.css",
+  "src/css/02-actions-identity-profile.css",
+  "src/css/03-calendar-navigation.css",
+  "src/css/04-desktop-utilities.css",
+  "src/css/05-seasonal.css"
+];
+const products=[[target,output],[new URL("assets/"+release+"/app.css",root),cssFiles.map(p=>readFileSync(new URL(p,root),"utf8")).join("")],[new URL("assets/"+release+"/early.css",root),readFileSync(new URL("src/css/early.css",root),"utf8")]];
+for(const [path,content] of products){if(process.argv.includes("--check")){if(readFileSync(path,"utf8")!==content)throw Error("Bundle out of sync: "+path);}else writeFileSync(path,content);}
+console.log("Frontend bundles match sources");
