@@ -53,8 +53,8 @@ function vistaSnapshot(){
     const date=data.week?spostaData(data.week,d):"";
     const manual=vistaOverride(d),real=availabilityAbsences(data.week,d),ov={holiday:manual.holiday||availabilityHoliday(data.week,d),permits:new Set([...manual.permits,...Object.keys(real)])};
     const shifts=["M","P"].map(t=>{
-      const k=d+"-"+t,closed=S.nonDisp.includes(k);
-      return {closed,people:closed||ov.holiday?[]:vistaNames(data,k).filter(n=>!ov.permits.has(n)).map(n=>({name:titolo(n),time:String(bookingTimeLabel(k,n,data.orari)||"").replace(/\s*[-–—]\s*/g,"–")}))};
+      const k=d+"-"+t,people=ov.holiday?[]:vistaNames(data,k).filter(n=>!ov.permits.has(n)).map(n=>({name:titolo(n),time:String(bookingTimeLabel(k,n,data.orari)||"").replace(/\s*[-–—]\s*/g,"–")}));
+      return {closed:S.nonDisp.includes(k)&&!people.length,people};
     });
     const extra=[];
     if(!ov.holiday&&withServices)for(const e of serviziGiorno(d))extra.push({type:"service",label:"Servizio · "+e.ora+" · "+e.volontari.map(titolo).join(", ")});
@@ -115,7 +115,7 @@ function vistaRender(){
     if(d.holiday){rect(p+dayW+1,y+1,2*colW-1,d.h-1,dark?"#482b30":"#fce5e3");ctx.font=font(22,800);text("FESTIVO",p+dayW+(2*colW-ctx.measureText("FESTIVO").width)/2,y+(d.h-26)/2,22,C.serviceInk,800);}
     else for(let j=0;j<2;j++){
       const sh=d.shifts[j],x=p+dayW+j*colW+12;let cy=y+10;
-      if(sh.closed||!sh.people.length){text(sh.closed?"Chiuso":"—",x,cy+9,17,C.sub,600);continue;}
+      if(sh.closed||!sh.people.length){text(sh.closed?"Nessun turno":"—",x,cy+9,17,C.sub,600);continue;}
       for(const n of sh.people){
         for(const line of n.name){text(line,x,cy,20,C.ink,700);cy+=25;}
         for(const line of n.time){text(line,x,cy,15,C.time,650);cy+=19;}
@@ -126,7 +126,7 @@ function vistaRender(){
     for(const e of d.extra){const h=e.lines.length*20+14;rect(p,y,W-2*p,h,e.type==="permit"?C.am:e.type==="service"?C.service:C.event);rect(p,y,4,h,e.type==="permit"?"#d99b18":e.type==="service"?"#ef4444":"#3b82f6");let ey=y+7;for(const line of e.lines){text(line,p+16,ey,15,e.type==="permit"?C.amInk:e.type==="service"?C.serviceInk:C.eventInk,650);ey+=20;}y+=h;}
   }
   rect(p,y,W-2*p,1,C.line);text(snap.status,p,y+10,14,C.ink,750);text("Aggiornato il "+snap.updated,p,y+30,12,C.sub,500);
-  $("vista-accessible").textContent=snap.days.map(d=>d.day+" "+d.date+": "+(d.holiday?"Festivo":d.shifts.map((sh,i)=>(i?"Pomeriggio: ":"Mattina: ")+(sh.closed?"Chiuso":sh.people.map(n=>n.name+(n.time?" "+n.time:"")).join(", ")||"Nessuno")).join("; "))+" "+d.extra.map(e=>e.label).join("; ")).join("\n");
+  $("vista-accessible").textContent=snap.days.map(d=>d.day+" "+d.date+": "+(d.holiday?"Festivo":d.shifts.map((sh,i)=>(i?"Pomeriggio: ":"Mattina: ")+(sh.closed?"Nessun turno previsto":sh.people.map(n=>n.name+(n.time?" "+n.time:"")).join(", ")||"Nessuno")).join("; "))+" "+d.extra.map(e=>e.label).join("; ")).join("\n");
   vistaImageKey=key;vistaImageBlob=null;
   vistaImagePromise=new Promise((resolve,reject)=>canvas.toBlob(blob=>{if(!blob){reject(Error("Immagine non generata."));return;}if(vistaImageKey===key)vistaImageBlob=blob;resolve(blob);},"image/png"));
   vistaImagePromise.catch(()=>{if(vistaImageKey===key){vistaImageKey="";vistaImagePromise=null;}});
@@ -204,7 +204,7 @@ function testoCondiviso() {
     righe.push("*" + g + (data.week ? " " + dataIT(spostaData(data.week, d)).slice(0, 5) : "") + "*");
     ["M", "P"].forEach((t) => {
       const k = d + "-" + t;
-      const elenco = availabilityHoliday(data.week,d)?"FESTIVO":S.nonDisp.includes(k) ? "chiuso" : (vistaNames(data,k).map(n=>titolo(n)+(bookingTimeLabel(k,n,data.orari)?" ("+bookingTimeLabel(k,n,data.orari)+")":"")).join(", ") || "—");
+      const elenco = availabilityHoliday(data.week,d)?"FESTIVO":(vistaNames(data,k).map(n=>titolo(n)+(bookingTimeLabel(k,n,data.orari)?" ("+bookingTimeLabel(k,n,data.orari)+")":"")).join(", ") || "—");
       righe.push((t === "M" ? "Mattina" : "Pomeriggio") + ": " + elenco);
     });
     if(!availabilityHoliday(data.week,d))for(const [n,t] of Object.entries(availabilityAbsences(data.week,d)))righe.push(t+" · "+titolo(n));

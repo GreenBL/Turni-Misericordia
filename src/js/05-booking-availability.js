@@ -205,8 +205,8 @@ function sundayMondayHTML(p){
   const day=p.settimana,holiday=availabilityHoliday(day,0);
   const heading='<div class="sg-g">'+dayCalendarIcon(day,-1)+'<strong>'+esc("Lunedì "+dataIT(day).slice(0,5))+'</strong><span class="domani-pill">Domani</span></div>';
   const cells=holiday?availabilityHolidayHTML():('<div class="sg-t">'+["M","P"].map(t=>{
-    const k="0-"+t,closed=S.nonDisp.includes(k),names=(p.slot[k]||[]).filter(n=>!availabilityBlocked(day,n,k));
-    const body=closed?'<span class="sg-vuoto">Chiuso</span>':names.length?names.map(n=>'<span class="sg-nome">'+sharedAvatarHTML(n)+'<span class="shift-person-copy"><span>'+esc(titolo(n))+'</span>'+bookingTimeHTML(k,n,p.orari||{})+'</span></span>').join(""):'<span class="sg-vuoto">Nessun volontario prenotato</span>';
+    const k="0-"+t,names=(p.slot[k]||[]).filter(n=>!availabilityBlocked(day,n,k)),closed=S.nonDisp.includes(k)&&!names.length;
+    const body=closed?'<span class="sg-vuoto">Nessun turno previsto</span>':names.length?names.map(n=>'<span class="sg-nome">'+sharedAvatarHTML(n)+'<span class="shift-person-copy"><span>'+esc(titolo(n))+'</span>'+bookingTimeHTML(k,n,p.orari||{})+'</span></span>').join(""):'<span class="sg-vuoto">Nessun volontario prenotato</span>';
     return '<div class="sg-c'+(!closed&&names.length>S.cap?' strao':'')+'"><div class="sg-e"><span class="sg-ico">'+(t==="M"?SVG_SOLE:SVG_TRAMONTO)+'</span>'+(t==="M"?"Mattina":"Pomeriggio")+(closed?"":"<i>"+names.length+"/"+S.cap+"</i>")+'</div><div class="sg-n">'+body+'</div></div>';
   }).join("")+'</div>'+availabilityHTML(day,0));
   return '<section class="sunday-preview" aria-label="Anteprima del lunedì"><div class="sunday-preview-kicker"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>Prossima settimana</span><span>Provvisorio</span></div><article class="sg domani'+(holiday?' avail-holiday-day':'')+'">'+heading+cells+'<div class="sunday-preview-note">Il programma definitivo sarà disponibile da lunedì.</div></article></section>';
@@ -236,8 +236,8 @@ function disegnaSettimana() {
     const celle = ["M", "P"].map((t) => {
       const k = d + "-" + t;
       const nomi = nomiTurno(k);
-      const chiuso = S.nonDisp.includes(k);
-      const corpo = chiuso ? '<span class="sg-vuoto">Chiuso</span>'
+      const chiuso = S.nonDisp.includes(k)&&!nomi.length;
+      const corpo = chiuso ? '<span class="sg-vuoto">Nessun turno previsto</span>'
         : (nomi.length ? nomi.map((n) => '<span class="sg-nome' + (rich.has(n + "|" + d) ? " rich" : "") + (partecipaServizio(n,d) ? " servizio" : "") + '">' + shiftPersonHTML(n,k,d) + "</span>").join("") : '<span class="sg-vuoto">Nessuno</span>');
       return '<div class="sg-c' + (nomi.length > S.cap ? " strao" : "") + '"><div class="sg-e"><span class="sg-ico">' + (t === "M" ? SVG_SOLE : SVG_TRAMONTO) + "</span>" +
         (t === "M" ? "Mattina" : "Pomeriggio") + (chiuso ? "" : "<i>" + nomi.length + "/" + S.cap + "</i>") + '</div><div class="sg-n">' + corpo + "</div></div>";

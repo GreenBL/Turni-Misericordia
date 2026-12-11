@@ -426,8 +426,8 @@ function disegnaMinimal(){
     if(d<0){const preview=i===1?sundayMondayData(oggi):null;if(preview)return sundayMondayHTML(preview);return '<article class="sg '+cls+'">'+heading+'<div class="min-empty">Programma non disponibile per questa data.</div></article>';}
     if(availabilityHoliday(S.settimana,d))return '<article class="sg avail-holiday-day '+cls+'">'+heading+availabilityHolidayHTML()+'</article>';
     const celle=["M","P"].map(t=>{
-      const k=d+"-"+t,nomi=nomiTurno(k),chiuso=S.nonDisp.includes(k);
-      const corpo=chiuso?'<span class="sg-vuoto">Chiuso</span>':nomi.length?nomi.map(n=>'<span class="sg-nome'+(partecipaServizio(n,d)?' servizio':'')+'">'+shiftPersonHTML(n,k,d)+'</span>').join(""):'<span class="sg-vuoto">Nessuno</span>';
+      const k=d+"-"+t,nomi=nomiTurno(k),chiuso=S.nonDisp.includes(k)&&!nomi.length;
+      const corpo=chiuso?'<span class="sg-vuoto">Nessun turno previsto</span>':nomi.length?nomi.map(n=>'<span class="sg-nome'+(partecipaServizio(n,d)?' servizio':'')+'">'+shiftPersonHTML(n,k,d)+'</span>').join(""):'<span class="sg-vuoto">Nessuno</span>';
       return '<div class="sg-c'+(!chiuso&&nomi.length>S.cap?' strao':'')+'"><div class="sg-e"><span class="sg-ico">'+(t==="M"?SVG_SOLE:SVG_TRAMONTO)+'</span>'+(t==="M"?"Mattina":"Pomeriggio")+(chiuso?"":'<i>'+nomi.length+'/'+S.cap+'</i>')+'</div><div class="sg-n">'+corpo+'</div></div>';
     }).join("");
     return '<article class="sg '+cls+'">'+heading+'<div class="sg-t">'+celle+'</div>'+availabilityHTML(S.settimana,d)+serviziHTML(d,"minimal")+eventiTurniHTML(data,"minimal")+'</article>';
