@@ -15,7 +15,7 @@ function weekCalendarEvents(week,date){
  if(week===S.settimana)return S.eventiSettimana.filter(e=>e.data===date);
  futureEventsScope();return (futureEventCache.get(date.slice(0,7))?.rows||[]).filter(e=>e.data===date);
 }
-function futureEventsState(week){futureEventsScope();const months=futureEventMonths(week);return months.every(m=>futureEventCache.has(m))?"ready":months.some(m=>futureEventFlights.has(m))?"loading":"unavailable";}
+function futureEventsState(week){futureEventsScope();const months=futureEventMonths(week);return months.some(m=>futureEventFlights.has(m))?"loading":months.every(m=>futureEventCache.has(m)&&!futureEventCache.get(m).stale)?"ready":"unavailable";}
 function futureEventsRefresh(week){
  if(bookingDraft?.week===week&&!$("booking-panel").hidden)bookingEventsPaint();
  if($("vista").classList.contains("aperta")&&vistaData().week===week){vistaExportRefresh();vistaEventsStatus();}

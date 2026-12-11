@@ -862,7 +862,7 @@ $("vista-custom-toggle").onclick=()=>{const p=$("vista-custom"),open=p.hidden;p.
 $("vista-custom-day").onchange=vistaCustomPaint;
 $("vista-custom-holiday").onchange=()=>{vistaOverride(Number($("vista-custom-day").value),true).holiday=$("vista-custom-holiday").checked;vistaCustomPaint();vistaExportRefresh();};
 $("vista-custom-reset").onclick=()=>{for(const key of vistaOverrides.keys())if(key.startsWith((vistaData().week||"")+":"))vistaOverrides.delete(key);vistaCustomPaint();vistaExportRefresh();};
-$("vista-services").onchange=$("vista-events").onchange=vistaExportRefresh;
+$("vista-services").onchange=vistaExportRefresh;$("vista-events").onchange=()=>{vistaExportRefresh();vistaEventsStatus();};
 $("vista-hd").onclick=()=>{const b=$("vista-hd");b.setAttribute("aria-pressed",String(b.getAttribute("aria-pressed")!=="true"));vistaExportRefresh();};
 $("vista-logo-source").addEventListener("load",()=>{if($("vista").classList.contains("aperta"))vistaExportRefresh();});
 $("vista-current").addEventListener("click",()=>vistaSelectWeek("current"));
