@@ -154,7 +154,7 @@ function gsPaint(){
   let title="Volontari in servizio",kicker="PROGRAMMA DI OGGI",sub="",people=[],empty="",live=false;
   const entries=p=>{
     const k=day+"-"+p;
-    if(day<0||availabilityHoliday(S.settimana,day)||S.nonDisp.includes(k))return [];
+    if(day<0||availabilityHoliday(S.settimana,day))return [];
     const absent=availabilityAbsences(S.settimana,day);
     return nomiTurno(k).filter(n=>!absent[n]).map(n=>{
       const time=bookingTimeLabel(k,n),range=gsRange(time);
