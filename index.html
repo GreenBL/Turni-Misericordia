@@ -21,7 +21,7 @@
 </script>
 <meta name="theme-color" content="#0b131a">
 <script>try{if(localStorage.getItem("turni-tema")==="light"){document.documentElement.dataset.tema="light";document.querySelector('meta[name="theme-color"]').content="#eef5fa";}}catch(e){}</script>
-<link rel="stylesheet" href="assets/r0293/early.css">
+<link rel="stylesheet" href="assets/r0294/early.css">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -35,7 +35,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>try{if(localStorage.getItem("turni-tema")==="light")document.documentElement.dataset.tema="light";if(localStorage.getItem("turni-minimal")==="1")document.documentElement.dataset.minimal="1";const p=localStorage.getItem("turni-identita");document.documentElement.dataset.auth="pending";document.documentElement.dataset.identity=p==="guest"?"guest":p?"member":"unset"}catch(e){}</script>
-<link rel="stylesheet" href="assets/r0293/app.css">
+<link rel="stylesheet" href="assets/r0294/app.css">
 </head>
 <body>
 <div id="startup-splash" data-phase="init" aria-label="Caricamento turni">
@@ -257,7 +257,7 @@
     <div id="vista-week-toggle" role="group" aria-label="Settimana del prospetto" hidden><button type="button" id="vista-current" aria-pressed="true">Settimana corrente</button><button type="button" id="vista-next" aria-pressed="false">Settimana prossima</button></div>
     <div class="export-options">
       <label><input type="checkbox" id="vista-services"> Servizi</label>
-      <label><input type="checkbox" id="vista-events"> Eventi</label>
+      <label><input type="checkbox" id="vista-events"> Eventi</label><span id="vista-events-status" role="status" hidden></span>
       <button type="button" class="tasto" id="vista-custom-toggle" aria-expanded="false">Personalizza</button>
       <button type="button" id="vista-hd" aria-pressed="false">HD</button>
     </div>
@@ -482,7 +482,7 @@
 
 <section id="booking-panel" role="dialog" aria-modal="true" aria-labelledby="booking-title" hidden>
 <header class="booking-nav"><button id="booking-back" type="button" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><strong id="booking-title">Prenotazione turni</strong><span></span></header>
-<div id="booking-scroll"><main class="booking-content"><div class="booking-heading"><div><h2 id="booking-period"></h2><p>Prossima settimana</p></div><span class="booking-open-label" id="booking-window"><i></i><span id="booking-window-label">Aperte</span></span></div><p class="booking-help">Scegli i turni. L'orologio permette di indicare un orario particolare, solo se necessario.</p><p class="booking-help"><span class="booking-male" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="15" r="6"/><path d="M13.25 10.75 21 3M15 3h6v6"/></svg></span> Almeno un volontario uomo nel turno.</p><p id="booking-suggestion" hidden role="status">Abbiamo preselezionato i turni della settimana attiva ancora disponibili. Puoi modificarli o confermarli.</p><div class="booking-tools"><button id="booking-clear" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12h8"/></svg>Deseleziona tutti</button></div><div id="booking-days"></div></main></div>
+<div id="booking-scroll"><main class="booking-content"><div class="booking-heading"><div><h2 id="booking-period"></h2><p>Prossima settimana</p></div><span class="booking-open-label" id="booking-window"><i></i><span id="booking-window-label">Aperte</span></span></div><p class="booking-help">Scegli i turni. L'orologio permette di indicare un orario particolare, solo se necessario.</p><p class="booking-help"><span class="booking-male" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="15" r="6"/><path d="M13.25 10.75 21 3M15 3h6v6"/></svg></span> Almeno un volontario uomo nel turno.</p><p id="booking-suggestion" hidden role="status">Abbiamo preselezionato i turni della settimana attiva ancora disponibili. Puoi modificarli o confermarli.</p><div class="booking-tools"><button id="booking-clear" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12h8"/></svg>Deseleziona tutti</button></div><p id="booking-events-status" class="booking-help" role="status" hidden></p><div id="booking-days"></div></main></div>
 <footer class="booking-footer"><div id="booking-feedback" role="status" aria-live="polite"></div><div class="booking-footer-row"><div><strong id="booking-count"></strong><small id="booking-summary"></small></div><button id="booking-save" type="button">Salva turni</button></div></footer>
 </section>
 <section id="auth-test" role="dialog" aria-modal="true" aria-labelledby="auth-test-title" hidden>
@@ -675,6 +675,6 @@
 <aside id="ios-lab-dock" hidden aria-label="Laboratorio status bar"><strong>Laboratorio status bar</strong><pre id="ios-lab-info" role="status"></pre><div class="ios-lab-actions"><button type="button" data-ios-lab="panel">Pannello JS</button><button type="button" data-ios-lab="strip">Striscia 11 px</button><button type="button" data-ios-lab="color">Theme blu</button><button type="button" data-ios-lab="solid">Header opaco</button><button type="button" data-ios-lab="reset">Ripristina</button><button type="button" data-ios-lab="copy">Copia esito</button><button type="button" data-ios-lab="close">Chiudi</button></div></aside>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/r0293/app.js"></script>
+<script src="assets/r0294/app.js"></script>
 </body>
 </html>

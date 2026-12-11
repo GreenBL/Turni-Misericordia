@@ -5,6 +5,39 @@ const CAL_CATS={convivialita:["Convivialità","#c084fc"],formazione:["Formazione
 let calDate=giornoRoma(),calMonth=calDate.slice(0,7),calRows=[],calSeq=0,calMode="none",calCat="altro",calId="",calBusy=false,calReady=false,calLoading=false;
 const calCache=new Map(),calCacheAt=new Map(),calFilters=new Set(Object.keys(CAL_CATS));
 let calPending=null,calRecoverDraft=null;
+const futureEventCache=new Map(),futureEventFlights=new Map();
+let futureEventOwner="",futureEventGeneration=0;
+function futureEventsReset(){futureEventGeneration++;futureEventCache.clear();futureEventFlights.clear();}
+function futureEventsScope(){const owner=JSON.stringify([localIdentity,authMode,authToken]);if(owner!==futureEventOwner){futureEventsReset();futureEventOwner=owner;}return owner;}
+function futureEventMonths(week){return [...new Set([week.slice(0,7),spostaData(week,6).slice(0,7)])];}
+function weekCalendarEvents(week,date){
+ if(!week||ospite()||senzaIdentita())return [];
+ if(week===S.settimana)return S.eventiSettimana.filter(e=>e.data===date);
+ futureEventsScope();return (futureEventCache.get(date.slice(0,7))?.rows||[]).filter(e=>e.data===date);
+}
+function futureEventsState(week){futureEventsScope();const months=futureEventMonths(week);return months.every(m=>futureEventCache.has(m))?"ready":months.some(m=>futureEventFlights.has(m))?"loading":"unavailable";}
+function futureEventsRefresh(week){
+ if(bookingDraft?.week===week&&!$("booking-panel").hidden)bookingEventsPaint();
+ if($("vista").classList.contains("aperta")&&vistaData().week===week){vistaExportRefresh();vistaEventsStatus();}
+}
+function loadFutureWeekEvents(week){
+ if(!week||week===S.settimana||ospite()||senzaIdentita()||!settimanaValida(week))return Promise.resolve();
+ const owner=futureEventsScope(),gen=futureEventGeneration;
+ const jobs=futureEventMonths(week).map(month=>{
+   const hit=futureEventCache.get(month);if(hit&&Date.now()-hit.at<30000)return Promise.resolve();
+   if(futureEventFlights.has(month))return futureEventFlights.get(month);
+   const p=Promise.resolve().then(async()=>{try{
+     const j=DEMO?{ok:true,eventi:calCache.get(month)||[]}:await fetchJson(URL_SCRIPT+"?"+new URLSearchParams({azione:"calendario_lista",mese:month,volontario:localIdentity,_:Date.now()}));
+     if(!j.ok||!Array.isArray(j.eventi))throw Error(j.errore||"Eventi non disponibili");
+     if(owner!==futureEventsScope()||gen!==futureEventGeneration)return;
+     futureEventCache.set(month,{rows:normalizzaEventiTurni(j.eventi).filter(e=>e.data.startsWith(month)),at:Date.now()});
+   }catch(e){if(owner===futureEventsScope()&&gen===futureEventGeneration&&hit)futureEventCache.set(month,{...hit,at:0,stale:true});}
+   finally{if(gen===futureEventGeneration&&futureEventFlights.get(month)===p)futureEventFlights.delete(month);}});
+   futureEventFlights.set(month,p);return p;
+ });
+ futureEventsRefresh(week);return Promise.all(jobs).then(()=>{if(owner===futureEventsScope()&&gen===futureEventGeneration)futureEventsRefresh(week);});
+}
+
 function calVisibleRows(){if(!calPending||calPending.actor!==localIdentity||calPending.token!==authToken)return calRows;const p=calPending.payload;const rows=calRows.filter(e=>!p.id||e.id!==p.id);if(p.azione!=="calendario_elimina"&&p.data.slice(0,7)===calMonth)rows.push({...p,id:p.id||"pending-create",autore:localIdentity,pending:true});return rows;}
 const calFmt=(d,opt)=>new Intl.DateTimeFormat("it-IT",Object.assign({timeZone:"UTC"},opt)).format(new Date(d+"T12:00:00Z"));
 const calKey=(y,m,d)=>String(y).padStart(4,"0")+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");
@@ -81,6 +114,7 @@ $("cal-draft-recover").onclick=()=>{
   calForgetDraft();
 };
 async function calApplyWriteMonth(j,date){
+  futureEventsReset();
   if(date){calDate=date;calMonth=date.slice(0,7);}
   ++calSeq; // An earlier in-flight month read may not overwrite the committed snapshot.
   if(!DEMO){

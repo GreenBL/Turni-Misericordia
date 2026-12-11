@@ -30,7 +30,7 @@ function vistaData(){
   return {next,week:next?p.settimana:S.settimana,slot:next?p.slot:S.slot,orari:next?(p.orari||{}):(S.orari||{})};
 }
 function vistaNames(data,k){return (data.slot?.[k]||[]).slice().sort((a,b)=>a.localeCompare(b,"it"));}
-function vistaSelectWeek(which){vistaExplicitChoice=true;vistaWeek=which==="next"&&vistaNextAvailable()?"next":"current";disegnaVista();}
+function vistaSelectWeek(which){if(which==="next"&&vistaWeek!=="next"&&!ospite())$("vista-events").checked=true;vistaExplicitChoice=true;vistaWeek=which==="next"&&vistaNextAvailable()?"next":"current";disegnaVista();}
 function disegnaVista() {
   const vista = $("vista");
   if (!vista.classList.contains("aperta")) return;
@@ -41,14 +41,14 @@ function disegnaVista() {
   $("vista-week-toggle").hidden=!available;
   $("vista-current").setAttribute("aria-pressed",String(!data.next));
   $("vista-next").setAttribute("aria-pressed",String(data.next));
-  $("vista-services").disabled=data.next;$("vista-events").disabled=data.next||ospite();
-  vistaCustomPaint();vistaExportRefresh();
+  $("vista-services").disabled=data.next;$("vista-events").disabled=ospite();
+  vistaCustomPaint();vistaExportRefresh();vistaEventsStatus();if(data.next&&!ospite())void loadFutureWeekEvents(data.week);
 }
 
 
 let vistaImageKey="",vistaImageBlob=null,vistaImagePromise=null,vistaExportBusy=false;
 function vistaSnapshot(){
-  const data=vistaData(),withServices=$("vista-services").checked&&!data.next,withEvents=$("vista-events").checked&&!data.next&&!ospite();
+  const data=vistaData(),withServices=$("vista-services").checked&&!data.next,withEvents=$("vista-events").checked&&!ospite();
   const days=GIORNI.map((g,d)=>{
     const date=data.week?spostaData(data.week,d):"";
     const manual=vistaOverride(d),real=availabilityAbsences(data.week,d),ov={holiday:manual.holiday||availabilityHoliday(data.week,d),permits:new Set([...manual.permits,...Object.keys(real)])};
@@ -58,7 +58,7 @@ function vistaSnapshot(){
     });
     const extra=[];
     if(!ov.holiday&&withServices)for(const e of serviziGiorno(d))extra.push({type:"service",label:"Servizio · "+e.ora+" · "+e.volontari.map(titolo).join(", ")});
-    if(!ov.holiday&&withEvents)for(const e of S.eventiSettimana.filter(x=>x.data===date))extra.push({type:"event",label:(e.modalita==="time"?e.ora+" · ":e.modalita==="all"?"Tutto il giorno · ":"")+e.titolo});
+    if(withEvents)for(const e of weekCalendarEvents(data.week,date))extra.push({type:"event",label:(e.modalita==="time"?e.ora+" · ":e.modalita==="all"?"Tutto il giorno · ":"")+e.titolo});
     if(!ov.holiday)for(const tipo of ["Permesso","Malattia","Assente"]){const names=[...ov.permits].filter(n=>(real[n]||"Permesso")===tipo).sort((a,b)=>a.localeCompare(b,"it"));if(names.length)extra.unshift({type:"permit",label:tipo+" · "+names.map(titolo).join(", ")});}
     return {day:g,date,shifts,extra,holiday:ov.holiday};
   });
@@ -132,6 +132,7 @@ function vistaRender(){
   vistaImagePromise.catch(()=>{if(vistaImageKey===key){vistaImageKey="";vistaImagePromise=null;}});
   return vistaImagePromise;
 }
+function vistaEventsStatus(){const el=$("vista-events-status"),data=vistaData();const state=data.next&&!ospite()&&$("vista-events").checked?futureEventsState(data.week):"ready";el.hidden=state==="ready";el.textContent=state==="loading"?"Caricamento eventi della prossima settimana…":"Eventi non disponibili: il prospetto potrebbe essere incompleto.";}
 function vistaExportStatus(message){$("vista-export-status").textContent=message;}
 function vistaFilename(){return "turni-"+(vistaData().week||"settimana")+".png";}
 function vistaExportRefresh(){try{vistaRender();vistaExportStatus("");}catch(e){vistaImageKey="";vistaImagePromise=null;vistaImageBlob=null;vistaExportStatus(e.message);}}
@@ -177,7 +178,7 @@ function apriVista() {
   const vista = $("vista");
   vista.classList.remove("pulita");
   vistaOverrides.clear();$("vista-custom-day").value="0";$("vista-custom").hidden=true;$("vista-custom").style.display="none";$("vista-custom-toggle").setAttribute("aria-expanded","false");
-  vistaActiveWeek=S.settimana;vistaExplicitChoice=false;vistaWeek=vistaNextAvailable()?"next":"current";
+  vistaActiveWeek=S.settimana;vistaExplicitChoice=false;vistaWeek=vistaNextAvailable()?"next":"current";if(vistaWeek==="next"&&!ospite())$("vista-events").checked=true;
   impostaTemaVista("light");
   vistaExportStatus("");
   vista.classList.add("aperta");

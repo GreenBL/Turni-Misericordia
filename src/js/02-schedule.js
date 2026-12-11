@@ -67,7 +67,7 @@ function bookingOpen(){
   bookingDraft={week:p.settimana,keys:new Set(x.keys),orari:x.orari,baseline:bookingFingerprint(saved.keys,saved.orari),suggested:!saved.keys.length&&x.keys.length>0,autoKeys:new Set(saved.keys.length?[]:x.keys),remote:p,signature:JSON.stringify([p,S.cap,S.nonDisp])};
   bookingRange=null;bookingPreviousFocus=document.activeElement;bookingPreviousOverflow=document.body.style.overflow;
   $("booking-panel").hidden=false;$("booking-scroll").scrollTop=0;document.body.style.overflow="hidden";$("app").inert=true;$("fab").inert=true;
-  $("booking-feedback").textContent="";bookingRender();const panel=$("booking-panel");panel.classList.remove("booking-entering");void panel.offsetWidth;panel.classList.add("booking-entering");$("booking-back").focus({preventScroll:true});
+  $("booking-feedback").textContent="";bookingRender();void loadFutureWeekEvents(bookingDraft.week);const panel=$("booking-panel");panel.classList.remove("booking-entering");void panel.offsetWidth;panel.classList.add("booking-entering");$("booking-back").focus({preventScroll:true});
 }
 async function bookingClose(force=false){
   if($("booking-panel").hidden||bookingBusy||bookingClosing)return;
@@ -96,8 +96,8 @@ function bookingRender(){
   $("booking-period").textContent=periodoSettimana(d.week);
   $("booking-days").innerHTML=GIORNI.map((g,i)=>{
     const label=esc(g+" "+dataIT(spostaData(d.week,i)).slice(0,5));
-    if(availabilityHoliday(d.week,i))return '<article class="booking-day avail-holiday-day"><h3>'+label+'</h3>'+availabilityHolidayHTML(true)+'</article>';
-    if(availabilityAbsences(d.week,i)[localIdentity])return '<article class="booking-day"><h3>'+label+'</h3>'+availabilityHTML(d.week,i,true)+'</article>';
+    if(availabilityHoliday(d.week,i))return '<article class="booking-day avail-holiday-day"><h3>'+label+'</h3>'+availabilityHolidayHTML(true)+'<div class="booking-events"></div></article>';
+    if(availabilityAbsences(d.week,i)[localIdentity])return '<article class="booking-day"><h3>'+label+'</h3>'+availabilityHTML(d.week,i,true)+'<div class="booking-events"></div></article>';
     const cards=["M","P"].map(t=>{
       const k=i+"-"+t,mine=d.keys.has(k),others=(p.slot?.[k]||[]).filter(n=>n!==localIdentity),full=others.length>=S.cap,closed=S.nonDisp.includes(k),disabled=bookingBusy||(!mine&&(closed||full));
       const total=others.length+(mine?1:0),dots=Array.from({length:Math.max(S.cap,total)},(_,j)=>'<span class="'+(j>=S.cap?"extra":j<others.length?"altro":mine&&j===others.length?"mio":"")+'"></span>').join("");
@@ -106,9 +106,12 @@ function bookingRender(){
       const names=[...others,...(mine?[localIdentity]:[])].map(n=>{const own=n===localIdentity,time=own?d.orari[k]:bookingTimeLabel(k,n,p.orari),name=esc(titolo(n));return (own?'<strong class="booking-own-name">'+name+'</strong>':name)+(time?" · "+esc(time):"");}).join(", ");
       return '<div class="booking-slot-wrap"><button type="button" class="slot" data-book-slot="'+k+'" aria-pressed="'+mine+'" '+(disabled?"disabled":"")+'><span class="tick" aria-hidden="true">'+SVG_TICK+'</span><span class="riga1"><span class="ico">'+(t==="M"?SVG_SOLE:SVG_TRAMONTO)+'</span><span>'+(t==="M"?"Mattina":"Pomeriggio")+'</span></span><span class="booking-slot-meta"><span class="dots">'+dots+'</span>'+maleIndicator+'</span><span class="st">'+esc(label)+'</span><span class="nomi">'+names+'</span></button>'+(mine?'<button type="button" class="booking-clock" data-book-clock="'+k+'" aria-expanded="'+(bookingRange?.key===k)+'" '+(bookingBusy?"disabled":"")+'>'+bookingClockSvg+esc(d.orari[k]||"Orario")+'</button>':"")+'</div>';
     }).join("");
-    return '<article class="booking-day"><h3>'+esc(g+" "+dataIT(spostaData(d.week,i)).slice(0,5))+'</h3><div class="booking-day-grid">'+cards+(bookingRange&&Number(bookingRange.key[0])===i?bookingRangeHTML():"")+'</div>'+availabilityHTML(d.week,i,true)+'</article>';
+    return '<article class="booking-day"><h3>'+esc(g+" "+dataIT(spostaData(d.week,i)).slice(0,5))+'</h3><div class="booking-day-grid">'+cards+(bookingRange&&Number(bookingRange.key[0])===i?bookingRangeHTML():"")+'</div>'+availabilityHTML(d.week,i,true)+'<div class="booking-events"></div></article>';
   }).join("");
-  bookingRangeDraw();bookingFooter();
+  bookingRangeDraw();bookingFooter();bookingEventsPaint();
+}
+function bookingEventsPaint(){
+ if(!bookingDraft)return;const week=bookingDraft.week,state=futureEventsState(week);const status=$("booking-events-status");status.hidden=state==="ready";status.textContent=state==="loading"?"Caricamento eventi…":"Eventi non ancora disponibili.";for(const [i,host] of [...$("booking-days").querySelectorAll(".booking-events")].entries()){const markup=eventiTurniHTML(spostaData(week,i),"booking",week);if(host.dataset.markup!==markup){host.innerHTML=markup;host.dataset.markup=markup;}}
 }
 function bookingRangeHTML(){
   const q=bookingRange;
