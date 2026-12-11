@@ -78,15 +78,15 @@ $("booking-save").addEventListener("click",bookingSave);
 $("booking-clear").addEventListener("click",()=>{
   const d=bookingDraft,p=S.prenotazioni;
   if(!d||bookingBusy||bookingClosing||!p?.aperte||p.settimana!==d.week||!d.keys.size)return;
-  d.keys.clear();d.autoKeys.clear();d.orari={};d.suggested=false;bookingRange=null;
+  for(const k of [...d.keys])if(!S.nonDisp.includes(k)){d.keys.delete(k);delete d.orari[k];}d.autoKeys.clear();d.suggested=false;bookingRange=null;bookingLockedSync(d,p);
   $("booking-feedback").textContent="";bookingRender();
 });
 $("booking-days").addEventListener("click",e=>{
   if(!bookingDraft||bookingBusy||!S.prenotazioni?.aperte||S.prenotazioni.settimana!==bookingDraft.week)return;
   const slot=e.target.closest("[data-book-slot]"),clock=e.target.closest("[data-book-clock]"),range=e.target.closest("[data-book-range]");
-  if(slot){const k=slot.dataset.bookSlot;bookingDraft.autoKeys.delete(k);if(bookingDraft.keys.has(k)){bookingDraft.keys.delete(k);delete bookingDraft.orari[k];if(bookingRange?.key===k)bookingRange=null;}else bookingDraft.keys.add(k);bookingRender();$("booking-days").querySelector('[data-book-slot="'+k+'"]')?.focus({preventScroll:true});}
-  else if(clock){bookingDraft.autoKeys.delete(clock.dataset.bookClock);bookingRangeOpen(clock.dataset.bookClock);}
-  else if(range&&bookingRange){const q=bookingRange;if(range.dataset.bookRange==="standard")delete bookingDraft.orari[q.key];else bookingDraft.orari[q.key]=bookingFmt(q.from)+"–"+bookingFmt(q.to);bookingRange=null;bookingRender();$("booking-days").querySelector('[data-book-clock="'+q.key+'"]')?.focus({preventScroll:true});}
+  if(slot){const k=slot.dataset.bookSlot;if(slot.disabled||S.nonDisp.includes(k))return;bookingDraft.autoKeys.delete(k);if(bookingDraft.keys.has(k)){bookingDraft.keys.delete(k);delete bookingDraft.orari[k];if(bookingRange?.key===k)bookingRange=null;}else bookingDraft.keys.add(k);bookingRender();$("booking-days").querySelector('[data-book-slot="'+k+'"]')?.focus({preventScroll:true});}
+  else if(clock){if(clock.disabled||S.nonDisp.includes(clock.dataset.bookClock))return;bookingDraft.autoKeys.delete(clock.dataset.bookClock);bookingRangeOpen(clock.dataset.bookClock);}
+  else if(range&&bookingRange){const q=bookingRange;if(S.nonDisp.includes(q.key)){bookingLockedSync(bookingDraft,S.prenotazioni);bookingRender();return;}if(range.dataset.bookRange==="standard")delete bookingDraft.orari[q.key];else bookingDraft.orari[q.key]=bookingFmt(q.from)+"–"+bookingFmt(q.to);bookingRange=null;bookingRender();$("booking-days").querySelector('[data-book-clock="'+q.key+'"]')?.focus({preventScroll:true});}
 });
 $("booking-days").addEventListener("input",e=>{if(!bookingRange)return;const q=bookingRange;if(e.target.id==="booking-from")q.from=Math.min(Number(e.target.value),q.to-15);else if(e.target.id==="booking-to")q.to=Math.max(Number(e.target.value),q.from+15);else return;bookingRangeDraw();});
 $("booking-admin-open").addEventListener("click",()=>{if(bookingV2()&&S.prenotazioni&&!S.prenotazioni.aperte)ccExecute("prenotazioni_apri",{settimana:S.prenotazioni.settimana},$("booking-admin-open"));});
@@ -778,7 +778,7 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261211.r0294";
+const APP_BUILD="2.0.20261211.r0295";
 // Measure only fragment navigation bars; no scroll listeners or animation-frame loops.
 function initFragmentGlass(){
  if(typeof ResizeObserver!=="function")return;

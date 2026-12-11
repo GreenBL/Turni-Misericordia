@@ -57,6 +57,16 @@ function bookingSuggested(p){
   // Copy the weekly pattern only; exceptional hours are specific to their original dates.
   return {keys,orari:{}};
 }
+// Config-disabled slots are read-only, including assignments made by an administrator.
+function bookingLockedSync(d,p=d.remote){
+ const saved=bookingSnapshot(p);
+ for(const k of S.nonDisp){
+   d.autoKeys.delete(k);
+   if(saved.keys.includes(k)){d.keys.add(k);if(saved.orari[k])d.orari[k]=saved.orari[k];else delete d.orari[k];}
+   else{d.keys.delete(k);delete d.orari[k];}
+   if(bookingRange?.key===k)bookingRange=null;
+ }
+}
 function bookingFingerprint(keys,orari){return JSON.stringify([...keys].sort().map(k=>[k,orari[k]||""]));}
 function bookingDirty(){return !!bookingDraft&&bookingFingerprint(bookingDraft.keys,bookingDraft.orari)!==bookingDraft.baseline;}
 function bookingFmt(n){return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");}
@@ -65,7 +75,7 @@ function bookingOpen(){
   if(bookingClosing||!$("booking-panel").hidden||!bookingV2()||ospite()||senzaIdentita()||!S.prenotazioni?.aperte)return;
   const p=S.prenotazioni,saved=bookingSnapshot(p),x=saved.keys.length?saved:bookingSuggested(p);
   bookingDraft={week:p.settimana,keys:new Set(x.keys),orari:x.orari,baseline:bookingFingerprint(saved.keys,saved.orari),suggested:!saved.keys.length&&x.keys.length>0,autoKeys:new Set(saved.keys.length?[]:x.keys),remote:p,signature:JSON.stringify([p,S.cap,S.nonDisp])};
-  bookingRange=null;bookingPreviousFocus=document.activeElement;bookingPreviousOverflow=document.body.style.overflow;
+  bookingRange=null;bookingLockedSync(bookingDraft);bookingPreviousFocus=document.activeElement;bookingPreviousOverflow=document.body.style.overflow;
   $("booking-panel").hidden=false;$("booking-scroll").scrollTop=0;document.body.style.overflow="hidden";$("app").inert=true;$("fab").inert=true;
   $("booking-feedback").textContent="";bookingRender();void loadFutureWeekEvents(bookingDraft.week);const panel=$("booking-panel");panel.classList.remove("booking-entering");void panel.offsetWidth;panel.classList.add("booking-entering");$("booking-back").focus({preventScroll:true});
 }
@@ -85,7 +95,7 @@ function bookingFooter(){
   $("booking-summary").textContent=[...d.keys].filter(k=>k.endsWith("M")).length+" mattine · "+[...d.keys].filter(k=>k.endsWith("P")).length+" pomeriggi";
   $("booking-window-label").textContent=valid?"Aperte":"Chiuse";$("booking-window").dataset.closed=valid?"0":"1";
   $("booking-save").disabled=bookingBusy||!valid||!bookingDirty()||!!bookingRange;
-  $("booking-clear").disabled=bookingBusy||!valid||!d.keys.size;
+  $("booking-clear").disabled=bookingBusy||!valid||![...d.keys].some(k=>!S.nonDisp.includes(k));
   $("booking-save").textContent=bookingBusy?"Salvataggio…":d.suggested?"Conferma turni":"Salva turni";
   $("booking-suggestion").hidden=!d.suggested;
   if(!valid){$("booking-feedback").textContent="Le prenotazioni di questa settimana sono terminate.";document.querySelectorAll("#booking-days button,#booking-days input").forEach(el=>{el.disabled=true;});}
@@ -99,12 +109,12 @@ function bookingRender(){
     if(availabilityHoliday(d.week,i))return '<article class="booking-day avail-holiday-day"><h3>'+label+'</h3>'+availabilityHolidayHTML(true)+'<div class="booking-events"></div></article>';
     if(availabilityAbsences(d.week,i)[localIdentity])return '<article class="booking-day"><h3>'+label+'</h3>'+availabilityHTML(d.week,i,true)+'<div class="booking-events"></div></article>';
     const cards=["M","P"].map(t=>{
-      const k=i+"-"+t,mine=d.keys.has(k),others=(p.slot?.[k]||[]).filter(n=>n!==localIdentity),full=others.length>=S.cap,closed=S.nonDisp.includes(k),disabled=bookingBusy||(!mine&&(closed||full));
+      const k=i+"-"+t,mine=d.keys.has(k),others=(p.slot?.[k]||[]).filter(n=>n!==localIdentity),full=others.length>=S.cap,closed=S.nonDisp.includes(k),disabled=bookingBusy||closed||(!mine&&full);
       const total=others.length+(mine?1:0),dots=Array.from({length:Math.max(S.cap,total)},(_,j)=>'<span class="'+(j>=S.cap?"extra":j<others.length?"altro":mine&&j===others.length?"mio":"")+'"></span>').join("");
-      const label=closed?"Non disponibile":mine?"Scelto da te":full?"Al completo":(S.cap-others.length)+" posti liberi";
+      const label=closed?(mine?"Assegnato · bloccato":"Non disponibile"):mine?"Scelto da te":full?"Al completo":(S.cap-others.length)+" posti liberi";
       const maleIndicator=!closed&&bookingHasMale(others,mine,localIdentity)?'<span class="booking-male" role="img" aria-label="Almeno un volontario uomo" title="Almeno un volontario uomo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="15" r="6"/><path d="M13.25 10.75 21 3M15 3h6v6"/></svg></span>':"";
       const names=[...others,...(mine?[localIdentity]:[])].map(n=>{const own=n===localIdentity,time=own?d.orari[k]:bookingTimeLabel(k,n,p.orari),name=esc(titolo(n));return (own?'<strong class="booking-own-name">'+name+'</strong>':name)+(time?" · "+esc(time):"");}).join(", ");
-      return '<div class="booking-slot-wrap"><button type="button" class="slot" data-book-slot="'+k+'" aria-pressed="'+mine+'" '+(disabled?"disabled":"")+'><span class="tick" aria-hidden="true">'+SVG_TICK+'</span><span class="riga1"><span class="ico">'+(t==="M"?SVG_SOLE:SVG_TRAMONTO)+'</span><span>'+(t==="M"?"Mattina":"Pomeriggio")+'</span></span><span class="booking-slot-meta"><span class="dots">'+dots+'</span>'+maleIndicator+'</span><span class="st">'+esc(label)+'</span><span class="nomi">'+names+'</span></button>'+(mine?'<button type="button" class="booking-clock" data-book-clock="'+k+'" aria-expanded="'+(bookingRange?.key===k)+'" '+(bookingBusy?"disabled":"")+'>'+bookingClockSvg+esc(d.orari[k]||"Orario")+'</button>':"")+'</div>';
+      return '<div class="booking-slot-wrap"><button type="button" class="slot" data-book-slot="'+k+'" aria-pressed="'+mine+'" '+(disabled?"disabled":"")+'><span class="tick" aria-hidden="true">'+SVG_TICK+'</span><span class="riga1"><span class="ico">'+(t==="M"?SVG_SOLE:SVG_TRAMONTO)+'</span><span>'+(t==="M"?"Mattina":"Pomeriggio")+'</span></span><span class="booking-slot-meta"><span class="dots">'+dots+'</span>'+maleIndicator+'</span><span class="st">'+esc(label)+'</span><span class="nomi">'+names+'</span></button>'+(mine&&!closed?'<button type="button" class="booking-clock" data-book-clock="'+k+'" aria-expanded="'+(bookingRange?.key===k)+'" '+(bookingBusy?"disabled":"")+'>'+bookingClockSvg+esc(d.orari[k]||"Orario")+'</button>':"")+'</div>';
     }).join("");
     return '<article class="booking-day"><h3>'+esc(g+" "+dataIT(spostaData(d.week,i)).slice(0,5))+'</h3><div class="booking-day-grid">'+cards+(bookingRange&&Number(bookingRange.key[0])===i?bookingRangeHTML():"")+'</div>'+availabilityHTML(d.week,i,true)+'<div class="booking-events"></div></article>';
   }).join("");
@@ -128,7 +138,7 @@ function bookingRangeDraw(){
   $("booking-track-fill").style.left=a+"%";$("booking-track-fill").style.right=(100-b)+"%";
 }
 function bookingRangeOpen(k){
-  if(!bookingDraft?.keys.has(k))return;
+  if(!bookingDraft?.keys.has(k)||S.nonDisp.includes(k))return;
   if(bookingRange?.key===k){bookingRange=null;bookingRender();return;}
   const m=k.endsWith("M"),v=bookingDraft.orari[k];let min=m?360:720,max=m?960:1440,from=m?540:900,to=m?780:1140;
   if(v){from=bookingParse(v);to=bookingParse(v.slice(6));min=Math.min(min,Math.floor(from/60)*60);max=Math.max(max,to);}
@@ -137,6 +147,7 @@ function bookingRangeOpen(k){
 async function bookingSave(){
   if(!bookingDraft||bookingBusy||bookingRange||!bookingDirty())return;
   const d=bookingDraft;if(!S.prenotazioni?.aperte||S.prenotazioni.settimana!==d.week){bookingFooter();return;}
+  bookingLockedSync(d,S.prenotazioni);if(!bookingDirty()){bookingRender();return;}
   bookingBusy=true;++S.seq;bookingRender();$("booking-feedback").textContent="";
   try{
     const r=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({azione:"prenotazioni_salva",settimana:d.week,turni:[...d.keys],orari:d.orari,baseline:d.baseline})});
@@ -158,6 +169,7 @@ function bookingRemoteUpdate(p){
   for(const k of [...d.keys])if(availabilityBlocked(d.week,localIdentity,k)){d.keys.delete(k);d.autoKeys.delete(k);delete d.orari[k];if(bookingRange?.key===k)bookingRange=null;}
   for(const k of d.autoKeys){if(!p.miei?.includes(k)&&!bookingAvailable(k,p)){d.autoKeys.delete(k);d.keys.delete(k);delete d.orari[k];if(bookingRange?.key===k)bookingRange=null;$("booking-feedback").textContent="Un turno preselezionato non è più disponibile ed è stato rimosso.";}}
   if(!dirty){const x=bookingSnapshot(p);d.keys=new Set(x.keys);d.orari=x.orari;d.baseline=bookingFingerprint(x.keys,x.orari);d.suggested=false;}
+  bookingLockedSync(d,p);
   if(!bookingRange)bookingRender();else bookingFooter();
 }
 function bookingAdminRefresh(){
