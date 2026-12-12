@@ -36,6 +36,35 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>try{if(localStorage.getItem("turni-tema")==="light")document.documentElement.dataset.tema="light";if(localStorage.getItem("turni-minimal")==="1")document.documentElement.dataset.minimal="1";const p=localStorage.getItem("turni-identita");document.documentElement.dataset.auth="pending";document.documentElement.dataset.identity=p==="guest"?"guest":p?"member":"unset"}catch(e){}</script>
 <link rel="stylesheet" href="assets/r0298/app.css">
+<style>
+/* Startup redesign: scoped to the startup overlay, not the access screen. */
+#startup-splash{--sp-p:10%;--sp-title:#edf6fa;--sp-subtitle:#e6c77e;--sp-muted:#a8c0ce;--sp-track:#284453;--sp-accent:#7dd8ec;background:#0b131a}
+#startup-splash::before{background:radial-gradient(ellipse at 50% 35%,#183b4c 0%,#10232e 34%,#0b131a 73%)}
+#startup-splash .splash-atmosphere{opacity:.55;animation:none}
+#startup-splash :is(.sp-wave-upper,.sp-wave-lower,.sp-wave-glint){animation:none}
+#startup-splash .splash-content{position:relative;max-width:380px;gap:0;animation:none;transform:none}
+#startup-splash .splash-emblem{width:clamp(98px,30vw,140px);animation:none}
+#startup-splash .splash-emblem::before{inset:-24%;background:radial-gradient(ellipse,#68c5df22,transparent 70%)}
+#startup-splash .splash-title{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:clamp(26px,7vw,34px);font-weight:750;letter-spacing:-.045em;margin-top:24px;color:var(--sp-title)}
+#startup-splash .splash-subtitle{font-size:11px;letter-spacing:.16em;color:var(--sp-subtitle);margin-top:8px}
+#startup-splash .splash-loading{width:min(300px,100%);margin-top:44px;min-height:110px;gap:12px;animation:none;display:flex;flex-direction:column;align-items:stretch}
+#startup-splash .splash-meter-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#startup-splash .splash-loading-label{font-size:10px;letter-spacing:.15em;color:var(--sp-muted);font-weight:700}
+#startup-splash #splash-percent{font-size:23px;letter-spacing:-.05em;font-weight:750;color:var(--sp-title);font-variant-numeric:tabular-nums;line-height:1}
+#startup-splash .splash-progress{height:5px;width:100%;background:var(--sp-track);border-radius:99px}
+#startup-splash .splash-progress i,#startup-splash[data-phase] .splash-progress i{width:var(--sp-p);transform:none;animation:none;background:linear-gradient(90deg,#299bbd,var(--sp-accent));transition:width 240ms ease-out}
+#startup-splash #splash-status{position:static;width:auto;height:auto;clip-path:none;white-space:normal;overflow:visible;text-align:left;color:var(--sp-muted);font-size:12px;font-weight:600;line-height:1.5}
+#startup-splash #splash-detail{position:static;width:auto;min-height:0;transform:none;text-align:left;font-size:11px;line-height:1.45}
+#startup-splash #splash-detail:empty{display:none}
+#startup-splash[data-phase="auth"]{--sp-p:25%}
+#startup-splash[data-phase="state"]{--sp-p:55%}
+#startup-splash[data-phase="render"]{--sp-p:90%}
+#startup-splash[data-phase="done"]{--sp-p:100%}
+:root[data-tema="light"] #startup-splash{--sp-title:#173748;--sp-subtitle:#806622;--sp-muted:#496674;--sp-track:#c7dce5;--sp-accent:#247b98;background:#eef5fa}
+:root[data-tema="light"] #startup-splash::before{background:radial-gradient(ellipse at 50% 35%,#d7eaf3,#eef5fa 75%)}
+@media(max-height:500px){#startup-splash .splash-emblem{width:74px}#startup-splash .splash-title{margin-top:10px;font-size:23px}#startup-splash .splash-loading{margin-top:18px;min-height:65px;gap:6px}}
+@media(prefers-reduced-motion:reduce){#startup-splash .splash-progress i{transition:none!important}}
+</style>
 </head>
 <body>
 <div id="startup-splash" data-phase="init" aria-label="Caricamento turni">
@@ -61,7 +90,7 @@
     <div class="splash-emblem"><img src="misericordialogo3.png" alt="" fetchpriority="high"><svg class="splash-shine" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><mask id="splash-logo-alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" style="mask-type:alpha"><image href="misericordialogo3.png" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid meet"/></mask><linearGradient id="splash-logo-beam" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g mask="url(#splash-logo-alpha)"><g class="splash-logo-glint"><rect x="28" y="-35" width="44" height="170" transform="rotate(-35 50 50)" fill="url(#splash-logo-beam)"/></g></g></svg></div>
     <div class="splash-title">Servizio Civile</div>
     <div class="splash-subtitle">Misericordia di Marineo</div>
-    <div class="splash-loading"><div class="splash-progress" aria-hidden="true"><i></i></div><div class="splash-loading-label" aria-hidden="true">Sincronizzazione</div><div id="splash-status" role="status" aria-live="polite" aria-atomic="true">Inizializzazione applicazione…</div><small id="splash-detail"></small></div>
+    <div class="splash-loading"><div class="splash-meter-head"><span class="splash-loading-label" aria-hidden="true">AVVIO APPLICAZIONE</span><strong id="splash-percent" aria-hidden="true">10%</strong></div><div class="splash-progress" id="splash-meter" role="progressbar" aria-label="Avanzamento avvio stimato" aria-valuemin="0" aria-valuemax="100" aria-valuenow="10"><i></i></div><div id="splash-status" role="status" aria-live="polite" aria-atomic="true">Inizializzazione applicazione…</div><small id="splash-detail"></small></div>
   </div>
 </div>
 <section id="identity-view" aria-label="Accesso all’app">
@@ -675,6 +704,18 @@
 <aside id="ios-lab-dock" hidden aria-label="Laboratorio status bar"><strong>Laboratorio status bar</strong><pre id="ios-lab-info" role="status"></pre><div class="ios-lab-actions"><button type="button" data-ios-lab="panel">Pannello JS</button><button type="button" data-ios-lab="strip">Striscia 11 px</button><button type="button" data-ios-lab="color">Theme blu</button><button type="button" data-ios-lab="solid">Header opaco</button><button type="button" data-ios-lab="reset">Ripristina</button><button type="button" data-ios-lab="copy">Copia esito</button><button type="button" data-ios-lab="close">Chiudi</button></div></aside>
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script>
+(function(){
+  var splash=document.getElementById("startup-splash");
+  var meter=document.getElementById("splash-meter");
+  var percent=document.getElementById("splash-percent");
+  var phases={init:10,auth:25,state:55,render:90,done:100};
+  function paint(){var n=phases[splash.dataset.phase]||10;percent.textContent=n+"%";meter.setAttribute("aria-valuenow",String(n));}
+  paint();
+  var observer=new MutationObserver(paint);
+  observer.observe(splash,{attributes:true,attributeFilter:["data-phase"]});
+})();
+</script>
 <script src="assets/r0298/app.js"></script>
 </body>
 </html>
