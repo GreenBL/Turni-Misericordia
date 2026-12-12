@@ -213,6 +213,10 @@ function perfStateSnapshot_(w,fresh){
 function perfStateForActor_(state,actor,role,known){
   let out;
   if(role==="guest")out=authGuestState_(state);
+  else if(role==="supervisor"){
+    const base=authGuestState_(state),p=state.prenotazioni;
+    out={...base,authNome:"supervisor",authRole:"supervisor",rolesProtocol:1,anonymousNotices:1,prenotazioni:p?{settimana:p.settimana,aperte:p.aperte,slot:p.slot,orari:p.orari,disponibilita:{festivi:p.disponibilita?.festivi||[],assenze:Object.fromEntries(Object.entries(p.disponibilita?.assenze||{}).map(([d,a])=>[d,Object.fromEntries(Object.keys(a).map(n=>[n,"Assente"]))]))},miei:[]}:null,eventiSettimana:state.eventiSettimana||[],avvisi:avvisiPubblici_(state.avvisi||[],"supervisor"),richieste:(state.richieste||[]).map(r=>({id:r.id,volontario:r.volontario,giorno:r.giorno,settimana:r.settimana,stato:r.stato,da:r.da,a:r.a,tipo:r.tipo==="Malattia"?"Assenza":r.tipo,creato:r.creato})),pushAbilitate:false};
+  }
   else{
     const mine=slots=>Object.keys(slots||{}).filter(k=>Array.isArray(slots[k])&&slots[k].includes(actor));
     out={...state,miei:mine(state.slot),prenotazioni:{...state.prenotazioni,miei:mine(state.prenotazioni?.slot)},authNome:actor,authRole:role||"member",rolesProtocol:1,anonymousNotices:1};
@@ -249,13 +253,13 @@ function doPost(e) {
     preso = true;
     const auth = perfMeasure_("auth",()=>authGate_(dati));
     if (auth.reply) return risposta_(auth.reply);
-    if(auth.guestRead||(auth.read&&!auth.read.azione)){
+    if(auth.guestRead||auth.supervisorRead||(auth.read&&!auth.read.azione)){
       const settimane=perfMeasure_("weeks",settimaneSottoLock_);
-      if(!auth.guestRead)eventoPush=perfMeasure_("bookingNotice",()=>prenotazioniEventoSottoLock_(settimane));
+      if(!auth.guestRead&&!auth.supervisorRead)eventoPush=perfMeasure_("bookingNotice",()=>prenotazioniEventoSottoLock_(settimane));
       const state=perfStateSnapshot_(settimane,dati.fresh===true);
       const out=perfStateForActor_(state,auth.actor,auth.guestRead?"guest":auth.role,dati.revision);
       // Device-specific status is never stored in the shared state cache or revision.
-      if(!auth.guestRead&&auth.sessionHash&&state.pushAbilitate&&typeof dati.pushDeviceToken==="string"&&/^[a-f0-9]{64}$/.test(dati.pushDeviceToken)){
+      if(!auth.guestRead&&!auth.supervisorRead&&auth.sessionHash&&state.pushAbilitate&&typeof dati.pushDeviceToken==="string"&&/^[a-f0-9]{64}$/.test(dati.pushDeviceToken)){
         try{out.pushDeviceRegistered=perfMeasure_("pushDevice",()=>{
           const raw=proprieta_().getProperty(pushKey_(dati.pushDeviceToken));
           const record=raw?JSON.parse(raw):null;
