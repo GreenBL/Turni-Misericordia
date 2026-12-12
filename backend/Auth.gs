@@ -115,7 +115,7 @@ function authGate_(d){
   if(!["auth_read","profili_personali","profili_read","cc_read","notify_read","mance_read","push_status","auth_admin_list","admin_accesso"].includes(az))perfStateInvalidate_(az);
   if(az==="auth_logout"){authDeleteSession_(hash);return {reply:{ok:true}};}
   if(authSupervisor_(session)){
-    if(az==="auth_read"){const route=String(d.route||"state");if(route==="state")return {supervisorRead:true,actor,role};if(route==="calendario_lista")return {read:{azione:route,volontario:actor,mese:String(d.mese||"")},actor,role};if(route==="stampa_sede_pdf")return {read:{azione:route},actor,role};}
+    if(az==="auth_read"){const route=String(d.route||"state");if(route==="state")return {read:{volontario:actor},supervisorRead:true,actor,role};if(route==="calendario_lista")return {read:{azione:route,volontario:actor,mese:String(d.mese||"")},actor,role};if(route==="stampa_sede_pdf")return {read:{azione:route},actor,role};}
     if(az==="profili_personali"){const snapshot=perfMeasure_("profiles",profPersonalCached_);return {reply:{ok:true,profili:snapshot.profili,oggi:snapshot.oggi,nome:actor}};}
     return {reply:{ok:false,errore:"Accesso supervisore: operazione non consentita."}};
   }
