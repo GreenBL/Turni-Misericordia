@@ -118,9 +118,10 @@ try{authPendingToken=localStorage.getItem(AUTH_PENDING_KEY)||"";}catch(e){}
 if(!/^[a-f0-9]{64}$/.test(authPendingToken))authPendingToken="";
 let localIdentity="";
 try{localIdentity=localStorage.getItem(ID_KEY)||"";}catch(e){}
-const ospite=()=>localIdentity==="guest";
+const supervisore=()=>authMode==="secure"&&localIdentity==="supervisor";
+const ospite=()=>localIdentity==="guest"||localIdentity==="supervisor";
 const senzaIdentita=()=>!localIdentity;
-function syncIdentity(){document.documentElement.dataset.identity=ospite()?"guest":senzaIdentita()?"unset":"member";const name=ospite()?"Ospite":localIdentity?localIdentity.charAt(0)+localIdentity.slice(1).toLowerCase():"Profilo";for(const id of ["header-profile","min-profile"]){$(id).querySelector(".profile-name").textContent=name;$(id).querySelector(".id-avatar").textContent=ospite()?"–":name[0];}careerThemeApply();careerPaintOwnAvatar();}
+function syncIdentity(){document.documentElement.dataset.identity=ospite()?"guest":senzaIdentita()?"unset":"member";const name=supervisore()?"Supervisore":ospite()?"Ospite":localIdentity?localIdentity.charAt(0)+localIdentity.slice(1).toLowerCase():"Profilo";for(const id of ["header-profile","min-profile"]){$(id).querySelector(".profile-name").textContent=name;$(id).querySelector(".id-avatar").textContent=ospite()?"–":name[0];}careerThemeApply();careerPaintOwnAvatar();}
 let identityChoice="";
 const identityLoadingHTML=$("identity-names").innerHTML;
 function identityLoading(){const box=$("identity-names");box.setAttribute("aria-busy","true");box.innerHTML=identityLoadingHTML;identityChoice="";$("identity-continue").disabled=true;$("identity-continue").textContent="Continua";$("identity-status").textContent="Puoi consultare i turni anche come ospite.";}
@@ -140,8 +141,8 @@ async function changeIdentity(value){
 }
 function apriProfilo(){
   $("profile-avatar").textContent=ospite()?"–":localIdentity[0]||"?";$("profile-avatar").dataset.careerFrame="";$("profile-avatar").title="";
-  $("profile-name").textContent=ospite()?"Ospite":titolo(localIdentity);
-  $("profile-description").textContent=ospite()?(authMode==="secure"?"Ospite autorizzato · Sola lettura":"Consultazione · Sola lettura"):(roleAdmin()?"Admin · Volontario":roleStaff()?"Moderator · Volontario":"Volontario del Servizio Civile");
+  $("profile-name").textContent=supervisore()?"Supervisore":ospite()?"Ospite":titolo(localIdentity);
+  $("profile-description").textContent=supervisore()?"Supervisione · Sola lettura":ospite()?(authMode==="secure"?"Ospite autorizzato · Sola lettura":"Consultazione · Sola lettura"):(roleAdmin()?"Admin · Volontario":roleStaff()?"Moderator · Volontario":"Volontario del Servizio Civile");
   $("profile-change").textContent=ospite()?"Accedi come volontario":"Cambia volontario";
   $("profile-logout").hidden=ospite()&&authMode!=="secure";
   $("profile-change").hidden=authMode==="secure";$("profile-logout").textContent=authMode==="secure"?"Disattiva dispositivo":"Esci dal profilo";
@@ -1123,7 +1124,7 @@ function bookingAdminChecks(){
 
 function applica(st, reset) {
   anonymousNotices=authMode==="secure"&&st.anonymousNotices===1;
-  rolesReady=authMode==="secure"&&st.rolesProtocol===1;authRole=rolesReady&&["admin","moderator","member","guest"].includes(st.authRole)?st.authRole:"member";document.documentElement.dataset.role=rolesReady?authRole:"legacy";
+  rolesReady=authMode==="secure"&&st.rolesProtocol===1;authRole=rolesReady&&["admin","moderator","member","guest","supervisor"].includes(st.authRole)?st.authRole:"member";document.documentElement.dataset.role=rolesReady?authRole:"legacy";
   if(rolesReady&&!roleStaff()&&$("admin").classList.contains("aperta"))chiudiAdmin();
   if (typeof st.oreAbilitate === "boolean") {
     ORE_ABILITATE = st.oreAbilitate;
@@ -1141,7 +1142,7 @@ function applica(st, reset) {
   const cambiaSettimana = !!S.settimana && nuovaSettimana !== S.settimana;
   S.settimana = nuovaSettimana;
   if(cambiaSettimana||ospite()||senzaIdentita())S.eventiSettimana=[];
-  if(!ospite()&&!senzaIdentita()&&Array.isArray(st.eventiSettimana))S.eventiSettimana=normalizzaEventiTurni(st.eventiSettimana);
+  if((!ospite()||supervisore())&&!senzaIdentita()&&Array.isArray(st.eventiSettimana))S.eventiSettimana=normalizzaEventiTurni(st.eventiSettimana);
   if(typeof st.pushAbilitate==="boolean"){const primaPush=S.pushDisponibili;S.pushDisponibili=st.pushAbilitate;if(S.pushDisponibili&&!primaPush)schedulePushPrompt();}
   if(Array.isArray(st.servizi)){S.serviziDisponibili=true;S.servizi=normalizzaServizi(st.servizi);}
   const primo = !S.pronto;
@@ -1164,8 +1165,8 @@ function applica(st, reset) {
   S.pronto = true;
   S.errore = false;
   bookingRemoteUpdate(S.prenotazioni);if($("admin").classList.contains("aperta"))bookingAdminRefresh();
-  if (!ospite()&&!senzaIdentita()&&Array.isArray(st.avvisi)) impostaAvvisi(st.avvisi);
-  if (!ospite()&&!senzaIdentita()&&Array.isArray(st.richieste)) impostaRichieste(st.richieste);
+  if ((!ospite()||supervisore())&&!senzaIdentita()&&Array.isArray(st.avvisi)) impostaAvvisi(st.avvisi);
+  if ((!ospite()||supervisore())&&!senzaIdentita()&&Array.isArray(st.richieste)) impostaRichieste(st.richieste);
   if (!ospite()&&!senzaIdentita()&&ORE_ABILITATE && Array.isArray(st.ore)) impostaOre(st);
   const ora = new Date();
   S.aggiornato = ora;
@@ -1386,7 +1387,7 @@ function impostaMinimal(attiva){
   $("settings-minimal").checked=minimalAttiva();
   window.scrollTo(0,0);
 }
-function disegnaTutto() { disegnaPeriodo(); disegnaChips(); disegnaGiorni(); disegnaHint(); disegnaBar(); disegnaStato(); disegnaVistaBloccata(); disegnaVista(); disegnaMinimal(); profRenderBookings(); }
+function disegnaTutto() { disegnaPeriodo(); disegnaChips(); disegnaGiorni(); disegnaHint(); disegnaBar(); disegnaStato(); disegnaVistaBloccata(); disegnaVista(); disegnaMinimal(); profRenderBookings(); supervisorPaint();if(supervisore()&&S.prenotazioni?.settimana)void loadFutureWeekEvents(S.prenotazioni.settimana); }
 
 // ---------- azioni ----------
 function toggle(k) {
@@ -2521,8 +2522,15 @@ const altriSu = (k, nome) => (S.slot[k] || []).filter((n) => n !== nome).length;
 function aggiornaBarra() { $("barra-turni").hidden = ospite()||senzaIdentita()||S.tab !== "turni" || S.bloccati; }
 
 // Con i turni bloccati: niente cognomi da scegliere, ma il programma della settimana e le richieste
+function supervisorPaint(){
+ const box=$("supervisor-next");if(!box)return;box.hidden=!supervisore()||!S.pronto;if(box.hidden){box.replaceChildren();return;}
+ const p=S.prenotazioni,week=p?.settimana;const title="<div class=\"head\"><h2>Prossima settimana</h2><span class=\"sunday-preview-status\">Provvisoria · Sola lettura</span></div>";
+ const days=week?GIORNI.map((g,d)=>{const date=spostaData(week,d),heading="<div class=\"sg-g\"><strong>"+esc(g+" "+dataIT(date).slice(0,5))+"</strong></div>";const cells=availabilityHoliday(week,d)?availabilityHolidayHTML():"<div class=\"sg-t\">"+["M","P"].map(t=>{const k=d+"-"+t,names=p.slot?.[k]||[];return "<div class=\"sg-c\"><div class=\"sg-e\">"+(t==="M"?"Mattina":"Pomeriggio")+"</div><div class=\"sg-n\">"+(names.length?names.map(n=>"<span class=\"sg-nome\">"+sharedAvatarHTML(n)+"<span class=\"shift-person-copy\">"+esc(titolo(n))+bookingTimeHTML(k,n,p.orari||{})+"</span></span>").join(""):"<span class=\"sg-vuoto\">"+(S.nonDisp.includes(k)?"Nessun turno previsto":"Nessuno")+"</span>")+"</div></div>";}).join("")+"</div>"+availabilityHTML(week,d);const extra=weekCalendarEvents(week,date).map(e=>"<p class=\"sub\">"+esc((e.ora?e.ora+" · ":"")+e.titolo)+"</p>").join("");return "<article class=\"sg\">"+heading+cells+extra+"</article>";}).join(""):"<p class=\"sub\">Programma non disponibile.</p>";
+ const notices=(S.avvisi||[]).map(a=>"<p class=\"sub\">"+esc(a.titolo||a.testo||a.messaggio||"")+"</p>").join("");const requests=(S.richieste||[]).map(r=>"<p class=\"sub\">"+esc(titolo(r.volontario||"")+" · "+(r.tipo||"Variazione")+" · "+(r.stato||""))+"</p>").join("");const html=title+(week?"<p class=\"sub\">"+esc(periodoSettimana(week))+"</p>":"")+"<div class=\"settimana\">"+days+"</div><h3>Avvisi</h3>"+(notices||"<p class=\"sub\">Nessun avviso.</p>")+"<h3>Richieste di variazione</h3>"+(requests||"<p class=\"sub\">Nessuna richiesta.</p>");if(box.dataset.rendered!==html){box.innerHTML=html;box.dataset.rendered=html;}
+}
 function disegnaVistaBloccata() {
   const b = (S.bloccati||ospite()) && S.pronto;
+  if(supervisore()){$("booking-home").hidden=true;$("stato-blocco").hidden=true;}
   ["sez-chi", "sez-turni", "legenda"].forEach((id) => $(id).classList.toggle("nascosto-b", b));
   $("sez-settimana").hidden = !b;
   disegnaAnteprimaLunedi();
@@ -2552,7 +2560,7 @@ function sundayMondayHTML(p){
 function disegnaAnteprimaLunedi(){
   const section=$("sez-anteprima-lunedi"),box=$("anteprima-lunedi");
   if(!section||!box)return;
-  const preview=S.pronto?sundayMondayData():null;
+  const preview=S.pronto&&!supervisore()?sundayMondayData():null;
   section.hidden=!preview;
   if(!preview){if(box.childElementCount)box.replaceChildren();delete box.dataset.rendered;return;}
   const html=sundayMondayHTML(preview);
@@ -2580,7 +2588,7 @@ function disegnaSettimana() {
       return '<div class="sg-c' + (nomi.length > S.cap ? " strao" : "") + '"><div class="sg-e"><span class="sg-ico">' + (t === "M" ? SVG_SOLE : SVG_TRAMONTO) + "</span>" +
         (t === "M" ? "Mattina" : "Pomeriggio") + (chiuso ? "" : "<i>" + nomi.length + "/" + S.cap + "</i>") + '</div><div class="sg-n">' + corpo + "</div></div>";
     }).join("");
-    if(passato&&guestBoard){
+    if(passato&&(guestBoard||supervisore())){
       const label=g+(date[d]?" "+dataIT(date[d]).slice(0,5):"");
       return '<div class="sg passato" aria-label="'+esc(label)+', trascorso"><div class="sg-g">'+dayCalendarIcon(date[d],d)+'<strong>'+esc(label)+'</strong></div><div class="sg-t">'+celle+'</div>'+availabilityHTML(S.settimana,d)+serviziHTML(d)+eventiTurniHTML(date[d],"week")+'</div>';
     }
@@ -4306,11 +4314,11 @@ function profMemberRender(){
 let authAdminData=null,authAdminBusy=false;
 function authAdminReset(){authAdminData=null;authAdminBusy=false;$("auth-admin-output").hidden=true;$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";$("auth-admin-keys").replaceChildren();$("auth-admin-sessions").replaceChildren();$("auth-admin-load").disabled=false;$("auth-admin-status").textContent="Carica le licenze per gestire gli accessi.";}
 function authAdminPaint(j){
-  authAdminData=j;$("auth-admin-output").hidden=false;const sel=$("auth-admin-who"),old=sel.value;sel.replaceChildren(...j.volontari.map(n=>new Option(titolo(n),n)));if(j.guestEnabled===true)sel.add(new Option("Ospite · sola lettura","guest"));if([...sel.options].some(o=>o.value===old))sel.value=old;
+  authAdminData=j;$("auth-admin-output").hidden=false;const sel=$("auth-admin-who"),old=sel.value;sel.replaceChildren(...j.volontari.map(n=>new Option(titolo(n),n)));if(j.guestEnabled===true)sel.add(new Option("Ospite · sola lettura","guest"));if(j.supervisorEnabled===true)sel.add(new Option("Supervisore · sola lettura estesa","supervisor"));if([...sel.options].some(o=>o.value===old))sel.value=old;
   const fmt=t=>new Date(t).toLocaleString("it-IT",{dateStyle:"short",timeStyle:"short"});
   for(const [id,rows,act] of [["auth-admin-keys",j.keys,"auth_admin_revoke_key"],["auth-admin-sessions",j.sessions,"auth_admin_revoke_session"]]){
     const box=$(id);box.replaceChildren();if(!rows.length){box.append(profMake("p","prof-note","Nessuna voce."));continue;}
-    for(const x of rows){const row=profMake("div","auth-admin-entry"),label=profMake("div");label.append(profMake("strong","",x.role==="guest"?"Ospite · "+x.id.slice(0,6):titolo(x.nome)),profMake("small","",id==="auth-admin-keys"?"Scadenza "+fmt(x.exp):"Ultimo accesso "+fmt(x.last)));const b=profMake("button","","Revoca");b.type="button";b.onclick=async()=>{if(await nativeConfirm("Il dispositivo non potrà più accedere con questa licenza.",{title:"Revocare l’accesso?",danger:true,ok:"Revoca"}))authAdminRequest(act,{id:x.id});};row.append(label,b);box.append(row);}
+    for(const x of rows){const row=profMake("div","auth-admin-entry"),label=profMake("div");label.append(profMake("strong","",x.role==="supervisor"?"Supervisore · "+x.id.slice(0,6):x.role==="guest"?"Ospite · "+x.id.slice(0,6):titolo(x.nome)),profMake("small","",id==="auth-admin-keys"?"Scadenza "+fmt(x.exp):"Ultimo accesso "+fmt(x.last)));const b=profMake("button","","Revoca");b.type="button";b.onclick=async()=>{if(await nativeConfirm("Il dispositivo non potrà più accedere con questa licenza.",{title:"Revocare l’accesso?",danger:true,ok:"Revoca"}))authAdminRequest(act,{id:x.id});};row.append(label,b);box.append(row);}
   }
 }
 async function authAdminRequest(azione,extra={},key=""){
@@ -4512,17 +4520,18 @@ function futureEventsReset(){futureEventGeneration++;futureEventCache.clear();fu
 function futureEventsScope(){const owner=JSON.stringify([localIdentity,authMode,authToken]);if(owner!==futureEventOwner){futureEventsReset();futureEventOwner=owner;}return owner;}
 function futureEventMonths(week){return [...new Set([week.slice(0,7),spostaData(week,6).slice(0,7)])];}
 function weekCalendarEvents(week,date){
- if(!week||ospite()||senzaIdentita())return [];
+ if(!week||(ospite()&&!supervisore())||senzaIdentita())return [];
  if(week===S.settimana)return S.eventiSettimana.filter(e=>e.data===date);
  futureEventsScope();return (futureEventCache.get(date.slice(0,7))?.rows||[]).filter(e=>e.data===date);
 }
 function futureEventsState(week){futureEventsScope();const months=futureEventMonths(week);return months.some(m=>futureEventFlights.has(m))?"loading":months.every(m=>futureEventCache.has(m)&&!futureEventCache.get(m).stale)?"ready":"unavailable";}
 function futureEventsRefresh(week){
+ if(supervisore())supervisorPaint();
  if(bookingDraft?.week===week&&!$("booking-panel").hidden)bookingEventsPaint();
  if($("vista").classList.contains("aperta")&&vistaData().week===week){vistaExportRefresh();vistaEventsStatus();}
 }
 function loadFutureWeekEvents(week){
- if(!week||week===S.settimana||ospite()||senzaIdentita()||!settimanaValida(week))return Promise.resolve();
+ if(!week||week===S.settimana||(ospite()&&!supervisore())||senzaIdentita()||!settimanaValida(week))return Promise.resolve();
  const owner=futureEventsScope(),gen=futureEventGeneration;
  const jobs=futureEventMonths(week).map(month=>{
    const hit=futureEventCache.get(month);if(hit&&Date.now()-hit.at<30000)return Promise.resolve();
