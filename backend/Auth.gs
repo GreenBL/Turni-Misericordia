@@ -8,12 +8,14 @@ function authCode_(v){const raw=String(v||"").toUpperCase().replace(/[\s-]/g,"")
 function authValidCode_(v){return /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{24}$/.test(v);}
 function authHashId_(v){return /^[A-Za-z0-9_-]{43}$/.test(String(v||""));}
 function authReadRecord_(raw){if(!raw)return null;try{return JSON.parse(raw);}catch(e){return null;}}
+function authSupervisor_(r){return !!r&&r.role==="supervisor"&&r.nome==="supervisor";}
 function authGuest_(r){return !!r&&r.role==="guest"&&r.nome===AUTH_GUEST_;}
+function authRecordRole_(r){return authSupervisor_(r)?"supervisor":authGuest_(r)?"guest":"member";}
 function authModerators_(){const raw=authProps_().getProperty("AUTH_MODERATORS_V1");const list=authReadRecord_(raw);return Array.isArray(list)?list.filter(n=>n!=="PARISI"&&ccConfig_().volontari.includes(n)):[];}
 function authRole_(nome){return nome===AUTH_GUEST_?"guest":nome==="PARISI"?"admin":authModerators_().includes(nome)?"moderator":"member";}
 function authRequireRole_(d,allowed){const role=d._authRole;if(!allowed.includes(role))throw Error("Operazione non autorizzata per il tuo ruolo.");}
 function authRoleSet_(d){const nome=normalizza_(d.nome);if(!nome||nome==="PARISI"||!["member","moderator"].includes(d.role))throw Error("Ruolo o volontario non valido.");const list=new Set(authModerators_());if(d.role==="moderator")list.add(nome);else list.delete(nome);authProps_().setProperty("AUTH_MODERATORS_V1",JSON.stringify([...list]));ccLog_("auth_admin_role",nome+" · "+d.role);return authList_();}
-function authIdentityValid_(r,roster){return !!r&&(authGuest_(r)||((!r.role||r.role==="member")&&r.nome!==AUTH_GUEST_&&roster.includes(r.nome)));}
+function authIdentityValid_(r,roster){return !!r&&(authGuest_(r)||authSupervisor_(r)||((!r.role||r.role==="member")&&r.nome!==AUTH_GUEST_&&roster.includes(r.nome)));}
 function authValidSession_(r,now,roster){return authIdentityValid_(r,roster)&&Number.isFinite(r.last)&&r.last<=now&&now-r.last<AUTH_IDLE_;}
 function authSessionHash_(token){return typeof token==="string"&&/^[a-f0-9]{64}$/.test(token)?authHash_(token):"";}
 function authLookupHash_(id, touch){
@@ -43,20 +45,20 @@ function authList_(){
   const all=authPrune_(),keys=[],sessions=[];
   for(const k of Object.keys(all)){
     const r=authReadRecord_(all[k]);if(!r)continue;
-    if(k.startsWith(AUTH_K_))keys.push({id:k.slice(AUTH_K_.length),nome:r.nome,role:authGuest_(r)?"guest":"member",created:r.created,exp:r.exp});
-    if(k.startsWith(AUTH_S_))sessions.push({id:k.slice(AUTH_S_.length),nome:r.nome,role:authGuest_(r)?"guest":"member",created:r.created,last:r.last});
+    if(k.startsWith(AUTH_K_))keys.push({id:k.slice(AUTH_K_.length),nome:r.nome,role:authRecordRole_(r),created:r.created,exp:r.exp});
+    if(k.startsWith(AUTH_S_))sessions.push({id:k.slice(AUTH_S_.length),nome:r.nome,role:authRecordRole_(r),created:r.created,last:r.last});
   }
-  return {ok:true,volontari:ccConfig_().volontari,guestEnabled:true,keys,sessions,roles:Object.fromEntries(ccConfig_().volontari.map(n=>[n,authRole_(n)]))};
+  return {ok:true,volontari:ccConfig_().volontari,guestEnabled:true,supervisorEnabled:true,keys,sessions,roles:Object.fromEntries(ccConfig_().volontari.map(n=>[n,authRole_(n)]))};
 }
 function authIssue_(nome,code){
-  const guest=nome===AUTH_GUEST_;nome=guest?AUTH_GUEST_:normalizza_(nome);code=authCode_(code);
+  const supervisor=nome==="supervisor",guest=nome===AUTH_GUEST_||supervisor;nome=supervisor?"supervisor":guest?AUTH_GUEST_:normalizza_(nome);code=authCode_(code);
   if(!nome||!authValidCode_(code))throw Error("Volontario o chiave non validi.");
   const p=authProps_(),all=authPrune_(),id=authHash_(code),now=Date.now();
   if(all[AUTH_K_+id]||Object.keys(all).some(k=>k.startsWith(AUTH_S_)&&authReadRecord_(all[k])?.key===id))throw Error("Genera una nuova chiave.");
   const pending=Object.keys(all).filter(k=>k.startsWith(AUTH_K_)&&authReadRecord_(all[k])?.nome===nome).length;
   const devices=Object.keys(all).filter(k=>k.startsWith(AUTH_S_)&&authReadRecord_(all[k])?.nome===nome).length;
   if(pending+devices>=(guest?AUTH_GUEST_LIMIT_:AUTH_DEVICES_))throw Error(guest?"Limite licenze ospite raggiunto. Revoca una voce.":"Limite di tre dispositivi/chiavi pendenti. Revoca una voce prima di procedere.");
-  p.setProperty(AUTH_K_+id,JSON.stringify({nome,role:guest?"guest":"member",created:now,exp:now+AUTH_KEY_TTL_}));
+  p.setProperty(AUTH_K_+id,JSON.stringify({nome,role:supervisor?"supervisor":guest?"guest":"member",created:now,exp:now+AUTH_KEY_TTL_}));
   return authList_();
 }
 function authRate_(){
@@ -73,15 +75,15 @@ function authActivate_(d){
   const existing=authReadRecord_(all[AUTH_S_+id]);
   // Retry idempotente se la risposta alla prima attivazione è andata persa.
   if(existing&&existing.key===kh&&authValidSession_(existing,now,ccConfig_().volontari)){
-    p.deleteProperty(AUTH_K_+kh);return {ok:true,nome:existing.nome,role:authGuest_(existing)?"guest":"member"};
+    p.deleteProperty(AUTH_K_+kh);return {ok:true,nome:existing.nome,role:authRecordRole_(existing)};
   }
   if(existing||Object.keys(all).some(k=>k.startsWith(AUTH_S_)&&authReadRecord_(all[k])?.key===kh))throw Error("Chiave non valida, scaduta o già utilizzata.");
   const key=authReadRecord_(all[AUTH_K_+kh]);
   if(!key||key.exp<=now||!authIdentityValid_(key,ccConfig_().volontari))throw Error("Chiave non valida, scaduta o già utilizzata.");
-  if(Object.keys(all).filter(k=>k.startsWith(AUTH_S_)&&authReadRecord_(all[k])?.nome===key.nome).length>=(authGuest_(key)?AUTH_GUEST_LIMIT_:AUTH_DEVICES_))throw Error("Limite dispositivi raggiunto.");
-  p.setProperty(AUTH_S_+id,JSON.stringify({nome:key.nome,role:authGuest_(key)?"guest":"member",created:now,last:now,key:kh}));
+  if(Object.keys(all).filter(k=>k.startsWith(AUTH_S_)&&authReadRecord_(all[k])?.nome===key.nome).length>=((authGuest_(key)||authSupervisor_(key))?AUTH_GUEST_LIMIT_:AUTH_DEVICES_))throw Error("Limite dispositivi raggiunto.");
+  p.setProperty(AUTH_S_+id,JSON.stringify({nome:key.nome,role:authRecordRole_(key),created:now,last:now,key:kh}));
   p.deleteProperty(AUTH_K_+kh);
-  return {ok:true,nome:key.nome,role:authGuest_(key)?"guest":"member"};
+  return {ok:true,nome:key.nome,role:authRecordRole_(key)};
 }
 function authAdminAction_(d){
   if(d.azione==="auth_admin_list")return authList_();
@@ -91,7 +93,7 @@ function authAdminAction_(d){
   if(d.azione==="auth_admin_revoke_key"&&authHashId_(id)){p.deleteProperty(AUTH_K_+id);return authList_();}
   if(d.azione==="auth_admin_revoke_session"&&authHashId_(id)){authDeleteSession_(id);return authList_();}
   if(d.azione==="auth_admin_revoke_person"){
-    const nome=d.nome===AUTH_GUEST_?AUTH_GUEST_:String(d.nome||"").toUpperCase(),all=p.getProperties();
+    const nome=d.nome==="supervisor"?"supervisor":d.nome===AUTH_GUEST_?AUTH_GUEST_:String(d.nome||"").toUpperCase(),all=p.getProperties();
     for(const k of Object.keys(all)){const r=authReadRecord_(all[k]);if(r?.nome!==nome)continue;if(k.startsWith(AUTH_K_))p.deleteProperty(k);if(k.startsWith(AUTH_S_))authDeleteSession_(k.slice(AUTH_S_.length),all);}
     return authList_();
   }
@@ -108,10 +110,15 @@ function authGate_(d){
   if(!session)return {reply:{ok:false,authRequired:true,errore:"Attivazione richiesta o sessione scaduta."}};
   const actor=session.nome;
   delete d.sessionToken;delete d._authSession;delete d._authRole;
-  const role=authRole_(actor);d._authRole=role;
+  const role=authSupervisor_(session)?"supervisor":authRole_(actor);d._authRole=role;
   perfAuthorize_(d);
   if(!["auth_read","profili_personali","profili_read","cc_read","notify_read","mance_read","push_status","auth_admin_list","admin_accesso"].includes(az))perfStateInvalidate_(az);
   if(az==="auth_logout"){authDeleteSession_(hash);return {reply:{ok:true}};}
+  if(authSupervisor_(session)){
+    if(az==="auth_read"){const route=String(d.route||"state");if(route==="state")return {supervisorRead:true,actor,role};if(route==="calendario_lista")return {read:{azione:route,volontario:actor,mese:String(d.mese||"")},actor,role};if(route==="stampa_sede_pdf")return {read:{azione:route},actor,role};}
+    if(az==="profili_personali"){const snapshot=perfMeasure_("profiles",profPersonalCached_);return {reply:{ok:true,profili:snapshot.profili,oggi:snapshot.oggi,nome:actor}};}
+    return {reply:{ok:false,errore:"Accesso supervisore: operazione non consentita."}};
+  }
   if(authGuest_(session)){
     if(az==="auth_read"&&String(d.route||"state")==="state")return {guestRead:true,actor:AUTH_GUEST_};
     return {reply:{ok:false,errore:"Operazione non disponibile per gli ospiti."}};
@@ -149,8 +156,8 @@ function authGate_(d){
   return {actor};
 }
 // Usare esclusivamente da Push.gs dopo il suo secondo lock.
-function authPushGuard_(d){const r=authLookupHash_(d._authSession,false);if(!r||authGuest_(r))throw Error("Sessione notifiche non valida.");}
-function authPushRecordActive_(record,props,roster,now){const r=record&&authReadRecord_(props[AUTH_S_+record.authSession]);return !!record&&authHashId_(record.authSession)&&!authGuest_(r)&&authValidSession_(r,now,roster);}
+function authPushGuard_(d){const r=authLookupHash_(d._authSession,false);if(!r||authGuest_(r)||authSupervisor_(r))throw Error("Sessione notifiche non valida.");}
+function authPushRecordActive_(record,props,roster,now){const r=record&&authReadRecord_(props[AUTH_S_+record.authSession]);return !!record&&authHashId_(record.authSession)&&!authGuest_(r)&&!authSupervisor_(r)&&authValidSession_(r,now,roster);}
 // Pannello di bootstrap: disponibile agli editor del foglio tramite menu Turni.
 function authApriLicenze(){
   const html=HtmlService.createHtmlOutputFromFile("Licenze").setWidth(540).setHeight(570);
