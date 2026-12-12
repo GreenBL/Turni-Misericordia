@@ -65,6 +65,14 @@
 @media(max-height:500px){#startup-splash .splash-emblem{width:74px}#startup-splash .splash-title{margin-top:10px;font-size:23px}#startup-splash .splash-loading{margin-top:18px;min-height:65px;gap:6px}}
 @media(prefers-reduced-motion:reduce){#startup-splash .splash-progress i{transition:none!important}}
 </style>
+<style>
+html[data-role="supervisor"] #booking-home,html[data-role="supervisor"] #stato-blocco,html[data-role="supervisor"] #stato-rich,html[data-role="supervisor"] #sez-anteprima-lunedi,html[data-role="supervisor"] #fab,html[data-role="supervisor"] #barra-turni{display:none!important}
+#supervisor-next[hidden]{display:none!important}
+#supervisor-next .settimana{display:grid;gap:12px;margin:12px 0 20px}
+#supervisor-next .sg-g{cursor:default}
+#supervisor-next h3{margin:18px 0 8px}
+#supervisor-next .sg>.sub{padding:8px 12px;margin:0}
+</style>
 </head>
 <body>
 <div id="startup-splash" data-phase="init" aria-label="Caricamento turni">
@@ -229,6 +237,7 @@
       <div class="settimana" id="settimana"></div><p id="guest-board-note">Consultazione in sola lettura · Aggiornamento automatico del programma</p><button type="button" class="min-primary" id="guest-login">Accedi come volontario</button>
     </section>
 
+    <section class="card" id="supervisor-next" hidden aria-label="Programma provvisorio"></section>
     <section class="card" id="sez-richieste" hidden aria-labelledby="t-ric">
       <div class="head"><h2 id="t-ric">Richieste di variazione</h2><span id="ric-conta"></span></div>
       <p class="sub">Spostamenti, permessi, malattie e scambi. La gestione delle variazioni richiede il PIN.</p>
