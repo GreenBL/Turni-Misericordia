@@ -92,9 +92,13 @@ function prenotazioniSalvaSottoLock_(d,actor){
   if(ccConfig_().manutenzione)throw Error("Sistema in manutenzione.");
   const nome=normalizza_(actor);if(!nome)throw Error("Volontario non valido.");
   const sh=getFoglioPrenotazioni_(),st=leggiStato_(sh);
-  const turni=validaTurni_(d.turni),orari=prenotazioniOrari_(turni,d.orari);disponibilitaValida_(w.prossima,nome,turni);
   const fingerprint=(keys,times)=>JSON.stringify(keys.slice().sort().map(k=>[k,times[k]||""]));
   const mine=st.per[nome]?.turni||[],old={};mine.forEach(k=>{if(st.orari[k]?.[nome])old[k]=st.orari[k][nome];});
+  // Config closure prohibits new bookings, not existing administrator assignments.
+  const closed=ccConfig_().chiusi,locked=mine.filter(k=>closed.includes(k));
+  const requested=validaTurni_(d.turni,mine),turni=[...new Set([...requested,...locked])];
+  const requestedTimes=prenotazioniOrari_(requested,d.orari);for(const k of locked){delete requestedTimes[k];if(old[k])requestedTimes[k]=old[k];}
+  const orari=prenotazioniOrari_(turni,requestedTimes);disponibilitaValida_(w.prossima,nome,turni);
   const current=fingerprint(mine,old),desired=fingerprint(turni,orari);
   if(current===desired)return {ok:true,prenotazioni:prenotazioniStato_(w,nome)};
   if(d.baseline!==current)return {ok:false,errore:"Le tue prenotazioni sono cambiate. Esci e riapri la schermata prima di riprovare.",prenotazioni:prenotazioniStato_(w,nome)};

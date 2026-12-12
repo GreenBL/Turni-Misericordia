@@ -267,6 +267,12 @@ html[data-booking-v2="1"] #legacy-week-controls,html[data-booking-v2="1"] #admin
 #booking-days{display:grid;gap:12px}
 .booking-day{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden}
 .booking-day h3{margin:0;padding:12px 14px;background:color-mix(in srgb,var(--brand) 12%,var(--card));font-size:var(--font-body)}
+.booking-day-locked{background:color-mix(in srgb,var(--muted) 7%,var(--card));border-color:var(--line)}
+.booking-day-locked h3{background:color-mix(in srgb,var(--muted) 12%,var(--card));color:var(--muted)}
+.booking-day-locked-label{display:block;font-size:var(--font-xs);font-weight:600;margin-top:4px}
+.booking-day-locked .booking-day-grid{opacity:.72;pointer-events:none}
+.booking-day-locked .slot[aria-pressed="true"]:disabled{background:color-mix(in srgb,var(--muted) 18%,var(--card));color:var(--ink);border-color:var(--line)}
+.booking-day-locked .slot[aria-pressed="true"]:disabled .ico{color:var(--muted)}
 .booking-day-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;align-items:start}
 .booking-slot-wrap{display:grid;gap:6px;min-width:0}
 .booking-slot-wrap .slot{width:100%;min-height:112px}

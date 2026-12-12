@@ -224,12 +224,12 @@ function perfStateForActor_(state,actor,role,known){
   return {...out,stateRevision:revision};
 }
 
-function validaTurni_(turni) {
+function validaTurni_(turni, giaAssegnati = []) {
   if (!Array.isArray(turni)) throw new Error("Turni non validi");
   const visti = {};
   turni.forEach(k => {
     if (typeof k !== "string" || !/^[0-6]-[MP]$/.test(k)) throw new Error("Turno non valido");
-    if (ccConfig_().chiusi.indexOf(k) >= 0) throw new Error("Turno non disponibile");
+    if (ccConfig_().chiusi.indexOf(k) >= 0 && !giaAssegnati.includes(k)) throw new Error("Turno non disponibile");
     visti[k] = true;
   });
   return Object.keys(visti);
