@@ -697,7 +697,7 @@ async function avviaInternal() {
     splashPhase("render","Preparazione interfaccia…");
     if(authMode==="secure"){
       if(typeof st.authNome!=="string"||!st.authNome||(st.authNome==="guest"&&st.authRole!=="guest"))throw Error("Identità del server non valida.");
-      localIdentity=st.authNome;try{localStorage.setItem(ID_KEY,localIdentity);localStorage.removeItem(AUTH_TOMBSTONE);}catch(e){}syncIdentity();
+      localIdentity=st.authNome;try{localStorage.setItem(AUTH_TOKEN_KEY,authToken);localStorage.setItem(AUTH_PROTOCOL_KEY,"1");localStorage.setItem(ID_KEY,localIdentity);localStorage.removeItem(AUTH_TOMBSTONE);}catch(e){authLog("LocalStorage: ripristino dopo verifica server non riuscito");}syncIdentity();
       if(authMode==="secure"&&authTokenValid(authToken)){authBackupWrite(authToken);authPersistRequest();}$("guest-login").textContent=authMode==="secure"?"Disattiva dispositivo":"Accedi come volontario";
       $("auth-activation").hidden=true;$("auth-boot-card").hidden=true;
     }
@@ -709,13 +709,14 @@ async function avviaInternal() {
     applica(st, true);
     disegnaTutto();
     terminaSplash();
-    pollFailures=0;pollLast=Date.now();pollSchedule();
+    authRecoveryWait=false;authRecoveryAuto=0;clearTimeout(authRecoveryTimer);pollFailures=0;pollLast=Date.now();pollSchedule();
     return true;
   } catch (e) {
     terminaSplash(true);
     $("errore-msg").textContent = e.message;
     $("errore").classList.add("show");
     S.errore = true;
+    if(authMode==="secure"&&authTokenValid(authToken)&&!authEnding){authRecoveryWait=true;authLog("Sincronizzazione accesso non riuscita: "+(e.netKind||"risposta non valida"));authScheduleRecovery();}
     if(authMode==="secure"&&senzaIdentita()){authScreen("boot",e.message);}else if(senzaIdentita()){$("identity-names").setAttribute("aria-busy","false");identityChoice="";$("identity-continue").disabled=true;$("identity-continue").textContent="Continua";$("identity-status").textContent="Impossibile caricare i volontari. Riprova o entra come ospite.";const retry=document.createElement("button");retry.className="id-secondary";retry.textContent="Riprova";retry.onclick=()=>{retry.remove();avvia();};$("identity-names").replaceChildren(retry);}
     if(!ospite()&&!senzaIdentita())disegnaAvvisi();
     disegnaMinimal();

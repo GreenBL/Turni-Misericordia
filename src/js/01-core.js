@@ -95,9 +95,9 @@ async function authRestoreBackup(){
       const check=authLocalRead();
       if(check.ok&&check.revoked){authStorageEvent="Disattivazione precedente confermata";return true;}
       if(check.ok&&check.token){authToken=check.token;authPinned=true;authStorageEvent="Token locale riletto";authLog("LocalStorage: recuperato dopo IndexedDB");return true;}
-      if(dbOK&&record?.protocol===1&&authTokenValid(record.token)&&check.ok){
+      if(dbOK&&record?.protocol===1&&authTokenValid(record.token)){
         authToken=record.token;authPinned=true;
-        try{localStorage.setItem(AUTH_TOKEN_KEY,authToken);localStorage.setItem(AUTH_PROTOCOL_KEY,"1");}catch(e){authLog("LocalStorage: scrittura non riuscita");}
+        if(check.ok)try{localStorage.setItem(AUTH_TOKEN_KEY,authToken);localStorage.setItem(AUTH_PROTOCOL_KEY,"1");}catch(e){authLog("LocalStorage: scrittura non riuscita");}
         authStorageStatus="Token recuperato da IndexedDB";authStorageEvent="Recupero automatico";authLog("Backup ripristinato; verifica server obbligatoria");return true;
       }
       if(local.ok&&check.ok&&dbOK&&!record){cleanEmpty++;}else{cleanEmpty=0;}
@@ -674,7 +674,7 @@ function authScreen(kind,msg,busy=false){
 }
 async function authBootstrap(){
   if(!DEMO&&!await authRestoreBackup()){authRecoveryWait=true;document.documentElement.dataset.identity="unset";authScreen("boot","Non è stato possibile recuperare la licenza. Non inserire un nuovo codice: riprova il ripristino.");terminaSplash(true);authScheduleRecovery();return false;}
-  authRecoveryWait=false;authRecoveryAuto=0;clearTimeout(authRecoveryTimer);
+  authRecoveryWait=false;clearTimeout(authRecoveryTimer);
   if(DEMO){authMode="legacy";document.documentElement.dataset.auth="legacy";return true;}
   if(authMode==="pending"&&authPinned&&authToken){
     // Previously confirmed secure protocol. The authenticated state request still validates the session server-side.
@@ -690,7 +690,7 @@ async function authBootstrap(){
         // Compatibility only until the protected backend is deployed; never downgrade an activated device.
         authMode="legacy";
       }else throw Error("Backend di autenticazione non disponibile. Riprova.");
-    }catch(e){authScreen("boot",e.message);terminaSplash(true);return false;}
+    }catch(e){authRecoveryWait=true;authScreen("boot",e.message);terminaSplash(true);authScheduleRecovery();return false;}
     document.documentElement.dataset.auth=authMode;
   }
   if(authMode==="legacy"){$("identity-legacy").hidden=false;$("auth-boot-card").hidden=true;$("auth-activation").hidden=true;return true;}
@@ -791,7 +791,7 @@ function authScheduleRecovery(){
   if(!authRecoveryWait||document.hidden||authRecoveryAuto>=2||authEnding)return;
   authRecoveryTimer=setTimeout(()=>{if(!authRecoveryWait||document.hidden||authEnding)return;authRecoveryAuto++;avvia();},authRecoveryAuto===0?3500:10000);
 }
-function authResumeRecovery(){if(authRecoveryWait&&!document.hidden&&!authEnding){authRecoveryAuto=0;avvia();}}
+function authResumeRecovery(){if(document.hidden||authEnding)return;if(authRecoveryWait&&!authStartFlight){authRecoveryAuto=0;avvia();}}
 $("auth-boot-retry").onclick=()=>{authRecoveryAuto=0;avvia();};
 $("auth-boot-new").onclick=async()=>{if(authStorageStatus!=="Archivi vuoti su dispositivo già noto"||authStartFlight||authEnding)return;authRecoveryWait=false;clearTimeout(authRecoveryTimer);authMode="secure";authPinned=true;localIdentity="";syncIdentity();document.documentElement.dataset.auth="secure";authLog("Nuova attivazione scelta esplicitamente");authScreen("activate");};
 $("auth-boot-copy").onclick=async()=>{const value="Turni Misericordia · "+APP_BUILD+"\n"+authDiagnostics();try{await navigator.clipboard.writeText(value);$("auth-boot-copy-status").textContent="Diagnostica copiata.";}catch(e){$("auth-boot-copy-status").textContent=value;}};
