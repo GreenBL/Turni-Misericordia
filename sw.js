@@ -1,5 +1,5 @@
 // Versionamento e aggiornamenti PWA. Cache esclusiva di questa applicazione.
-const CACHE="turni-v299";
+const CACHE="turni-v300";
 const SCOPE=new URL(self.registration.scope);
 const HOME=new URL("index.html",SCOPE).href;
 const FILE=["index.html","assets/r0298/early.css","assets/r0298/app.css","assets/r0298/app.js","manifest.json","icon-192.png","icon-512.png","misericordialogo3.png","notification-badge-v209.png","avatars/catalog.json"];
