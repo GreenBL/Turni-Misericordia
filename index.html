@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#0b131a">
 <script>try{if(localStorage.getItem("turni-tema")==="light"){document.documentElement.dataset.tema="light";document.querySelector('meta[name="theme-color"]').content="#eef5fa";}}catch(e){}</script>
 <script>try{if(localStorage.getItem("turni-ui-beta")==="1")document.documentElement.dataset.ui="beta"}catch(e){}</script>
-<link rel="stylesheet" href="assets/r0308/early.css">
+<link rel="stylesheet" href="assets/r0309/early.css">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -36,7 +36,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>try{if(localStorage.getItem("turni-tema")==="light")document.documentElement.dataset.tema="light";if(localStorage.getItem("turni-minimal")==="1")document.documentElement.dataset.minimal="1";const p=localStorage.getItem("turni-identita");document.documentElement.dataset.auth="pending";document.documentElement.dataset.identity=p==="guest"?"guest":p?"member":"unset"}catch(e){}</script>
-<link rel="stylesheet" href="assets/r0308/app.css">
+<link rel="stylesheet" href="assets/r0309/app.css">
 <style>
 /* Startup redesign: scoped to the startup overlay, not the access screen. */
 #startup-splash{--sp-p:10%;--sp-title:#edf6fa;--sp-subtitle:#e6c77e;--sp-muted:#a8c0ce;--sp-track:#284453;--sp-accent:#7dd8ec;background:#0b131a}
@@ -191,6 +191,7 @@ html[data-role="supervisor"] #errore-msg{display:block!important;white-space:nor
     <div class="demo" id="demo" hidden>Modalità demo: i dati sono di prova e non vengono salvati. PIN di prova: 1234. Imposta URL_SCRIPT per collegare il Google Sheet.</div>
 
     
+    <section id="beta-week-summary" class="beta-only beta-week-summary" hidden aria-label="Riepilogo settimana"><div class="beta-week-head"><div><small id="beta-week-day">Programma settimanale</small><h2 id="beta-week-period"></h2></div><span id="beta-week-state"></span></div><div class="beta-week-metrics"><div><strong id="beta-week-shifts">0</strong><small>Fasce assegnate</small></div><div id="beta-week-mine-tile"><strong id="beta-week-mine">0</strong><small>I miei turni</small></div><div><strong id="beta-week-services">0</strong><small>Servizi in programma</small></div></div></section>
     <article class="booking-test-card" id="booking-home" hidden aria-label="Prenotazioni prossima settimana"><div class="booking-test-status"><span class="booking-test-dot" aria-hidden="true"></span>Prenotazioni aperte</div><div class="booking-test-copy"><strong>Prossima settimana</strong><span><span id="booking-home-period"></span></span></div><button type="button" class="booking-test-cta" id="booking-home-cta" aria-label="Prenota i turni della prossima settimana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg><span id="booking-home-label">Prenota</span></button></article>
     <section class="stato aperto" id="stato-blocco" hidden aria-live="polite">
       <span class="stato-ico" id="stato-ico" aria-hidden="true"></span>
@@ -527,7 +528,7 @@ html[data-role="supervisor"] #errore-msg{display:block!important;white-space:nor
 
 <section id="booking-panel" role="dialog" aria-modal="true" aria-labelledby="booking-title" hidden>
 <header class="booking-nav"><button id="booking-back" type="button" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><strong id="booking-title">Prenotazione turni</strong><span></span></header>
-<div id="booking-scroll"><main class="booking-content"><div class="booking-heading"><div><h2 id="booking-period"></h2><p>Prossima settimana</p></div><span class="booking-open-label" id="booking-window"><i></i><span id="booking-window-label">Aperte</span></span></div><p class="booking-help">Scegli i turni. L'orologio permette di indicare un orario particolare, solo se necessario.</p><p class="booking-help"><span class="booking-male" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="15" r="6"/><path d="M13.25 10.75 21 3M15 3h6v6"/></svg></span> Almeno un volontario uomo nel turno.</p><p id="booking-suggestion" hidden role="status">Abbiamo preselezionato i turni della settimana attiva ancora disponibili. Puoi modificarli o confermarli.</p><div class="booking-tools"><button id="booking-clear" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12h8"/></svg>Deseleziona tutti</button></div><p id="booking-events-status" class="booking-help" role="status" hidden></p><div id="booking-days"></div></main></div>
+<div id="booking-scroll"><main class="booking-content"><div class="booking-heading"><div><h2 id="booking-period"></h2><p>Prossima settimana</p></div><span class="booking-open-label" id="booking-window"><i></i><span id="booking-window-label">Aperte</span></span></div><p class="booking-help">Scegli i turni. L'orologio permette di indicare un orario particolare, solo se necessario.</p><p class="booking-help"><span class="booking-male" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="15" r="6"/><path d="M13.25 10.75 21 3M15 3h6v6"/></svg></span> Almeno un volontario uomo nel turno.</p><p id="booking-suggestion" hidden role="status">Abbiamo preselezionato i turni della settimana attiva ancora disponibili. Puoi modificarli o confermarli.</p><section id="beta-booking-summary" class="beta-only beta-booking-summary" hidden aria-label="Riepilogo selezione"><div><strong id="beta-booking-total">0</strong><small>Turni scelti</small></div><div><strong id="beta-booking-morning">0</strong><small>Mattine</small></div><div><strong id="beta-booking-afternoon">0</strong><small>Pomeriggi</small></div></section><div class="booking-tools"><button id="booking-clear" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12h8"/></svg>Deseleziona tutti</button></div><p id="booking-events-status" class="booking-help" role="status" hidden></p><div id="booking-days"></div></main></div>
 <footer class="booking-footer"><div id="booking-feedback" role="status" aria-live="polite"></div><div class="booking-footer-row"><div><strong id="booking-count"></strong><small id="booking-summary"></small></div><button id="booking-save" type="button">Salva turni</button></div></footer>
 </section>
 <section id="auth-test" role="dialog" aria-modal="true" aria-labelledby="auth-test-title" hidden>
@@ -732,6 +733,6 @@ html[data-role="supervisor"] #errore-msg{display:block!important;white-space:nor
   observer.observe(splash,{attributes:true,attributeFilter:["data-phase"]});
 })();
 </script>
-<script src="assets/r0308/app.js"></script>
+<script src="assets/r0309/app.js"></script>
 </body>
 </html>
