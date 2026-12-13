@@ -28,7 +28,8 @@ function serviziStato_() {
 function serviziAzione_(dati) {
   authRequireRole_(dati,['admin','moderator']);
   const settimana = validaSettimana_(dati.settimana);
-  if (settimana !== settimanaAttiva_()) throw new Error("La settimana è cambiata.");
+  const attiva = settimanaAttiva_();
+  if (settimana !== attiva && settimana !== settimanaDopo_(attiva)) throw new Error("Seleziona la settimana corrente o la prossima.");
   const data = String(dati.data || "");
   const d = new Date(data + "T12:00:00Z");
   const fine = new Date(settimana + "T12:00:00Z");
