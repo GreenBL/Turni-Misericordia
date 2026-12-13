@@ -21,7 +21,7 @@
 </script>
 <meta name="theme-color" content="#0b131a">
 <script>try{if(localStorage.getItem("turni-tema")==="light"){document.documentElement.dataset.tema="light";document.querySelector('meta[name="theme-color"]').content="#eef5fa";}}catch(e){}</script>
-<link rel="stylesheet" href="assets/r0303/early.css">
+<link rel="stylesheet" href="assets/r0304/early.css">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -35,7 +35,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>try{if(localStorage.getItem("turni-tema")==="light")document.documentElement.dataset.tema="light";if(localStorage.getItem("turni-minimal")==="1")document.documentElement.dataset.minimal="1";const p=localStorage.getItem("turni-identita");document.documentElement.dataset.auth="pending";document.documentElement.dataset.identity=p==="guest"?"guest":p?"member":"unset"}catch(e){}</script>
-<link rel="stylesheet" href="assets/r0303/app.css">
+<link rel="stylesheet" href="assets/r0304/app.css">
 <style>
 /* Startup redesign: scoped to the startup overlay, not the access screen. */
 #startup-splash{--sp-p:10%;--sp-title:#edf6fa;--sp-subtitle:#e6c77e;--sp-muted:#a8c0ce;--sp-track:#284453;--sp-accent:#7dd8ec;background:#0b131a}
@@ -188,6 +188,7 @@ html[data-role="supervisor"] #errore-msg{display:block!important;white-space:nor
     <section class="card" id="cc-banner" hidden aria-live="polite"></section>
     <div class="demo" id="demo" hidden>Modalità demo: i dati sono di prova e non vengono salvati. PIN di prova: 1234. Imposta URL_SCRIPT per collegare il Google Sheet.</div>
 
+    <button id="srv-plan-open" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg><span><strong>Programma servizi</strong><small>Settimana corrente e prossima settimana</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
     <article class="booking-test-card" id="booking-home" hidden aria-label="Prenotazioni prossima settimana"><div class="booking-test-status"><span class="booking-test-dot" aria-hidden="true"></span>Prenotazioni aperte</div><div class="booking-test-copy"><strong>Prossima settimana</strong><span><span id="booking-home-period"></span></span></div><button type="button" class="booking-test-cta" id="booking-home-cta" aria-label="Prenota i turni della prossima settimana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg><span id="booking-home-label">Prenota</span></button></article>
     <section class="stato aperto" id="stato-blocco" hidden aria-live="polite">
       <span class="stato-ico" id="stato-ico" aria-hidden="true"></span>
@@ -607,7 +608,7 @@ html[data-role="supervisor"] #errore-msg{display:block!important;white-space:nor
   <div class="sh-foglio" id="srv-foglio">
     <div class="sh-maniglia" id="srv-maniglia" aria-hidden="true"><span></span></div>
     <h2 id="srv-title">Aggiungi servizio</h2>
-    <p class="sh-info" id="srv-date"></p>
+    <p class="sh-info" id="srv-date"></p><label class="srv-date-field" for="srv-date-select">Data del servizio<select id="srv-date-select"></select></label>
     <div id="srv-list"></div>
     <label class="sh-campo"><span>Ora del servizio</span><input id="srv-ora" type="time" required></label>
     <div class="sh-campo"><span>Volontari partecipanti</span><div id="srv-vol" role="group" aria-label="Partecipanti"></div></div>
@@ -728,6 +729,6 @@ html[data-role="supervisor"] #errore-msg{display:block!important;white-space:nor
   observer.observe(splash,{attributes:true,attributeFilter:["data-phase"]});
 })();
 </script>
-<script src="assets/r0303/app.js"></script>
+<script src="assets/r0304/app.js"></script>
 </body>
 </html>
