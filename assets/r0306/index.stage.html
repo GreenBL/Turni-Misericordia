@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// In the installed mobile app, keep the native-style viewport stable.
+// Ordinary browser tabs retain pinch zoom for accessibility.
+(function(){
+  var mobile=matchMedia("(pointer: coarse)").matches||navigator.maxTouchPoints>0;
+  if(!mobile||!(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true))return;
+  document.documentElement.dataset.appViewport="fixed";
+  var meta=document.querySelector('meta[name="viewport"]');
+  meta.setAttribute("content","width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover");
+  // WebKit can ignore viewport scale limits. Cancel only actual pinch gestures.
+  function stopPinch(e){if(e.cancelable)e.preventDefault();}
+  document.addEventListener("gesturestart",stopPinch,{passive:false});
+  document.addEventListener("gesturechange",stopPinch,{passive:false});
+  document.addEventListener("touchmove",function(e){if(e.touches.length>1)stopPinch(e);},{passive:false});
+})();
+</script>
+<meta name="theme-color" content="#0b131a">
+<script>try{if(localStorage.getItem("turni-tema")==="light"){document.documentElement.dataset.tema="light";document.querySelector('meta[name="theme-color"]').content="#eef5fa";}}catch(e){}</script>
+<script>try{if(localStorage.getItem("turni-ui-beta")==="1")document.documentElement.dataset.ui="beta"}catch(e){}</script>
+<link rel="stylesheet" href="assets/r0306/early.css">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-startup-image" href="startup/1170x2532-black.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Turni SC">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Turni Servizio Civile – Misericordia di Marineo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>try{if(localStorage.getItem("turni-tema")==="light")document.documentElement.dataset.tema="light";if(localStorage.getItem("turni-minimal")==="1")document.documentElement.dataset.minimal="1";const p=localStorage.getItem("turni-identita");document.documentElement.dataset.auth="pending";document.documentElement.dataset.identity=p==="guest"?"guest":p?"member":"unset"}catch(e){}</script>
+<link rel="stylesheet" href="assets/r0306/app.css">
+<style>
+/* Startup redesign: scoped to the startup overlay, not the access screen. */
+#startup-splash{--sp-p:10%;--sp-title:#edf6fa;--sp-subtitle:#e6c77e;--sp-muted:#a8c0ce;--sp-track:#284453;--sp-accent:#7dd8ec;background:#0b131a}
+#startup-splash::before{background:radial-gradient(ellipse at 50% 35%,#183b4c 0%,#10232e 34%,#0b131a 73%)}
+#startup-splash .splash-atmosphere{opacity:.55;animation:none}
+#startup-splash :is(.sp-wave-upper,.sp-wave-lower,.sp-wave-glint){animation:none}
+#startup-splash .splash-content{position:relative;max-width:380px;gap:0;animation:none;transform:none}
+#startup-splash .splash-emblem{width:clamp(98px,30vw,140px);animation:none}
+#startup-splash .splash-emblem::before{inset:-24%;background:radial-gradient(ellipse,#68c5df22,transparent 70%)}
+#startup-splash .splash-title{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:clamp(26px,7vw,34px);font-weight:750;letter-spacing:-.045em;margin-top:24px;color:var(--sp-title)}
+#startup-splash .splash-subtitle{font-size:11px;letter-spacing:.16em;color:var(--sp-subtitle);margin-top:8px}
+#startup-splash .splash-loading{width:min(300px,100%);margin-top:44px;min-height:110px;gap:12px;animation:none;display:flex;flex-direction:column;align-items:stretch}
+#startup-splash .splash-meter-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#startup-splash .splash-loading-label{font-size:10px;letter-spacing:.15em;color:var(--sp-muted);font-weight:700}
+#startup-splash #splash-percent{font-size:23px;letter-spacing:-.05em;font-weight:750;color:var(--sp-title);font-variant-numeric:tabular-nums;line-height:1}
+#startup-splash .splash-progress{height:5px;width:100%;background:var(--sp-track);border-radius:99px}
+#startup-splash .splash-progress i,#startup-splash[data-phase] .splash-progress i{width:var(--sp-p);transform:none;animation:none;background:linear-gradient(90deg,#299bbd,var(--sp-accent));transition:width 240ms ease-out}
+#startup-splash #splash-status{position:static;width:auto;height:auto;clip-path:none;white-space:normal;overflow:visible;text-align:left;color:var(--sp-muted);font-size:12px;font-weight:600;line-height:1.5}
+#startup-splash #splash-detail{position:static;width:auto;min-height:0;transform:none;text-align:left;font-size:11px;line-height:1.45}
+#startup-splash #splash-detail:empty{display:none}
+#startup-splash[data-phase="auth"]{--sp-p:25%}
+#startup-splash[data-phase="state"]{--sp-p:55%}
+#startup-splash[data-phase="render"]{--sp-p:90%}
+#startup-splash[data-phase="done"]{--sp-p:100%}
+:root[data-tema="light"] #startup-splash{--sp-title:#173748;--sp-subtitle:#806622;--sp-muted:#496674;--sp-track:#c7dce5;--sp-accent:#247b98;background:#eef5fa}
+:root[data-tema="light"] #startup-splash::before{background:radial-gradient(ellipse at 50% 35%,#d7eaf3,#eef5fa 75%)}
+@media(max-height:500px){#startup-splash .splash-emblem{width:74px}#startup-splash .splash-title{margin-top:10px;font-size:23px}#startup-splash .splash-loading{margin-top:18px;min-height:65px;gap:6px}}
+@media(prefers-reduced-motion:reduce){#startup-splash .splash-progress i{transition:none!important}}
+</style>
+<style>
+html[data-role="supervisor"] #booking-home,html[data-role="supervisor"] #stato-blocco,html[data-role="supervisor"] #stato-rich,html[data-role="supervisor"] #sez-anteprima-lunedi,html[data-role="supervisor"] #fab,html[data-role="supervisor"] #barra-turni{display:none!important}
+#supervisor-next[hidden]{display:none!important}
+
+html[data-role="supervisor"] #pannello-turni #supervisor-next[hidden]{display:none!important}
+html[data-role="supervisor"] #errore-msg{display:block!important;white-space:normal;overflow-wrap:anywhere}
+
+#supervisor-next .sg-g{cursor:default}
+
+#supervisor-next .sg>.sub{padding:8px 12px;margin:0}
+</style>
+</head>
+<body>
+<div id="startup-splash" data-phase="init" aria-label="Caricamento turni">
+  <div class="splash-atmosphere" aria-hidden="true">
+    <svg class="splash-ribbons" viewBox="0 0 480 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" focusable="false">
+      <defs>
+        <linearGradient id="sp-cyan" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#173d4d" stop-opacity=".12"/><stop offset=".3" stop-color="#27677e" stop-opacity=".55"/><stop offset=".52" stop-color="#68adbe" stop-opacity=".64"/><stop offset=".63" stop-color="#326f88" stop-opacity=".42"/><stop offset="1" stop-color="#183744" stop-opacity=".12"/></linearGradient>
+        <linearGradient id="sp-gold" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#665527" stop-opacity=".08"/><stop offset=".35" stop-color="#a18b45" stop-opacity=".46"/><stop offset=".56" stop-color="#d5bc79" stop-opacity=".58"/><stop offset=".7" stop-color="#8f793b" stop-opacity=".28"/><stop offset="1" stop-color="#554522" stop-opacity=".08"/></linearGradient>
+        <linearGradient id="sp-rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff" stop-opacity="0"/><stop offset=".35" stop-color="#ffffff" stop-opacity=".22"/><stop offset=".68" stop-color="#ffffff" stop-opacity=".03"/><stop offset="1" stop-color="#ffffff" stop-opacity=".06"/></linearGradient>
+        <linearGradient id="sp-glint" gradientUnits="userSpaceOnUse" x1="-260" y1="0" x2="0" y2="170"><stop stop-color="white" stop-opacity="0"/><stop offset=".5" stop-color="white" stop-opacity=".26"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+        <path id="sp-wave-a" d="M-180 70 C20 -75 175 240 350 138 S610 -35 690 76 L690 160 C560 50 490 260 316 230 S12 55 -180 170 Z"/>
+        <path id="sp-wave-b" d="M-180 166 C10 28 178 322 348 212 S550 40 690 158 L690 203 C546 108 480 285 326 277 S12 118 -180 222 Z"/>
+        <path id="sp-wave-c" d="M-160 730 C14 570 150 890 322 766 S570 590 680 730 L680 832 C540 690 480 930 300 860 S20 685 -160 830 Z"/>
+        <path id="sp-wave-d" d="M-160 817 C20 660 170 958 330 845 S540 688 680 807 L680 865 C540 750 480 1000 300 927 S20 758 -160 880 Z"/>
+        <clipPath id="sp-wave-clip"><use href="#sp-wave-a"/><use href="#sp-wave-b"/><use href="#sp-wave-c"/><use href="#sp-wave-d"/></clipPath>
+      </defs>
+      <g class="sp-wave-upper"><use href="#sp-wave-a" fill="url(#sp-cyan)" stroke="url(#sp-rim)" stroke-width="1"/><use href="#sp-wave-b" fill="url(#sp-gold)" stroke="url(#sp-rim)" stroke-width=".8"/></g>
+      <g class="sp-wave-lower"><use href="#sp-wave-c" fill="url(#sp-gold)" stroke="url(#sp-rim)" stroke-width="1"/><use href="#sp-wave-d" fill="url(#sp-cyan)" stroke="url(#sp-rim)" stroke-width="1"/></g>
+      <g clip-path="url(#sp-wave-clip)"><rect class="sp-wave-glint" x="-280" y="-180" width="300" height="1260" fill="url(#sp-glint)"/></g>
+    </svg>
+  </div>
+  <div class="splash-content">
+    <div class="splash-emblem"><img src="misericordialogo3.png" alt="" fetchpriority="high"><svg class="splash-shine" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><mask id="splash-logo-alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" style="mask-type:alpha"><image href="misericordialogo3.png" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid meet"/></mask><linearGradient id="splash-logo-beam" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g mask="url(#splash-logo-alpha)"><g class="splash-logo-glint"><rect x="28" y="-35" width="44" height="170" transform="rotate(-35 50 50)" fill="url(#splash-logo-beam)"/></g></g></svg></div>
+    <div class="splash-title">Servizio Civile</div>
+    <div class="splash-subtitle">Misericordia di Marineo</div>
+    <div class="splash-loading"><div class="splash-meter-head"><span class="splash-loading-label" aria-hidden="true">AVVIO APPLICAZIONE</span><strong id="splash-percent" aria-hidden="true">10%</strong></div><div class="splash-progress" id="splash-meter" role="progressbar" aria-label="Avanzamento avvio stimato" aria-valuemin="0" aria-valuemax="100" aria-valuenow="10"><i></i></div><div id="splash-status" role="status" aria-live="polite" aria-atomic="true">Inizializzazione applicazione…</div><small id="splash-detail"></small></div>
+  </div>
+</div>
+<section id="identity-view" aria-label="Accesso all’app">
+  <div class="access-brand"><img src="misericordialogo3.png" alt="Misericordia" width="56" height="56"><span class="access-brand-rule" aria-hidden="true"></span><span class="access-brand-label">Accesso riservato</span></div>
+  <div class="card id-card" id="identity-legacy"><h2>Seleziona profilo</h2><p>Scegli il tuo profilo dall’elenco.</p><div id="identity-names" role="group" aria-label="Volontario" aria-busy="true"><div class="id-loading"><span class="id-spinner" aria-hidden="true"></span><span>Caricamento elenco…</span></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div><div class="id-skeleton" aria-hidden="true"><i></i><b></b></div></div><button type="button" class="min-primary" id="identity-continue" disabled>Continua</button><button type="button" class="id-secondary" id="identity-guest">Entra come ospite</button><p class="id-foot" id="identity-status" role="status">Puoi consultare i turni anche come ospite.</p></div>
+  <div class="card id-card" id="auth-boot-card" hidden><h2 id="auth-boot-title">Verifica accesso</h2><p id="auth-boot-status" role="status">Connessione al server…</p><button class="id-secondary" type="button" id="auth-boot-retry" hidden>Riprova</button><button class="id-secondary" type="button" id="auth-boot-copy" hidden>Copia diagnostica accesso</button><button class="id-secondary" type="button" id="auth-boot-new" hidden>Ho una nuova chiave</button><p id="auth-boot-copy-status" role="status"></p></div>
+  <form class="card id-card" id="auth-activation" hidden novalidate>
+    <div class="access-heading"><h2>Attiva il dispositivo</h2><p>Inserisci la chiave che hai ricevuto dall’amministratore.</p></div>
+    <div class="access-field">
+      <label for="auth-key">Chiave di attivazione</label>
+      <div class="access-input-wrap"><input id="auth-key" type="text" placeholder="MS-XXXX-XXXX-…" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" inputmode="text" enterkeyhint="go" maxlength="64" required aria-describedby="auth-key-count auth-status"><button id="auth-paste" class="access-paste" type="button" aria-label="Incolla chiave" title="Incolla chiave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/></svg><span>Incolla</span></button></div>
+      <div class="access-field-meta"><span id="auth-status" role="status" aria-live="polite">Chiave personale o ospite</span><span id="auth-key-count">0/24</span></div>
+    </div>
+    <button class="min-primary" id="auth-activate" type="submit" disabled>Attiva dispositivo</button>
+    <div class="access-help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c5-2 8-5.5 8-11V5l-8-3-8 3v6c0 5.5 3 9 8 11Z"/><path d="m9 12 2 2 4-4"/></svg><div><strong>Non hai una chiave?</strong><p>Richiedila all’amministratore. È necessaria anche per l’accesso come ospite.</p></div></div>
+  </form>
+</section>
+<section id="minimal-view" aria-label="Modalità Minimal">
+  <header class="min-head"><img src="misericordialogo3.png" alt=""><div class="min-head-copy"><div class="min-kicker">Misericordia di Marineo</div><h1 class="classic-title">Servizio Civile</h1><h1 id="beta-page-title" class="beta-only">Turni</h1></div><button type="button" class="mini min-settings" id="min-settings" aria-label="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m9.5 3-.6 2.4-2 .9-2.2-1.2-2 3.4 1.8 1.7v2.5l-1.8 1.7 2 3.4 2.2-1.2 2 .9.6 2.5h5l.6-2.5 2-.9 2.2 1.2 2-3.4-1.8-1.7v-2.5l1.8-1.7-2-3.4-2.2 1.2-2-.9-.6-2.4z" transform="translate(0 1)"/></svg></button></header>
+  <div class="min-profile-line"><button type="button" class="profile-trigger" id="min-profile" aria-label="Profilo e logout" aria-haspopup="dialog"><span class="id-avatar">?</span><span class="profile-name">Profilo</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+
+  <p class="min-status" id="min-status" role="status">Caricamento programma…</p>
+  <div id="min-days" aria-busy="true"><div class="sg"><div class="sg-g"><span class="min-sk short"></span></div><div class="sg-t"><div class="sg-c"><span class="min-sk short"></span><span class="min-sk name"></span><span class="min-sk name"></span></div><div class="sg-c"><span class="min-sk short"></span><span class="min-sk name"></span><span class="min-sk name"></span></div></div></div><div class="sg"><div class="sg-g"><span class="min-sk short"></span></div><div class="sg-t"><div class="sg-c"><span class="min-sk short"></span><span class="min-sk name"></span><span class="min-sk name"></span></div><div class="sg-c"><span class="min-sk short"></span><span class="min-sk name"></span><span class="min-sk name"></span></div></div></div></div>
+  <footer class="min-footer"><button type="button" class="min-primary" id="min-exit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Torna all’app completa</button><p class="min-updated" id="min-updated">Modalità Minimal · Sola lettura</p></footer>
+</section>
+<div id="xmas-snow" aria-hidden="true" hidden></div>
+<div class="app" id="app">
+  <div class="testata" id="testata">
+  <div class="header-collapse">
+  <header class="top">
+    <div class="top-headrow">
+      <div class="brand">
+      <div class="marchio">
+        <img src="misericordialogo3.png" alt="Misericordia di Marineo" onerror="this.remove();document.getElementById('emblema').style.display='block'">
+        <svg id="emblema" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="#d62828" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="titoli">
+        <p class="org">Misericordia di Marineo</p>
+        <h1>Servizio Civile</h1>
+      </div>
+    </div>
+      <div class="azioni">
+        <button type="button" class="icona" id="installa" hidden aria-label="Installa l'app" title="Installa l'app">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>
+        </button>
+        <button type="button" class="icona" id="apri-push" aria-label="Notifiche push" title="Notifiche push">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+        </button>
+        <button type="button" class="icona" id="apri-impostazioni" aria-label="Impostazioni" title="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m9.5 3-.6 2.4-2 .9-2.2-1.2-2 3.4 1.8 1.7v2.5l-1.8 1.7 2 3.4 2.2-1.2 2 .9.6 2.5h5l.6-2.5 2-.9 2.2 1.2 2-3.4-1.8-1.7v-2.5l1.8-1.7-2-3.4-2.2 1.2-2-.9-.6-2.4z" transform="translate(0 1)"/></svg></button>
+        <button type="button" class="icona" id="guest-saver-launch" hidden aria-label="Screensaver" title="Screensaver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4m-5-8 3-3 3 2 4-5"/></svg></button>
+        <button type="button" class="icona" id="desktop-fullscreen" hidden aria-label="Schermo intero" title="Schermo intero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
+        <button type="button" class="icona" id="apri-tenda" aria-label="Utilità" title="Utilità">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="barra top-context">
+      <div class="top-week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="top-settimana">Settimana attiva</span></div>
+      <span class="pill" id="pill">Scegli i tuoi turni</span><button type="button" class="profile-trigger" id="header-profile" aria-label="Profilo e logout" aria-haspopup="dialog"><span class="id-avatar">?</span><span class="profile-name">Profilo</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    </div>
+  </header>
+  </div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Sezioni" data-attiva="turni">
+    <span class="tab-ind" aria-hidden="true"></span>
+    <button type="button" class="tab" role="tab" id="tab-turni" aria-selected="true" aria-controls="pannello-turni" data-tab="turni">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      Turni <span class="tab-lock" id="tab-lock" hidden aria-hidden="true"></span>
+    </button>
+    <button type="button" class="tab" role="tab" id="tab-avvisi" aria-selected="false" aria-controls="pannello-avvisi" tabindex="-1" data-tab="avvisi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+      Avvisi <span class="badge" id="badge-avvisi" hidden>0</span>
+    </button>
+    <button type="button" class="tab" role="tab" id="tab-calendario" aria-selected="false" aria-controls="pannello-calendario" tabindex="-1" data-tab="calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4m-9 7h3m4 0h3m-10 4h3"/></svg>Calendario</button>
+    <button type="button" class="tab" role="tab" id="tab-ore" hidden aria-selected="false" aria-controls="pannello-ore" tabindex="-1" data-tab="ore">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      Ore
+    </button>
+  </nav>
+  <div id="booking-sticky" hidden><button id="booking-sticky-cta" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg><span id="booking-sticky-label">Prenota prossima settimana</span></button><button type="button" id="variation-sticky-cta" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h14m-4-4 4 4-4 4M20 17H6m4-4-4 4 4 4"/></svg><span>Richiedi variazione</span></button></div>
+  </div>
+
+  <nav id="beta-nav" hidden aria-label="Navigazione principale"><span class="beta-nav-ind" aria-hidden="true"></span><button type="button" class="beta-tab" data-beta-tab="turni" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18m4 4h3m4 0h3m-7 4h3"/></svg><span>Turni</span></button><button type="button" class="beta-tab" data-beta-tab="avvisi" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18s-3-2-3-9M10 21h4"/></svg><span>Avvisi</span><b id="beta-avvisi-count" hidden></b></button><button type="button" class="beta-tab" data-beta-tab="calendario" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18m4 4h2m4 0h2m-8 4h2"/></svg><span>Calendario</span></button><button type="button" class="beta-tab" data-beta-tab="ore" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18m0 4v5l3 2"/></svg><span>Ore</span></button><button type="button" class="beta-tab" data-beta-tab="utilita" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Utilità</span></button></nav>
+  <main id="pannello-turni" role="tabpanel" aria-labelledby="tab-turni">
+
+    <section class="card" id="cc-banner" hidden aria-live="polite"></section>
+    <div class="demo" id="demo" hidden>Modalità demo: i dati sono di prova e non vengono salvati. PIN di prova: 1234. Imposta URL_SCRIPT per collegare il Google Sheet.</div>
+
+    
+    <article class="booking-test-card" id="booking-home" hidden aria-label="Prenotazioni prossima settimana"><div class="booking-test-status"><span class="booking-test-dot" aria-hidden="true"></span>Prenotazioni aperte</div><div class="booking-test-copy"><strong>Prossima settimana</strong><span><span id="booking-home-period"></span></span></div><button type="button" class="booking-test-cta" id="booking-home-cta" aria-label="Prenota i turni della prossima settimana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg><span id="booking-home-label">Prenota</span></button></article>
+    <section class="stato aperto" id="stato-blocco" hidden aria-live="polite">
+      <span class="stato-ico" id="stato-ico" aria-hidden="true"></span>
+      <div class="stato-testo"><strong id="stato-titolo">Turni sbloccati</strong><span id="stato-sotto"></span></div>
+      <button type="button" class="stato-btn" id="stato-btn">Blocca</button>
+      <button type="button" class="stato-rich" id="stato-rich" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h14M14 3l4 4-4 4M20 17H6M10 13l-4 4 4 4"/></svg>
+        Richiedi Spostamento/Permesso
+      </button>
+    </section>
+
+    <section class="card" id="errore" role="alert">
+      <h2>Turni non disponibili</h2>
+      <p class="sub" id="errore-msg"></p>
+      <button type="button" id="riprova">Riprova</button>
+    </section>
+
+    <section class="card" id="sez-anteprima-lunedi" hidden aria-labelledby="t-anteprima-lunedi"><div class="head"><h2 id="t-anteprima-lunedi">Turni di domani</h2><span class="sunday-preview-status">Provvisori</span></div><div id="anteprima-lunedi"></div></section>
+
+    <section class="card" id="sez-chi" aria-labelledby="t-chi">
+      <h2 id="t-chi">Volontario</h2>
+      <p class="sub">Seleziona il tuo cognome.</p>
+      <div class="chips" id="chips" role="group" aria-label="Volontario">
+        <span class="sk"></span><span class="sk"></span><span class="sk"></span><span class="sk"></span>
+      </div>
+    </section>
+
+    <section class="card rivela" id="sez-turni" aria-labelledby="t-turni">
+      <div class="head">
+        <h2 id="t-turni">I tuoi turni</h2>
+        <span id="agg" hidden></span>
+      </div>
+      <span class="settimana-chip" id="settimana-scelta" hidden></span>
+      <p class="sub" id="hint">Seleziona il tuo profilo per consultare le disponibilità.</p>
+      <div class="legenda-key" aria-hidden="true">
+        <span><i class="f"></i>posto preso</span>
+        <span><i></i>posto libero</span>
+        <span><i class="m"></i>il tuo posto</span>
+        <span><i class="x"></i>straordinario</span>
+      </div>
+      <div class="giorni loading" id="giorni"></div>
+    </section>
+
+    <section class="card promemoria rivela" id="legenda"></section>
+
+    <section class="card" id="sez-settimana" hidden aria-labelledby="t-sett">
+      <div class="head"><h2 id="t-sett">Turni della settimana</h2><span id="agg2" hidden title="Ultimo aggiornamento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="agg2-time"></span></span></div>
+      <span class="settimana-chip" id="settimana-programma" hidden></span>
+      <p class="sub" id="week-caption">Il contorno arancione indica una richiesta di variazione in attesa.</p>
+      <div class="settimana" id="settimana"></div><p id="guest-board-note">Consultazione in sola lettura · Aggiornamento automatico del programma</p><button type="button" class="min-primary" id="guest-login">Accedi come volontario</button>
+    </section>
+
+    <section class="card" id="supervisor-next" hidden aria-label="Programma provvisorio"></section>
+    <section class="card" id="sez-richieste" hidden aria-labelledby="t-ric">
+      <div class="head"><h2 id="t-ric">Richieste di variazione</h2><span id="ric-conta"></span></div>
+      <p class="sub">Spostamenti, permessi, malattie e scambi. La gestione delle variazioni richiede il PIN.</p>
+      <div class="richieste" id="lista-richieste"></div>
+    </section>
+  </main>
+
+  <main id="pannello-avvisi" role="tabpanel" aria-labelledby="tab-avvisi" hidden>
+    <div class="avvisi" id="lista-avvisi"></div>
+  </main>
+
+  <main id="pannello-calendario" role="tabpanel" aria-labelledby="tab-calendario" hidden>
+    <section class="card cal-card" aria-label="Calendario mensile">
+      <div class="cal-nav"><button type="button" class="mini" id="cal-prev" aria-label="Mese precedente">‹</button><div><h2 id="cal-month"></h2><button type="button" id="cal-today">Torna a oggi</button></div><button type="button" class="mini" id="cal-next" aria-label="Mese successivo">›</button></div>
+      <div class="cal-grid" id="cal-grid"></div><div class="cal-legend" id="cal-legend"></div><div class="ci-launch"><button type="button" id="cal-import-open" class="mini" title="Importa eventi da JSON" aria-label="Importa eventi da JSON"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button></div>
+      <p id="cal-status" role="status"></p><button class="id-secondary" id="cal-retry" type="button" hidden>Riprova</button><button class="id-secondary" id="cal-draft-recover" type="button" hidden>Recupera bozza</button>
+    </section>
+    <section class="cal-agenda"><div class="cal-heading"><h2 id="cal-date"></h2><small id="cal-count"></small></div><div id="cal-events"></div></section>
+  </main>
+  <main id="pannello-ore" role="tabpanel" aria-labelledby="tab-ore" hidden>
+    <section class="card" aria-labelledby="t-ore">
+      <div class="head"><h2 id="t-ore">Conteggio ore</h2></div>
+      <div class="ore-mese">
+        <button type="button" class="mini" id="ore-prec" aria-label="Mese precedente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <select id="ore-select" aria-label="Mese"></select>
+        <button type="button" class="mini" id="ore-succ" aria-label="Mese successivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="ore-obiettivo" id="ore-obiettivo"></div>
+      <p class="ore-info" id="ore-info"></p>
+      <div class="ore-lista" id="ore-lista"></div>
+      <button type="button" class="ore-reset" id="ore-reset">Azzera questo mese</button>
+    </section>
+  </main>
+
+  <div class="bar" id="barra-turni">
+    <div class="in">
+      <div class="txt">
+        <div class="t1" id="t1">Scegli il tuo nome</div>
+        <div class="t2" id="t2"></div>
+      </div>
+      <button type="button" id="invia" disabled>Invia turni</button>
+    </div>
+  </div>
+</div>
+
+<div id="vista" role="dialog" aria-modal="true" aria-label="Esporta prospetto">
+  <div class="vista-in">
+    <div class="vista-barra">
+      <button type="button" class="tasto" id="vista-chiudi" aria-label="Indietro" title="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m15 18-6-6 6-6"/></svg></button>
+      <span class="spazio"></span>
+      <button type="button" class="tasto" id="vista-copia" aria-label="Copia testo" title="Copia testo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>
+      <button type="button" class="tasto" id="vista-tema" aria-label="Tema chiaro" title="Tema chiaro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" id="vista-sole"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" id="vista-luna" hidden><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z"/></svg></button>
+      <button type="button" class="tasto" id="vista-pulito" aria-label="Nascondi barra per screenshot" title="Nascondi barra per screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    </div>
+    <div id="vista-week-toggle" role="group" aria-label="Settimana del prospetto" hidden><button type="button" id="vista-current" aria-pressed="true">Settimana corrente</button><button type="button" id="vista-next" aria-pressed="false">Settimana prossima</button></div>
+    <div class="export-options">
+      <label><input type="checkbox" id="vista-services"> Servizi</label>
+      <label><input type="checkbox" id="vista-events"> Eventi</label><span id="vista-events-status" role="status" hidden></span>
+      <button type="button" class="tasto" id="vista-custom-toggle" aria-expanded="false">Personalizza</button>
+      <button type="button" id="vista-hd" aria-pressed="false">HD</button>
+    </div>
+    <div id="vista-custom" hidden style="padding:10px;display:none;gap:8px;flex-direction:column;border:1px solid var(--line);border-radius:12px;margin:8px 0"><label>Giorno <select id="vista-custom-day"></select></label><label><input type="checkbox" id="vista-custom-holiday"> Festivo (intera giornata)</label><label>Volontari in permesso</label><div id="vista-custom-people" style="display:flex;flex-wrap:wrap;gap:10px"></div><small>Solo anteprima ed esportazione. Nessuna modifica ai turni.</small><button type="button" class="tasto" id="vista-custom-reset">Ripristina settimana</button></div>
+    <div class="export-actions"><button type="button" class="min-primary" id="vista-copy-image">Copia immagine</button><button type="button" class="tasto" id="vista-download">Salva PNG</button><button type="button" class="tasto" id="vista-share">Condividi</button></div>
+    <p id="vista-export-status" role="status" aria-live="polite"></p>
+    <div class="export-preview" id="vista-preview">
+      <canvas id="vista-canvas" role="img" aria-label="Anteprima del prospetto settimanale"></canvas>
+      <div id="vista-accessible" class="export-sr"></div>
+    </div>
+    <img id="vista-logo-source" src="misericordialogo3.png" alt="" hidden>
+
+  </div>
+</div>
+
+<button type="button" id="fab" hidden aria-label="Scrivi un avviso">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+  Scrivi
+</button>
+
+<dialog id="cal-import-dialog" aria-labelledby="cal-import-heading">
+  <div class="ci-heading"><div class="ci-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></div><div><h2 id="cal-import-heading">Importa eventi</h2><p>Incolla il JSON generato dall'IA.</p></div><button type="button" class="mini" id="ci-close" aria-label="Chiudi">×</button></div>
+  <div class="ci-tools"><button type="button" class="id-secondary" id="ci-prompt">Copia prompt per IA</button><button type="button" class="id-secondary" id="ci-example">Esempio JSON</button></div>
+  <label for="ci-input">JSON degli eventi</label><textarea id="ci-input" rows="7" maxlength="160000" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder='{"versione":1,"eventi":[…]}'></textarea>
+  <p class="ci-note">Massimo 100 eventi. Nessuna notifica push. I duplicati vengono ignorati.</p>
+  <p id="ci-status" role="status" aria-live="polite"></p><div id="ci-preview" hidden></div>
+  <div class="ci-actions"><button type="button" class="id-secondary" id="ci-cancel">Chiudi</button><button type="button" class="id-secondary" id="ci-check">Verifica JSON</button><button type="button" class="min-primary" id="ci-save" disabled>Importa</button></div>
+</dialog>
+<div id="cal-modal" role="dialog" aria-modal="true" aria-labelledby="cal-modal-title"><div class="sh-foglio" id="cal-sheet">
+  <div class="sh-maniglia" id="cal-handle" aria-hidden="true"><span></span></div><h2 id="cal-modal-title">Nuovo evento</h2>
+  <form id="cal-form"><label class="sh-campo"><span>Data</span><input id="cal-input-date" type="date" required></label>
+  <label class="sh-campo"><span>Nome evento</span><input id="cal-title" maxlength="100" required></label>
+  <label class="sh-campo"><span>Descrizione <em>(facoltativa)</em></span><textarea id="cal-desc" maxlength="1000" rows="3"></textarea></label>
+  <div class="sh-campo"><span>Orario</span><div class="cal-chips" id="cal-modes"><button type="button" data-mode="none" aria-pressed="true">Da definire</button><button type="button" data-mode="all" aria-pressed="false">Tutto il giorno</button><button type="button" data-mode="time" aria-pressed="false">Ora specifica</button></div><input id="cal-time" type="time" hidden></div>
+  <div class="sh-campo"><span>Categoria</span><div class="cal-chips" id="cal-categories"></div></div>
+  <p class="sh-info">Gli eventi sono visibili nell’agenda e non generano notifiche.</p><p class="sh-errore" id="cal-error" role="alert"></p>
+  <div class="sh-azioni"><button class="sec" type="button" id="cal-cancel">Chiudi</button><button class="min-primary" id="cal-save" type="submit">Salva evento</button></div></form></div></div>
+<div id="scrivi" role="dialog" aria-modal="true" aria-labelledby="scrivi-titolo">
+  <div class="sh-foglio" id="sh-foglio">
+    <div class="sh-maniglia" id="sh-maniglia" aria-hidden="true"><span></span></div>
+    <h2 id="scrivi-titolo">Nuovo avviso</h2>
+    <div class="sh-campo">
+      <label for="f-autore">Firma</label>
+      <div class="notice-signature">
+        <input id="f-autore" type="text" maxlength="40" readonly aria-label="Firma avviso">
+        <button type="button" id="f-anonimo" class="opz" aria-label="Pubblica come anonimo" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 10.7a2 2 0 0 0 2.7 2.7M9.9 5.2A11 11 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3 3.8M6 6.5C3.5 8.5 2 12 2 12s4 7 10 7a10 10 0 0 0 4-.8"/></svg><span>Anonimo</span></button>
+      </div>
+      <div class="notice-signature-note" id="f-anonimo-info" aria-hidden="true"><div>Nome nascosto agli altri volontari. L’autore resta registrato nel foglio.</div></div>
+    </div>
+    <label class="sh-campo"><span>Titolo <em>(facoltativo)</em></span>
+      <input id="f-titolo" type="text" maxlength="80" enterkeyhint="next">
+    </label>
+    <label class="sh-campo"><span>Avviso</span>
+      <textarea id="f-testo" rows="4" maxlength="1000" placeholder="Testo dell’avviso"></textarea>
+      <small id="f-conta">0/1000</small>
+    </label>
+    <p class="sh-errore" id="sh-errore" role="alert"></p>
+    <div class="sh-azioni">
+      <button type="button" class="sec" id="sh-annulla">Annulla</button>
+      <button type="button" class="pieno" id="sh-invia">Pubblica</button>
+    </div>
+  </div>
+</div>
+
+<div id="tenda" role="dialog" aria-modal="true" aria-labelledby="tenda-titolo">
+  <div class="tenda-pannello" id="tenda-pannello">
+    <div class="tenda-testa">
+      <h2 id="tenda-titolo">Utilità</h2>
+      <button type="button" class="mini" id="tenda-chiudi" aria-label="Chiudi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <section class="ut">
+      <button type="button" class="ut-testa" id="ut-vista">
+        <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg></span>
+        <span class="ut-nome">Esporta prospetto<small>Copia, salva o condividi i turni in PNG.</small></span>
+      </button>
+    </section>
+    <section class="ut">
+      <button type="button" class="ut-testa" id="ut-copia">
+        <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></span>
+        <span class="ut-nome">Copia programma<small>Copia il riepilogo negli appunti.</small></span>
+      </button>
+    </section>
+    <section class="ut"><button type="button" class="ut-testa" id="ut-hours"><span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="ut-nome">Contatore ore<small>Calcola le 25 ore settimanali in 6 giorni.</small></span></button></section>
+    <section class="ut">
+      <button type="button" class="ut-testa" id="ut-stampa">
+        <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6zM18 12h1"/></svg></span>
+        <span class="ut-nome">Stampa in sede<small>Prospetto PDF in formato A4 orizzontale</small></span>
+      </button>
+    </section>
+    <section class="ut" id="srv-plan-item" hidden><button type="button" class="ut-testa" id="srv-plan-open"><span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg></span><span class="ut-nome">Programma servizi<small>Settimana corrente e prossima settimana.</small></span></button></section>
+    <section class="ut">
+      <button type="button" class="ut-testa" id="ut-admin">
+        <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><rect x="9" y="10" width="6" height="6" rx="1"/><path d="M10 10V8a2 2 0 0 1 4 0v2"/></svg></span>
+        <span class="ut-nome">Area riservata<small>Accesso amministratore</small></span>
+      </button>
+    </section>
+
+    <div class="tenda-maniglia" id="tenda-maniglia" aria-hidden="true"><span></span></div>
+  </div>
+</div>
+
+<section id="profile-panel" aria-labelledby="profile-title" aria-hidden="true">
+  <header id="profile-nav"><div id="profile-nav-inner"><button type="button" id="profile-back" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><h2 id="profile-title">Il tuo profilo</h2><span aria-hidden="true"></span></div></header>
+  <div id="profile-sheet"><div id="profile-page-content"><div class="profile-summary"><span class="id-avatar" id="profile-avatar">?</span><div><strong id="profile-name"></strong><small id="profile-description"></small></div></div><div id="profile-stats" class="profile-stats" hidden><section id="prof-bookings-menu" class="prof-member-card" aria-label="Attività e strumenti"></section><div id="prof-content"></div><div id="prof-bookings-view" hidden></div><div id="prof-tips-view" hidden></div></div><section class="profile-account"><h3>Account e dispositivo</h3><div class="profile-actions"><button type="button" class="id-secondary" id="profile-change">Cambia volontario</button><button type="button" class="id-secondary profile-logout" id="profile-logout">Esci dal profilo</button></div><p class="settings-note">Le preferenze del dispositivo restano invariate.</p></section></div></div>
+</section>
+<div id="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+  <div class="tenda-pannello" id="settings-sheet">
+    <div class="tenda-testa"><h2 id="settings-title">Impostazioni</h2><button class="mini" type="button" id="settings-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="settings-section">Aspetto</p>
+    <div class="settings-group">
+      <label class="settings-row"><span class="settings-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><span class="settings-copy"><strong>Modalità scura</strong><small>Usa il tema scuro.</small></span><input type="checkbox" role="switch" class="ios-switch" id="settings-dark"></label>
+      <label class="settings-row"><span class="settings-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span class="settings-copy"><strong>Modalità Minimal</strong><small>Mostra soltanto i turni di oggi e domani.</small></span><input type="checkbox" role="switch" class="ios-switch" id="settings-minimal"></label>
+    </div>
+    <div class="settings-group" id="xmas-settings" hidden><label class="settings-row"><span class="settings-icon" aria-hidden="true">❄</span><span class="settings-copy"><strong>Tema natalizio</strong><small>Palette, luci e neve · solo a dicembre</small></span><input type="checkbox" role="switch" class="ios-switch" id="xmas-switch"></label><label class="settings-row" id="xmas-motion-row"><span class="settings-icon" aria-hidden="true">✦</span><span class="settings-copy"><strong>Effetti animati</strong><small>Neve e lucine</small></span><input type="checkbox" role="switch" class="ios-switch" id="xmas-motion"></label></div>
+    <p class="settings-section">Funzionalità sperimentali</p><div class="settings-group"><label class="settings-row"><span class="settings-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6m-5 0v7l-6 10h16l-6-10V3M8 15h8"/></svg></span><span class="settings-copy"><strong>Nuova interfaccia · Beta</strong><small id="beta-ui-status">Interfaccia classica attiva.</small></span><input type="checkbox" role="switch" class="ios-switch" id="beta-ui-switch"></label></div><p class="settings-section">Applicazione</p>
+    <section class="ut">
+      <button type="button" class="ut-testa" id="ut-update">
+        <span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M4.6 8a8 8 0 0 1 13-3L20 8M4 16l2.4 3a8 8 0 0 0 13-3"/></svg></span>
+        <span class="ut-nome">Aggiorna applicazione<small id="ut-update-status">Verifica disponibilità aggiornamenti</small></span>
+      </button>
+    </section>
+    <p class="settings-note">Le preferenze vengono salvate su questo dispositivo.</p>
+    <div class="tenda-maniglia" id="settings-handle" aria-hidden="true"><span></span></div>
+  </div>
+</div>
+
+<div id="push-panel" role="dialog" aria-modal="true" aria-labelledby="push-title">
+  <div class="sh-foglio" id="push-sheet">
+    <div class="sh-maniglia" id="push-handle" aria-hidden="true"><span></span></div>
+    <h2 id="push-title">Notifiche push</h2>
+    <p class="sh-info" id="push-intro">Ricevi le notifiche su questo dispositivo anche quando l’app è chiusa.</p>
+    <div class="push-state" role="status" aria-live="polite">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>
+      <div><strong id="push-state">Verifica in corso…</strong><small id="push-detail"></small></div>
+    </div>
+    <div class="push-privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg><div><strong>Privacy delle anteprime</strong><p>Le anteprime possono essere visibili anche a schermo bloccato. Puoi nasconderle nelle impostazioni delle notifiche del dispositivo.</p></div></div>
+    <p class="sh-errore" id="push-error" role="alert"></p>
+    <div class="push-buttons">
+      <button type="button" id="push-enable" hidden>Attiva notifiche</button>
+      <button type="button" id="push-disable" hidden>Disattiva notifiche</button>
+      <button type="button" id="push-close">Chiudi</button>
+    </div>
+  </div>
+</div>
+
+<section id="guest-saver" role="dialog" aria-modal="true" aria-label="Screensaver Misericordia" hidden>
+<div class="gs-atmosphere" aria-hidden="true"><svg class="gs-ribbons" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gs-cyan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0d6083" stop-opacity=".12"/><stop offset=".45" stop-color="#2aa9c9" stop-opacity=".52"/><stop offset=".65" stop-color="#6bd7e9" stop-opacity=".3"/><stop offset="1" stop-color="#0d6083" stop-opacity=".08"/></linearGradient><linearGradient id="gs-gold" x1="0" y1="0" x2="1" y2=".6"><stop stop-color="#79622b" stop-opacity=".08"/><stop offset=".48" stop-color="#ebc760" stop-opacity=".45"/><stop offset="1" stop-color="#b18c35" stop-opacity=".08"/></linearGradient></defs>
+<g class="gs-wave-a"><path d="M-180 60 C280 -180 440 325 830 130 S1390 -35 1790 75 L1790 155 C1400 45 1220 355 790 225 S240 -20 -180 170Z" fill="url(#gs-cyan)"/><path d="M-180 145 C260 -40 460 385 845 205 S1410 5 1790 155 L1790 188 C1410 80 1190 410 800 260 S240 10 -180 205Z" fill="url(#gs-gold)"/></g>
+<g class="gs-wave-b"><path d="M-180 680 C260 450 510 980 950 735 S1440 560 1790 710 L1790 820 C1390 670 1220 1010 900 840 S250 590 -180 795Z" fill="url(#gs-cyan)"/><path d="M-180 760 C250 600 490 1030 960 820 S1440 655 1790 795 L1790 850 C1380 760 1180 1050 900 890 S230 665 -180 835Z" fill="url(#gs-gold)"/></g></svg></div>
+<div class="gs-xmas-scene" aria-hidden="true"><div class="gs-xmas-aurora"></div><svg class="gs-xmas-decor" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gs-xmas-gold"><stop stop-color="#7c5c2c"/><stop offset=".48" stop-color="#ffe4a3"/><stop offset="1" stop-color="#a77c3e"/></linearGradient></defs><rect x="17" y="17" width="1566" height="866" rx="28" fill="none" stroke="url(#gs-xmas-gold)" stroke-opacity=".55" stroke-width="2"/><rect x="24" y="24" width="1552" height="852" rx="24" fill="none" stroke="#e7c77f" stroke-opacity=".18"/><path d="M0 13 Q65 48 130 13T260 13T390 13T520 13T650 13T780 13T910 13T1040 13T1170 13T1300 13T1430 13T1560 13T1690 13" fill="none" stroke="#48745c" stroke-width="15" stroke-linecap="round"/><circle class="gs-xmas-bulb" style="--delay:-0s" cx="0" cy="16" r="4" fill="#ffe09b"/><circle class="gs-xmas-bulb" style="--delay:-0.43s" cx="41" cy="23" r="4" fill="#f08383"/><circle class="gs-xmas-bulb" style="--delay:-0.86s" cx="82" cy="28.12435565298214" r="4" fill="#b6e8c1"/><circle class="gs-xmas-bulb" style="--delay:-1.29s" cx="123" cy="30" r="4" fill="#ffe09b"/><circle class="gs-xmas-bulb" style="--delay:-1.72s" cx="164" cy="28.124355652982143" r="4" fill="#f08383"/><circle class="gs-xmas-bulb" style="--delay:-2.15s" cx="205" cy="23" r="4" fill="#b6e8c1"/><circle class="gs-xmas-bulb" style="--delay:-2.58s" cx="246" cy="16" r="4" fill="#ffe09b"/><circle class="gs-xmas-bulb" style="--delay:-0s" cx="287" cy="9.000000000000004" r="4" fill="#f08383"/><circle class="gs-xmas-bulb" style="--delay:-0.43s" cx="328" cy="3.8756443470178628" r="4" fill="#b6e8c1"/><circle class="gs-xmas-bulb" style="--delay:-0.86s" cx="369" cy="2" r="4" fill="#ffe09b"/><circle class="gs-xmas-bulb" style="--delay:-1.29s" cx="410" cy="3.875644347017859" r="4" fill="#f08383"/><circle class="gs-xmas-bulb" style="--delay:-1.72s" cx="451" cy="8.999999999999993" r="4" fill="#b6e8c1"/><circle class="gs-xmas-bulb" style="--delay:-2.15s" cx="492" cy="15.999999999999996" r="4" fill="#ffe09b"/><circle class="gs-xmas-bulb" style="--delay:-2.58s" cx="533" cy="23" r="4" fill="#f08383"/><circle class="gs-xmas-bulb" style="--delay:-0s" cx="574" cy="28.12435565298214" r="4" fill="#b6e8c1"/><circle class="gs-xmas-bulb" style="--delay:-0.43s" cx="615" cy="30" r="4" fill="#ffe09b"/><circle class="gs-xmas-bulb" style="--delay:-0.86s" cx="656" cy="28.124355652982146" r="4" fill="#f08383"/><circle class="gs-xmas-bulb" style="--delay:-1.29s" cx="697" cy="22.999999999999996" r="4" fill="#b6e8c1"/><circle class="gs-xmas-bulb" style="--delay:-1.72s" cx="738" cy="16.000000000000004" r="4" fill="#ffe09b"/><circle class="gs-xmas-bulb" style="--delay:-2.15s" cx="779" cy="9.00000000000001" r="4" fill="#f08383"/><circle class="gs-xmas-bulb" style="--delay:-2.58s" cx="820" cy="3.8756443470178574" r="4" fill="#b6e8c1"/><circle class="gs-xmas-bulb" style="--delay:-0s" cx="861" cy="2" r="4" fill="#ffe09b"/><circle class="gs-xmas-bulb" style="--delay:-0.43s" cx="902" cy="3.875644347017852" r="4" fill="#f08383"/><circle class="gs-xmas-bulb" style="--delay:-0.86s" cx="943" cy="8.999999999999979" r="4" fill="#b6e8c1"/><circle class="gs-xmas-bulb" style="--delay:-1.29s" cx="984" cy="15.999999999999993" r="4" fill="#ffe09b"/><circle class="gs-xmas-bulb" style="--delay:-1.72s" cx="1025" cy="23.000000000000007" r="4" fill="#f08383"/><circle class="gs-xmas-bulb" style="--delay:-2.15s" cx="1066" cy="28.124355652982143" r="4" fill="#b6e8c1"/><circle class="gs-xmas-bulb" style="--delay:-2.58s" cx="1107" cy="30" r="4" fill="#ffe09b"/><circle class="gs-xmas-bulb" style="--delay:-0s" cx="1148" cy="28.12435565298215" r="4" fill="#f08383"/><circle class="gs-xmas-bulb" style="--delay:-0.43s" cx="1189" cy="23" r="4" fill="#b6e8c1"/><circle class="gs-xmas-bulb" style="--delay:-0.86s" cx="1230" cy="16.000000000000032" r="4" fill="#ffe09b"/><circle class="gs-xmas-bulb" style="--delay:-1.29s" cx="1271" cy="9.000000000000014" r="4" fill="#f08383"/><circle class="gs-xmas-bulb" style="--delay:-1.72s" cx="1312" cy="3.8756443470178716" r="4" fill="#b6e8c1"/><circle class="gs-xmas-bulb" style="--delay:-2.15s" cx="1353" cy="2" r="4" fill="#ffe09b"/><circle class="gs-xmas-bulb" style="--delay:-2.58s" cx="1394" cy="3.8756443470178628" r="4" fill="#f08383"/><circle class="gs-xmas-bulb" style="--delay:-0s" cx="1435" cy="8.999999999999998" r="4" fill="#b6e8c1"/><circle class="gs-xmas-bulb" style="--delay:-0.43s" cx="1476" cy="15.99999999999999" r="4" fill="#ffe09b"/><circle class="gs-xmas-bulb" style="--delay:-0.86s" cx="1517" cy="22.999999999999986" r="4" fill="#f08383"/><circle class="gs-xmas-bulb" style="--delay:-1.29s" cx="1558" cy="28.12435565298213" r="4" fill="#b6e8c1"/><circle class="gs-xmas-bulb" style="--delay:-1.72s" cx="1599" cy="30" r="4" fill="#ffe09b"/><g class="gs-xmas-bauble" style="--swing:-1;--delay:-0s;transform-origin:50px 0px"><path d="M50 0V55" stroke="#d4b87b" stroke-width="1.5"/><rect x="46" y="50" width="8" height="7" rx="2" fill="#e7c980"/><circle cx="50" cy="67" r="12" fill="#b94748" stroke="#f6db9c" stroke-width="1.4"/><ellipse cx="46.04" cy="62.68" rx="2.4000000000000004" ry="4.68" fill="#fff" opacity=".21" transform="rotate(35 50 67)"/></g><g class="gs-xmas-bauble" style="--swing:1;--delay:-0.6s;transform-origin:157px 0px"><path d="M157 0V78" stroke="#d4b87b" stroke-width="1.5"/><rect x="153" y="73" width="8" height="7" rx="2" fill="#e7c980"/><circle cx="157" cy="94" r="16" fill="#e1bb69" stroke="#f6db9c" stroke-width="1.4"/><ellipse cx="151.72" cy="88.24" rx="3.2" ry="6.24" fill="#fff" opacity=".21" transform="rotate(35 157 94)"/></g><g class="gs-xmas-bauble" style="--swing:-1;--delay:-1.2s;transform-origin:264px 0px"><path d="M264 0V101" stroke="#d4b87b" stroke-width="1.5"/><rect x="260" y="96" width="8" height="7" rx="2" fill="#e7c980"/><circle cx="264" cy="121" r="20" fill="#3f8061" stroke="#f6db9c" stroke-width="1.4"/><ellipse cx="257.4" cy="113.8" rx="4" ry="7.800000000000001" fill="#fff" opacity=".21" transform="rotate(35 264 121)"/></g><g class="gs-xmas-bauble" style="--swing:1;--delay:-1.7999999999999998s;transform-origin:371px 0px"><path d="M371 0V55" stroke="#d4b87b" stroke-width="1.5"/><rect x="367" y="50" width="8" height="7" rx="2" fill="#e7c980"/><circle cx="371" cy="79" r="24" fill="#b94748" stroke="#f6db9c" stroke-width="1.4"/><ellipse cx="363.08" cy="70.36" rx="4.800000000000001" ry="9.36" fill="#fff" opacity=".21" transform="rotate(35 371 79)"/></g><g class="gs-xmas-bauble" style="--swing:-1;--delay:-2.4s;transform-origin:478px 0px"><path d="M478 0V78" stroke="#d4b87b" stroke-width="1.5"/><rect x="474" y="73" width="8" height="7" rx="2" fill="#e7c980"/><circle cx="478" cy="90" r="12" fill="#e1bb69" stroke="#f6db9c" stroke-width="1.4"/><ellipse cx="474.04" cy="85.68" rx="2.4000000000000004" ry="4.68" fill="#fff" opacity=".21" transform="rotate(35 478 90)"/></g><g class="gs-xmas-bauble" style="--swing:1;--delay:-3s;transform-origin:585px 0px"><path d="M585 0V101" stroke="#d4b87b" stroke-width="1.5"/><rect x="581" y="96" width="8" height="7" rx="2" fill="#e7c980"/><circle cx="585" cy="117" r="16" fill="#3f8061" stroke="#f6db9c" stroke-width="1.4"/><ellipse cx="579.72" cy="111.24" rx="3.2" ry="6.24" fill="#fff" opacity=".21" transform="rotate(35 585 117)"/></g><g class="gs-xmas-bauble" style="--swing:-1;--delay:-3.5999999999999996s;transform-origin:692px 0px"><path d="M692 0V55" stroke="#d4b87b" stroke-width="1.5"/><rect x="688" y="50" width="8" height="7" rx="2" fill="#e7c980"/><circle cx="692" cy="75" r="20" fill="#b94748" stroke="#f6db9c" stroke-width="1.4"/><ellipse cx="685.4" cy="67.8" rx="4" ry="7.800000000000001" fill="#fff" opacity=".21" transform="rotate(35 692 75)"/></g><g class="gs-xmas-bauble" style="--swing:1;--delay:-4.2s;transform-origin:799px 0px"><path d="M799 0V78" stroke="#d4b87b" stroke-width="1.5"/><rect x="795" y="73" width="8" height="7" rx="2" fill="#e7c980"/><circle cx="799" cy="102" r="24" fill="#e1bb69" stroke="#f6db9c" stroke-width="1.4"/><ellipse cx="791.08" cy="93.36" rx="4.800000000000001" ry="9.36" fill="#fff" opacity=".21" transform="rotate(35 799 102)"/></g><g class="gs-xmas-bauble" style="--swing:-1;--delay:-4.8s;transform-origin:906px 0px"><path d="M906 0V101" stroke="#d4b87b" stroke-width="1.5"/><rect x="902" y="96" width="8" height="7" rx="2" fill="#e7c980"/><circle cx="906" cy="113" r="12" fill="#3f8061" stroke="#f6db9c" stroke-width="1.4"/><ellipse cx="902.04" cy="108.68" rx="2.4000000000000004" ry="4.68" fill="#fff" opacity=".21" transform="rotate(35 906 113)"/></g><g class="gs-xmas-bauble" style="--swing:1;--delay:-5.3999999999999995s;transform-origin:1013px 0px"><path d="M1013 0V55" stroke="#d4b87b" stroke-width="1.5"/><rect x="1009" y="50" width="8" height="7" rx="2" fill="#e7c980"/><circle cx="1013" cy="71" r="16" fill="#b94748" stroke="#f6db9c" stroke-width="1.4"/><ellipse cx="1007.72" cy="65.24" rx="3.2" ry="6.24" fill="#fff" opacity=".21" transform="rotate(35 1013 71)"/></g><g class="gs-xmas-bauble" style="--swing:-1;--delay:-6s;transform-origin:1120px 0px"><path d="M1120 0V78" stroke="#d4b87b" stroke-width="1.5"/><rect x="1116" y="73" width="8" height="7" rx="2" fill="#e7c980"/><circle cx="1120" cy="98" r="20" fill="#e1bb69" stroke="#f6db9c" stroke-width="1.4"/><ellipse cx="1113.4" cy="90.8" rx="4" ry="7.800000000000001" fill="#fff" opacity=".21" transform="rotate(35 1120 98)"/></g><g class="gs-xmas-bauble" style="--swing:1;--delay:-6.6s;transform-origin:1227px 0px"><path d="M1227 0V101" stroke="#d4b87b" stroke-width="1.5"/><rect x="1223" y="96" width="8" height="7" rx="2" fill="#e7c980"/><circle cx="1227" cy="125" r="24" fill="#3f8061" stroke="#f6db9c" stroke-width="1.4"/><ellipse cx="1219.08" cy="116.36" rx="4.800000000000001" ry="9.36" fill="#fff" opacity=".21" transform="rotate(35 1227 125)"/></g><g class="gs-xmas-bauble" style="--swing:-1;--delay:-7.199999999999999s;transform-origin:1334px 0px"><path d="M1334 0V55" stroke="#d4b87b" stroke-width="1.5"/><rect x="1330" y="50" width="8" height="7" rx="2" fill="#e7c980"/><circle cx="1334" cy="67" r="12" fill="#b94748" stroke="#f6db9c" stroke-width="1.4"/><ellipse cx="1330.04" cy="62.68" rx="2.4000000000000004" ry="4.68" fill="#fff" opacity=".21" transform="rotate(35 1334 67)"/></g><g class="gs-xmas-bauble" style="--swing:1;--delay:-7.8s;transform-origin:1441px 0px"><path d="M1441 0V78" stroke="#d4b87b" stroke-width="1.5"/><rect x="1437" y="73" width="8" height="7" rx="2" fill="#e7c980"/><circle cx="1441" cy="94" r="16" fill="#e1bb69" stroke="#f6db9c" stroke-width="1.4"/><ellipse cx="1435.72" cy="88.24" rx="3.2" ry="6.24" fill="#fff" opacity=".21" transform="rotate(35 1441 94)"/></g><g class="gs-xmas-bauble" style="--swing:-1;--delay:-8.4s;transform-origin:1548px 0px"><path d="M1548 0V101" stroke="#d4b87b" stroke-width="1.5"/><rect x="1544" y="96" width="8" height="7" rx="2" fill="#e7c980"/><circle cx="1548" cy="121" r="20" fill="#3f8061" stroke="#f6db9c" stroke-width="1.4"/><ellipse cx="1541.4" cy="113.8" rx="4" ry="7.800000000000001" fill="#fff" opacity=".21" transform="rotate(35 1548 121)"/></g><path class="gs-xmas-star" style="--delay:-0s" d="M25 140h8m-4 -4v8" stroke="#ffe8b1" stroke-width="1.7" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-0.6s" d="M198 229h8m-4 -4v8" stroke="#ffe8b1" stroke-width="0.8" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-1.2s" d="M371 318h8m-4 -4v8" stroke="#ffe8b1" stroke-width="0.8" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-1.7999999999999998s" d="M544 407h8m-4 -4v8" stroke="#ffe8b1" stroke-width="1.7" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-2.4s" d="M717 496h8m-4 -4v8" stroke="#ffe8b1" stroke-width="0.8" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-3s" d="M890 585h8m-4 -4v8" stroke="#ffe8b1" stroke-width="0.8" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-3.5999999999999996s" d="M1063 674h8m-4 -4v8" stroke="#ffe8b1" stroke-width="1.7" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-4.2s" d="M1236 763h8m-4 -4v8" stroke="#ffe8b1" stroke-width="0.8" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-4.8s" d="M1409 852h8m-4 -4v8" stroke="#ffe8b1" stroke-width="0.8" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-0s" d="M1582 41h8m-4 -4v8" stroke="#ffe8b1" stroke-width="1.7" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-0.6s" d="M155 130h8m-4 -4v8" stroke="#ffe8b1" stroke-width="0.8" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-1.2s" d="M328 219h8m-4 -4v8" stroke="#ffe8b1" stroke-width="0.8" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-1.7999999999999998s" d="M501 308h8m-4 -4v8" stroke="#ffe8b1" stroke-width="1.7" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-2.4s" d="M674 397h8m-4 -4v8" stroke="#ffe8b1" stroke-width="0.8" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-3s" d="M847 486h8m-4 -4v8" stroke="#ffe8b1" stroke-width="0.8" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-3.5999999999999996s" d="M1020 575h8m-4 -4v8" stroke="#ffe8b1" stroke-width="1.7" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-4.2s" d="M1193 664h8m-4 -4v8" stroke="#ffe8b1" stroke-width="0.8" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-4.8s" d="M1366 753h8m-4 -4v8" stroke="#ffe8b1" stroke-width="0.8" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-0s" d="M1539 842h8m-4 -4v8" stroke="#ffe8b1" stroke-width="1.7" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-0.6s" d="M112 31h8m-4 -4v8" stroke="#ffe8b1" stroke-width="0.8" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-1.2s" d="M285 120h8m-4 -4v8" stroke="#ffe8b1" stroke-width="0.8" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-1.7999999999999998s" d="M458 209h8m-4 -4v8" stroke="#ffe8b1" stroke-width="1.7" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-2.4s" d="M631 298h8m-4 -4v8" stroke="#ffe8b1" stroke-width="0.8" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-3s" d="M804 387h8m-4 -4v8" stroke="#ffe8b1" stroke-width="0.8" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-3.5999999999999996s" d="M977 476h8m-4 -4v8" stroke="#ffe8b1" stroke-width="1.7" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-4.2s" d="M1150 565h8m-4 -4v8" stroke="#ffe8b1" stroke-width="0.8" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-4.8s" d="M1323 654h8m-4 -4v8" stroke="#ffe8b1" stroke-width="0.8" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-0s" d="M1496 743h8m-4 -4v8" stroke="#ffe8b1" stroke-width="1.7" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-0.6s" d="M69 832h8m-4 -4v8" stroke="#ffe8b1" stroke-width="0.8" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-1.2s" d="M242 21h8m-4 -4v8" stroke="#ffe8b1" stroke-width="0.8" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-1.7999999999999998s" d="M415 110h8m-4 -4v8" stroke="#ffe8b1" stroke-width="1.7" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-2.4s" d="M588 199h8m-4 -4v8" stroke="#ffe8b1" stroke-width="0.8" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-3s" d="M761 288h8m-4 -4v8" stroke="#ffe8b1" stroke-width="0.8" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-3.5999999999999996s" d="M934 377h8m-4 -4v8" stroke="#ffe8b1" stroke-width="1.7" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-4.2s" d="M1107 466h8m-4 -4v8" stroke="#ffe8b1" stroke-width="0.8" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-4.8s" d="M1280 555h8m-4 -4v8" stroke="#ffe8b1" stroke-width="0.8" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-0s" d="M1453 644h8m-4 -4v8" stroke="#ffe8b1" stroke-width="1.7" stroke-linecap="round" opacity=".55"/><path class="gs-xmas-star" style="--delay:-0.6s" d="M26 733h8m-4 -4v8" stroke="#ffe8b1" stroke-width="0.8" stroke-linecap="round" opacity=".55"/><g opacity=".8"><g transform="translate(80 855) scale(1.12)"><path d="M0 -220 -63 -125H-32L-91 -48H-48L-112 32H112L48 -48H91L32 -125H63Z" fill="#174735" stroke="#56856b" stroke-width="1.5"/><path d="M-65 -124 -32 -131 0 -151 32 -131 63 -124M-91 -48 -45 -57 0 -80 45 -57 91 -48M-112 32 -55 18 0 -6 55 18 112 32" fill="none" stroke="#e1c17b" stroke-opacity=".65" stroke-width="2"/><path d="M0 -235 4 -223 17 -223 7 -215 11 -202 0 -210 -11 -202 -7 -215 -17 -223 -4 -223Z" fill="#ffe1a0"/><circle cx="-24" cy="-108" r="5" fill="#c75257"/><circle cx="34" cy="-56" r="6" fill="#e4ba65"/><circle cx="-50" cy="-18" r="6" fill="#c75257"/><circle cx="60" cy="12" r="5" fill="#ffe1a0"/></g><g transform="translate(1510 850) scale(1.3)"><path d="M0 -220 -63 -125H-32L-91 -48H-48L-112 32H112L48 -48H91L32 -125H63Z" fill="#174735" stroke="#56856b" stroke-width="1.5"/><path d="M-65 -124 -32 -131 0 -151 32 -131 63 -124M-91 -48 -45 -57 0 -80 45 -57 91 -48M-112 32 -55 18 0 -6 55 18 112 32" fill="none" stroke="#e1c17b" stroke-opacity=".65" stroke-width="2"/><path d="M0 -235 4 -223 17 -223 7 -215 11 -202 0 -210 -11 -202 -7 -215 -17 -223 -4 -223Z" fill="#ffe1a0"/><circle cx="-24" cy="-108" r="5" fill="#c75257"/><circle cx="34" cy="-56" r="6" fill="#e4ba65"/><circle cx="-50" cy="-18" r="6" fill="#c75257"/><circle cx="60" cy="12" r="5" fill="#ffe1a0"/></g></g><path d="M-100 850Q140 795 360 876T800 878T1240 867T1700 842V920H-100Z" fill="#c5e0d9" opacity=".1"/></svg><div class="gs-xmas-snow"></div></div><div class="gs-layout"><div class="gs-identity"><img class="gs-logo" src="misericordialogo3.png" alt="Logo Misericordia"><p class="gs-org">Misericordia di Marineo</p><p class="gs-sub">Servizio Civile Universale</p><div class="gs-xmas-greeting"><span>✦ &nbsp; BUONE FESTE &nbsp; ✦</span><strong>Buon Natale</strong><small>La solidarietà è il regalo più grande.</small></div></div><div class="gs-info"><p id="gs-clock">--:--</p><p id="gs-date"></p><section class="gs-shift"><div class="gs-shift-head"><span class="gs-indicator" aria-hidden="true"></span><div class="gs-shift-copy"><span id="gs-shift-kicker">PROGRAMMA DI OGGI</span><strong id="gs-shift-title">Volontari in servizio</strong></div><span id="gs-count" hidden></span></div><p id="gs-shift-sub"></p><div id="gs-people" hidden></div><p id="gs-empty"></p></section><section id="gs-services" aria-label="Servizi programmati" hidden><div class="gs-service-heading"><span class="gs-service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17V6a1 1 0 0 1 1-1h11v12M15 9h3l3 4v4h-2M3 17h2m4 0h6M8 8v5m-2.5-2.5h5"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><div><strong>Servizi programmati</strong><small id="gs-services-date"></small></div><span id="gs-services-count"></span></div><div id="gs-services-list"></div></section></div></div>
+<div class="gs-foot"><span>Programma turni · Presenze previste, non rilevate</span><span id="gs-sync"></span></div><div class="gs-controls"><button type="button" id="gs-xmas-toggle" aria-pressed="false" hidden>✦ Natale</button><button type="button" id="gs-xmas-quality" aria-pressed="false" hidden>Effetti: Eco</button><button type="button" id="gs-fullscreen" hidden>Schermo intero</button><button type="button" id="gs-exit" aria-label="Esci dallo screensaver">Esci · Esc</button></div>
+</section>
+<section id="hours-tool" role="dialog" aria-modal="true" aria-labelledby="hours-title" aria-hidden="true"><header class="hours-nav"><button type="button" id="hours-back" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><div><small>UTILITÀ</small><h2 id="hours-title">Contatore ore</h2></div><button type="button" id="hours-reset">Azzera</button></header><div id="hours-scroll"><div class="hours-inner">
+<section class="hours-card"><span class="hours-muted">Totale settimanale</span><div class="hours-total"><strong id="hours-total">0h 00m</strong><span class="hours-muted">/ 25h</span></div><div class="hours-meter" role="progressbar" aria-label="Ore settimanali" aria-valuemin="0" aria-valuemax="1500" aria-valuenow="0" id="hours-meter"><div id="hours-meter-fill"></div></div><p id="hours-status" role="status" aria-live="polite"></p></section>
+<div class="hours-quick"><button type="button" class="hours-chip" data-hours-all="morning">Tutte 09–13</button><button type="button" class="hours-chip" data-hours-all="afternoon">Tutte 15–19</button></div>
+<section class="hours-card" id="hours-days"></section>
+<div class="hours-bottom"><button type="button" id="hours-complete" class="min-primary" hidden>Completa a 25 ore</button><button type="button" class="id-secondary" id="hours-copy">Copia riepilogo</button><small id="hours-saved" role="status">Salvataggio automatico sul dispositivo</small></div>
+</div></div></section>
+<div id="stampa-sede" role="dialog" aria-modal="true" aria-labelledby="stampa-titolo">
+  <div class="vista-in">
+    <div class="vista-barra"><button type="button" class="tasto" id="stampa-chiudi">Chiudi</button></div>
+    <section class="card">
+      <h2 id="stampa-titolo">Stampa in sede</h2>
+      <span class="stampa-formato">PDF · A4 orizzontale</span>
+      <p class="sub" id="stampa-stato" role="status" aria-live="polite"></p>
+      <div class="stampa-azioni" id="stampa-azioni" hidden>
+        <button type="button" id="stampa-condividi">Stampa / Condividi PDF</button>
+        <a id="stampa-apri" target="_blank" rel="noopener">Apri PDF</a>
+        <a id="stampa-scarica">Scarica PDF</a>
+      </div>
+      <button type="button" id="stampa-riprova" hidden>Riprova</button>
+    </section>
+  </div>
+</div>
+
+<div id="admin" role="dialog" aria-modal="true" aria-labelledby="admin-titolo"><div class="vista-in">
+<header class="cc-nav"><button type="button" id="admin-chiudi" aria-label="Chiudi area riservata"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button><div><small id="cc-nav-label">AREA RISERVATA</small><h2 id="admin-titolo" tabindex="-1">Control Center</h2></div><button type="button" id="cc-refresh" aria-label="Aggiorna configurazione"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M4.6 8a8 8 0 0 1 13-3M19.4 16a8 8 0 0 1-13 3"/></svg></button></header>
+<div id="cc-feedback" data-state="wait" role="status" aria-live="polite"><span class="cc-feedback-icon"></span><span id="cc-status">Caricamento configurazione…</span><button type="button" id="cc-retry" hidden>Riprova</button></div>
+<div id="cc-home"><section class="card cc-hero">
+      <div class="cc-head"><span class="cc-crown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8l5 4 5-8 5 8 5-4-3 12H5z"/></svg></span><div><h2>Control Center</h2><p id="cc-access-note">Accesso amministrativo.</p></div></div>
+      <div class="cc-grid" id="cc-kpi"></div>
+      
+    </section><div class="cc-group-title">Organizzazione</div><div class="cc-tile-grid"><button type="button" class="cc-tile" data-cc-page="week" style="--cc-i:0"><span class="cc-tile-top"><span class="cc-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM7 2v6m10-6v6M3 10h18"/></svg></span><span class="cc-tile-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></span><strong>Prenotazioni</strong><small>Calendario e apertura turni</small><span class="cc-tile-state" id="cc-week-chip"></span></button><button type="button" class="cc-tile" data-cc-page="override" style="--cc-i:1"><span class="cc-tile-top"><span class="cc-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8l5 4 5-8 5 8 5-4-3 12H5z"/></svg></span><span class="cc-tile-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></span><strong>Assegnazioni</strong><small>Modifica i turni</small></button><button type="button" class="cc-tile" data-cc-page="config" style="--cc-i:2"><span class="cc-tile-top"><span class="cc-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16M8 2v6m8 1v6m-5 1v6"/></svg></span><span class="cc-tile-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></span><strong>Configurazione</strong><small>Capienza e disponibilità</small></button><button type="button" class="cc-tile" data-cc-page="roster" style="--cc-i:3"><span class="cc-tile-top"><span class="cc-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-3a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v3M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8m9-7a4 4 0 0 1 0 8m4 10v-3a4 4 0 0 0-3-4"/></svg></span><span class="cc-tile-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></span><strong>Volontari</strong><small>Gestisci l’elenco</small></button><button type="button" class="cc-tile" data-cc-page="notice" style="--cc-i:4"><span class="cc-tile-top"><span class="cc-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h4l12 5V5L7 10zM7 14l2 7h3l-2-6"/></svg></span><span class="cc-tile-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></span><strong>Annunci</strong><small>Comunicazioni prioritarie</small></button><button type="button" class="cc-tile" data-cc-page="services" style="--cc-i:5"><span class="cc-tile-top"><span class="cc-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17V6h12v11m0-8h3l3 4v4h-2M3 17h2m4 0h6M8 8v5m-2.5-2.5h5"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><span class="cc-tile-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></span><strong>Servizi</strong><small>Archivio e statistiche</small></button><button type="button" class="cc-tile" data-cc-page="notifications"><span class="cc-tile-top"><span class="cc-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4"/></svg></span><span class="cc-tile-arrow">›</span></span><strong>Notifiche</strong><small>Invia comunicazioni selettive</small></button></div><div class="cc-group-title">Accessi e sistema</div><div class="cc-tile-grid"><button type="button" class="cc-tile" data-cc-page="roles" style="--cc-i:3" id="cc-roles-tile" hidden><span class="cc-tile-top"><span class="cc-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11zM9 12l2 2 4-4"/></svg></span><span class="cc-tile-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></span><strong>Ruoli</strong><small>Admin e moderator</small></button><button type="button" class="cc-tile" data-cc-page="licenses" style="--cc-i:4"><span class="cc-tile-top"><span class="cc-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="5"/><path d="m11.5 11.5 8-8 2 2-2 2 1.5 1.5-2 2-1.5-1.5-3 3"/></svg></span><span class="cc-tile-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></span><strong>Licenze</strong><small>Chiavi e dispositivi</small></button><button type="button" class="cc-tile" data-cc-page="snapshot" style="--cc-i:5"><span class="cc-tile-top"><span class="cc-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6c0-5 18-5 18 0v12c0 5-18 5-18 0zM3 6c0 5 18 5 18 0M3 12c0 5 18 5 18 0"/></svg></span><span class="cc-tile-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></span><strong>Snapshot</strong><small>Backup e ripristino</small></button><button type="button" class="cc-tile" data-cc-page="log" style="--cc-i:0"><span class="cc-tile-top"><span class="cc-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5m4-2v6l4 2"/></svg></span><span class="cc-tile-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></span><strong>Registro</strong><small>Storico delle operazioni</small></button><button type="button" class="cc-tile" data-cc-page="diagnostics" style="--cc-i:1"><span class="cc-tile-top"><span class="cc-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg></span><span class="cc-tile-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></span><strong>Diagnostica</strong><small>Stato del backend</small></button><button type="button" class="cc-tile" data-cc-page="performance" style="--cc-i:2"><span class="cc-tile-top"><span class="cc-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19a9 9 0 1 1 16 0M12 12l5-5M4 12h2m12 0h2M12 3v2"/><circle cx="12" cy="12" r="1.5"/></svg></span><span class="cc-tile-arrow">›</span></span><strong>Prestazioni backend</strong><small>Latenza, cache e benchmark</small></button><button type="button" class="cc-tile" data-cc-page="test" style="--cc-i:2"><span class="cc-tile-top"><span class="cc-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v7l-6 10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1l-6-10V3M7 16h10"/></svg></span><span class="cc-tile-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></span><strong>Test</strong><small>Anteprime UI</small></button><button type="button" class="cc-tile cc-tile-danger" data-cc-page="danger" style="--cc-i:0"><span class="cc-tile-top"><span class="cc-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20zM12 9v5m0 3v1"/></svg></span><span class="cc-tile-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></span><strong>Danger zone</strong><small>Operazioni critiche</small></button></div></div><div id="cc-fragments" hidden><section class="cc-fragment" data-cc-fragment="week" hidden><section class="card admin-sett">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM7 2v6m10-6v6M3 10h18"/></svg> Settimana attiva</h2>
+      <span class="settimana-chip" id="admin-settimana-attiva"></span>
+      <div id="booking-admin" hidden><section id="availability-admin" hidden><div class="avail-admin-card avail-holiday"><div class="avail-admin-head"><span class="avail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-12 5h6"/></svg></span><div class="avail-copy"><strong>Giornate festive</strong><small>Chiudi entrambi i turni per tutti.</small></div></div><label>Data<input id="availability-date" type="date"></label><div class="avail-admin-actions"><button type="button" class="admin-salva" id="availability-close">Segna festivo</button><button type="button" class="tasto" id="availability-open">Riapri giornata</button></div><small id="availability-date-hint" class="sh-info"></small></div><div class="avail-admin-card avail-permit"><div class="avail-admin-head"><span class="avail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-12 5h6"/></svg></span><div class="avail-copy"><strong>Assenze individuali</strong><small>Registra o rimuovi un’assenza.</small></div></div><label>Data<input id="availability-absence-date" type="date"></label><label>Volontario<select id="availability-person"></select></label><label>Tipologia<select id="availability-type"><option>Permesso</option><option>Malattia</option><option value="">Rimuovi assenza</option></select></label><button type="button" class="admin-salva" id="availability-save">Salva assenza</button><small id="availability-absence-hint" class="sh-info"></small></div><p id="availability-status" role="status"></p></section><p id="booking-admin-state"></p><button type="button" class="admin-salva" id="booking-admin-open">Apri prenotazioni in anticipo</button></div><div id="legacy-week-controls"><label for="admin-settimana">Lunedì della settimana</label>
+      <div class="admin-nav">
+        <button type="button" id="admin-sett-prec" aria-label="Settimana precedente">‹</button>
+        <input type="date" id="admin-settimana" min="2000-01-03" step="7">
+        <button type="button" id="admin-sett-succ" aria-label="Settimana successiva">›</button>
+      </div>
+      <p id="admin-sett-anteprima"></p>
+      <p>Cambia il periodo di riferimento senza eliminare le assegnazioni o le richieste esistenti.</p>
+      <p class="admin-errore" id="admin-errore" role="alert"></p>
+      <button type="button" class="admin-salva" id="admin-sett-salva">Salva settimana</button></div>
+    </section></section>
+<section class="cc-fragment" data-cc-fragment="notifications" hidden><section class="card"><div class="cc-body"><p id="notify-status" role="status">Caricamento…</p><button type="button" id="notify-refresh">Aggiorna destinatari e registro</button><label>Destinatari<select id="notify-mode"><option value="selected">Volontari selezionati</option><option value="all">Tutti</option><option value="shift">Occupanti di un turno</option><option value="staff">Admin e moderator</option></select></label><div id="notify-people" class="prof-checks"></div><label id="notify-shift-wrap" hidden>Turno della settimana attiva<select id="notify-shift"></select></label><label>Titolo<input id="notify-title" maxlength="90"></label><label>Messaggio<textarea id="notify-body" rows="4" maxlength="200"></textarea></label><label>Apri alla pressione<select id="notify-tab"><option value="turni">Turni</option><option value="avvisi">Avvisi</option></select></label><div class="cc-preview"><small>Anteprima</small><strong id="notify-preview-title">Titolo</strong><p id="notify-preview-body">Messaggio</p></div><button type="button" id="notify-send" disabled>Invia notifica</button></div></section><section class="card"><div class="cc-body"><h3>Ultimi invii manuali</h3><div id="notify-history"></div></div></section></section><section class="cc-fragment" data-cc-fragment="override" hidden><section class="card"><div class="cc-body"><label id="booking-admin-target-label" hidden>Settimana<select id="booking-admin-target"><option value="active">Corrente</option><option value="next">Successiva</option></select></label><label>Volontario<select id="cc-vol"></select></label><div class="cc-grid" id="cc-override"></div><button data-cc="cc_override">Salva assegnazioni</button></div></section></section>
+<section class="cc-fragment" data-cc-fragment="config" hidden><section class="card"><div class="cc-body"><label>Capienza globale<input id="cc-cap" type="number" min="1" max="20" value="4"></label><label>Turni chiusi</label><div class="cc-grid" id="cc-chiusi"></div><label class="cc-check native-switch-row"><input id="cc-ore" type="checkbox" class="ios-switch" role="switch"> Attiva Ore</label><label class="cc-check native-switch-row"><input id="cc-manutenzione" type="checkbox" class="ios-switch" role="switch"> Modalità manutenzione</label><button data-cc="cc_config">Salva configurazione</button></div></section></section>
+<section class="cc-fragment" data-cc-fragment="roster" hidden><section class="card"><div class="cc-body"><label>Un cognome per riga<textarea id="cc-roster" rows="7"></textarea></label><p>Prima di rimuovere un volontario, elimina le sue assegnazioni.</p><button data-cc="cc_roster">Salva elenco</button></div></section></section>
+<section class="cc-fragment" data-cc-fragment="notice" hidden><section class="card"><div class="cc-body"><label for="cc-priorita">Priorità</label><div class="cc-priority" id="cc-priority"><button type="button" data-priority="info" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18m0 8v6m0-10v1"/></svg> Informazione</button><button type="button" data-priority="importante" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h4l12 5V5L7 10zM7 14l2 7h3l-2-6"/></svg> Importante</button><button type="button" data-priority="emergenza" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20zM12 9v5m0 3v1"/></svg> Emergenza</button></div><textarea id="cc-annuncio" rows="4" maxlength="500" placeholder="Scrivi un messaggio per tutti…"></textarea><div id="cc-preview" class="cc-preview" data-priority="info"><strong>Informazione</strong><p>Anteprima del messaggio</p></div><button data-cc="cc_annuncio">Pubblica / rimuovi annuncio</button></div></section></section>
+<section class="cc-fragment" data-cc-fragment="snapshot" hidden><section class="card"><div class="cc-body"><button data-cc="cc_snapshot">Crea snapshot</button><select id="cc-snapshot"></select><button data-cc="cc_restore">Ripristina snapshot</button></div></section></section>
+<section class="cc-fragment" data-cc-fragment="log" hidden><section class="card"><div class="cc-body"><pre class="cc-log" id="cc-log">Caricamento del registro…</pre></div></section></section>
+<section class="cc-fragment" data-cc-fragment="diagnostics" hidden><section class="card"><div class="cc-body"><p id="cc-diagnostica"></p><button data-cc="cc_read">Verifica backend</button></div></section></section>
+<section class="cc-fragment" data-cc-fragment="performance" hidden>
+<section class="card"><div class="cc-body perf-body">
+<div class="perf-heading"><div><h2>Tempo di risposta</h2><p id="perf-count">Sessione corrente</p></div><span id="perf-online" class="perf-online"></span></div>
+<div class="perf-kpis"><div><small>Media</small><strong id="perf-avg">—</strong></div><div><small>Ultimo</small><strong id="perf-last">—</strong></div><div><small>Minimo</small><strong id="perf-min">—</strong></div><div><small>Massimo</small><strong id="perf-max">—</strong></div><div><small>P95</small><strong id="perf-p95">—</strong></div><div><small>Server medio</small><strong id="perf-server">—</strong></div><div><small>Cache hit</small><strong id="perf-cache">—</strong></div><div><small>Errori trasporto</small><strong id="perf-errors">—</strong></div></div>
+<h3>Ultimi 50 tentativi</h3><div id="perf-chart" class="perf-chart" role="img" aria-label="Grafico delle latenze"></div><p class="perf-legend"><span>■</span> Risposta <span>■</span> Errore · Altezza proporzionale alla durata</p>
+<h3>Ultima risposta con telemetria</h3><div id="perf-phase-summary"></div><div id="perf-phases"></div>
+<p class="perf-note">Tempi registrati sul dispositivo corrente. Il tempo server non comprende necessariamente la consegna HTTP e le notifiche successive.</p>
+</div></section>
+<section class="card"><div class="cc-body perf-body"><h2>Benchmark</h2><p>6 letture sequenziali: una senza cache, quattro con cache e una finale senza cache. Nessuna modifica manuale ai turni.</p><button type="button" id="perf-run">Esegui benchmark</button><button type="button" class="id-secondary" id="perf-stop" hidden>Interrompi dopo la richiesta corrente</button><p id="perf-bench-status" role="status" aria-live="polite"></p><div id="perf-bench-results"></div></div></section>
+<section class="card" id="ios-lab-card" hidden><div class="cc-body perf-body"><h2>Laboratorio status bar iOS</h2><p>Test locali sulla home reale. Nessuna modifica persistente, nessuna richiesta backend. Apri il laboratorio, cambia un solo parametro e scorri per osservare la status bar.</p><pre id="ios-lab-summary"></pre><button type="button" id="ios-lab-launch">Apri laboratorio sulla home</button></div></section>
+<section class="card"><div class="cc-body perf-body"><h2>Storico richieste</h2><div class="perf-buttons"><button type="button" id="perf-copy">Copia diagnostica</button><button type="button" class="id-secondary" id="perf-clear">Azzera statistiche</button></div><p id="perf-copy-status" role="status"></p><div id="perf-history"></div></div></section>
+</section><section class="cc-fragment" data-cc-fragment="test" hidden><section class="card"><div class="cc-body"><button type="button" class="id-secondary" id="auth-test-open">Anteprima primo accesso</button><p>Solo interfaccia. Nessuna modifica all'accesso attuale.</p><div class="booking-test-preview"><p class="booking-test-caption">Anteprima · Prenotazioni settimanali</p><article class="booking-test-card" aria-label="Anteprima prenotazioni"><div class="booking-test-status"><span class="booking-test-dot" aria-hidden="true"></span>Prenotazioni aperte</div><div class="booking-test-copy"><strong>Prossima settimana</strong><span>7 – 13 dicembre · Dati dimostrativi</span></div><button type="button" class="booking-test-cta" aria-label="Prenota (anteprima grafica, nessuna azione)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg>Prenota</button></article></div></div></section></section>
+<section class="cc-fragment" data-cc-fragment="roles" hidden><section class="card" id="roles-admin"><div class="cc-body"><p>PARISI è l’unico amministratore. I moderator gestiscono servizi e richieste.</p><button type="button" id="roles-load">Carica ruoli</button><div id="roles-list"></div><p id="roles-status" role="status"></p></div></section></section>
+<section class="cc-fragment" data-cc-fragment="licenses" hidden><section class="card" id="auth-admin"><div class="cc-body"><p id="auth-admin-status" role="status">Carica le licenze per gestire gli accessi.</p><button type="button" id="auth-admin-load">Carica licenze</button><div id="auth-admin-output" hidden><label for="auth-admin-who">Intestatario licenza</label><select id="auth-admin-who"></select><button type="button" id="auth-admin-generate">Genera chiave</button><div id="auth-admin-key" hidden><p>Chiave visibile solo ora · valida 24 ore</p><input id="auth-admin-key-text" readonly aria-label="Chiave generata"><button type="button" id="auth-admin-copy">Copia chiave</button></div><strong>Chiavi in attesa</strong><div id="auth-admin-keys"></div><strong>Dispositivi attivi</strong><div id="auth-admin-sessions"></div></div></div></section></section>
+<section class="cc-fragment" data-cc-fragment="services" hidden><section class="card" id="prof-admin"><div class="cc-body"><button type="button" id="prof-admin-load">Apri archivio e statistiche</button><div id="prof-admin-status" role="status" class="prof-note"></div><div id="prof-admin-tools" hidden><div class="prof-nav"><button type="button" id="prof-admin-profiles">Profili e classifica</button><button type="button" id="prof-admin-new">Registra servizio passato</button></div><div class="prof-fields"><label>Data<input id="prof-admin-date" type="date"></label><label>Ora (facoltativa)<input id="prof-admin-time" type="time"></label><div id="prof-admin-names" class="prof-checks"></div><button type="button" id="prof-admin-save">Salva servizio</button><button type="button" id="prof-admin-cancel">Annulla modifica</button><label>Volontario<select id="prof-admin-name"></select></label><label>Saldo iniziale (solo servizi non registrati)<input id="prof-admin-balance" type="number" min="0" max="10000" step="1"></label><button type="button" id="prof-admin-balance-save">Imposta saldo</button><label>Filtra archivio per mese<input type="month" id="prof-admin-month"></label></div><div id="prof-admin-list"></div><div id="prof-admin-view"></div></div></div></section></section>
+<section class="cc-fragment" data-cc-fragment="danger" hidden><section class="card cc-danger"><div class="cc-body"><p>Prima di ogni operazione viene salvata una copia dello stato. La generazione automatica richiede un programma vuoto e considera solo i turni aperti.</p><label id="booking-danger-target-label" hidden>Programma su cui intervenire<select id="booking-danger-target"><option value="active">Settimana corrente</option><option value="next">Prossima settimana</option></select></label><button data-cc="cc_newweek">Inizializza nuova settimana (+7 giorni)</button><button data-cc="cc_generate">Genera turni automaticamente</button><button data-cc="cc_reset">Azzera programma selezionato</button></div></section></section></div></div></div>
+
+<section id="booking-panel" role="dialog" aria-modal="true" aria-labelledby="booking-title" hidden>
+<header class="booking-nav"><button id="booking-back" type="button" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><strong id="booking-title">Prenotazione turni</strong><span></span></header>
+<div id="booking-scroll"><main class="booking-content"><div class="booking-heading"><div><h2 id="booking-period"></h2><p>Prossima settimana</p></div><span class="booking-open-label" id="booking-window"><i></i><span id="booking-window-label">Aperte</span></span></div><p class="booking-help">Scegli i turni. L'orologio permette di indicare un orario particolare, solo se necessario.</p><p class="booking-help"><span class="booking-male" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="15" r="6"/><path d="M13.25 10.75 21 3M15 3h6v6"/></svg></span> Almeno un volontario uomo nel turno.</p><p id="booking-suggestion" hidden role="status">Abbiamo preselezionato i turni della settimana attiva ancora disponibili. Puoi modificarli o confermarli.</p><div class="booking-tools"><button id="booking-clear" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12h8"/></svg>Deseleziona tutti</button></div><p id="booking-events-status" class="booking-help" role="status" hidden></p><div id="booking-days"></div></main></div>
+<footer class="booking-footer"><div id="booking-feedback" role="status" aria-live="polite"></div><div class="booking-footer-row"><div><strong id="booking-count"></strong><small id="booking-summary"></small></div><button id="booking-save" type="button">Salva turni</button></div></footer>
+</section>
+<section id="auth-test" role="dialog" aria-modal="true" aria-labelledby="auth-test-title" hidden>
+  <div class="splash-atmosphere" aria-hidden="true">
+    <svg class="splash-ribbons" viewBox="0 0 480 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" focusable="false">
+      <defs>
+        <linearGradient id="test-id-sp-cyan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00b8ed" stop-opacity=".04"/><stop offset=".38" stop-color="#20d9ff" stop-opacity=".35"/><stop offset=".65" stop-color="#078dd1" stop-opacity=".16"/><stop offset="1" stop-color="#b6f6ff" stop-opacity=".06"/></linearGradient>
+        <linearGradient id="test-id-sp-gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe56b" stop-opacity=".05"/><stop offset=".43" stop-color="#ffd60a" stop-opacity=".33"/><stop offset=".72" stop-color="#eeb900" stop-opacity=".12"/><stop offset="1" stop-color="#fff5a8" stop-opacity=".05"/></linearGradient>
+        <linearGradient id="test-id-sp-rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff" stop-opacity="0"/><stop offset=".35" stop-color="#ffffff" stop-opacity=".42"/><stop offset=".68" stop-color="#ffffff" stop-opacity=".07"/><stop offset="1" stop-color="#ffffff" stop-opacity=".25"/></linearGradient>
+        <linearGradient id="test-id-sp-glint" gradientUnits="userSpaceOnUse" x1="-260" y1="0" x2="0" y2="170"><stop stop-color="white" stop-opacity="0"/><stop offset=".5" stop-color="white" stop-opacity=".26"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+        <path id="test-id-sp-wave-a" d="M-180 70 C20 -75 175 240 350 138 S610 -35 690 76 L690 160 C560 50 490 260 316 230 S12 55 -180 170 Z"/>
+        <path id="test-id-sp-wave-b" d="M-180 166 C10 28 178 322 348 212 S550 40 690 158 L690 203 C546 108 480 285 326 277 S12 118 -180 222 Z"/>
+        <path id="test-id-sp-wave-c" d="M-160 730 C14 570 150 890 322 766 S570 590 680 730 L680 832 C540 690 480 930 300 860 S20 685 -160 830 Z"/>
+        <path id="test-id-sp-wave-d" d="M-160 817 C20 660 170 958 330 845 S540 688 680 807 L680 865 C540 750 480 1000 300 927 S20 758 -160 880 Z"/>
+        <clipPath id="test-id-sp-wave-clip"><use href="#test-id-sp-wave-a"/><use href="#test-id-sp-wave-b"/><use href="#test-id-sp-wave-c"/><use href="#test-id-sp-wave-d"/></clipPath>
+      </defs>
+      <g class="sp-wave-upper"><use href="#test-id-sp-wave-a" fill="url(#test-id-sp-cyan)" stroke="url(#test-id-sp-rim)" stroke-width="1"/><use href="#test-id-sp-wave-b" fill="url(#test-id-sp-gold)" stroke="url(#test-id-sp-rim)" stroke-width=".8"/></g>
+      <g class="sp-wave-lower"><use href="#test-id-sp-wave-c" fill="url(#test-id-sp-gold)" stroke="url(#test-id-sp-rim)" stroke-width="1"/><use href="#test-id-sp-wave-d" fill="url(#test-id-sp-cyan)" stroke="url(#test-id-sp-rim)" stroke-width="1"/></g>
+      <g clip-path="url(#test-id-sp-wave-clip)"><rect class="sp-wave-glint" x="-280" y="-180" width="300" height="1260" fill="url(#test-id-sp-glint)"/></g>
+    </svg>
+  </div>
+<div class="auth-test-page">
+  <div class="auth-test-toolbar"><button type="button" id="auth-test-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Indietro</button><span>Anteprima · Test</span></div>
+<div class="id-brand"><div class="splash-emblem"><img src="misericordialogo3.png" alt="" fetchpriority="high"><svg class="splash-shine" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><mask id="test-identity-logo-alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" style="mask-type:alpha"><image href="misericordialogo3.png" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid meet"/></mask><linearGradient id="test-identity-logo-beam" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g mask="url(#test-identity-logo-alpha)"><g class="splash-logo-glint"><rect x="28" y="-35" width="44" height="170" transform="rotate(-35 50 50)" fill="url(#test-identity-logo-beam)"/></g></g></svg></div><h1>Servizio Civile</h1><small>Misericordia di Marineo</small></div>
+
+  <div class="card id-card">
+    <div class="auth-test-heading"><span class="auth-test-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="5"/><path d="m11.5 11.5 8-8 2 2-2 2 1.5 1.5-2 2-1.5-1.5-3 3"/></svg></span><div><h2 id="auth-test-title">Attivazione dispositivo</h2><small>Primo accesso</small></div></div>
+    <p>Inserisci la chiave di attivazione fornita dall’amministratore.</p>
+    <label class="auth-test-field" for="auth-test-key">Chiave di attivazione<input id="auth-test-key" type="text" placeholder="MS-XXXX-XXXX-XXXX-XXXX-XXXX" readonly tabindex="-1" autocomplete="off" aria-describedby="auth-test-note"></label>
+    <button class="min-primary auth-test-submit" type="button" disabled>Attiva dispositivo<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+    <div class="auth-test-help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><p>Non hai una chiave? Contatta l’amministratore.</p></div>
+  </div>
+  <div class="auth-test-foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Accesso riservato</div>
+  <p class="id-foot" id="auth-test-note">Anteprima grafica · Attivazione non disponibile</p>
+</div></section>
+<div id="cc-master-dialog" role="dialog" aria-modal="true" aria-labelledby="cc-master-title" hidden>
+  <form id="cc-master-form" class="cc-master-sheet">
+    <div class="cc-master-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4M12 14v3"/></svg></div>
+    <h2 id="cc-master-title">Autorizzazione Master</h2>
+    <p id="cc-master-desc"></p>
+    <label for="cc-master-password">Password Master</label>
+    <input id="cc-master-password" type="password" maxlength="128" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <p id="cc-master-error" role="alert"></p>
+    <div class="cc-master-actions"><button type="button" id="cc-master-cancel">Annulla</button><button type="submit" id="cc-master-confirm">Autorizza</button></div>
+  </form>
+</div>
+
+<div id="pin" role="dialog" aria-modal="true" aria-labelledby="pin-titolo">
+  <div class="sh-foglio" id="pin-foglio">
+    <div class="sh-maniglia" id="pin-maniglia" aria-hidden="true"><span></span></div>
+    <h2 id="pin-titolo">Blocca i turni</h2>
+    <p class="sh-info" id="pin-info"></p>
+    <label class="sh-campo"><span>PIN</span>
+      <input id="pin-campo" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" enterkeyhint="done" aria-describedby="pin-errore">
+    </label>
+    <div id="pin-master-wrap" hidden>
+      <label class="sh-campo"><span>Password Master</span><input id="pin-master" type="password" maxlength="128" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    </div>
+    <p class="sh-errore" id="pin-errore" role="alert"></p>
+    <div class="sh-azioni">
+      <button type="button" class="sec" id="pin-annulla">Annulla</button>
+      <button type="button" class="pieno" id="pin-conferma">Blocca</button>
+    </div>
+  </div>
+</div>
+
+<div id="giorno-menu" role="dialog" aria-modal="true" aria-labelledby="giorno-menu-title">
+  <div class="sh-foglio" id="giorno-menu-foglio">
+    <div class="sh-maniglia" id="giorno-menu-maniglia" aria-hidden="true"><span></span></div>
+    <h2 id="giorno-menu-title">Azioni del giorno</h2>
+    <p class="sh-info">Gestisci servizi e richieste per la data selezionata.</p>
+    <div class="day-actions">
+      <button type="button" class="day-action" id="giorno-menu-servizio"><span class="day-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="day-action-copy"><strong>Aggiungi servizio</strong><small>Indica orario e partecipanti.</small></span></button>
+      <button type="button" class="day-action" id="giorno-menu-richiesta"><span class="day-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-12 5h8m-3-3 3 3-3 3"/></svg></span><span class="day-action-copy"><strong>Richiedi spostamento o permesso</strong><small>Richiedi una variazione per questa data.</small></span></button>
+    </div>
+    <div class="sh-azioni"><button type="button" class="sec" id="giorno-menu-annulla">Chiudi</button></div>
+  </div>
+</div>
+
+<div id="servizio" role="dialog" aria-modal="true" aria-labelledby="srv-title">
+  <div class="sh-foglio" id="srv-foglio">
+    <div class="sh-maniglia" id="srv-maniglia" aria-hidden="true"><span></span></div>
+    <h2 id="srv-title">Aggiungi servizio</h2>
+    <p class="sh-info" id="srv-date"></p><label class="srv-date-field" for="srv-date-select">Data del servizio<select id="srv-date-select"></select></label>
+    <div id="srv-list"></div>
+    <label class="sh-campo"><span>Ora del servizio</span><input id="srv-ora" type="time" required></label>
+    <div class="sh-campo"><span>Volontari partecipanti</span><div id="srv-vol" role="group" aria-label="Partecipanti"></div></div>
+    <label class="sh-campo"><span>PIN amministratore</span><input id="srv-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></label>
+    <p class="sh-errore" id="srv-error" role="alert"></p>
+    <div class="sh-azioni"><button type="button" class="sec" id="srv-cancel">Chiudi</button><button type="button" id="srv-save">Salva servizio</button></div>
+  </div>
+</div>
+
+<div id="richiesta" role="dialog" aria-modal="true" aria-labelledby="rq-titolo">
+  <div class="sh-foglio" id="rq-foglio">
+    <div class="sh-maniglia" id="rq-maniglia" aria-hidden="true"><span></span></div>
+    <h2 id="rq-titolo">Richiedi variazione</h2>
+    <p class="sh-info">Scegli cosa vuoi modificare e per quale giorno.</p>
+    <div class="sh-campo" id="rq-person-field" hidden><span>Per chi</span><div class="rq-chips" id="rq-chi" role="group" aria-label="Volontario"></div></div>
+    <div class="sh-campo"><span>Tipo di richiesta</span>
+      <div class="rq-tipo" id="rq-tipo" role="group" aria-label="Tipo di richiesta">
+        <button type="button" class="opz avail-move" data-t="Spostamento" aria-pressed="true"><span class="avail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg></span><span class="avail-copy"><strong>Spostamento</strong><small>Cambia fascia</small></span></button>
+        <button type="button" class="opz avail-permit" data-t="Permesso" aria-pressed="false"><span class="avail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-12 5h6"/></svg></span><span class="avail-copy"><strong>Permesso</strong><small>Assenza programmata</small></span></button><button type="button" class="opz avail-sick" data-t="Malattia" aria-pressed="false"><span class="avail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.6c0 4.7-8.8 10.4-8.8 10.4S3.2 13.3 3.2 8.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.8 1.9Z"/><path d="M7 11h3l1-2 2 4 1-2h3"/></svg></span><span class="avail-copy"><strong>Malattia</strong><small>Assenza per salute</small></span></button><button type="button" class="opz avail-swap" data-t="Scambio" aria-pressed="false"><span class="avail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16l-4-4m4 12H4l4 4"/></svg></span><span class="avail-copy"><strong>Scambio</strong><small>Con un volontario</small></span></button>
+      </div>
+    </div>
+    <div class="sh-campo"><span>Quando?</span><div id="rq-giorno" role="group" aria-label="Data della richiesta"></div></div>
+    <label class="sh-campo" id="rq-note-field"><span>Nota <em>(facoltativa)</em></span><input id="rq-nota" type="text" maxlength="120" enterkeyhint="done" placeholder="Aggiungi un dettaglio utile"></label>
+    <p id="rq-context" class="rq-context" aria-live="polite"></p><p class="sh-errore" id="rq-errore" role="alert"></p>
+    <div class="sh-azioni">
+      <button type="button" class="sec" id="rq-annulla">Annulla</button>
+      <button type="button" class="pieno" id="rq-invia">Invia richiesta</button>
+    </div>
+  </div>
+</div>
+
+<div id="sposta" role="dialog" aria-modal="true" aria-labelledby="sp-titolo">
+  <div class="sh-foglio" id="sp-foglio">
+    <div class="sh-maniglia" id="sp-maniglia" aria-hidden="true"><span></span></div>
+    <h2 id="sp-titolo">Sposta</h2>
+    <p class="sh-info" id="sp-info"></p>
+    <div class="sp-modalita" id="sp-modalita">
+      <button type="button" class="sp-t" id="sp-modo-sposta" aria-pressed="true">Sposta</button>
+      <button type="button" class="sp-t" id="sp-modo-scambio" aria-pressed="false">Scambia</button>
+    </div>
+    <div class="sp-griglia" id="sp-griglia"></div>
+    <div id="sp-scambio" hidden>
+      <label for="sp-giorno">Giorno dello scambio</label>
+      <select id="sp-giorno"></select>
+      <p id="sp-scambio-info"></p>
+      <label for="sp-partner">Scambia con</label>
+      <select id="sp-partner"></select>
+    </div>
+    <p class="sp-riepilogo" id="sp-riepilogo" aria-live="polite"></p>
+    <label class="sh-campo"><span>PIN</span>
+      <input id="sp-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" enterkeyhint="done" aria-describedby="sp-errore">
+    </label>
+    <p class="sh-errore" id="sp-errore" role="alert"></p>
+    <div class="sh-azioni">
+      <button type="button" class="sec" id="sp-annulla">Annulla</button>
+      <button type="button" class="pieno" id="sp-conferma">Chiudi richiesta</button>
+    </div>
+  </div>
+</div>
+
+<div id="guida" role="dialog" aria-modal="true" aria-labelledby="guida-titolo">
+  <div class="guida-foglio">
+    <h2 id="guida-titolo">Installa l'app</h2>
+    <p class="sotto" id="guida-sotto"></p>
+    <ol id="guida-passi"></ol>
+    <p class="nota" id="guida-nota"></p>
+    <button type="button" id="guida-chiudi">Ho capito</button>
+  </div>
+</div>
+
+<div id="native-sheet" role="dialog" aria-modal="true" aria-labelledby="native-title" hidden><div class="native-surface"><div class="native-handle" aria-hidden="true"></div><div class="native-dialog-icon" id="native-icon" aria-hidden="true"></div><h2 id="native-title"></h2><p id="native-message"></p><input id="native-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" hidden><div id="native-options" role="listbox" hidden></div><div class="native-actions"><button type="button" id="native-cancel">Annulla</button><button type="button" id="native-ok">Conferma</button></div></div></div>
+<dialog id="net-recovery" aria-labelledby="net-title" aria-describedby="net-reason">
+  <div class="net-inner">
+    <div class="net-eyebrow">Misericordia Marineo · Connessione</div>
+    <div class="net-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a15 15 0 0 1 4-2.5M10 5.2A15 15 0 0 1 21 9M6 13a10 10 0 0 1 4-2M14 11a10 10 0 0 1 4 2M9 17a5 5 0 0 1 6 0M12 21h.01M3 3l18 18"/></svg></div>
+    <h2 id="net-title">Connessione interrotta</h2>
+    <p id="net-reason" role="status" aria-live="polite"></p>
+    <div class="net-status" id="net-status"><i class="net-dot"></i><span id="net-network"></span></div>
+    <div class="net-panel">
+      <div class="net-panel-head">Diagnostica backend <small id="net-sample">Sessione corrente</small></div>
+      <div class="net-grid">
+        <div class="net-metric"><span>Ultima risposta</span><strong id="net-last">—</strong></div>
+        <div class="net-metric"><span>Media risposte</span><strong id="net-avg">—</strong></div>
+        <div class="net-metric"><span>95° percentile</span><strong id="net-p95">—</strong></div>
+        <div class="net-metric"><span>Errori trasporto</span><strong id="net-rate">—</strong></div>
+        <div class="net-metric"><span>Ultimo tentativo</span><strong id="net-attempt">—</strong></div>
+        <div class="net-metric"><span>Timeout client</span><strong>20 s</strong></div>
+      </div>
+      <p>Tempi misurati dal dispositivo, inclusi rete e lettura della risposta; non equivalgono al tempo di esecuzione interno di Apps Script.</p>
+      <div class="net-panel-head">Ultima richiesta <small id="net-phase-result">—</small></div>
+      <p id="net-phase-action">Nessun tentativo registrato.</p>
+      <div class="net-grid">
+        <div class="net-metric"><span>Attesa header / redirect</span><strong id="net-phase-headers">—</strong></div>
+        <div class="net-metric"><span>Lettura corpo</span><strong id="net-phase-body">—</strong></div>
+        <div class="net-metric"><span>Parsing JSON</span><strong id="net-phase-json">—</strong></div>
+        <div class="net-metric"><span>Redirect rilevato</span><strong id="net-phase-redirect">—</strong></div>
+      </div>
+      <p id="net-phase-note">Le fasi non completate non hanno una durata definitiva. L'attesa degli header comprende anche rete, code e backend.</p>
+      <button type="button" id="net-copy" style="min-height:44px;background:var(--card);color:var(--brand);border:1px solid var(--line)">Copia diagnostica</button>
+    </div>
+    <p class="net-warn" id="net-uncertain" hidden>Una modifica potrebbe essere stata ricevuta dal server. Dopo la riconnessione verifica il risultato prima di inviarla di nuovo.</p>
+    <button type="button" id="net-retry">Riprova</button>
+    <button type="button" id="net-dismiss" hidden>Torna ai dati disponibili</button>
+  </div>
+</dialog>
+<aside id="ios-lab-dock" hidden aria-label="Laboratorio status bar"><strong>Laboratorio status bar</strong><pre id="ios-lab-info" role="status"></pre><div class="ios-lab-actions"><button type="button" data-ios-lab="panel">Pannello JS</button><button type="button" data-ios-lab="strip">Striscia 11 px</button><button type="button" data-ios-lab="color">Theme blu</button><button type="button" data-ios-lab="solid">Header opaco</button><button type="button" data-ios-lab="reset">Ripristina</button><button type="button" data-ios-lab="copy">Copia esito</button><button type="button" data-ios-lab="close">Chiudi</button></div></aside>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var splash=document.getElementById("startup-splash");
+  var meter=document.getElementById("splash-meter");
+  var percent=document.getElementById("splash-percent");
+  var phases={init:10,auth:25,state:55,render:90,done:100};
+  function paint(){var n=phases[splash.dataset.phase]||10;percent.textContent=n+"%";meter.setAttribute("aria-valuenow",String(n));}
+  paint();
+  var observer=new MutationObserver(paint);
+  observer.observe(splash,{attributes:true,attributeFilter:["data-phase"]});
+})();
+</script>
+<script src="assets/r0306/app.js"></script>
+</body>
+</html>
