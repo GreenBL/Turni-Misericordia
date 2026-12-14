@@ -159,9 +159,9 @@ function paint(){
  if(!attempted&&!active()){attempted=true;armed=true;request();}
 }
 function gesture(e){
- if(!e.isTrusted||!enabled||!armed||!eligible()||active())return;
+ if(!e.isTrusted||!enabled||(!armed&&attempted)||!eligible()||active())return;
  if(e.target.closest('input,textarea,select,button[data-u4-top="desktop-fullscreen"],button[data-sup-action="fullscreen"],#desktop-fullscreen,#gs-fullscreen,#gs-exit'))return;
- armed=false;
+ armed=false;attempted=true;
  // A rejected trusted request must not keep retrying on every click.
  try{Promise.resolve(enter.call(root)).catch(()=>{});}catch(e){}
 }
