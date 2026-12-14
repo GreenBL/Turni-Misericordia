@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#0b131a">
 <script>try{if(localStorage.getItem("turni-tema")==="light"){document.documentElement.dataset.tema="light";document.querySelector('meta[name="theme-color"]').content="#eef5fa";}}catch(e){}</script>
 <script>try{if(localStorage.getItem("turni-ui-beta")==="1")document.documentElement.dataset.ui="beta"}catch(e){}</script>
-<link rel="stylesheet" href="assets/r0312/early.css">
+<link rel="stylesheet" href="assets/r0313/early.css">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -36,8 +36,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>try{if(localStorage.getItem("turni-tema")==="light")document.documentElement.dataset.tema="light";if(localStorage.getItem("turni-minimal")==="1")document.documentElement.dataset.minimal="1";const p=localStorage.getItem("turni-identita");document.documentElement.dataset.auth="pending";document.documentElement.dataset.identity=p==="guest"?"guest":p?"member":"unset"}catch(e){}</script>
-<link rel="stylesheet" href="assets/r0312/app.css">
-<link rel="stylesheet" href="assets/r0312/foundation.css">
+<link rel="stylesheet" href="assets/r0313/app.css">
+<link rel="stylesheet" href="assets/r0313/foundation.css">
 <style>
 /* Startup redesign: scoped to the startup overlay, not the access screen. */
 #startup-splash{--sp-p:10%;--sp-title:#edf6fa;--sp-subtitle:#e6c77e;--sp-muted:#a8c0ce;--sp-track:#284453;--sp-accent:#7dd8ec;background:#0b131a}
@@ -530,7 +530,7 @@ html[data-role="supervisor"] #errore-msg{display:block!important;white-space:nor
 
 <section id="booking-panel" role="dialog" aria-modal="true" aria-labelledby="booking-title" hidden>
 <header class="booking-nav"><button id="booking-back" type="button" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><strong id="booking-title">Prenotazione turni</strong><span></span></header>
-<div id="booking-scroll"><main class="booking-content"><div class="booking-heading"><div><h2 id="booking-period"></h2><p>Prossima settimana</p></div><span class="booking-open-label" id="booking-window"><i></i><span id="booking-window-label">Aperte</span></span></div><p class="booking-help">Scegli i turni. L'orologio permette di indicare un orario particolare, solo se necessario.</p><p class="booking-help"><span class="booking-male" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="15" r="6"/><path d="M13.25 10.75 21 3M15 3h6v6"/></svg></span> Almeno un volontario uomo nel turno.</p><p id="booking-suggestion" hidden role="status">Abbiamo preselezionato i turni della settimana attiva ancora disponibili. Puoi modificarli o confermarli.</p><section id="beta-booking-summary" class="beta-only beta-booking-summary" hidden aria-label="Riepilogo selezione"><div><strong id="beta-booking-total">0</strong><small>Turni scelti</small></div><div><strong id="beta-booking-morning">0</strong><small>Mattine</small></div><div><strong id="beta-booking-afternoon">0</strong><small>Pomeriggi</small></div></section><div class="booking-tools"><button id="booking-clear" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12h8"/></svg>Deseleziona tutti</button></div><p id="booking-events-status" class="booking-help" role="status" hidden></p><div id="booking-days"></div></main></div>
+<div id="booking-scroll"><main class="booking-content"><div class="booking-heading"><div><h2 id="booking-period"></h2><p>Prossima settimana</p></div><span class="booking-open-label" id="booking-window"><i></i><span id="booking-window-label">Aperte</span></span></div><p class="booking-help">Scegli i turni. L'orologio permette di indicare un orario particolare, solo se necessario.</p><p class="booking-help"><span class="booking-male" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="15" r="6"/><path d="M13.25 10.75 21 3M15 3h6v6"/></svg></span> Almeno un volontario uomo nel turno.</p><p id="booking-suggestion" hidden role="status">Abbiamo preselezionato i turni della settimana attiva ancora disponibili. Puoi modificarli o confermarli.</p><section id="beta-booking-summary" class="beta-only beta-booking-summary" hidden aria-label="Riepilogo selezione"><div><strong id="beta-booking-total">0</strong><small>Turni scelti</small></div><div><strong id="beta-booking-morning">0</strong><small>Mattine</small></div><div><strong id="beta-booking-afternoon">0</strong><small>Pomeriggi</small></div></section><section id="u4-booking-stats" class="u4-workflow-only" aria-label="Riepilogo prenotazioni"><div><strong id="u4-book-total">0</strong><small>Turni scelti</small></div><div><strong id="u4-book-morning">0</strong><small>Mattine</small></div><div><strong id="u4-book-afternoon">0</strong><small>Pomeriggi</small></div></section><div class="booking-tools"><button id="booking-clear" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12h8"/></svg>Deseleziona tutti</button></div><p id="booking-events-status" class="booking-help" role="status" hidden></p><div id="booking-days"></div></main></div>
 <footer class="booking-footer"><div id="booking-feedback" role="status" aria-live="polite"></div><div class="booking-footer-row"><div><strong id="booking-count"></strong><small id="booking-summary"></small></div><button id="booking-save" type="button">Salva turni</button></div></footer>
 </section>
 <section id="auth-test" role="dialog" aria-modal="true" aria-labelledby="auth-test-title" hidden>
@@ -615,9 +615,9 @@ html[data-role="supervisor"] #errore-msg{display:block!important;white-space:nor
     <div class="sh-maniglia" id="srv-maniglia" aria-hidden="true"><span></span></div>
     <h2 id="srv-title">Aggiungi servizio</h2>
     <p class="sh-info" id="srv-date"></p><label class="srv-date-field" for="srv-date-select">Data del servizio<select id="srv-date-select"></select></label>
-    <div id="srv-list"></div>
+    <div class="u4-workflow-only u4-field-heading">Servizi già programmati</div><div id="srv-list"></div>
     <label class="sh-campo"><span>Ora del servizio</span><input id="srv-ora" type="time" required></label>
-    <div class="sh-campo"><span>Volontari partecipanti</span><div id="srv-vol" role="group" aria-label="Partecipanti"></div></div>
+    <div class="sh-campo"><span>Volontari partecipanti</span><div id="srv-vol" role="group" aria-label="Partecipanti"></div><small id="u4-srv-count" class="u4-workflow-only" role="status"></small></div>
     <label class="sh-campo"><span>PIN amministratore</span><input id="srv-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></label>
     <p class="sh-errore" id="srv-error" role="alert"></p>
     <div class="sh-azioni"><button type="button" class="sec" id="srv-cancel">Chiudi</button><button type="button" id="srv-save">Salva servizio</button></div>
@@ -628,17 +628,17 @@ html[data-role="supervisor"] #errore-msg{display:block!important;white-space:nor
   <div class="sh-foglio" id="rq-foglio">
     <div class="sh-maniglia" id="rq-maniglia" aria-hidden="true"><span></span></div>
     <h2 id="rq-titolo">Richiedi variazione</h2>
-    <p class="sh-info">Scegli cosa vuoi modificare e per quale giorno.</p>
+    <p class="sh-info">Scegli cosa vuoi modificare e per quale giorno.</p><div id="u4-rq-progress" class="u4-workflow-only" aria-label="Avanzamento richiesta"><span data-rq-step="1">1 · Tipo</span><span data-rq-step="2">2 · Data</span><span data-rq-step="3">3 · Conferma</span></div>
     <div class="sh-campo" id="rq-person-field" hidden><span>Per chi</span><div class="rq-chips" id="rq-chi" role="group" aria-label="Volontario"></div></div>
-    <div class="sh-campo"><span>Tipo di richiesta</span>
+    <div class="sh-campo" id="u4-rq-type-field"><span>Tipo di richiesta</span>
       <div class="rq-tipo" id="rq-tipo" role="group" aria-label="Tipo di richiesta">
         <button type="button" class="opz avail-move" data-t="Spostamento" aria-pressed="true"><span class="avail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg></span><span class="avail-copy"><strong>Spostamento</strong><small>Cambia fascia</small></span></button>
         <button type="button" class="opz avail-permit" data-t="Permesso" aria-pressed="false"><span class="avail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-12 5h6"/></svg></span><span class="avail-copy"><strong>Permesso</strong><small>Assenza programmata</small></span></button><button type="button" class="opz avail-sick" data-t="Malattia" aria-pressed="false"><span class="avail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.6c0 4.7-8.8 10.4-8.8 10.4S3.2 13.3 3.2 8.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.8 1.9Z"/><path d="M7 11h3l1-2 2 4 1-2h3"/></svg></span><span class="avail-copy"><strong>Malattia</strong><small>Assenza per salute</small></span></button><button type="button" class="opz avail-swap" data-t="Scambio" aria-pressed="false"><span class="avail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16l-4-4m4 12H4l4 4"/></svg></span><span class="avail-copy"><strong>Scambio</strong><small>Con un volontario</small></span></button>
       </div>
     </div>
-    <div class="sh-campo"><span>Quando?</span><div id="rq-giorno" role="group" aria-label="Data della richiesta"></div></div>
+    <div class="sh-campo" id="u4-rq-date-field"><span>Quando?</span><div id="rq-giorno" role="group" aria-label="Data della richiesta"></div></div>
     <label class="sh-campo" id="rq-note-field"><span>Nota <em>(facoltativa)</em></span><input id="rq-nota" type="text" maxlength="120" enterkeyhint="done" placeholder="Aggiungi un dettaglio utile"></label>
-    <p id="rq-context" class="rq-context" aria-live="polite"></p><p class="sh-errore" id="rq-errore" role="alert"></p>
+    <div id="u4-rq-review" class="u4-workflow-only" role="status"></div><p id="rq-context" class="rq-context" aria-live="polite"></p><p class="sh-errore" id="rq-errore" role="alert"></p>
     <div class="sh-azioni">
       <button type="button" class="sec" id="rq-annulla">Annulla</button>
       <button type="button" class="pieno" id="rq-invia">Invia richiesta</button>
@@ -745,7 +745,7 @@ window.__turniBootFailed=show;
 window.__turniBootOK=function(){window.__turniBootStarted=true;clearTimeout(timer);};
 })();
 </script>
-<script src="assets/r0312/app.js"></script>
-<script src="assets/r0312/foundation.js"></script>
+<script src="assets/r0313/app.js"></script>
+<script src="assets/r0313/foundation.js"></script>
 </body>
 </html>
