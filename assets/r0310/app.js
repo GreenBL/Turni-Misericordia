@@ -5417,7 +5417,7 @@ initSystemBack();
 if(minimalAttiva()||senzaIdentita()){$("startup-splash").hidden=true;document.documentElement.classList.add("startup-ready");}
 netInit();
 iosLabInit();
-avvia().catch(e=>{console.error('Startup failed',e);throw e;});
+avvia().catch(e=>{console.error('Startup failed',e);if(window.__turniBootFailed)window.__turniBootFailed();});
 if(window.__turniBootOK)window.__turniBootOK();
 
 /* Opt-in visual shell; no duplicated state, API calls or credentials. */
