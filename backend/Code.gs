@@ -251,6 +251,7 @@ function doPost(e) {
     const dati = JSON.parse(e.postData.contents);
     perfMeasure_("lock",()=>lock.waitLock(20000));
     preso = true;
+    if(dati&&["siri_issue","siri_revoke","siri_query"].includes(dati.azione))return risposta_(siriAction_(dati));
     const auth = perfMeasure_("auth",()=>authGate_(dati));
     if (auth.reply) return risposta_(auth.reply);
     if(auth.guestRead||auth.supervisorRead||(auth.read&&!auth.read.azione)){
