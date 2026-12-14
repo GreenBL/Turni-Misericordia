@@ -1,4 +1,4 @@
-# UI 4.0 — overlay audit (r0333)
+# UI 4.0 — overlay audit (r0334)
 
 Static code review of r0332; scope: UI4 only.
 
@@ -24,3 +24,5 @@ Static code review of r0332; scope: UI4 only.
 8. Reduced motion; native dialog, update and splash unaffected.
 
 Static validation: app.js, foundation.js and sw.js syntax; critical HTML IDs; prior fragment block removal. Real browser and iOS visual regression not executed.
+
+Cascade verification: explicitly prioritized managed z-index and keyboard viewport geometry over legacy ID selectors; profile heading and modal surface rules now have sufficient specificity; entering animations excluded during exit. UI4 profile exposes dialog semantics only while UI4 is enabled.
