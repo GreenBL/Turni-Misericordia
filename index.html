@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#0b131a">
 <script>try{if(localStorage.getItem("turni-tema")==="light"){document.documentElement.dataset.tema="light";document.querySelector('meta[name="theme-color"]').content="#eef5fa";}}catch(e){}</script>
 <script>try{if(localStorage.getItem("turni-ui-beta")==="1")document.documentElement.dataset.ui="beta"}catch(e){}</script>
-<link rel="stylesheet" href="assets/r0310/early.css">
+<link rel="stylesheet" href="assets/r0311/early.css">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -36,8 +36,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>try{if(localStorage.getItem("turni-tema")==="light")document.documentElement.dataset.tema="light";if(localStorage.getItem("turni-minimal")==="1")document.documentElement.dataset.minimal="1";const p=localStorage.getItem("turni-identita");document.documentElement.dataset.auth="pending";document.documentElement.dataset.identity=p==="guest"?"guest":p?"member":"unset"}catch(e){}</script>
-<link rel="stylesheet" href="assets/r0310/app.css">
-<link rel="stylesheet" href="assets/ui4/foundation.css">
+<link rel="stylesheet" href="assets/r0311/app.css">
+<link rel="stylesheet" href="assets/r0311/foundation.css">
 <style>
 /* Startup redesign: scoped to the startup overlay, not the access screen. */
 #startup-splash{--sp-p:10%;--sp-title:#edf6fa;--sp-subtitle:#e6c77e;--sp-muted:#a8c0ce;--sp-track:#284453;--sp-accent:#7dd8ec;background:#0b131a}
@@ -189,7 +189,7 @@ html[data-role="supervisor"] #errore-msg{display:block!important;white-space:nor
   <nav id="u4-nav" aria-label="Navigazione UI 4" hidden><button type="button" data-u4-tab="turni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18"/></svg><span>Turni</span></button><button type="button" data-u4-tab="avvisi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18s-3-2-3-9M10 21h4"/></svg><span>Avvisi</span><b id="u4-count" hidden></b></button><button type="button" data-u4-tab="calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18m4 5h3m4 0h3"/></svg><span>Eventi</span></button><button type="button" data-u4-tab="ore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2"/></svg><span>Ore</span></button><button type="button" data-u4-tab="profilo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a7 7 0 0 0-7-7h-2a7 7 0 0 0-7 7v2M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8"/></svg><span>Profilo</span></button></nav><div id="u4-actions" hidden><div id="u4-action-menu" hidden aria-label="Azioni disponibili"><button type="button" data-u4-action="booking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18"/></svg><span>Prenota turni</span></button><button type="button" data-u4-action="variation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4"/></svg><span>Richiedi variazione</span></button><button type="button" data-u4-action="service"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span>Aggiungi servizio</span></button></div><button id="u4-action-toggle" type="button" aria-label="Azioni" aria-expanded="false" aria-controls="u4-action-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
 <main id="pannello-turni" role="tabpanel" aria-labelledby="tab-turni">
 
-    <section class="card" id="cc-banner" hidden aria-live="polite"></section>
+    <section id="u4-week" hidden aria-label="Navigazione della settimana"><div class="u4-week-head"><div><small>Programma settimanale</small><h2 id="u4-week-period"></h2></div><span id="u4-week-status"></span></div><div id="u4-week-days" role="group" aria-label="Giorni della settimana"></div><div class="u4-week-foot"><span id="u4-week-own"></span><button type="button" id="u4-week-all" aria-pressed="false">Tutta la settimana</button></div></section><section class="card" id="cc-banner" hidden aria-live="polite"></section>
     <div class="demo" id="demo" hidden>Modalità demo: i dati sono di prova e non vengono salvati. PIN di prova: 1234. Imposta URL_SCRIPT per collegare il Google Sheet.</div>
 
     
@@ -745,7 +745,7 @@ window.__turniBootFailed=show;
 window.__turniBootOK=function(){window.__turniBootStarted=true;clearTimeout(timer);};
 })();
 </script>
-<script src="assets/r0310/app.js"></script>
-<script src="assets/ui4/foundation.js"></script>
+<script src="assets/r0311/app.js"></script>
+<script src="assets/r0311/foundation.js"></script>
 </body>
 </html>
