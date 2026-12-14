@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#0b131a">
 <script>try{if(localStorage.getItem("turni-tema")==="light"){document.documentElement.dataset.tema="light";document.querySelector('meta[name="theme-color"]').content="#eef5fa";}}catch(e){}</script>
 <script>try{if(localStorage.getItem("turni-ui-beta")==="1")document.documentElement.dataset.ui="beta"}catch(e){}</script>
-<link rel="stylesheet" href="assets/r0316/early.css">
+<link rel="stylesheet" href="assets/r0317/early.css">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -36,8 +36,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>try{if(localStorage.getItem("turni-tema")==="light")document.documentElement.dataset.tema="light";if(localStorage.getItem("turni-minimal")==="1")document.documentElement.dataset.minimal="1";const p=localStorage.getItem("turni-identita");document.documentElement.dataset.auth="pending";document.documentElement.dataset.identity=p==="guest"?"guest":p?"member":"unset"}catch(e){}</script>
-<link rel="stylesheet" href="assets/r0316/app.css">
-<link rel="stylesheet" href="assets/r0316/foundation.css">
+<link rel="stylesheet" href="assets/r0317/app.css">
+<link rel="stylesheet" href="assets/r0317/foundation.css">
 <style>
 /* Startup redesign: scoped to the startup overlay, not the access screen. */
 #startup-splash{--sp-p:10%;--sp-title:#edf6fa;--sp-subtitle:#e6c77e;--sp-muted:#a8c0ce;--sp-track:#284453;--sp-accent:#7dd8ec;background:#0b131a}
@@ -248,15 +248,15 @@ html[data-role="supervisor"] #errore-msg{display:block!important;white-space:nor
     </section>
 
     <section class="card" id="supervisor-next" hidden aria-label="Programma provvisorio"></section>
-    <section class="card" id="sez-richieste" hidden aria-labelledby="t-ric">
+    
+  </main>
+
+  <main id="pannello-avvisi" role="tabpanel" aria-labelledby="tab-avvisi" hidden><div class="u4-page-intro" hidden><div class="u4-brand-lockup"><img src="misericordialogo3.png" alt="" width="42" height="42" decoding="async"><span><strong>Misericordia</strong><small>di Marineo · Servizio Civile</small></span></div><h1>Avvisi</h1></div>
+    <div id="inbox-switch" role="group" aria-label="Tipo di comunicazione"><button type="button" data-inbox="notices" aria-pressed="true">Avvisi <span id="inbox-notice-count" hidden></span></button><button type="button" data-inbox="requests" aria-pressed="false">Richieste <span id="inbox-request-count" hidden></span></button></div><div class="avvisi" id="lista-avvisi"></div><section class="card" id="sez-richieste" hidden aria-labelledby="t-ric">
       <div class="head"><h2 id="t-ric">Richieste di variazione</h2><span id="ric-conta"></span></div>
       <p class="sub">Spostamenti, permessi, malattie e scambi. La gestione delle variazioni richiede il PIN.</p>
       <div class="richieste" id="lista-richieste"></div>
     </section>
-  </main>
-
-  <main id="pannello-avvisi" role="tabpanel" aria-labelledby="tab-avvisi" hidden><div class="u4-page-intro" hidden><div class="u4-brand-lockup"><img src="misericordialogo3.png" alt="" width="42" height="42" decoding="async"><span><strong>Misericordia</strong><small>di Marineo · Servizio Civile</small></span></div><h1>Avvisi</h1></div>
-    <div class="avvisi" id="lista-avvisi"></div>
   </main>
 
   <main id="pannello-calendario" role="tabpanel" aria-labelledby="tab-calendario" hidden><div class="u4-page-intro" hidden><div class="u4-brand-lockup"><img src="misericordialogo3.png" alt="" width="42" height="42" decoding="async"><span><strong>Misericordia</strong><small>di Marineo · Servizio Civile</small></span></div><h1>Eventi</h1></div>
@@ -746,7 +746,7 @@ window.__turniBootFailed=show;
 window.__turniBootOK=function(){window.__turniBootStarted=true;clearTimeout(timer);};
 })();
 </script>
-<script src="assets/r0316/app.js"></script>
-<script src="assets/r0316/foundation.js"></script>
+<script src="assets/r0317/app.js"></script>
+<script src="assets/r0317/foundation.js"></script>
 </body>
 </html>
