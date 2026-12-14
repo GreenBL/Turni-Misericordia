@@ -85,6 +85,7 @@ try{
  const node=by(id);if(node)observer.observe(node,{attributes:true,attributeFilter:["hidden","disabled","data-attiva"],childList:id==="badge-avvisi",characterData:id==="badge-avvisi",subtree:id==="badge-avvisi"});
  }
  observer.observe(by("settimana"),{childList:true});
+ observer.observe(by("sez-settimana"),{attributes:true,attributeFilter:["hidden"]});
  let saved=false;try{saved=localStorage.getItem("turni-ui4")==="1";}catch(_){}
  set(saved,false);
 }catch(e){fallback(e);}
