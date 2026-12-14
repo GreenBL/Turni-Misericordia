@@ -154,6 +154,7 @@ function apriProfilo(){
   document.body.style.overflow="hidden";$("app").inert=true;$("fab").inert=true;$("minimal-view").inert=true;
   $("profile-sheet").scrollTop=0;profMenuOpen();profileAnimate("profile-enter");$("profile-back").focus({preventScroll:true});
 }
+let profileAfterClose=null;
 let profileReturnFocus=null,profilePreviousOverflow="",profileMotionTimer=0,profileClosing=false;
 const profileMotionClasses=["profile-enter","profile-forward","profile-backward","profile-tab-forward","profile-tab-backward","profile-exit"];
 function profileAnimate(cls){
@@ -170,6 +171,7 @@ function chiudiProfilo(){
     clearTimeout(profileMotionTimer);panel.classList.remove("aperta","prof-subview",...profileMotionClasses);
     document.body.style.overflow=profilePreviousOverflow;$("app").inert=false;$("fab").inert=false;$("minimal-view").inert=false;
     if(profileReturnFocus?.isConnected)profileReturnFocus.focus({preventScroll:true});
+    const next=profileAfterClose;profileAfterClose=null;if(next)queueMicrotask(next);
     panel.setAttribute("aria-hidden","true");profileReturnFocus=null;profileClosing=false;
   };
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){finish();return;}
@@ -4847,7 +4849,7 @@ careerThemeApply();careerPaintOwnAvatar();void refreshAvatarCatalog();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)void refreshAvatarCatalog();});
 $("identity-continue").onclick=()=>{if(identityChoice)changeIdentity(identityChoice);};
 $("identity-guest").onclick=()=>changeIdentity("guest");
-$("u4-profile-settings").onclick=()=>{if(profMemberPage!=="home")return;const p=$("profile-panel");profMemberBack();setTimeout(()=>{if(!p.classList.contains("aperta"))apriImpostazioni();},300);};$("u4-profile-notices").onclick=()=>{if(profMemberPage!=="home")return;const p=$("profile-panel");profMemberBack();setTimeout(()=>{if(!p.classList.contains("aperta"))apriPush();},300);};
+$("u4-profile-settings").onclick=()=>{if(profMemberPage!=="home")return;profileAfterClose=apriImpostazioni;profMemberBack();};$("u4-profile-notices").onclick=()=>{if(profMemberPage!=="home")return;profileAfterClose=()=>apriPush();profMemberBack();};
 $("header-profile").onclick=apriProfilo;$("min-profile").onclick=apriProfilo;
 
 
