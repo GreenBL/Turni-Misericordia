@@ -1,0 +1,3 @@
+# Siri / Comandi Rapidi
+
+Backend non distribuito automaticamente. Prima di attivare: backup del progetto Apps Script, rinominare il doPost esistente in turniOriginalDoPost, aggiungere Bridge.gs, verificare su staging il contratto auth_read e ripubblicare la stessa web app. Il frontend usa siri_issue/revoke autenticati e siri_query con codice separato. Non condividere il codice. Nessun cambio a doGet, licenze o scritture dei turni. I codici sono revocabili e vengono invalidati al successivo rinnovo; l'accesso originale viene ricontrollato a ogni consultazione. Dopo la pubblicazione, Impostazioni > Siri e Comandi Rapidi > Configura. Creare manualmente i due comandi seguendo la guida in app.
