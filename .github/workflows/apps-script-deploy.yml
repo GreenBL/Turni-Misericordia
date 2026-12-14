@@ -115,6 +115,10 @@ jobs:
                   req=urllib.request.Request(url,data=b'{"azione":"auth_read","route":"state"}',headers={"Content-Type":"text/plain;charset=utf-8"})
                   with urllib.request.urlopen(req,timeout=30) as res: denied=json.load(res)
                   if not (public.get("ok") is True and public.get("authReady") is True and public.get("authProtocol")==1 and set(public)<= {"ok","authReady","authProtocol"} and denied.get("ok") is False and denied.get("authRequired") is True and denied.get("authProtocol")==1 and set(denied)<= {"ok","authRequired","authProtocol","errore"}): raise RuntimeError("Authentication smoke test failed.")
+                  for payload in ({"azione":"siri_query","codice":"invalid","giorno":"domani"},{"azione":"siri_issue"},{"azione":"siri_revoke"}):
+                      req=urllib.request.Request(url,data=json.dumps(payload).encode(),headers={"Content-Type":"text/plain;charset=utf-8"})
+                      with urllib.request.urlopen(req,timeout=30) as res: siri=json.load(res)
+                      if siri.get("ok") is not False or set(siri)-{"ok","errore","risposta","authProtocol"}: raise RuntimeError("Siri access smoke test failed.")
               for attempt in range(3):
                   try: smoke(); break
                   except Exception:
