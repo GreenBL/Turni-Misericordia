@@ -234,3 +234,8 @@ html[data-ui4="1"] #push-panel .push-buttons button{min-height:48px;border-radiu
 @media(min-width:1000px) and (hover:hover) and (pointer:fine){html[data-ui4="1"] #u4-nav:not([hidden]){top:calc(18px + env(safe-area-inset-top,0px))}html[data-ui4="1"] #profile-panel:not(.prof-subview) #prof-content{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start;gap:18px}html[data-ui4="1"] #profile-panel:not(.prof-subview) #prof-content>.prof-note{grid-column:1/-1}.u4-page-intro small,.u4-page-intro h1{padding-right:230px}}
 @media(max-width:350px){.u4-page-intro h1{font-size:26px}.u4-page-intro small{font-size:9px}#u4-top-controls{gap:4px}}
 @media(prefers-reduced-motion:reduce){#u4-top-controls button{transition:none}}
+
+/* Restore theme-specific palettes and keep floating controls clear of the title. */
+html[data-ui4="1"][data-career-theme]:not([data-career-theme=""]){--u4-bg:var(--bg);--u4-surface:var(--card);--u4-border:var(--line);--u4-text:var(--ink);--u4-muted:var(--muted);--u4-accent:var(--brand);--u4-inset:var(--bg);--u4-glass:color-mix(in srgb,var(--card) 90%,transparent);--u4-on-accent:var(--bg)}
+html[data-ui4="1"] #u4-top-controls:has(button[data-u4-top="installa"]:not([hidden]))~main .u4-page-intro,html[data-ui4="1"] #u4-top-controls:has(button[data-u4-top="desktop-fullscreen"]:not([hidden]))~main .u4-page-intro{padding-top:48px}
+html[data-ui4="1"] #u4-top-controls:has(button[data-u4-top="installa"]:not([hidden]))~main .u4-page-intro :is(h1,small),html[data-ui4="1"] #u4-top-controls:has(button[data-u4-top="desktop-fullscreen"]:not([hidden]))~main .u4-page-intro :is(h1,small){padding-right:0}
