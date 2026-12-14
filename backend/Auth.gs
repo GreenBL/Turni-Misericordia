@@ -30,6 +30,7 @@ function authDeleteSession_(id,props){
   const p=authProps_(),all=props||p.getProperties(),r=authReadRecord_(all[AUTH_S_+id]);
   if(r&&authHashId_(r.key))p.deleteProperty(AUTH_K_+r.key);
   p.deleteProperty(AUTH_S_+id);
+  siriRemoveSession_(id);
   for(const k of Object.keys(all)){if(k.startsWith("PUSH_DEVICE_")&&authReadRecord_(all[k])?.authSession===id)p.deleteProperty(k);}
 }
 function authPrune_(){
