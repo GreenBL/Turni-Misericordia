@@ -739,6 +739,7 @@ var timer=setTimeout(function(){if(!window.__turniBootStarted)show();},12000);
 function show(){if(document.getElementById("startup-recovery"))return;var box=document.createElement("section");box.id="startup-recovery";box.setAttribute("role","alert");box.style.cssText="position:fixed;inset:0;z-index:2147483647;background:#0b131a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;font:16px system-ui";var t=document.createElement("strong");t.textContent="Impossibile avviare l’app";var p=document.createElement("p");p.textContent="Riprova con l’interfaccia stabile. La licenza rimane salvata.";var b=document.createElement("button");b.textContent="Riavvia in modalità stabile";b.style.cssText="padding:14px;border:0;border-radius:12px;font:inherit";b.onclick=function(){try{localStorage.setItem("turni-ui-beta","0");}catch(e){}location.reload();};box.append(t,p,b);document.body.appendChild(box);}
 window.addEventListener("error",function(e){if(!window.__turniBootStarted&&(e.target instanceof HTMLScriptElement||e.error))show();},true);
 window.addEventListener("unhandledrejection",function(){if(!window.__turniBootStarted)show();});
+window.__turniBootFailed=show;
 window.__turniBootOK=function(){window.__turniBootStarted=true;clearTimeout(timer);};
 })();
 </script>
