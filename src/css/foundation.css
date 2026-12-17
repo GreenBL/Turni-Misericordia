@@ -1,7 +1,15 @@
-/* UI 4 foundation — opt-in, no global overrides outside the new shell. */
+/* UI 4.1.1 • Shared surfaces, controls and motion */
 html[data-ui4="1"] {
   --u4-space-1:4px;--u4-space-2:8px;--u4-space-3:12px;--u4-space-4:16px;--u4-space-6:24px;
-  --u4-radius:16px;--u4-touch:44px;--u4-motion:180ms;--u4-nav:64px;
+  --u4-radius:18px;--u4-control-radius:13px;--u4-touch:44px;
+  --u4-edge:1px solid var(--u4-separator,var(--u4-border));
+  --u4-lift:0 2px 6px #001a3010,0 8px 24px #001a3006;
+  --u4-press:110ms;--u4-motion:180ms;--u4-open:240ms;--u4-close:180ms;
+  --u4-ease:cubic-bezier(.2,.8,.25,1);--u4-glide:cubic-bezier(.24,.86,.28,1);
+  --motion-press:var(--u4-press);--motion-normal:var(--u4-motion);--motion-select:var(--u4-motion);
+  --motion-nav:var(--u4-open);--motion-back:var(--u4-open);--motion-screen:var(--u4-open);
+  --motion-sheet:280ms;--motion-tab-distance:10px;
+  --u4-nav:64px;
   --u4-bg:#101820;--u4-surface:#1a2731;--u4-border:#354650;--u4-text:#edf5f8;--u4-muted:#a6bbc7;--u4-accent:#83d8e8;--u4-on-accent:#10242c;
 }
 html[data-ui4="1"][data-tema="light"]{--u4-bg:#f2f5f8;--u4-surface:#fff;--u4-border:#d8e1e8;--u4-text:#172b36;--u4-muted:#4f6571;--u4-accent:#006c85;--u4-on-accent:#fff}
@@ -704,8 +712,8 @@ html[data-ui4="1"] #guest-saver .gs-wave-a,html[data-ui4="1"] #guest-saver .gs-w
    Pages: one scroll owner, sharp large title, compact back bar.
    Modals: one bounded surface, safe-area/keyboard-aware, coherent footer. */
 html[data-ui4="1"]{
- --u4-fragment-width:680px;--u4-fragment-pad:16px;--u4-fragment-enter:220ms;--u4-fragment-exit:180ms;
- --u4-fragment-ease:cubic-bezier(.22,.75,.22,1);--motion-exit:180ms;
+ --u4-fragment-width:680px;--u4-fragment-pad:16px;--u4-fragment-enter:var(--u4-open);--u4-fragment-exit:var(--u4-close);
+ --u4-fragment-ease:var(--u4-ease);--motion-exit:var(--u4-close);
  --u4-modal-radius:20px;
 }
 .u4-ui-only,.u4-nav-label,.u4-profile-back-label{display:none!important}
@@ -1114,8 +1122,8 @@ html[data-ui4="1"] #profile-panel .career-catalog .prof-nav button{padding:6px 2
 html[data-ui4="1"] #profile-panel #profile-title,
 html[data-ui4="1"] #profile-panel :is(.prof-member-card,.career-hero,.prof-link,.profile-summary,.profile-stat,.prof-row){animation:none!important}
 @media(prefers-reduced-motion:no-preference){
- html[data-ui4="1"] #profile-panel:is(.profile-tab-forward,.profile-tab-backward) #prof-content>.prof-member-card,
- html[data-ui4="1"] #app main.entra-tab{animation:u4-content-in 160ms ease-out backwards!important}
+ html[data-ui4="1"] #profile-panel:is(.profile-tab-forward,.profile-tab-backward) #prof-content>.prof-member-card{animation:u4-content-in var(--u4-motion) ease-out backwards!important}
+ html[data-ui4="1"] #app main.entra-tab{animation:motion-tab var(--u4-motion) var(--u4-ease) backwards!important}
  html[data-ui4="1"] #profile-panel :is(.prof-progress,.prof-link,#u4-profile-quick button){transition:background-color 120ms ease,opacity 120ms ease}
  html[data-ui4="1"] #profile-panel :is(.prof-progress,.prof-link,#u4-profile-quick button):active{opacity:.72;transform:none}
 }
@@ -1181,4 +1189,77 @@ html[data-ui4="1"] #profile-panel #profile-edit:not([hidden]){
 #u4-nav-avatar[data-mono="2"]{font-size:10px}
 #u4-nav-avatar[data-career-frame]:not([data-career-frame=""])::after{
  content:"";position:absolute;inset:0;border:1.5px solid var(--frame-color);border-radius:50%;
+}
+
+/* UI 4.1.1 • Member surfaces and navigation */
+html[data-ui4="1"][data-identity="member"] :is(#u4-week,#pannello-turni .sg,#pannello-avvisi .avviso,#pannello-avvisi .ric,#pannello-calendario .cal-card,#profile-panel .prof-member-card,#settings-sheet .settings-group,#tenda-pannello .ut,#push-panel .push-state,#push-panel .push-privacy){
+ border-radius:var(--u4-radius);box-shadow:var(--u4-lift);
+}
+html[data-ui4="1"] :is(#pannello-avvisi .avviso,#pannello-avvisi .ric,#pannello-calendario .cal-card){
+ background-color:var(--u4-surface);padding:var(--u4-space-4);
+}
+html[data-ui4="1"] #pannello-avvisi :is(.avviso:not(.nuovo),.ric.gestita),
+html[data-ui4="1"] #pannello-calendario .cal-card{border:var(--u4-edge)}
+html[data-ui4="1"] #pannello-avvisi .avviso.nuovo{border-color:color-mix(in srgb,var(--u4-gold) 65%,var(--u4-border))}
+html[data-ui4="1"] :is(#pannello-avvisi,#pannello-turni,#pannello-calendario) .head h2{
+ font-size:clamp(19px,5vw,22px);font-weight:720;letter-spacing:-.03em;line-height:1.2;
+}
+html[data-ui4="1"] :is(#inbox-switch,.prof-nav,.sh-azioni,.push-buttons,#u4-profile-quick) button{
+ border-radius:var(--u4-control-radius);min-height:var(--u4-touch);
+}
+html[data-ui4="1"] #inbox-switch:not([hidden]){
+ background:var(--u4-inset);border:var(--u4-edge);border-radius:var(--u4-radius);padding:var(--u4-space-1);
+}
+html[data-ui4="1"] #inbox-switch button[aria-pressed=true]{box-shadow:0 1px 5px #00152820}
+html[data-ui4="1"] #pannello-calendario button.cal-day[aria-pressed=true]{
+ color:var(--u4-on-accent);background:var(--u4-accent);border-color:transparent;box-shadow:none;
+}
+html[data-ui4="1"] #pannello-calendario button.cal-day[aria-pressed=true]::after{background:currentColor}
+html[data-ui4="1"] #u4-nav:not([hidden]){
+ box-shadow:inset 0 1px 0 #ffffff26,0 4px 12px #00172b15,0 12px 32px #00172b20;
+ border-color:color-mix(in srgb,var(--u4-text) 14%,transparent);
+}
+html[data-ui4="1"] #u4-nav[data-indicator]::before{
+ content:"";position:absolute;inset:0 auto auto 0;pointer-events:none;
+ width:var(--indicator-w);height:var(--indicator-h);border-radius:999px;
+ transform:translate3d(var(--indicator-x),var(--indicator-y),0);
+ background:color-mix(in srgb,var(--u4-accent) 17%,transparent);
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--u4-accent) 18%,transparent),inset 0 1px 1px #ffffff20;
+}
+html[data-ui4="1"] #u4-nav[data-indicator] button{position:relative}
+html[data-ui4="1"] #u4-nav[data-indicator] button[aria-current=page]{background:transparent;color:var(--u4-accent)}
+html[data-ui4="1"] #u4-nav button:focus-visible{outline-offset:-2px}
+@media(min-width:1000px) and (hover:hover) and (pointer:fine){
+ html[data-ui4="1"] #u4-nav[data-indicator]::before{border-radius:var(--u4-control-radius)}
+}
+@media(max-width:360px){
+ html[data-ui4="1"] :is(#pannello-avvisi .avviso,#pannello-avvisi .ric,#pannello-calendario .cal-card){padding:var(--u4-space-3)}
+}
+@media(prefers-reduced-motion:no-preference){
+ html[data-ui4="1"] #u4-nav[data-indicator]::before{transition:transform var(--u4-open) var(--u4-glide)}
+ html[data-ui4="1"] :is(#u4-nav,#u4-top-controls,#u4-week-days,#inbox-switch,.sh-azioni,.push-buttons,#u4-profile-quick,.prof-nav) button,
+ html[data-ui4="1"] :is(#u4-action-toggle,#fab,#stato-rich,button.cal-day){
+  transition:scale var(--u4-press) var(--u4-ease),background-color var(--u4-motion) ease,color var(--u4-motion) ease;
+ }
+ html[data-ui4="1"] :is(#u4-nav,#u4-top-controls,#u4-week-days,#inbox-switch,.sh-azioni,.push-buttons,#u4-profile-quick,.prof-nav) button:enabled:active,
+ html[data-ui4="1"] :is(#u4-action-toggle,#fab,#stato-rich,button.cal-day):enabled:active{scale:.96}
+ html[data-ui4="1"] #u4-top-controls button:active{transform:none}
+ html[data-ui4="1"] #pannello-avvisi .avviso.anima{animation:u4-enter var(--u4-open) var(--u4-ease) backwards}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-ui4="1"]{
+  --u4-motion:0ms;--u4-press:0ms;--u4-open:0ms;--u4-close:0ms;--motion-sheet:0ms;
+ }
+ html[data-ui4="1"] :is(#u4-nav,#u4-top-controls,#u4-week-days,#inbox-switch) button,
+ html[data-ui4="1"] :is(#u4-action-toggle,#fab,#stato-rich,.cal-day,.avviso.anima){animation:none!important;transition:none!important}
+}
+html[data-ui4="1"] #u4-week-days button{border-radius:var(--u4-control-radius)}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ html[data-ui4="1"] #u4-nav:not([hidden]){
+  background:linear-gradient(165deg,#ffffff10,transparent 58%),color-mix(in srgb,var(--u4-surface) 82%,transparent);
+  -webkit-backdrop-filter:blur(24px) saturate(155%);backdrop-filter:blur(24px) saturate(155%);
+ }
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+ html[data-ui4="1"] :is(#u4-nav:not([hidden]),#u4-top-controls button,.u4-back){background:var(--u4-surface)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 }

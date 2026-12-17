@@ -65,6 +65,20 @@ function paintTop(on,member){
  for(const heading of document.querySelectorAll(".u4-page-intro"))heading.hidden=!(on&&member);
  const period=by("u4-period-caption");if(period){const value=S.pronto&&settimanaValida(S.settimana)?periodoSettimana(S.settimana):"Programma settimanale";if(period.textContent!==value)period.textContent=value;}
 }
+// Follow actual button geometry, including optional tabs and the desktop rail.
+let indicatorKey="";
+function alignIndicator(){
+ const current=nav.querySelector('button[aria-current="page"]:not([hidden])');
+ if(!current||nav.hidden||!current.offsetWidth){
+  delete nav.dataset.indicator;indicatorKey="";return;
+ }
+ const rect=[current.offsetLeft,current.offsetTop,current.offsetWidth,current.offsetHeight];
+ const key=rect.join(",");
+ if(key===indicatorKey)return;
+ indicatorKey=key;
+ ["x","y","w","h"].forEach((axis,i)=>nav.style.setProperty("--indicator-"+axis,rect[i]+"px"));
+ nav.dataset.indicator="1";
+}
 function paint(){
  frame=0;
  const on=enabled&&root.dataset.ui4==="1";
@@ -97,6 +111,7 @@ function paint(){
 
  paintWeek(on,member,active);
  paintTop(on,member);
+ alignIndicator();
 }
 function schedule(){if(!frame)frame=requestAnimationFrame(safePaint);}
 function safePaint(){try{paint();}catch(e){fallback(e);}}
@@ -168,6 +183,11 @@ try{
  observer.observe(by("settimana"),{childList:true});
  observer.observe(by("stato-blocco"),{attributes:true,attributeFilter:["class","hidden"]});
  observer.observe(by("sez-settimana"),{attributes:true,attributeFilter:["hidden"]});
+ if("ResizeObserver" in window){
+  const sizes=new ResizeObserver(alignIndicator);
+  sizes.observe(nav);
+  for(const button of nav.querySelectorAll("button"))sizes.observe(button);
+ }else window.addEventListener("resize",schedule,{passive:true});
  enabled=true;
  root.dataset.ui4="1";
  if(typeof mostraTestata==="function"){mostraTestata();misuraTestata();}
