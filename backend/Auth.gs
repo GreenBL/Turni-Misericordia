@@ -21,6 +21,8 @@ function authSessionHash_(token){return typeof token==="string"&&/^[a-f0-9]{64}$
 function authLookupHash_(id, touch){
   if(!authHashId_(id))return null;
   const p=authProps_(),r=authReadRecord_(p.getProperty(AUTH_S_+id)),now=Date.now();
+  // A clock discrepancy must not turn a temporary denial into a device revocation.
+  if(r&&Number.isFinite(r.last)&&r.last>now)throw Error("Verifica temporaneamente non disponibile. Riprova.");
   if(!authValidSession_(r,now,ccConfig_().volontari))return null;
   // Max una scrittura/ora per dispositivo durante il polling; nessuna cache di autorizzazione.
   if(touch&&now-r.last>=3600000){r.last=now;p.setProperty(AUTH_S_+id,JSON.stringify(r));}
@@ -38,7 +40,7 @@ function authPrune_(){
   for(const k of Object.keys(all)){
     const r=authReadRecord_(all[k]);
     if(k.startsWith(AUTH_K_)&&(!authIdentityValid_(r,roster)||r.exp<=now||r.used))p.deleteProperty(k);
-    if(k.startsWith(AUTH_S_)&&!authValidSession_(r,now,roster))authDeleteSession_(k.slice(AUTH_S_.length),all);
+    if(k.startsWith(AUTH_S_)&&!(r&&Number.isFinite(r.last)&&r.last>now)&&!authValidSession_(r,now,roster))authDeleteSession_(k.slice(AUTH_S_.length),all);
   }
   return p.getProperties();
 }

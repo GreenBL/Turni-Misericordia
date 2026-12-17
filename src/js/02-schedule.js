@@ -703,7 +703,9 @@ async function avviaInternal() {
     splashPhase("render","Preparazione interfaccia…");
     if(authMode==="secure"){
       if(typeof st.authNome!=="string"||!st.authNome||(st.authNome==="guest"&&st.authRole!=="guest"))throw Error("Identità del server non valida.");
-      localIdentity=st.authNome;try{localStorage.setItem(AUTH_TOKEN_KEY,authToken);localStorage.setItem(AUTH_PROTOCOL_KEY,"1");localStorage.setItem(ID_KEY,localIdentity);localStorage.removeItem(AUTH_TOMBSTONE);}catch(e){authLog("LocalStorage: ripristino dopo verifica server non riuscito");}syncIdentity();
+      if(authEnding||!authTokenValid(authToken))return false;
+      if(authSuperseded(authToken)){authReloadChanged();return false;}
+      localIdentity=st.authNome;try{localStorage.setItem(AUTH_TOKEN_KEY,authToken);localStorage.setItem(AUTH_PROTOCOL_KEY,"1");localStorage.setItem(ID_KEY,localIdentity);if(localStorage.getItem(AUTH_PENDING_KEY)===authToken)localStorage.removeItem(AUTH_PENDING_KEY);}catch(e){authLog("LocalStorage: ripristino dopo verifica server non riuscito");}syncIdentity();
       if(authMode==="secure"&&authTokenValid(authToken)){authBackupWrite(authToken);authPersistRequest();}$("guest-login").textContent=authMode==="secure"?"Disattiva dispositivo":"Accedi come volontario";
       $("auth-activation").hidden=true;$("auth-boot-card").hidden=true;
     }

@@ -52,14 +52,23 @@ function authDbOperation(mode,operation,timeout=6500){
 function authBackupWrite(token){
   if(!authTokenValid(token))return Promise.resolve(false);
   const task=async()=>{
-    if(authEnding||authToken!==token)return false;
+    if(authEnding||authToken!==token||authSuperseded(token))return false;
     try{await authDbOperation("readwrite",s=>s.put({token,protocol:1},AUTH_RECORD));authStorageStatus="Backup IndexedDB disponibile";return true;}
     catch(e){authStorageStatus="Backup IndexedDB non disponibile";return false;}
   };
   authBackupQueue=authBackupQueue.then(task,task);return authBackupQueue;
 }
 function authBackupClear(){
-  const task=async()=>{try{await authDbOperation("readwrite",s=>s.delete(AUTH_RECORD));authStorageStatus="Backup rimosso";return true;}catch(e){authStorageStatus="Backup non cancellabile; verifica server obbligatoria";return false;}};
+  const task=async()=>{try{
+    await authDbOperation("readwrite",store=>{
+      const read=store.get(AUTH_RECORD);
+      read.onsuccess=()=>{
+        const local=authLocalRead();
+        if(!local.ok||local.revoked||!local.token||local.token!==read.result?.token)store.delete(AUTH_RECORD);
+      };
+      return read;
+    });
+    authStorageStatus="Backup rimosso";return true;}catch(e){authStorageStatus="Backup non cancellabile; verifica server obbligatoria";return false;}};
   authBackupQueue=authBackupQueue.then(task,task);return authBackupQueue;
 }
 function authPersistRequest(){
@@ -72,6 +81,16 @@ function authLocalRead(){
     authStorageReadFailed=false;authPinned=authPinned||pinned;
     return {ok:true,token:authTokenValid(token)?token:"",revoked};
   }catch(e){authStorageReadFailed=true;return {ok:false,token:"",revoked:false};}
+}
+// An older tab must never overwrite or erase a newer activation.
+function authSuperseded(token){
+  const local=authLocalRead();
+  return local.ok&&(local.revoked||!!local.token&&local.token!==token);
+}
+function authReloadChanged(){
+  authEnding=true;
+  clearTimeout(authRecoveryTimer);
+  location.replace(location.href.split("#")[0]);
 }
 async function authRestoreBackup(){
   if(authEnding)return false;
@@ -102,7 +121,7 @@ async function authRestoreBackup(){
       }
       if(local.ok&&check.ok&&dbOK&&!record){cleanEmpty++;}else{cleanEmpty=0;}
       // A new installation can proceed after two independent successful empty reads.
-      if(cleanEmpty>=2&&!authPinned&&!localIdentity){authStorageStatus="Archivi locali vuoti";authStorageEvent="Nessuna licenza locale rilevata";return true;}
+      if(cleanEmpty>=2&&(!authPinned&&!localIdentity||authPendingToken)){authStorageStatus="Archivi locali vuoti";authStorageEvent="Nessuna licenza locale rilevata";return true;}
       if(i<2)await new Promise(resolve=>setTimeout(resolve,i===0?350:900));
     }
     authStorageEvent="Recupero non conclusivo";
@@ -630,6 +649,10 @@ async function fetchJson(url, opts) {
         throw Error(detail);
       }
     }
+    if(requestAuthToken&&(authEnding||requestAuthToken!==authToken||authSuperseded(requestAuthToken))){
+      if(!authEnding)authReloadChanged();
+      throw Error("Sessione cambiata.");
+    }
     return j;
   }catch(e){
     if(!kind&&e.name==="AbortError")kind="timeout";
@@ -645,7 +668,11 @@ async function fetchJson(url, opts) {
 
 // Independent, read-only confirmation; never replay the rejected operation.
 async function authConfirmRejection(token){
-  if(!token||token!==authToken)return "unknown";
+  if(!authTokenValid(token)||token!==authToken)return "unknown";
+  return authVerifySession(token);
+}
+async function authVerifySession(token){
+  if(!authTokenValid(token))return "unknown";
   if(authCheckFlight?.token===token)return authCheckFlight.promise;
   const promise=(async()=>{
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),NET_TIMEOUT);
@@ -664,6 +691,8 @@ async function authConfirmRejection(token){
 }
 async function authForget(reload){
   if(authEnding)return;
+  const local=authLocalRead();
+  if(local.ok&&local.token&&local.token!==authToken){authReloadChanged();return;}
   authEnding=true;authStorageEvent="Sessione disattivata o rifiutata dal server";authRecoveryWait=false;clearTimeout(authRecoveryTimer);authLog("Disattivazione esplicita o rifiuto server confermato");
   try{localStorage.setItem(AUTH_TOMBSTONE,"1");}catch(e){}
   stateSyncMemo=null;pushStateMemo=null;
@@ -690,16 +719,40 @@ async function authBootstrap(){
     if(senzaIdentita())authScreen("boot");
     try{
       const j=await fetchJson(URL_SCRIPT+"?azione=auth_status&_="+Date.now());
-      if(j.authProtocol===1&&j.authReady===true){
+      if(j.ok===true&&j.authProtocol===1&&j.authReady===true){
         authMode="secure";authPinned=true;try{localStorage.setItem(AUTH_PROTOCOL_KEY,"1");}catch(e){}
-      }else if(!authPinned&&j.ok===true&&Array.isArray(j.volontari)&&j.slot&&j.authProtocol===undefined){
-        // Compatibility only until the protected backend is deployed; never downgrade an activated device.
-        authMode="legacy";
       }else throw Error("Backend di autenticazione non disponibile. Riprova.");
     }catch(e){authRecoveryWait=true;authScreen("boot",e.message);terminaSplash(true);authScheduleRecovery();return false;}
     document.documentElement.dataset.auth=authMode;
   }
-  if(authMode==="legacy"){$("identity-legacy").hidden=false;$("auth-boot-card").hidden=true;$("auth-activation").hidden=true;return true;}
+  // The server may have accepted a one-time code before the response was lost.
+  // Never resend the code or trust a pending token without a protected read.
+  if(!authToken&&authPendingToken){
+    const candidate=authPendingToken;
+    authScreen("boot","Verifica dell’attivazione precedente…",true);
+    const result=await authVerifySession(candidate);
+    if(authEnding)return false;
+    const local=authLocalRead();
+    if(local.ok&&local.token&&!local.revoked){authReloadChanged();return false;}
+    if(result==="unknown"){
+      authRecoveryWait=true;
+      authScreen("boot","Verifica interrotta. Riprova quando la connessione è disponibile.");
+      terminaSplash(true);authScheduleRecovery();return false;
+    }
+    if(result==="valid"){
+      try{
+        if(localStorage.getItem(AUTH_PENDING_KEY)!==candidate){authReloadChanged();return false;}
+        localStorage.setItem(AUTH_TOKEN_KEY,candidate);
+        localStorage.removeItem(AUTH_TOMBSTONE);
+        localStorage.removeItem(AUTH_PENDING_KEY);
+      }catch(e){
+        authRecoveryWait=true;authScreen("boot","Archivio del dispositivo non disponibile. Riprova il ripristino.");
+        terminaSplash(true);authScheduleRecovery();return false;
+      }
+      authToken=candidate;authPendingToken="";authLog("Attivazione interrotta recuperata");
+      await authBackupWrite(candidate);
+    }
+  }
   if(!authToken){localIdentity="";syncIdentity();authLog("Attivazione richiesta dopo verifica archivi locali");authScreen("activate");terminaSplash(true);return false;}
   return true;
 }
@@ -767,11 +820,14 @@ async function authActivate(ev){
   if(!/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{24}$/.test(canon)){authFeedback("Inserisci una chiave valida (24 caratteri).","error");return;}
   authActivating=true;$("auth-activate").disabled=true;$("auth-activate").setAttribute("aria-busy","true");$("auth-activate").textContent="Attivazione…";$("auth-key").readOnly=true;$("auth-paste").disabled=true;$("auth-key").blur();authFeedback("Verifica della chiave…");
   try{
+    const before=authLocalRead();
+    if(before.token&&!before.revoked){authReloadChanged();return;}
     if(!authPendingToken)authPendingToken=authRandomToken();
     // Check persistent storage before consuming a one-time code.
     localStorage.setItem(AUTH_PENDING_KEY,authPendingToken);
     const j=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({azione:"auth_activate",key,sessionToken:authPendingToken})});
     if(!j.ok||typeof j.nome!=="string"||!j.nome||(j.nome==="guest"&&j.role!=="guest"))throw Error(j.errore||"Attivazione non riuscita.");
+    if(localStorage.getItem(AUTH_PENDING_KEY)!==authPendingToken){authReloadChanged();return;}
     localStorage.setItem(AUTH_TOKEN_KEY,authPendingToken);authToken=authPendingToken;localStorage.setItem(ID_KEY,j.nome);localStorage.setItem(AUTH_PROTOCOL_KEY,"1");localStorage.removeItem(AUTH_PENDING_KEY);authPendingToken="";$("auth-key").value="";
     try{localStorage.removeItem(AUTH_TOMBSTONE);}catch(e){}
     await authBackupWrite(authToken);authPersistRequest();
@@ -797,10 +853,21 @@ function authScheduleRecovery(){
   if(!authRecoveryWait||document.hidden||authRecoveryAuto>=2||authEnding)return;
   authRecoveryTimer=setTimeout(()=>{if(!authRecoveryWait||document.hidden||authEnding)return;authRecoveryAuto++;avvia();},authRecoveryAuto===0?3500:10000);
 }
-function authResumeRecovery(){if(document.hidden||authEnding)return;if(authRecoveryWait&&!authStartFlight){authRecoveryAuto=0;avvia();}}
+function authResumeRecovery(){
+  if(document.hidden||authEnding||authActivating)return;
+  if(authToken&&authSuperseded(authToken)){authReloadChanged();return;}
+  if(!authToken&&authMode==="secure"){
+    const local=authLocalRead();
+    if(local.token&&!local.revoked){authReloadChanged();return;}
+  }
+  if(authRecoveryWait&&!authStartFlight){authRecoveryAuto=0;avvia();}
+}
 $("auth-boot-retry").onclick=()=>{authRecoveryAuto=0;avvia();};
 $("auth-boot-new").onclick=async()=>{if(authStorageStatus!=="Archivi vuoti su dispositivo già noto"||authStartFlight||authEnding)return;authRecoveryWait=false;clearTimeout(authRecoveryTimer);authMode="secure";authPinned=true;localIdentity="";syncIdentity();document.documentElement.dataset.auth="secure";authLog("Nuova attivazione scelta esplicitamente");authScreen("activate");};
 $("auth-boot-copy").onclick=async()=>{const value="Turni Misericordia · "+APP_BUILD+"\n"+authDiagnostics();try{await navigator.clipboard.writeText(value);$("auth-boot-copy-status").textContent="Diagnostica copiata.";}catch(e){$("auth-boot-copy-status").textContent=value;}};
+window.addEventListener("storage",event=>{
+  if(event.key===AUTH_TOKEN_KEY||event.key===AUTH_TOMBSTONE)authResumeRecovery();
+});
 document.addEventListener("visibilitychange",authResumeRecovery);window.addEventListener("pageshow",authResumeRecovery);window.addEventListener("online",authResumeRecovery);
 
 let stateSyncMemo=null,pushStateMemo=null;
