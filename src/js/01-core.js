@@ -148,7 +148,7 @@ function apriProfilo(){
   $("profile-change").hidden=authMode==="secure";$("profile-logout").textContent=authMode==="secure"?"Disattiva dispositivo":"Esci dal profilo";
   const panel=$("profile-panel");
   if(panel.classList.contains("aperta"))return;
-  profileReturnFocus=document.activeElement;profilePreviousOverflow=document.body.style.overflow;
+  profileTrail.length=0;profileReturnFocus=document.activeElement;profilePreviousOverflow=document.body.style.overflow;
   profMemberPage="home";panel.classList.remove("prof-subview");$("profile-title").textContent=ospite()?"Profilo ospite":"Il tuo profilo";
   panel.classList.add("aperta");panel.setAttribute("aria-hidden","false");
   document.body.style.overflow="hidden";$("app").inert=true;$("fab").inert=true;$("minimal-view").inert=true;

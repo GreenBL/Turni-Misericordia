@@ -1041,3 +1041,103 @@ html[data-ui4="1"] #u4-action-menu button:focus-visible{outline-offset:-3px}
 @media(hover:hover){
  #u4-week button:not([aria-pressed=true]):hover{background:var(--u4-inset)}
 }
+
+/* Profile overview and drill-down */
+html[data-ui4="1"] #profile-panel.prof-subview .profile-summary{display:none}
+html[data-ui4="1"] #profile-panel:not(.prof-subview) #profile-title{
+ position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;
+}
+html[data-ui4="1"] #profile-panel #profile-page-content{box-sizing:border-box;padding-top:4px}
+html[data-ui4="1"] #profile-panel .profile-summary{padding:10px 4px;margin:0 0 10px;gap:14px}
+html[data-ui4="1"] #profile-panel .profile-summary #profile-avatar{
+ width:64px;height:64px;flex:none;font-size:26px;
+}
+html[data-ui4="1"] #profile-panel #profile-name{font-size:26px;line-height:1.15;overflow-wrap:anywhere}
+html[data-ui4="1"] #profile-panel #profile-description{font-size:13px;line-height:1.4;margin-top:4px}
+html[data-ui4="1"] #profile-panel #u4-profile-quick button{
+ border:0;background:var(--u4-inset);font-size:14px;font-weight:550;min-height:44px;min-width:0;padding:6px;gap:6px
+}
+html[data-ui4="1"] #profile-panel:not(.prof-subview) #profile-stats:not([hidden]){gap:14px}
+html[data-ui4="1"] #profile-panel #prof-content>.prof-home-data{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding:0 16px;margin:0;border:0;
+}
+html[data-ui4="1"] #profile-panel .prof-home-data .prof-next{
+ background:transparent;padding:14px 0;border:0;border-radius:0;border-bottom:1px solid var(--u4-separator);gap:10px;
+}
+html[data-ui4="1"] #profile-panel .prof-home-data .profile-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:14px 0}
+html[data-ui4="1"] #profile-panel .prof-home-data .profile-stat{
+ display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;
+ min-height:0;padding:0 4px;background:none;border-radius:0;box-shadow:none;
+}
+html[data-ui4="1"] #profile-panel .prof-home-data .profile-stat+.profile-stat{padding-left:18px;border-left:1px solid var(--u4-separator)}
+html[data-ui4="1"] #profile-panel .prof-home-data .prof-stat-icon{display:none}
+html[data-ui4="1"] #profile-panel .prof-home-data .profile-stat strong{font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+html[data-ui4="1"] #profile-panel .prof-home-data .profile-stat small{font-size:13px}
+.prof-trend{border-top:1px solid var(--u4-separator)}
+.prof-trend summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;min-height:46px;color:var(--u4-accent);font-size:14px;font-weight:600;list-style:none}
+.prof-trend summary::-webkit-details-marker{display:none}
+.prof-trend summary:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 5px 4px}
+.prof-trend[open] summary:after{transform:rotate(225deg);margin-bottom:-4px}
+.prof-trend .prof-note{padding-bottom:12px}
+.prof-progress{
+ display:grid;width:100%;text-align:left;gap:9px;padding:14px 16px;margin:14px 0 0;box-sizing:border-box;
+ font:inherit;color:var(--u4-text);border-radius:18px;cursor:pointer;
+ background:linear-gradient(115deg,color-mix(in srgb,var(--u4-accent) 10%,var(--u4-surface)),var(--u4-surface));
+ border:1px solid color-mix(in srgb,var(--u4-accent) 22%,transparent)
+}
+.prof-progress-title,.prof-progress-caption{display:flex;align-items:center;gap:10px}
+.prof-progress-title strong{font-size:17px;margin-right:auto}
+.prof-progress-title>span{font-size:14px;color:var(--u4-accent);font-weight:650}
+.prof-progress-title svg{display:block;width:17px;height:17px}
+.prof-progress-caption{justify-content:space-between;font-size:13px;color:var(--u4-muted)}
+.prof-progress-caption span:last-child{flex:none}
+.prof-progress .career-meter{display:block;background:var(--u4-border);height:5px}
+.prof-progress .career-meter i{display:block;height:100%;background:var(--u4-accent)}
+html[data-ui4="1"] #profile-panel #prof-bookings-menu{border:0;padding:0;gap:0;overflow:hidden}
+html[data-ui4="1"] #profile-panel #prof-bookings-menu .prof-home-section-label{padding:14px 16px 4px;text-transform:uppercase;letter-spacing:.06em;font-size:11px;color:var(--u4-muted)}
+html[data-ui4="1"] #profile-panel #prof-bookings-menu .prof-link{padding:10px 14px;gap:12px;min-height:60px;border-color:var(--u4-separator)}
+html[data-ui4="1"] #profile-panel #prof-bookings-menu .prof-menu-icon{flex:0 0 34px;height:34px;background:var(--u4-inset);color:var(--u4-accent);border-radius:10px}
+html[data-ui4="1"] #profile-panel #prof-bookings-menu .prof-menu-icon svg{width:19px;height:19px}
+html[data-ui4="1"] #profile-panel #prof-bookings-menu .prof-menu-copy strong{font-size:15px;font-weight:600}
+html[data-ui4="1"] #profile-panel #prof-bookings-menu .prof-menu-copy small{font-size:12px;color:var(--u4-muted)}
+html[data-ui4="1"] #profile-panel #prof-bookings-menu .prof-link:focus-visible{outline-offset:-3px}
+html[data-ui4="1"] #profile-panel .career-catalog .prof-nav button{padding:6px 2px;min-width:0}
+@media(max-width:370px){
+ html[data-ui4="1"] #profile-panel .career-catalog .prof-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html[data-ui4="1"] #profile-panel #u4-profile-quick button{font-size:13px}
+}
+@media(min-width:850px){
+ html[data-ui4="1"] #profile-panel:not(.prof-subview) #profile-page-content{max-width:920px}
+ html[data-ui4="1"] #profile-panel:not(.prof-subview) #profile-nav-inner{max-width:920px}
+ html[data-ui4="1"] #profile-panel:not(.prof-subview) #profile-stats:not([hidden]):has(.prof-home-data){
+  display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:20px;
+ }
+}
+/* One transition per navigation level. */
+html[data-ui4="1"] #profile-panel #profile-title,
+html[data-ui4="1"] #profile-panel :is(.prof-member-card,.career-hero,.prof-link,.profile-summary,.profile-stat,.prof-row){animation:none!important}
+@media(prefers-reduced-motion:no-preference){
+ html[data-ui4="1"] #profile-panel:is(.profile-tab-forward,.profile-tab-backward) #prof-content>.prof-member-card,
+ html[data-ui4="1"] #app main.entra-tab{animation:u4-content-in 160ms ease-out backwards!important}
+ html[data-ui4="1"] #profile-panel :is(.prof-progress,.prof-link,#u4-profile-quick button){transition:background-color 120ms ease,opacity 120ms ease}
+ html[data-ui4="1"] #profile-panel :is(.prof-progress,.prof-link,#u4-profile-quick button):active{opacity:.72;transform:none}
+}
+@keyframes u4-content-in{from{opacity:.45}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+ html[data-ui4="1"] #profile-panel,html[data-ui4="1"] #profile-panel *,html[data-ui4="1"] #app main.entra-tab{animation:none!important;transition:none!important}
+}
+html[data-ui4="1"] #profile-panel .prof-nav{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;
+ background:var(--u4-inset);padding:4px;border-radius:14px;
+}
+html[data-ui4="1"] #profile-panel .prof-nav button{
+ min-width:0;background:transparent;color:var(--u4-muted);border:0;
+ font-weight:600;box-shadow:none;padding-inline:4px;
+}
+html[data-ui4="1"] #profile-panel .prof-nav button[aria-pressed=true]{
+ color:var(--u4-text);background:var(--u4-surface);box-shadow:0 1px 5px #0002;
+}
+html[data-ui4="1"] #profile-panel .prof-nav button:focus-visible{outline-offset:-2px}
+html[data-ui4="1"] #profile-panel .prof-trend .prof-chart-col i{background-color:var(--u4-accent)}
+html[data-ui4="1"] #profile-panel .prof-home-data .prof-next-copy{overflow-wrap:anywhere}
+html[data-ui4="1"] #profile-panel .career-meter i{animation:none!important;transform:none}

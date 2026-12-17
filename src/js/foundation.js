@@ -301,6 +301,7 @@ for(const [id,sheetId,titleId,closeId] of [
  pages.push({panel,sheet});
 }
 // Existing page screens keep their independent scroll containers.
+move(by("prof-content"),by("profile-stats"));
 const profile=by("profile-panel"),profileHeading=title(by("profile-title"));
 if(profile){nav(by("profile-nav"));label(by("profile-back"));move(profileHeading,by("profile-page-content"));}
 const booking=by("booking-panel");

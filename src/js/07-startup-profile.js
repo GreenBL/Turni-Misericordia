@@ -334,17 +334,41 @@ const profChevron=profSvg('<path d="m9 18 6-6-6-6"/>');
 const profHistoryIcon=profSvg('<path d="M3 12a9 9 0 1 1 3 6.7M3 3v9h9m0-5v5l4 2"/>');
 const profUsersIcon=profSvg('<circle cx="9" cy="8" r="3"/><path d="M3 21v-2a6 6 0 0 1 12 0v2m1-16a3 3 0 0 1 0 6m5 10v-2a6 6 0 0 0-4-5"/>');
 const profCalIcon=profSvg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>');
+const profileTrail=[];
+const profileUI4=()=>document.documentElement.dataset.ui4==="1";
+function profileRemember(){
+  if(!profileUI4())return;
+  const content=$("profile-page-content");
+  profileTrail.push({
+    scroll:$("profile-sheet").scrollTop,
+    chart:!!content.querySelector(".prof-trend[open]"),
+    focus:[...content.querySelectorAll("button")].indexOf(document.activeElement)
+  });
+}
+function profileArrive(back){
+  const sheet=$("profile-sheet"),content=$("profile-page-content");
+  const saved=back&&profileUI4()?profileTrail.pop():null;
+  const chart=content.querySelector(".prof-trend");
+  if(chart&&saved?.chart)chart.open=true;
+  sheet.scrollTop=saved?.scroll||0;
+  if(profileUI4()){
+    const origin=saved&&content.querySelectorAll("button")[saved.focus];
+    (origin?.getClientRects().length?origin:$("profile-back")).focus({preventScroll:true});
+  }
+  profileAnimate(back?"profile-backward":"profile-forward");
+}
 function profMemberPageSet(page,direction="forward"){
   if(profileClosing||page===profMemberPage)return;
+  if(direction!=="backward")profileRemember();
   profMemberPage=page;$("profile-panel").classList.toggle("prof-subview",page!=="home");profBookingVisibility();
-  $("profile-title").textContent=page==="home"?"Il tuo profilo":page==="career"?"Carriera e reward":page==="history"||page==="detailHistory"?"Storico servizi":page==="people"?"Altri volontari":"Profilo volontario";
-  $("profile-sheet").scrollTop=0;profMemberRender();profileAnimate(direction==="backward"?"profile-backward":"profile-forward");
+  $("profile-title").textContent=page==="home"?"Il tuo profilo":page==="career"?(profileUI4()?"Carriera":"Carriera e reward"):page==="history"||page==="detailHistory"?"Storico servizi":page==="people"?"Altri volontari":"Profilo volontario";
+  profMemberRender();profileArrive(direction==="backward");
 }
 function profMemberBack(){
   if(profileClosing)return;
   if(profMemberPage==="tips")return tipsBack();
   if(profMemberPage==="home"){chiudiProfilo();return;}
-  if(profMemberPage==="bookings"){profMemberPage="home";profMenuOpen();$("profile-sheet").scrollTop=0;profileAnimate("profile-backward");return;}
+  if(profMemberPage==="bookings"){profMemberPage="home";profMenuOpen();profileArrive(true);return;}
   if(profMemberPage==="detailHistory")profMemberPageSet("detail","backward");
   else if(profMemberPage==="detail")profMemberPageSet("people","backward");
   else profMemberPageSet("home","backward");
@@ -385,7 +409,7 @@ function profBookingVisibility(){
   if(member&&profMemberPage==="home"){
     const menu=$("prof-bookings-menu");
     const links=[profMemberLink("Le mie prenotazioni",profCalIcon,profOpenBookings,"Turni salvati e prossima settimana")];
-    if(authMode==="secure"){links.push(profMemberLink("Mance in sospeso",profTipsIcon,tipsOpen,"Contatore personale"));const ready=profMemberCache?.nome===localIdentity;const history=profMemberLink("Storico servizi",profHistoryIcon,()=>{profMemberMonth="";profMemberPageSet("history");},"Archivio delle attività");const people=profMemberLink("Altri volontari",profUsersIcon,()=>{profMemberTab="people";profMemberPeriod="all";profMemberPageSet("people");},"Profili e classifica");const career=profMemberLink("Carriera e ricompense",CAREER_ICON,()=>profMemberPageSet("career"),"Livelli, avatar e temi");for(const b of [history,people,career])b.disabled=!ready;links.push(history,people,career);}
+    if(authMode==="secure"){links.push(profMemberLink("Mance in sospeso",profTipsIcon,tipsOpen,"Contatore personale"));const ready=profMemberCache?.nome===localIdentity;const history=profMemberLink("Storico servizi",profHistoryIcon,()=>{profMemberMonth="";profMemberPageSet("history");},"Archivio delle attività");const people=profMemberLink("Altri volontari",profUsersIcon,()=>{profMemberTab="people";profMemberPeriod="all";profMemberPageSet("people");},"Profili e classifica");const career=profMemberLink("Carriera e ricompense",CAREER_ICON,()=>profMemberPageSet("career"),"Livelli, avatar e temi");for(const b of [history,people,career])b.disabled=!ready;links.push(history,people);if(!profileUI4())links.push(career);}
     const signature=JSON.stringify([localIdentity,authMode]);
     if(menu.dataset.signature!==signature||menu.querySelectorAll("button").length!==links.length){menu.replaceChildren(profMake("h3","prof-home-section-label","Attività e strumenti"),...links);menu.dataset.signature=signature;}else{menu.querySelectorAll("button").forEach((b,i)=>{b.disabled=links[i].disabled;});}
   }
@@ -425,8 +449,8 @@ async function tipsApi(azione,extra={}){
 }
 function tipsOpen(){
   if(profileClosing||ospite()||senzaIdentita()||authMode!=="secure")return;
-  profMemberPage="tips";$("profile-panel").classList.add("prof-subview");$("profile-title").textContent="Mance in sospeso";profBookingVisibility();
-  $("profile-sheet").scrollTop=0;profileAnimate("profile-forward");void tipsLoad();
+  profileRemember();profMemberPage="tips";$("profile-panel").classList.add("prof-subview");$("profile-title").textContent="Mance in sospeso";profBookingVisibility();
+  profileArrive(false);void tipsLoad();
 }
 async function tipsLoad(){
   if(tipsBusy)return;const epoch=++tipsEpoch;tipsReady=false;tipsBusy=true;tipsConflict=false;tipsMessage="Caricamento del saldo…";tipsRender();
@@ -447,13 +471,13 @@ async function tipsSave(){
 async function tipsBack(){
   if(tipsBusy)return;
   if(tipsReady&&tipsSaved!==tipsDraft&&!await nativeConfirm("Il saldo non salvato verrà scartato.",{title:"Scartare le modifiche?",danger:true,ok:"Scarta"}))return;
-  ++tipsEpoch;profMemberPage="home";profMenuOpen();$("profile-sheet").scrollTop=0;profileAnimate("profile-backward");
+  ++tipsEpoch;profMemberPage="home";profMenuOpen();profileArrive(true);
 }
 function profOpenBookings(){
   if(profileClosing||ospite()||senzaIdentita())return;
-  profMemberPage="bookings";$("profile-panel").classList.add("prof-subview");
+  profileRemember();profMemberPage="bookings";$("profile-panel").classList.add("prof-subview");
   $("profile-title").textContent="Le mie prenotazioni";profBookingVisibility();
-  $("profile-sheet").scrollTop=0;profRenderBookings();profileAnimate("profile-forward");
+  profRenderBookings();profileArrive(false);
 }
 function profRenderBookings(){
   if(profMemberPage!=="bookings"||ospite()||senzaIdentita()||profileClosing||!$("profile-panel").classList.contains("aperta"))return;
@@ -678,7 +702,15 @@ let careerTab="rewards";
 function careerRender(p,view){
   const c=careerStats(p),eq=careerEquipped(c);view.append(careerHero(p,false));
   const card=profMake("section","prof-member-card career-catalog"),nav=profMake("div","prof-nav");
-  for(const [key,label] of [["rewards","Reward"],["ranks","Ranghi"],["inventory","Inventario"],["appearance","Aspetto"]]){const b=profMake("button","",label);b.type="button";b.setAttribute("aria-pressed",String(careerTab===key));b.onclick=()=>{careerTab=key;profMemberRender();};nav.append(b);}card.append(nav);
+  for(const [key,label] of [["rewards",profileUI4()?"Premi":"Reward"],["ranks","Ranghi"],["inventory","Inventario"],["appearance","Aspetto"]]){const b=profMake("button","",label);b.type="button";b.setAttribute("aria-pressed",String(careerTab===key));b.onclick=()=>{
+    if(careerTab===key)return;
+    const forward=[...nav.children].indexOf(b)>[...nav.children].indexOf(nav.querySelector('[aria-pressed="true"]'));
+    careerTab=key;profMemberRender();
+    if(profileUI4()){
+      view.querySelector('.career-catalog .prof-nav [aria-pressed="true"]')?.focus({preventScroll:true});
+      profileAnimate(forward?"profile-tab-forward":"profile-tab-backward");
+    }
+  };nav.append(b);}card.append(nav);
   const rarityName={common:"Comune",rare:"Raro",epic:"Epico",legendary:"Leggendario",mythic:"Mitico"};
   if(careerTab==="appearance"){careerAppearanceRender(c,card);if(!careerAvatarLoading&&Date.now()-careerAvatarFetchedAt>=60000)refreshAvatarCatalog();
   }else if(careerTab==="ranks"){
@@ -706,6 +738,28 @@ function profMemberRender(){
   if(profMemberPage==="home"||profMemberPage==="detail"){
     if(!p){view.append(profMake("p","prof-note","Profilo non disponibile."));return;}
     if(profMemberPage==="detail"){const row=profMake("div","prof-row");row.append(sharedAvatarNode(p.nome),profMake("strong","",titolo(p.nome)));card.append(row);}
+    if(profMemberPage==="home"&&profileUI4()){
+      const c=careerStats(p);
+      card.classList.add("prof-home-data");
+      profMemberStats(p,card);
+      const trend=profMake("details","prof-trend");
+      trend.append(profMake("summary","","Attività degli ultimi 6 mesi"),card.querySelector(".prof-chart"),
+        profMake("p","prof-note","I servizi assegnati e trascorsi non attestano la presenza."));
+      card.querySelector("h3")?.remove();
+      card.append(trend);
+      const career=profMake("button","prof-progress");
+      career.type="button";career.onclick=()=>profMemberPageSet("career");
+      const title=profMake("span","prof-progress-title");
+      title.append(profMake("strong","","Carriera"),profMake("span","","Livello "+c.level));
+      const arrow=profMake("span","prof-menu-chevron");arrow.innerHTML=profChevron;title.append(arrow);
+      const caption=profMake("span","prof-progress-caption");
+      caption.append(profMake("span","",c.rank[1]),profMake("span","",careerNum(c.xp)+" XP"));
+      const meter=profMake("span","career-meter"),fill=profMake("i");
+      fill.style.width=c.progress+"%";meter.append(fill);
+      career.append(title,caption,meter);
+      view.append(card,career);
+      careerCelebrate(c);careerAvatar(c);return;
+    }
     if(profMemberPage==="home"){const overview=profMake("section","prof-home-overview"),career=profMake("section","prof-home-career");card.classList.add("prof-home-data");profMemberStats(p,card);overview.append(profMake("h3","","Attività di servizio"),card);career.append(profMake("h3","","Carriera"),careerHero(p,true,false));view.append(overview,career,profMake("p","prof-note","Servizi assegnati e trascorsi. Non costituiscono un’attestazione di presenza."));careerCelebrate(careerStats(p));careerAvatar(careerStats(p));return;}else view.append(careerHero(p,false));
     profMemberStats(p,card);
     card.append(profMemberLink("Storico servizi",profHistoryIcon,()=>{profMemberMonth="";profMemberPageSet("detailHistory");}));
@@ -717,10 +771,10 @@ function profMemberRender(){
     const rows=p.storico.filter(e=>!profMemberMonth||e.data.startsWith(profMemberMonth));for(const e of rows){const row=profMake("div","prof-row");const ic=profMake("span","prof-stat-icon");ic.innerHTML=srvIcon;ic.style.color="var(--service-ink)";row.append(ic,profMake("strong","",dataIT(e.data)+(e.ora?" · "+e.ora:"")));card.append(row);}if(!rows.length)card.append(profMake("p","prof-note","Nessun servizio nel periodo selezionato."));
   }else{
     const nav=profMake("div","prof-nav");
-    for(const [k,l] of [["people","Volontari"],["rank","Classifica"]]){const b=profMake("button","",l);b.type="button";b.setAttribute("aria-pressed",String(k===profMemberTab));b.onclick=()=>{if(profMemberTab===k||profileClosing)return;profMemberTab=k;profMemberRender();profileAnimate(k==="rank"?"profile-tab-forward":"profile-tab-backward");};nav.append(b);}card.append(nav);
+    for(const [k,l] of [["people","Volontari"],["rank","Classifica"]]){const b=profMake("button","",l);b.type="button";b.setAttribute("aria-pressed",String(k===profMemberTab));b.onclick=()=>{if(profMemberTab===k||profileClosing)return;profMemberTab=k;profMemberRender();if(profileUI4())view.querySelector('.prof-nav [aria-pressed="true"]')?.focus({preventScroll:true});profileAnimate(k==="rank"?"profile-tab-forward":"profile-tab-backward");};nav.append(b);}card.append(nav);
     const value=p=>Number(profMemberPeriod==="month"?p.mese:p.totale)||0,ranked=[...people].sort((a,b)=>value(b)-value(a)||a.nome.localeCompare(b.nome,"it")),open=p=>{profMemberName=p.nome;profMemberPageSet("detail");};
     if(profMemberTab==="rank"){
-      const filter=profMake("div","prof-nav");for(const [k,l] of [["all","Complessiva"],["month","Questo mese"]]){const b=profMake("button","",l);b.type="button";b.setAttribute("aria-pressed",String(profMemberPeriod===k));b.onclick=()=>{profMemberPeriod=k;profMemberRender();};filter.append(b);}card.append(filter);
+      const filter=profMake("div","prof-nav");for(const [k,l] of [["all","Complessiva"],["month","Questo mese"]]){const b=profMake("button","",l);b.type="button";b.setAttribute("aria-pressed",String(profMemberPeriod===k));b.onclick=()=>{if(profMemberPeriod===k)return;profMemberPeriod=k;profMemberRender();if(profileUI4()){view.querySelector('.prof-nav+.prof-nav [aria-pressed="true"]')?.focus({preventScroll:true});profileAnimate(k==="month"?"profile-tab-forward":"profile-tab-backward");}};filter.append(b);}card.append(filter);
       const top=ranked.filter(x=>value(x)>0).slice(0,3);
       if(top.length===3&&value(top[0])>value(top[1])&&value(top[1])>value(top[2])&&(!ranked[3]||value(top[2])>value(ranked[3]))){const pod=profMake("div","prof-podium");for(const i of [1,0,2]){const x=top[i],b=profMake("button");b.type="button";b.style.minHeight=[110,88,70][i]+"px";const rank=profMake("strong","",(i+1)+"°");rank.style.color=["#e9b949","#aab8c5","#bb8057"][i];b.append(rank,profMake("span","",titolo(x.nome)),profMake("small","",value(x)+" servizi"));b.onclick=()=>open(x);pod.append(b);}card.append(pod);}
     }
@@ -781,7 +835,7 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261217.r0341";
+const APP_BUILD="2.0.20261217.r0342";
 // Measure only fragment navigation bars; no scroll listeners or animation-frame loops.
 function initFragmentGlass(){
  if(typeof ResizeObserver!=="function")return;
