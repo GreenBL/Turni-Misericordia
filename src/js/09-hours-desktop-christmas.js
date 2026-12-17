@@ -242,7 +242,7 @@ function initSystemBack(){
     // Retain opening order, not DOM order, for nested overlays.
     const ui4Order=document.documentElement.dataset.ui4==="1"?window.__u4OverlayOrder?.():null;const ordered=(ui4Order||current).filter(k=>active.includes(k));for(const k of active)if(!ordered.includes(k))ordered.push(k);
     if(active.includes("profile-panel")){
-      const chain={home:[],history:["history"],people:["people"],detail:["people","detail"],detailHistory:["people","detail","detailHistory"],bookings:["bookings"],tips:["tips"],career:["career"]}[profMemberPage]||[];
+      const chain={home:[],history:["history"],people:["people"],detail:["people","detail"],detailHistory:["people","detail","detailHistory"],bookings:["bookings"],tips:["tips"],career:["career"],custom:["custom"]}[profMemberPage]||[];
       ordered.splice(ordered.indexOf("profile-panel")+1,0,...chain.map(k=>"profile:"+k));
     }
     if(active.includes("admin")&&ccPage!=="home")ordered.splice(ordered.indexOf("admin")+1,0,"admin:"+ccPage);

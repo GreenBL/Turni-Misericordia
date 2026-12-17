@@ -361,7 +361,7 @@ function profMemberPageSet(page,direction="forward"){
   if(profileClosing||page===profMemberPage)return;
   if(direction!=="backward")profileRemember();
   profMemberPage=page;$("profile-panel").classList.toggle("prof-subview",page!=="home");profBookingVisibility();
-  $("profile-title").textContent=page==="home"?"Il tuo profilo":page==="career"?(profileUI4()?"Carriera":"Carriera e reward"):page==="history"||page==="detailHistory"?"Storico servizi":page==="people"?"Altri volontari":"Profilo volontario";
+  $("profile-title").textContent=page==="home"?"Il tuo profilo":page==="custom"?"Personalizza":page==="career"?(profileUI4()?"Carriera":"Carriera e reward"):page==="history"||page==="detailHistory"?"Storico servizi":page==="people"?"Altri volontari":"Profilo volontario";
   profMemberRender();profileArrive(direction==="backward");
 }
 function profMemberBack(){
@@ -400,6 +400,10 @@ function profSkeleton(loading=true){
 function profMake(tag,cls,txt){const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;}
 function profBookingVisibility(){
   const member=!ospite()&&!senzaIdentita(), active=profMemberPage==="bookings";
+  const edit=$("profile-edit");
+  edit.hidden=!(member&&profMemberPage==="home"&&authMode==="secure");
+  edit.disabled=profMemberCache?.nome!==localIdentity;
+  edit.onclick=openCustomize;
   const quick=$("u4-profile-quick");if(quick)quick.hidden=!(member&&profMemberPage==="home");
   $("prof-bookings-menu").hidden=!member||profMemberPage!=="home";
   $("prof-bookings-view").hidden=!member||!active;
@@ -587,8 +591,83 @@ const careerKey=()=> "turni-career-v1:"+localIdentity;
 const CAREER_THEMES=[{"id":"cyber","level":3,"name":"Night City 2077","desc":"Neon giallo, ciano elettrico e grafite","bg":"#0d0e17","card":"#1c2030","brand":"#fcee09","accent":"#00e5ff","muted":"#9ba6be","line":"#373c54","a":"#525000","b":"#6a6100","ink":"#f4f4fa"},{"id":"palermo","level":8,"name":"Rosanero","desc":"Palermo, rosa e nero","bg":"#151017","card":"#251b26","brand":"#f2a4c7","accent":"#f7c4da","muted":"#c5adbf","line":"#48303e","a":"#a74070","b":"#af4c7b","ink":"#f4f4fa"},{"id":"mise","level":12,"name":"Misericordia Heritage","desc":"Blu confederale e oro intenso","bg":"#08192e","card":"#112c46","brand":"#57c8ff","accent":"#ffd60a","muted":"#a7bfd5","line":"#284964","a":"#07538d","b":"#086da5","ink":"#f4f4fa"},{"id":"mono","level":18,"name":"Monochrome","desc":"Grafite, bianco e argento","bg":"#101010","card":"#202020","brand":"#dedede","accent":"#ffffff","muted":"#b0b0b0","line":"#3e3e3e","a":"#414141","b":"#555555","ink":"#f4f4fa"},{"id":"vapor","level":25,"name":"Vaporwave 1989","desc":"Rosa neon e viola sintetico","bg":"#150f2e","card":"#241c43","brand":"#f79bd8","accent":"#76e5ec","muted":"#c3b4e1","line":"#483666","a":"#7441aa","b":"#a23987","ink":"#f4f4fa"},{"id":"terminal","level":32,"name":"Terminal 1984","desc":"Fosforo verde e nero","bg":"#07130c","card":"#10241a","brand":"#70ef9b","accent":"#b8ffbd","muted":"#a0bea8","line":"#254b33","a":"#176238","b":"#1b7542","ink":"#f4f4fa"},{"id":"blood","level":40,"name":"Crimson Oath","desc":"Rosso cupo e ambra","bg":"#1a0b11","card":"#30151d","brand":"#ff8792","accent":"#ffca78","muted":"#d1a5ac","line":"#572a36","a":"#91243d","b":"#a53149","ink":"#f4f4fa"},{"id":"arctic","level":50,"name":"Arctic Rescue","desc":"Blu ghiaccio e petrolio","bg":"#071d27","card":"#12313d","brand":"#a4e8ff","accent":"#e1fbff","muted":"#b0cbd2","line":"#30535f","a":"#176780","b":"#237994","ink":"#f4f4fa"},{"id":"sunset","level":60,"name":"Sunset Protocol","desc":"Arancio, rame e notte","bg":"#21130e","card":"#36211a","brand":"#ffbd83","accent":"#ffe0a6","muted":"#d1b3a5","line":"#583d31","a":"#925026","b":"#a9552b","ink":"#f4f4fa"},{"id":"abyss","level":70,"name":"Abyssal Order","desc":"Viola profondo e cristallo","bg":"#110c25","card":"#221a3e","brand":"#c1a8ff","accent":"#91b7ff","muted":"#bdb0d8","line":"#40345d","a":"#583bb1","b":"#7247b3","ink":"#f4f4fa"},{"id":"gold","level":80,"name":"Confederale Prestige","desc":"Oro antico e ossidiana","bg":"#17140b","card":"#2b2414","brand":"#f6d575","accent":"#fff0ab","muted":"#c9bd9a","line":"#514528","a":"#79601e","b":"#866822","ink":"#f4f4fa"},{"id":"void","level":90,"name":"Evento di Estinzione","desc":"Fucsia cosmico e blu elettrico","bg":"#09091d","card":"#1b1637","brand":"#e8a4ff","accent":"#76b5ff","muted":"#bcb2da","line":"#42375f","a":"#6939a3","b":"#434eac","ink":"#f4f4fa"},{"id":"eternal","level":100,"name":"Misericordia ∞","desc":"Oro, perla e blu reale","bg":"#0d1828","card":"#1c3049","brand":"#ffe6a1","accent":"#b5deff","muted":"#b9c9de","line":"#43536e","a":"#725b29","b":"#47567c","ink":"#f4f4fa"}];
 const CAREER_AVATAR_FALLBACK=[{"id":"initial","name":"Iniziale","level":1,"file":null},{"id":"shield","name":"Scudiero","level":1,"file":"shield.png"},{"id":"ambulance","name":"Ambulanza pixel","level":5,"file":"ambulance.png"},{"id":"robot","name":"Operatore 2077","level":3,"file":"robot.png"},{"id":"crown","name":"Gran Visir","level":50,"file":"crown.png"}];
 let careerAvatars=CAREER_AVATAR_FALLBACK,careerAvatarLoading=null,careerAvatarLoaded=false,careerAvatarFetchedAt=0;
+const MONOGRAM_LEVELS=[1,1,1,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,17,19,21,23,25,28,30,33,36,40,45,50,55,60,65,75,90,100];
+// Stable palette IDs are stored with the initials in AvatarVolontari.
+const monogramColors=[
+ ["Oceano","#0369a1"],["Bosco","#047857"],["Viola","#6d28d9"],["Grafite","#384256"],
+ ["Lampone","#be185d"],["Rame","#b45309"],["Indaco","#4338ca"],["Laguna","#0e7490"],
+ ["Fragola","#be123c"],["Salvia","#53734c"],["Cobalto","#1d4ed8"],["Prugna","#86198f"],
+ ["Pesca","#fec7a7"],["Menta","#86efce"],["Lavanda","#c4b5fd"],["Cielo","#9ddcff"],
+ ["Rosa","#f9a8d4"],["Limone","#fde68a"],["Petrolio","#134e4a"],["Bordeaux","#761b39"],
+ ["Mezzanotte","#172554"],["Melanzana","#4c1d69"],["Caffè","#633b30"],["Ardesia","#273944"],
+ ["Corallo","#ff8579"],["Turchese","#29dbc5"],["Mango","#ffb33a"],["Lilla","#dc9cff"],
+ ["Lime","#b6ee42"],["Ghiaccio","#c6f4ff"],["Fluo","#63ff9c"],["Orchidea","#ff80d5"],
+ ["Perla","#f6f1e7"],["Ossidiana","#101014"],["Argento","#cbd5e1"],["Oro","#ffcf40"]
+].map(([name,bg],i)=>({name,bg,level:MONOGRAM_LEVELS[i],ink:(i>=12&&i<18||i>=24&&i!==33)?"#101828":"#fff"}));
+function monogramFrom(id){
+ if(typeof id!=="string")return null;
+ const match=/^mono:(0|[1-9][0-9]?):([A-ZÀ-ÖØ-Þ]{1,2})$/.exec(id);
+ if(!match||match[0]!==id)return null;
+ const color=monogramColors[Number(match[1])];
+ return color?{...color,id,index:Number(match[1]),letters:match[2]}:null;
+}
+let customTab="letters",customDraft=null;
+function openCustomize(){
+ const saved=monogramFrom(careerPrefs().avatar);
+ customDraft={letters:saved?.letters||"",index:saved?.index||0};
+ customTab="letters";profMemberPageSet("custom");
+}
+function renderMonogram(c,card){
+ const draft=customDraft,initial=localIdentity[0].toUpperCase();
+ const intro=profMake("div","mono-intro"),preview=profMake("span","mono-preview");
+ const label=profMake("label","mono-label","Sigla"),field=profMake("input","mono-input");
+ field.placeholder=initial;field.value=draft.letters;field.maxLength=2;field.autocapitalize="characters";field.autocomplete="off";field.spellcheck=false;
+ label.append(field,profMake("small","","Una o due lettere"));
+ intro.append(preview,label);
+ const status=profMake("span","mono-status"),grid=profMake("div","mono-grid");
+ const save=profMake("button","mono-save"),reset=profMake("button","mono-reset","Ripristina iniziale");
+ save.type=reset.type="button";status.setAttribute("role","status");
+ const busy=sharedAvatarBusy||sharedFrameBusy;
+ field.disabled=busy;
+ const current=careerPrefs().avatar||"initial";
+ reset.disabled=busy||current==="initial";
+ reset.onclick=()=>{customDraft={letters:"",index:0};saveSharedAvatar(careerAvatars[0],c);};
+ function update(){
+  const color=monogramColors[draft.index],letters=draft.letters||initial;
+  const id="mono:"+draft.index+":"+letters,valid=monogramFrom(id);
+  preview.style.background=color.bg;preview.style.color=color.ink;preview.textContent=valid?letters:"?";
+  preview.dataset.careerFrame=sharedFrameFor(localIdentity);
+  field.setAttribute("aria-invalid",String(!valid));
+  status.textContent=valid?color.name+" · Livello "+c.level:"Usa solo lettere, senza spazi o numeri.";
+  save.disabled=busy||!valid||id===current||color.level>c.level;
+  save.textContent=busy?"Salvataggio…":id===current?"Sigla in uso":"Usa questa sigla";
+  save.onclick=()=>{if(valid&&!save.disabled)saveSharedAvatar(valid,c);};
+  Array.from(grid.children).forEach((b,i)=>b.setAttribute("aria-pressed",String(draft.index===i)));
+ }
+ field.oninput=()=>{draft.letters=field.value.normalize("NFC").toUpperCase();update();};
+ field.onblur=()=>{if(draft.letters.length<=2)field.value=draft.letters;};
+ field.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();save.click();}};
+ monogramColors.forEach((color,i)=>{
+  const b=profMake("button","mono-choice"),dot=profMake("span","mono-dot");
+  b.type="button";b.disabled=busy||c.level<color.level;
+  b.title=color.name+" · Livello "+color.level;b.setAttribute("aria-label",b.title);
+  dot.style.background=color.bg;dot.style.color=color.ink;
+  if(c.level<color.level)dot.innerHTML=CAREER_LOCK;
+  b.append(dot,profMake("small","",c.level<color.level?"Lv "+color.level:color.name));
+  b.onclick=()=>{draft.index=i;update();};grid.append(b);
+ });
+ card.append(intro,status,save,grid,reset,profMake("p","prof-note","La sigla sostituisce l’immagine anche nei turni. Il nome del profilo resta invariato."));
+ update();
+}
+
 function careerAvatarURL(a){return a?.file?new URL("avatars/"+a.file,location.href).href:"";}
-function careerAvatarPaint(el,a,letter){el.replaceChildren();if(!a?.file){el.textContent=letter;return;}const img=document.createElement("img");img.className="career-avatar-image";img.alt="";img.src=careerAvatarURL(a);img.onerror=()=>{if(img.isConnected){el.replaceChildren();el.textContent=letter;}};el.append(img);}
+function careerAvatarPaint(el,a,letter){el.replaceChildren();
+  if(a?.letters){
+    el.dataset.mono=a.letters.length;el.style.setProperty("--mono-bg",a.bg);el.style.setProperty("--mono-ink",a.ink);
+    el.textContent=a.letters;return;
+  }
+  delete el.dataset.mono;el.style.removeProperty("--mono-bg");el.style.removeProperty("--mono-ink");
+  if(!a?.file){el.textContent=letter;return;}const img=document.createElement("img");img.className="career-avatar-image";img.alt="";img.src=careerAvatarURL(a);img.onerror=()=>{if(img.isConnected){el.replaceChildren();el.textContent=letter;}};el.append(img);}
 function careerAvatarCatalog(){
   if(careerAvatarLoaded&&Date.now()-careerAvatarFetchedAt<60000)return Promise.resolve(careerAvatars);
   if(careerAvatarLoading)return careerAvatarLoading;
@@ -615,7 +694,7 @@ function careerRefreshAppearance(c){
   careerThemeApply();careerPaintOwnAvatar();
 }
 function careerPaintOwnAvatar(){
-  const prefs=(!localIdentity||localIdentity==="guest")?{}:careerPrefs(),lv=Number(prefs.lastLevel)||1,a=careerAvatars.find(x=>x.id===prefs.avatar&&x.level<=lv);
+  const prefs=(!localIdentity||localIdentity==="guest")?{}:careerPrefs(),lv=Number(prefs.lastLevel)||1,a=monogramFrom(prefs.avatar)||careerAvatars.find(x=>x.id===prefs.avatar&&x.level<=lv);
   const letter=ospite()?"–":localIdentity?.[0]||"?";
   for(const el of [$("profile-avatar"),$("header-profile").querySelector(".id-avatar"),$("min-profile").querySelector(".id-avatar")]){careerAvatarPaint(el,a,letter);el.dataset.careerFrame=ospite()?"":sharedFrameFor(localIdentity);}
 }
@@ -629,7 +708,7 @@ async function saveCosmeticOptimistic(field,value,c){
   if(isFrame)sharedFrameBusy=true;else sharedAvatarBusy=true;
   const pending={actor,field,value,level:c.level};
   cosmeticPending_=pending;
-  const paint=()=>{careerPaintOwnAvatar();if(S.pronto)disegnaTutto();if(profMemberPage==="career")profMemberRender();};
+  const paint=()=>{careerPaintOwnAvatar();if(S.pronto)disegnaTutto();if(["career","custom"].includes(profMemberPage))profMemberRender();};
   let failed=null;
   try{
     paint();
@@ -659,8 +738,9 @@ async function saveSharedAvatar(a,c){
   if(sharedAvatarBusy||sharedFrameBusy||c.level<a.level||ospite())return;
   return saveCosmeticOptimistic("avatar",a.id,c);
 }
-function careerAppearanceRender(c,card){
+function careerAppearanceRender(c,card,part="all"){
   const prefs=careerPrefs(),save=(k,val)=>{if(careerSave({...careerPrefs(),[k]:val,lastLevel:c.level})){careerThemeApply();careerPaintOwnAvatar();profMemberRender();}};
+  if(part!=="images"){
   card.append(profMake("h3","","Temi dell’app"),profMake("p","prof-note","Sblocca le palette con i livelli. Il tema classico segue la modalità chiara o scura."));
   const grid=profMake("div","career-theme-grid");
   const classic={id:"",name:"Classico",level:1,desc:"Palette originale",bg:"#0b131a",card:"#131f29",brand:"#2aa7e6",accent:"#ffd60a"};
@@ -672,7 +752,9 @@ function careerAppearanceRender(c,card){
   const colors=profMake("div","career-theme-grid");
   for(const t of [classic,...CAREER_THEMES]){
     const b=profMake("button","career-color-card"),dot=profMake("span","career-color-dot");dot.style.background="linear-gradient(135deg,"+t.brand+","+t.accent+")";b.type="button";b.disabled=c.level<t.level;b.setAttribute("aria-pressed",String((prefs.profileColor||"")===t.id&&!b.disabled));b.append(dot,profMake("span","",t.name),profMake("small","","LVL "+t.level));b.onclick=()=>save("profileColor",t.id);colors.append(b);
-  }card.append(colors,profMake("h3","","Avatar"),profMake("p","prof-note","Gli avatar equipaggiati sono visibili anche nei turni e si sincronizzano tra dispositivi."));
+  }card.append(colors);if(part==="themes")return;
+  }
+  card.append(profMake("h3","","Avatar"),profMake("p","prof-note","Gli avatar equipaggiati sono visibili anche nei turni e si sincronizzano tra dispositivi."));
   const ag=profMake("div","career-avatar-grid");for(const a of careerAvatars){
     const b=profMake("button","career-avatar-card"),ico=profMake("span","career-avatar-preview");b.type="button";b.disabled=c.level<a.level||sharedAvatarBusy;b.setAttribute("aria-pressed",String((prefs.avatar||"initial")===a.id&&c.level>=a.level));careerAvatarPaint(ico,a,localIdentity[0]||"?");b.append(ico,profMake("strong","",a.name),profMake("small","","LVL "+a.level));b.onclick=()=>saveSharedAvatar(a,c);ag.append(b);
   }card.append(ag);
@@ -700,23 +782,26 @@ function careerCelebrate(c){
 }
 let careerTab="rewards";
 function careerRender(p,view){
-  const c=careerStats(p),eq=careerEquipped(c);view.append(careerHero(p,false));
+  const c=careerStats(p),eq=careerEquipped(c),custom=profMemberPage==="custom";if(!custom)view.append(careerHero(p,false));
   const card=profMake("section","prof-member-card career-catalog"),nav=profMake("div","prof-nav");
-  for(const [key,label] of [["rewards",profileUI4()?"Premi":"Reward"],["ranks","Ranghi"],["inventory","Inventario"],["appearance","Aspetto"]]){const b=profMake("button","",label);b.type="button";b.setAttribute("aria-pressed",String(careerTab===key));b.onclick=()=>{
-    if(careerTab===key)return;
+  const tab=custom?customTab:careerTab;
+  const items=custom?[["letters","Sigla"],["images","Immagini"],["inventory","Inventario"],["themes","Temi"]]:[["rewards",profileUI4()?"Premi":"Reward"],["ranks","Ranghi"],["inventory","Inventario"],["appearance","Aspetto"]];
+  for(const [key,label] of items){const b=profMake("button","",label);b.type="button";b.setAttribute("aria-pressed",String(tab===key));b.onclick=()=>{
+    if(tab===key)return;
     const forward=[...nav.children].indexOf(b)>[...nav.children].indexOf(nav.querySelector('[aria-pressed="true"]'));
-    careerTab=key;profMemberRender();
+    if(custom)customTab=key;else careerTab=key;profMemberRender();
     if(profileUI4()){
       view.querySelector('.career-catalog .prof-nav [aria-pressed="true"]')?.focus({preventScroll:true});
       profileAnimate(forward?"profile-tab-forward":"profile-tab-backward");
     }
   };nav.append(b);}card.append(nav);
   const rarityName={common:"Comune",rare:"Raro",epic:"Epico",legendary:"Leggendario",mythic:"Mitico"};
-  if(careerTab==="appearance"){careerAppearanceRender(c,card);if(!careerAvatarLoading&&Date.now()-careerAvatarFetchedAt>=60000)refreshAvatarCatalog();
-  }else if(careerTab==="ranks"){
+  if(tab==="letters"){renderMonogram(c,card);
+  }else if(tab==="images"||tab==="themes"||tab==="appearance"){careerAppearanceRender(c,card,custom?tab:"all");if(!careerAvatarLoading&&Date.now()-careerAvatarFetchedAt>=60000)refreshAvatarCatalog();
+  }else if(tab==="ranks"){
     card.append(profMake("p","prof-note","Gerarchia parodistica · nessun valore ufficiale."));
     for(const [lv,name,rarity] of CAREER_RANKS){const row=profMake("div","career-reward"),icon=profMake("span","career-reward-icon"),copy=profMake("div","career-reward-copy");row.dataset.rarity=rarity;row.dataset.locked=String(c.level<lv);icon.innerHTML=c.level<lv?CAREER_LOCK:CAREER_ICON;copy.append(profMake("strong","",name),profMake("small","","Livello "+lv+" · "+rarityName[rarity]));row.append(icon,copy);if(c.rank[0]===lv)row.append(profMake("span","career-status","Attuale"));card.append(row);}
-  }else if(careerTab==="inventory"){
+  }else if(tab==="inventory"){
     card.append(profMake("p","prof-note","I titoli restano locali. Le cornici avatar sono sincronizzate e visibili anche nei turni."));
     const equip=(key,value)=>{if(key==="frame"){void saveSharedFrame(value,c);return;}const prefs=careerPrefs();if(careerSave({...prefs,[key]:value})){careerAvatar(c);profMemberRender();toast("Aspetto aggiornato","ok");}};
     for(const [key,label] of [["title","Titoli"],["frame","Cornici avatar"]]){
@@ -727,13 +812,14 @@ function careerRender(p,view){
     card.append(profMake("h3","",c.rewards.filter(r=>r.unlocked).length+" / "+c.rewards.length+" ricompense"));
     for(const r of c.rewards){const row=profMake("div","career-reward"),icon=profMake("span","career-reward-icon"),copy=profMake("div","career-reward-copy");row.dataset.rarity=r.rarity;row.dataset.locked=String(!r.unlocked);icon.innerHTML=r.unlocked?CAREER_ICON:CAREER_LOCK;const unit={double:"giorni con almeno 2 servizi",morning:"servizi mattutini",afternoon:"servizi pomeridiani",months:"mesi con servizi",days:"giorni con servizi",level:"livelli"}[r.metric]||"servizi registrati";copy.append(profMake("strong","",r.name),profMake("small","",Math.min(r.value,r.n)+" / "+r.n+" "+unit),profMake("span","career-reward-title",r.title+(r.bonus?" · +"+careerNum(r.bonus)+" XP":"")+(r.frame?" · "+(r.frameName||"Cornice"):"")));const meter=profMake("div","career-reward-meter"),fill=profMake("i");fill.style.width=Math.min(100,100*r.value/r.n)+"%";meter.append(fill);copy.append(meter);row.append(icon,copy);if(r.unlocked)row.append(profMake("span","career-status","Sbloccato"));card.append(row);}
   }
+  if(custom){view.append(card);return;}
   view.append(card,profMake("p","prof-note","100 XP per servizio registrato e bonus traguardi. Livello 100 a 11.500 XP; ricompense extra anche oltre il livello massimo. Nessun XP per turni o prenotazioni. I ranghi sono inventati, senza effetti su qualifiche o permessi. I dati non attestano la presenza."));
 }
 
 function profMemberRender(){
   const view=$("prof-content");view.replaceChildren();if(!profMemberCache)return;
-  const people=profMemberCache.profili,p=people.find(x=>x.nome===(["home","history","career"].includes(profMemberPage)?localIdentity:profMemberName));
-  if(profMemberPage==="career"){if(p)careerRender(p,view);return;}
+  const people=profMemberCache.profili,p=people.find(x=>x.nome===(["home","history","career","custom"].includes(profMemberPage)?localIdentity:profMemberName));
+  if(["custom","career"].includes(profMemberPage)){if(p)careerRender(p,view);return;}
   const card=profMake("div","prof-member-card");
   if(profMemberPage==="home"||profMemberPage==="detail"){
     if(!p){view.append(profMake("p","prof-note","Profilo non disponibile."));return;}
@@ -835,7 +921,7 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261217.r0342";
+const APP_BUILD="2.0.20261217.r0343";
 // Measure only fragment navigation bars; no scroll listeners or animation-frame loops.
 function initFragmentGlass(){
  if(typeof ResizeObserver!=="function")return;

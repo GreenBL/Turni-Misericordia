@@ -267,7 +267,7 @@ function refreshAvatarCatalog(){
   return careerAvatarCatalog().then(()=>{
     if(before===JSON.stringify(careerAvatars))return;
     careerPaintOwnAvatar();if(S.pronto)disegnaTutto();
-    if(profMemberPage==="career"&&careerTab==="appearance")profMemberRender();
+    if((profMemberPage==="career"&&careerTab==="appearance")||(profMemberPage==="custom"&&customTab==="images"))profMemberRender();
   });
 }
 careerThemeApply();careerPaintOwnAvatar();void refreshAvatarCatalog();
