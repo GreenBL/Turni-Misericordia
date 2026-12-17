@@ -696,7 +696,7 @@ function careerRefreshAppearance(c){
 function careerPaintOwnAvatar(){
   const prefs=(!localIdentity||localIdentity==="guest")?{}:careerPrefs(),lv=Number(prefs.lastLevel)||1,a=monogramFrom(prefs.avatar)||careerAvatars.find(x=>x.id===prefs.avatar&&x.level<=lv);
   const letter=ospite()?"–":localIdentity?.[0]||"?";
-  for(const el of [$("profile-avatar"),$("header-profile").querySelector(".id-avatar"),$("min-profile").querySelector(".id-avatar")]){careerAvatarPaint(el,a,letter);el.dataset.careerFrame=ospite()?"":sharedFrameFor(localIdentity);}
+  for(const el of [$("profile-avatar"),$("u4-nav-avatar"),$("header-profile").querySelector(".id-avatar"),$("min-profile").querySelector(".id-avatar")]){careerAvatarPaint(el,a,letter);el.dataset.careerFrame=ospite()?"":sharedFrameFor(localIdentity);}
 }
 let sharedAvatarBusy=false,sharedAvatarSavedUntil=0,sharedFrameBusy=false,sharedFrameSavedUntil=0;
 async function saveSharedFrame(key,c){
@@ -921,7 +921,7 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261217.r0343";
+const APP_BUILD="2.0.20261217.r0344";
 // Measure only fragment navigation bars; no scroll listeners or animation-frame loops.
 function initFragmentGlass(){
  if(typeof ResizeObserver!=="function")return;

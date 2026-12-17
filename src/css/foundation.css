@@ -1175,3 +1175,13 @@ html[data-ui4="1"] #profile-panel #profile-edit:not([hidden]){
  #profile-panel .mono-save{position:sticky;top:calc(var(--profile-nav-h,64px) + 4px);z-index:2;box-shadow:0 0 0 5px var(--u4-surface)}
  #profile-panel .mono-choice{scroll-margin-top:64px}
 }
+
+#u4-nav-avatar{
+ display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;
+ overflow:hidden;position:relative;background:var(--u4-accent);color:var(--u4-on-accent);
+ font:750 12px/1 system-ui;letter-spacing:0;
+}
+#u4-nav-avatar[data-mono="2"]{font-size:10px}
+#u4-nav-avatar[data-career-frame]:not([data-career-frame=""])::after{
+ content:"";position:absolute;inset:0;border:1.5px solid var(--frame-color);border-radius:50%;
+}
