@@ -1,10 +1,10 @@
-/* UI4 opt-in shell: delegates every operation to the existing application. */
+/* UI4 default shell: delegates every operation to the existing application. */
 (function(){
 "use strict";
 const root=document.documentElement;
 const by=id=>document.getElementById(id);
-const nav=by("u4-nav"),actions=by("u4-actions"),menu=by("u4-action-menu"),trigger=by("u4-action-toggle"),toggle=by("u4-switch"),legacy=by("beta-ui-switch");
-if(!nav||!actions||!menu||!trigger||!toggle||!legacy)return;
+const nav=by("u4-nav"),actions=by("u4-actions"),menu=by("u4-action-menu"),trigger=by("u4-action-toggle");
+if(!nav||!actions||!menu||!trigger)return;
 let variationVisible=false;
 
 const directIcon=menu.querySelector('[data-u4-action="variation"] svg').cloneNode(true);
@@ -94,24 +94,14 @@ function paint(){
  const visible=!(direct&&variationVisible)&&on&&member&&active==="turni"&&by("barra-turni").hidden&&Object.values(allowed).some(Boolean);
  actions.hidden=!visible;
  if(!visible&&!menu.hidden)closeMenu();
- toggle.checked=on;
+
  paintWeek(on,member,active);
  paintTop(on,member);
 }
 function schedule(){if(!frame)frame=requestAnimationFrame(safePaint);}
 function safePaint(){try{paint();}catch(e){fallback(e);}}
-function fallback(e){by("u4-top-controls").hidden=true;for(const heading of document.querySelectorAll(".u4-page-intro"))heading.hidden=true;by("u4-week").hidden=true;for(const node of by("settimana").children)node.removeAttribute("data-u4-away");const title=by("testata").querySelector(".titoli h1");if(title)title.textContent="Servizio Civile";console.error("UI4 shell disabled",e);enabled=false;delete root.dataset.ui4;nav.hidden=true;actions.hidden=true;toggle.checked=false;closeMenu();try{localStorage.setItem("turni-ui4","0");}catch(_){}if(observer)observer.disconnect();}
-function set(on,persist=true){
- if(on&&legacy.checked)legacy.click();
- enabled=on;
- if(on)root.dataset.ui4="1";else delete root.dataset.ui4;
- if(persist)try{localStorage.setItem("turni-ui4",on?"1":"0");}catch(_){}
- if(typeof mostraTestata==="function"){mostraTestata();misuraTestata();}
- safePaint();
-}
+function fallback(e){by("u4-top-controls").hidden=true;for(const heading of document.querySelectorAll(".u4-page-intro"))heading.hidden=true;by("u4-week").hidden=true;for(const node of by("settimana").children)node.removeAttribute("data-u4-away");const title=by("testata").querySelector(".titoli h1");if(title)title.textContent="Servizio Civile";console.error("UI4 shell disabled",e);enabled=false;delete root.dataset.ui4;nav.hidden=true;actions.hidden=true;closeMenu();if(observer)observer.disconnect();}
 try{
- toggle.addEventListener("change",()=>{try{set(toggle.checked);}catch(e){fallback(e);}});
- legacy.addEventListener("change",()=>{if(legacy.checked&&enabled)set(false);});
  nav.addEventListener("click",event=>{
  const button=event.target.closest("[data-u4-tab]");if(!button||button.hidden)return;
  closeMenu();const key=button.dataset.u4Tab;
@@ -178,8 +168,10 @@ try{
  observer.observe(by("settimana"),{childList:true});
  observer.observe(by("stato-blocco"),{attributes:true,attributeFilter:["class","hidden"]});
  observer.observe(by("sez-settimana"),{attributes:true,attributeFilter:["hidden"]});
- let saved=false;try{saved=localStorage.getItem("turni-ui4")==="1";}catch(_){}
- set(saved,false);
+ enabled=true;
+ root.dataset.ui4="1";
+ if(typeof mostraTestata==="function"){mostraTestata();misuraTestata();}
+ safePaint();
 }catch(e){fallback(e);}
 })();
 
@@ -332,17 +324,14 @@ const settings=by("settings-sheet"),seasonal=by("xmas-settings"),desktop=by("u4-
 let originalSettings=[],settingsOrder=[],seasonTitle=null,version=null;
 if(settings&&seasonal){
  const headings=[...settings.querySelectorAll(":scope > .settings-section")];
- const appearance=headings.find(n=>n.textContent==="Aspetto"),experimental=headings.find(n=>n.textContent==="Funzionalità sperimentali"),application=headings.find(n=>n.textContent==="Applicazione");
+ const appearance=headings.find(n=>n.textContent==="Aspetto"),application=headings.find(n=>n.textContent==="Applicazione");
  const appearanceGroup=appearance?.nextElementSibling,updateGroup=application?.nextElementSibling;
- const betaGroup=by("beta-ui-switch")?.closest(".settings-group"),u4Group=by("u4-switch")?.closest(".settings-group");
  const note=settings.querySelector(".settings-note"),handle=by("settings-handle");
  seasonTitle=uiOnly(document.createElement("p"));seasonTitle.classList.add("settings-section");seasonTitle.textContent="Personalizzazione";seasonal.before(seasonTitle);
  version=uiOnly(document.createElement("p"));version.classList.add("settings-note","u4-settings-version");version.textContent="Versione "+APP_BUILD;note?.after(version);
- const u4Row=by("u4-switch")?.closest(".settings-row");
- if(u4Row){const icon=uiOnly(document.createElement("span"));icon.classList.add("settings-icon");icon.setAttribute("aria-hidden","true");icon.textContent="4";u4Row.prepend(icon);}
  originalSettings=[...settings.children];
- settingsOrder=[settings.querySelector(".tenda-testa"),by("settings-title"),appearance,appearanceGroup,seasonTitle,seasonal,desktop,siri,application,updateGroup,experimental,betaGroup,u4Group,note,version,...originalSettings.filter(el=>![
- settings.querySelector(".tenda-testa"),appearance,appearanceGroup,seasonTitle,seasonal,desktop,siri,application,updateGroup,experimental,betaGroup,u4Group,note,version,handle].includes(el)),handle].filter(Boolean);
+ settingsOrder=[settings.querySelector(".tenda-testa"),by("settings-title"),appearance,appearanceGroup,seasonTitle,seasonal,desktop,siri,application,updateGroup,note,version,...originalSettings.filter(el=>![
+ settings.querySelector(".tenda-testa"),appearance,appearanceGroup,seasonTitle,seasonal,desktop,siri,application,updateGroup,note,version,handle].includes(el)),handle].filter(Boolean);
 }
 let currentMode=null;
 function paintMode(){

@@ -338,7 +338,6 @@ function xmasInit(){
 function syncUiVisibility(){document.documentElement.dataset.uiHidden=document.hidden?"1":"0";}
 document.addEventListener("visibilitychange",syncUiVisibility);syncUiVisibility();
 initBookingSticky();
-try{initBetaUI();}catch(e){disableBetaAfterError(e);}
 xmasInit();
 initNativeControls();
 initServiceDisclosure();
@@ -352,37 +351,9 @@ iosLabInit();
 avvia().catch(e=>{console.error('Startup failed',e);if(window.__turniBootFailed)window.__turniBootFailed();});
 if(window.__turniBootOK)window.__turniBootOK();
 
-/* Opt-in visual shell; no duplicated state, API calls or credentials. */
-function initBetaUI(){
- const root=document.documentElement,nav=$("beta-nav"),toggle=$("beta-ui-switch"),status=$("beta-ui-status"),tabs=$("tabs"),badge=$("badge-avvisi");
- const paint=()=>{
-   const on=root.dataset.ui==="beta",guest=ospite(),active=tabs.dataset.attiva||"turni";
-   toggle.checked=on;status.textContent=on?"UI 3.0 Beta attiva · torna indietro quando vuoi." :root.dataset.ui4==="1"?"UI 3.0 disattivata":"Interfaccia classica attiva.";
-   nav.hidden=!on||guest;
-   const buttons=[...nav.querySelectorAll("[data-beta-tab]")];
-   for(const b of buttons){
-     const key=b.dataset.betaTab;b.hidden=guest&&key!=="turni"||key==="ore"&&!TAB_ATTIVE.includes("ore");
-     if(key!=="utilita"){if(key===active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");}
-   }
-   const visible=buttons.filter(b=>!b.hidden),index=visible.findIndex(b=>b.dataset.betaTab===active);
-   nav.style.setProperty("--beta-count",String(visible.length));nav.style.setProperty("--beta-index",String(Math.max(0,index)));
-   const dot=$("beta-avvisi-count");dot.hidden=badge.hidden;dot.textContent=badge.textContent;
-   const title=$("beta-page-title");title.textContent=({turni:guest&&supervisore()?"Supervisione":"Turni",avvisi:"Avvisi",calendario:"Calendario",ore:"Ore"})[active]||"Turni";
- };
- toggle.addEventListener("change",()=>{
-   const on=toggle.checked;
-   try{localStorage.setItem("turni-ui-beta",on?"1":"0");}catch(e){toast("Preferenza disponibile solo per questa sessione.","err");}
-   if(on)root.dataset.ui="beta";else delete root.dataset.ui;
-   mostraTestata();misuraTestata();paint();betaWeekSummary();
- });
- nav.addEventListener("click",e=>{const b=e.target.closest("[data-beta-tab]");if(!b||b.hidden)return;const key=b.dataset.betaTab;if(key==="utilita"){apriTenda();return;}const target=$("tab-"+key);if(target&&!target.hidden)target.click();});
- const observer=new MutationObserver(()=>{try{paint();}catch(e){observer.disconnect();disableBetaAfterError(e);}});observer.observe(root,{attributes:true,attributeFilter:["data-ui","data-ui4","data-identity","data-role","data-minimal"]});observer.observe(tabs,{attributes:true,attributeFilter:["data-attiva","style"]});observer.observe(badge,{attributes:true,attributeFilter:["hidden"],childList:true,characterData:true,subtree:true});
- paint();
-}
-
 /* Read-only summaries shared with the existing state, without network requests. */
 function betaWeekSummary(){try{renderBetaWeekSummary();}catch(e){disableBetaAfterError(e);}}
-function disableBetaAfterError(e){console.error('Beta UI disabled:',e);delete document.documentElement.dataset.ui;try{localStorage.setItem('turni-ui-beta','0');}catch(_){}for(const id of ['beta-nav','beta-week-summary','beta-booking-summary']){const el=$(id);if(el)el.hidden=true;}}
+function disableBetaAfterError(e){console.error('Beta UI disabled:',e);delete document.documentElement.dataset.ui;for(const id of ['beta-nav','beta-week-summary','beta-booking-summary']){const el=$(id);if(el)el.hidden=true;}}
 function renderBetaWeekSummary(){
  const box=$("beta-week-summary");if(!box)return;
  const ready=document.documentElement.dataset.ui==="beta"&&S.pronto&&!supervisore()&&settimanaValida(S.settimana);
