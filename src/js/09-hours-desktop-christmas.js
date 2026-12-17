@@ -54,7 +54,7 @@ function hoursOpen(){
 function hoursClose(){
   const panel=$("hours-tool");if(!panel.classList.contains("aperta")||hoursClosing)return;
   hoursClosing=true;panel.classList.add("chiude");panel.inert=true;
-  const finish=()=>{panel.classList.remove("aperta","chiude");panel.setAttribute("aria-hidden","true");panel.inert=false;document.body.style.overflow=hoursPreviousOverflow;$("app").inert=false;$("fab").inert=false;hoursClosing=false;$("apri-tenda").focus({preventScroll:true});};
+  const finish=()=>{panel.classList.remove("aperta","chiude");panel.setAttribute("aria-hidden","true");panel.inert=false;document.body.style.overflow=hoursPreviousOverflow;$("app").inert=false;$("fab").inert=false;hoursClosing=false;(document.documentElement.dataset.ui4==="1"&&!ospite()&&!minimalAttiva()?document.querySelector('[data-u4-top="apri-tenda"]'):$("apri-tenda"))?.focus({preventScroll:true});};
   motionAfter("exit",finish);
 }
 function hoursText(){
@@ -119,7 +119,8 @@ function desktopInit(){
 
 
 /* Screen saver uses only the already authorized guest snapshot. No new network calls or persistent data. */
-let gsTimer=0,gsPrevious=null,gsSignature="";
+let gsTimer=0,gsPrevious=null,gsSignature="",gsControlsTimer=0;
+function gsShowControls(){const panel=$("guest-saver");if(panel.hidden)return;panel.dataset.controls="show";clearTimeout(gsControlsTimer);gsControlsTimer=setTimeout(()=>{delete panel.dataset.controls;},3500);}
 function gsRome(now){
   const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(now);
   const a={};for(const x of parts)a[x.type]=x.value;
@@ -131,15 +132,15 @@ function gsRange(value){
 }
 function gsPeriod(minutes){return minutes>=420&&minutes<840?"M":minutes>=900&&minutes<1200?"P":"";}
 function gsEligible(range,minutes){return !range||minutes>=range[0]&&minutes<range[1];}
-function gsAllowed(){return desktopWorkspace()&&ospite()&&!minimalAttiva()&&S.pronto&&!authEnding&&(authMode!=="secure"||!!authToken);}
+function gsAllowed(){return desktopWorkspace()&&(ospite()||(document.documentElement.dataset.ui4==="1"&&!senzaIdentita()))&&!minimalAttiva()&&S.pronto&&!authEnding&&(authMode!=="secure"||!!authToken);}
 let gsServiceSignature="";
 function gsPaintServices(r){
   const panel=$("guest-saver"),section=$("gs-services"),list=$("gs-services-list");
   const rows=(Array.isArray(S.servizi)?S.servizi:[]).filter(x=>x.data===r.date);
   const signature=JSON.stringify([r.date,rows]);if(signature===gsServiceSignature)return;gsServiceSignature=signature;
   section.hidden=!rows.length;panel.dataset.services=rows.length?"yes":"no";list.replaceChildren();if(!rows.length)return;
-  $("gs-services-date").textContent=rows.length===1?"Servizio di oggi · Orario di inizio":"Servizi di oggi · Orari di inizio";$("gs-services-count").textContent=String(rows.length);
-  for(const x of rows){const row=document.createElement("article");row.className="gs-service-row";const time=document.createElement("div");time.className="gs-service-time";time.textContent=x.ora;const label=document.createElement("small");label.textContent="INIZIO";time.append(label);const names=document.createElement("div");names.className="gs-service-names";for(const n of x.volontari){const chip=document.createElement("span");chip.className="gs-service-name";chip.textContent=titolo(n);names.append(chip);}if(!x.volontari.length){const none=document.createElement("span");none.textContent="Nessun volontario assegnato";names.append(none);}row.append(time,names);list.append(row);}
+  $("gs-services-date").textContent=rows.length===1?"Oggi":"Oggi";$("gs-services-count").textContent=String(rows.length);
+  for(const x of rows){const row=document.createElement("article");row.className="gs-service-row";const time=document.createElement("div");time.className="gs-service-time";time.textContent=x.ora;const label=document.createElement("small");label.textContent="";label.hidden=true;time.append(label);const names=document.createElement("div");names.className="gs-service-names";for(const n of x.volontari){const chip=document.createElement("span");chip.className="gs-service-name";chip.textContent=titolo(n);names.append(chip);}if(!x.volontari.length){const none=document.createElement("span");none.textContent="Nessun volontario assegnato";names.append(none);}row.append(time,names);list.append(row);}
 }
 function gsPaint(){
   const panel=$("guest-saver");if(panel.hidden)return;
@@ -151,7 +152,7 @@ function gsPaint(){
   const date=new Intl.DateTimeFormat("it-IT",{timeZone:"Europe/Rome",weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(now);
   if($("gs-date").textContent!==date)$("gs-date").textContent=date;
   const day=S.settimana?Array.from({length:7},(_,i)=>spostaData(S.settimana,i)).indexOf(r.date):-1;
-  let title="Volontari in servizio",kicker="PROGRAMMA DI OGGI",sub="",people=[],empty="",live=false;
+  let title="Volontari di turno",kicker="OGGI",sub="",people=[],empty="",live=false;
   const entries=p=>{
     const k=day+"-"+p;
     if(day<0||availabilityHoliday(S.settimana,day))return [];
@@ -161,21 +162,21 @@ function gsPaint(){
       return {name:titolo(n),time,range};
     });
   };
-  if(day<0){empty="Programma di oggi non disponibile.";sub="In attesa della settimana attiva.";}
-  else if(availabilityHoliday(S.settimana,day)){title="Giornata festiva";empty="Nessun turno previsto per oggi.";}
+  if(day<0){empty="Turni non disponibili.";sub="";}
+  else if(availabilityHoliday(S.settimana,day)){title="Giornata festiva";empty="Nessun turno oggi.";}
   else{
     const active=period?entries(period).filter(n=>gsEligible(n.range,r.minutes)):[];
-    if(active.length){live=true;kicker="TURNO ATTIVO · PRESENZE PREVISTE";sub=(period==="M"?"Mattina · Fascia 07:00 – 14:00":"Pomeriggio · Fascia 15:00 – 20:00");people=active;}
+    if(active.length){live=true;kicker="TURNO ATTUALE";sub=(period==="M"?"Mattina · Fascia 07:00 – 14:00":"Pomeriggio · Fascia 15:00 – 20:00");people=active;}
     else{
       const later=period?entries(period).filter(n=>n.range&&n.range[0]>r.minutes):[];
       const nextPeriod=r.minutes<420?"M":r.minutes<900?"P":"";
       const next=nextPeriod&&nextPeriod!==period?entries(nextPeriod).filter(n=>!n.range||n.range[1]>r.minutes):[];
       people=later.length?later:next;
-      if(people.length){title="Prossimi volontari in servizio";kicker="PROSSIMO TURNO";const p=later.length?period:nextPeriod;sub=p==="M"?"Mattina · Fascia 07:00 – 14:00":"Pomeriggio · Fascia 15:00 – 20:00";}
-      else{empty="Nessun volontario previsto in questa fascia.";sub=period==="M"?"Turno mattutino":period==="P"?"Turno pomeridiano":r.minutes>=840&&r.minutes<900?"Pausa tra i turni":"Fuori fascia di turno";}
+      if(people.length){title="Prossimo turno";kicker="PROSSIMO TURNO";const p=later.length?period:nextPeriod;sub=p==="M"?"Mattina · Fascia 07:00 – 14:00":"Pomeriggio · Fascia 15:00 – 20:00";}
+      else{empty="Nessun turno in questa fascia.";sub=period==="M"?"Turno mattutino":period==="P"?"Turno pomeridiano":r.minutes>=840&&r.minutes<900?"Pausa tra i turni":"Fuori fascia di turno";}
     }
   }
-  if(people.length)sub+=" · "+people.length+(people.length===1?" volontario":" volontari");
+  
   const signature=JSON.stringify([title,kicker,sub,people,empty,live]);
   if(signature!==gsSignature){
     gsSignature=signature;panel.dataset.live=live?"yes":"no";
@@ -188,38 +189,38 @@ function gsPaint(){
       const copy=document.createElement("div");copy.className="gs-person-copy";
       const name=document.createElement("strong");name.textContent=n.name;
       const meta=document.createElement("div");meta.className="gs-person-meta";
-      const status=document.createElement("span");status.className="gs-person-state";status.textContent=live?"IN SERVIZIO (PREVISTO)":"IN PROGRAMMA";meta.append(status);
+      const status=document.createElement("span");status.className="gs-person-state";status.textContent=live?"Di turno":"Prossimo turno";status.hidden=true;meta.append(status);
       if(n.time){const time=document.createElement("small");time.textContent=n.time;meta.append(time);}
       copy.append(name,meta);card.append(avatar,copy);list.append(card);
     }
     list.hidden=!people.length;$("gs-empty").hidden=!!people.length;$("gs-empty").textContent=empty;
   }
-  const sync=!navigator.onLine?"Offline · Ultimo programma ricevuto":S.aggiornato?"Programma aggiornato: "+quando(S.aggiornato):"Programma settimanale";
+  const sync=!navigator.onLine?"Offline":"";
   if($("gs-sync").textContent!==sync)$("gs-sync").textContent=sync;
 }
 function gsOpen(){
   if(!gsAllowed()||!$("guest-saver").hidden)return;
   gsPrevious={overflow:document.body.style.overflow,app:$("app").inert,fab:$("fab").inert,focus:document.activeElement};
   $("guest-saver").hidden=false;document.body.style.overflow="hidden";$("app").inert=true;$("fab").inert=true;
-  gsSignature="";gsServiceSignature="";gsPaint();gsTimer=setInterval(gsPaint,5000);$("gs-exit").focus({preventScroll:true});
+  gsSignature="";gsServiceSignature="";gsPaint();gsShowControls();gsTimer=setInterval(gsPaint,5000);$("gs-exit").focus({preventScroll:true});
 }
 function gsClose(){
-  clearInterval(gsTimer);gsTimer=0;
-  const panel=$("guest-saver");panel.hidden=true;gsSignature="";gsServiceSignature="";$("gs-services-list").replaceChildren();$("gs-services").hidden=true;panel.dataset.services="no";$("gs-people").replaceChildren();$("gs-empty").textContent="";
-  if(gsPrevious){const prev=gsPrevious;gsPrevious=null;document.body.style.overflow=prev.overflow;$("app").inert=prev.app;$("fab").inert=prev.fab;if(ospite())prev.focus?.focus({preventScroll:true});}
+  clearInterval(gsTimer);gsTimer=0;clearTimeout(gsControlsTimer);
+  const panel=$("guest-saver");delete panel.dataset.controls;panel.hidden=true;gsSignature="";gsServiceSignature="";$("gs-services-list").replaceChildren();$("gs-services").hidden=true;panel.dataset.services="no";$("gs-people").replaceChildren();$("gs-empty").textContent="";
+  if(gsPrevious){const prev=gsPrevious;gsPrevious=null;document.body.style.overflow=prev.overflow;$("app").inert=prev.app;$("fab").inert=prev.fab;prev.focus?.focus({preventScroll:true});}
 }
 function gsInit(){
   const launch=$("guest-saver-launch"),root=document.documentElement,b=$("gs-fullscreen");
   const enter=root.requestFullscreen||root.webkitRequestFullscreen,exit=document.exitFullscreen||document.webkitExitFullscreen,active=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
-  const paint=()=>{launch.hidden=!desktopWorkspace()||!ospite();b.hidden=!enter||!exit||(document.fullscreenEnabled===false&&!root.webkitRequestFullscreen);b.textContent=active()?"Esci da fullscreen":"Schermo intero";if(!$("guest-saver").hidden&&!gsAllowed())gsClose();};
-  launch.onclick=gsOpen;$("gs-exit").onclick=gsClose;
+  const paint=()=>{launch.hidden=!desktopWorkspace()||!(ospite()||(root.dataset.ui4==="1"&&!senzaIdentita()));b.hidden=!enter||!exit||(document.fullscreenEnabled===false&&!root.webkitRequestFullscreen);b.textContent=active()?"Esci da fullscreen":"Schermo intero";if(!$("guest-saver").hidden&&!gsAllowed())gsClose();};
+  launch.onclick=gsOpen;$("gs-exit").onclick=gsClose;$("guest-saver").addEventListener("pointermove",gsShowControls,{passive:true});$("guest-saver").addEventListener("keydown",gsShowControls);
   b.onclick=async()=>{try{if(active())await exit.call(document);else await enter.call(root);}catch(e){b.textContent="Usa F11";}paint();};
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("guest-saver").hidden){e.preventDefault();gsClose();}});
   document.addEventListener("fullscreenchange",paint);document.addEventListener("webkitfullscreenchange",paint);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)gsPaint();});
   const mq=matchMedia("(min-width:900px) and (hover:hover) and (pointer:fine)");
   if(mq.addEventListener)mq.addEventListener("change",paint);else mq.addListener(paint);
-  new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:["data-identity","data-minimal","data-auth"]});
+  new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:["data-identity","data-minimal","data-auth","data-ui4"]});
   paint();
 }
 
@@ -239,7 +240,7 @@ function initSystemBack(){
   function snapshot(){
     const active=routes.map(r=>r[0]).filter(id=>visible(id)&&!(handling&&id==="native-sheet"));
     // Retain opening order, not DOM order, for nested overlays.
-    const ordered=current.filter(k=>active.includes(k));for(const k of active)if(!ordered.includes(k))ordered.push(k);
+    const ui4Order=document.documentElement.dataset.ui4==="1"?window.__u4OverlayOrder?.():null;const ordered=(ui4Order||current).filter(k=>active.includes(k));for(const k of active)if(!ordered.includes(k))ordered.push(k);
     if(active.includes("profile-panel")){
       const chain={home:[],history:["history"],people:["people"],detail:["people","detail"],detailHistory:["people","detail","detailHistory"],bookings:["bookings"],tips:["tips"],career:["career"]}[profMemberPage]||[];
       ordered.splice(ordered.indexOf("profile-panel")+1,0,...chain.map(k=>"profile:"+k));
@@ -301,7 +302,7 @@ function initSystemBack(){
 
 /* Seasonal preference is local and scoped to the current December (Rome). */
 function xmasInit(){
-  const root=document.documentElement,snow=$("xmas-snow"),saverToggle=$("gs-xmas-toggle"),qualityButton=$("gs-xmas-quality"),saver=$("guest-saver"),saverSnow=document.querySelector(".gs-xmas-snow"),offers=[$("xmas-home"),$("xmas-minimal")],toggle=$("xmas-switch"),motion=$("xmas-motion"),reduce=matchMedia("(prefers-reduced-motion: reduce)");
+  const root=document.documentElement,snow=$("xmas-snow"),saverToggle=$("gs-xmas-toggle"),qualityButton=$("gs-xmas-quality"),saver=$("guest-saver"),saverSnow=document.querySelector(".gs-xmas-snow"),offers=[],toggle=$("xmas-switch"),motion=$("xmas-motion"),reduce=matchMedia("(prefers-reduced-motion: reduce)");
   const season=()=>{const d=giornoRoma();return d.slice(5,7)==="12"?d.slice(0,4):"";};
   let saved="",effects=true,quality="eco";
   try{saved=localStorage.getItem("turni-xmas-season")||"";effects=localStorage.getItem("turni-xmas-motion")!=="0";quality=["eco","full","static"].includes(localStorage.getItem("turni-xmas-quality"))?localStorage.getItem("turni-xmas-quality"):"eco";}catch(e){}
@@ -337,6 +338,7 @@ function xmasInit(){
 function syncUiVisibility(){document.documentElement.dataset.uiHidden=document.hidden?"1":"0";}
 document.addEventListener("visibilitychange",syncUiVisibility);syncUiVisibility();
 initBookingSticky();
+try{initBetaUI();}catch(e){disableBetaAfterError(e);}
 xmasInit();
 initNativeControls();
 initServiceDisclosure();
@@ -347,4 +349,78 @@ initSystemBack();
 if(minimalAttiva()||senzaIdentita()){$("startup-splash").hidden=true;document.documentElement.classList.add("startup-ready");}
 netInit();
 iosLabInit();
-avvia();
+avvia().catch(e=>{console.error('Startup failed',e);if(window.__turniBootFailed)window.__turniBootFailed();});
+if(window.__turniBootOK)window.__turniBootOK();
+
+/* Opt-in visual shell; no duplicated state, API calls or credentials. */
+function initBetaUI(){
+ const root=document.documentElement,nav=$("beta-nav"),toggle=$("beta-ui-switch"),status=$("beta-ui-status"),tabs=$("tabs"),badge=$("badge-avvisi");
+ const paint=()=>{
+   const on=root.dataset.ui==="beta",guest=ospite(),active=tabs.dataset.attiva||"turni";
+   toggle.checked=on;status.textContent=on?"UI 3.0 Beta attiva · torna indietro quando vuoi." :root.dataset.ui4==="1"?"UI 3.0 disattivata":"Interfaccia classica attiva.";
+   nav.hidden=!on||guest;
+   const buttons=[...nav.querySelectorAll("[data-beta-tab]")];
+   for(const b of buttons){
+     const key=b.dataset.betaTab;b.hidden=guest&&key!=="turni"||key==="ore"&&!TAB_ATTIVE.includes("ore");
+     if(key!=="utilita"){if(key===active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");}
+   }
+   const visible=buttons.filter(b=>!b.hidden),index=visible.findIndex(b=>b.dataset.betaTab===active);
+   nav.style.setProperty("--beta-count",String(visible.length));nav.style.setProperty("--beta-index",String(Math.max(0,index)));
+   const dot=$("beta-avvisi-count");dot.hidden=badge.hidden;dot.textContent=badge.textContent;
+   const title=$("beta-page-title");title.textContent=({turni:guest&&supervisore()?"Supervisione":"Turni",avvisi:"Avvisi",calendario:"Calendario",ore:"Ore"})[active]||"Turni";
+ };
+ toggle.addEventListener("change",()=>{
+   const on=toggle.checked;
+   try{localStorage.setItem("turni-ui-beta",on?"1":"0");}catch(e){toast("Preferenza disponibile solo per questa sessione.","err");}
+   if(on)root.dataset.ui="beta";else delete root.dataset.ui;
+   mostraTestata();misuraTestata();paint();betaWeekSummary();
+ });
+ nav.addEventListener("click",e=>{const b=e.target.closest("[data-beta-tab]");if(!b||b.hidden)return;const key=b.dataset.betaTab;if(key==="utilita"){apriTenda();return;}const target=$("tab-"+key);if(target&&!target.hidden)target.click();});
+ const observer=new MutationObserver(()=>{try{paint();}catch(e){observer.disconnect();disableBetaAfterError(e);}});observer.observe(root,{attributes:true,attributeFilter:["data-ui","data-ui4","data-identity","data-role","data-minimal"]});observer.observe(tabs,{attributes:true,attributeFilter:["data-attiva","style"]});observer.observe(badge,{attributes:true,attributeFilter:["hidden"],childList:true,characterData:true,subtree:true});
+ paint();
+}
+
+/* Read-only summaries shared with the existing state, without network requests. */
+function betaWeekSummary(){try{renderBetaWeekSummary();}catch(e){disableBetaAfterError(e);}}
+function disableBetaAfterError(e){console.error('Beta UI disabled:',e);delete document.documentElement.dataset.ui;try{localStorage.setItem('turni-ui-beta','0');}catch(_){}for(const id of ['beta-nav','beta-week-summary','beta-booking-summary']){const el=$(id);if(el)el.hidden=true;}}
+function renderBetaWeekSummary(){
+ const box=$("beta-week-summary");if(!box)return;
+ const ready=document.documentElement.dataset.ui==="beta"&&S.pronto&&!supervisore()&&settimanaValida(S.settimana);
+ box.hidden=!ready;if(!ready)return;
+ const today=giornoRoma(),d=GIORNI.findIndex((_,i)=>spostaData(S.settimana,i)===today);
+ const services=Array.isArray(S.servizi)?S.servizi.filter(x=>x.data>=S.settimana&&x.data<=spostaData(S.settimana,6)).length:0;
+ const shifts=GIORNI.reduce((total,_,i)=>total+["M","P"].filter(t=>nomiTurno(i+"-"+t).length>0).length,0);
+ const mine=ospite()?"—":String(GIORNI.reduce((total,_,i)=>total+["M","P"].filter(t=>nomiTurno(i+"-"+t).includes(localIdentity)).length,0));
+ const set=(id,value)=>{const el=$(id);if(el.textContent!==String(value))el.textContent=String(value);};
+ set("beta-week-period",periodoSettimana(S.settimana));set("beta-week-state",S.bloccati?"Definitiva":"Modificabile");set("beta-week-shifts",shifts);set("beta-week-mine",mine);set("beta-week-services",services);
+ $("beta-week-mine-tile").hidden=ospite();box.dataset.locked=String(S.bloccati);
+ set("beta-week-day",d>=0?"Oggi · "+GIORNI[d]:"Programma settimanale");
+}
+function betaBookingSummary(){try{renderBetaBookingSummary();}catch(e){disableBetaAfterError(e);}}
+function renderBetaBookingSummary(){
+ if(!bookingDraft)return;
+ const d=bookingDraft,box=$("beta-booking-summary");if(!box)return;
+ const on=document.documentElement.dataset.ui==="beta";box.hidden=!on;if(!on)return;
+ $("beta-booking-total").textContent=String(d.keys.size);
+ $("beta-booking-morning").textContent=String([...d.keys].filter(k=>k.endsWith("-M")).length);
+ $("beta-booking-afternoon").textContent=String([...d.keys].filter(k=>k.endsWith("-P")).length);
+}
+
+/* Siri bridge setup; no session credentials ever leave the existing authenticated API. */
+(function(){
+"use strict";
+const panel=$("siri-settings"),details=$("siri-details"),status=$("siri-status"),setup=$("siri-setup"),code=$("siri-code");
+let value="",busy=false;
+function allowed(){return authMode==="secure"&&!ospite()&&!senzaIdentita()&&!authEnding&&!!authToken;}
+function clear(){value="";code.textContent="";setup.hidden=true;}
+function paint(){panel.hidden=!allowed();if(panel.hidden){clear();details.hidden=true;}}
+function finish(message){status.textContent=message;}
+async function call(action){return fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({azione:action})});}
+async function run(action){if(busy||!allowed())return;busy=true;$("siri-issue").disabled=true;$("siri-revoke").disabled=true;try{const r=await call(action);if(!r||!r.ok)throw Error(r?.errore||"Risposta non valida.");if(action==="siri_issue"){if(typeof r.codice!=="string"||!r.codice)throw Error("Codice non ricevuto.");value=r.codice;code.textContent=value;setup.hidden=false;finish("Codice generato. Configura il comando rapido su questo iPhone.");}else{clear();finish("Codice revocato.");}}catch(e){finish("Siri non disponibile: verifica che il bridge Apps Script sia stato pubblicato. "+String(e.message||""));}finally{busy=false;$("siri-issue").disabled=false;$("siri-revoke").disabled=false;paint();}}
+$("siri-config").addEventListener("click",()=>{details.hidden=!details.hidden;});
+$("siri-issue").addEventListener("click",()=>run("siri_issue"));$("siri-revoke").addEventListener("click",()=>run("siri_revoke"));
+async function copy(text){try{await navigator.clipboard.writeText(text);finish("Copiato.");}catch(e){finish("Copia non disponibile. Seleziona il testo manualmente.");}}
+$("siri-copy-url").addEventListener("click",()=>copy(URL_SCRIPT));$("siri-copy-code").addEventListener("click",()=>{if(value)copy(value);});
+new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:["data-auth","data-role","data-identity"]});
+$("apri-impostazioni").addEventListener("click",paint);paint();
+})();

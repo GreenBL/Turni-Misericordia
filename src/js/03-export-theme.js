@@ -38,17 +38,18 @@ function disegnaVista() {
   const available=vistaNextAvailable();
   if(!available)vistaWeek="current";else if(!vistaExplicitChoice)vistaWeek="next";
   const data=vistaData();
+  const period=$("u4-export-period");if(period)period.textContent=data.week?periodoSettimana(data.week):"";
   $("vista-week-toggle").hidden=!available;
   $("vista-current").setAttribute("aria-pressed",String(!data.next));
   $("vista-next").setAttribute("aria-pressed",String(data.next));
-  $("vista-services").disabled=data.next;$("vista-events").disabled=ospite();
+  $("vista-services").disabled=false;$("vista-events").disabled=ospite();
   vistaCustomPaint();vistaExportRefresh();vistaEventsStatus();if(data.next&&!ospite())void loadFutureWeekEvents(data.week);
 }
 
 
 let vistaImageKey="",vistaImageBlob=null,vistaImagePromise=null,vistaExportBusy=false;
 function vistaSnapshot(){
-  const data=vistaData(),withServices=$("vista-services").checked&&!data.next,withEvents=$("vista-events").checked&&!ospite();
+  const data=vistaData(),withServices=$("vista-services").checked,withEvents=$("vista-events").checked&&!ospite();
   const days=GIORNI.map((g,d)=>{
     const date=data.week?spostaData(data.week,d):"";
     const manual=vistaOverride(d),real=availabilityAbsences(data.week,d),ov={holiday:manual.holiday||availabilityHoliday(data.week,d),permits:new Set([...manual.permits,...Object.keys(real)])};
@@ -57,7 +58,7 @@ function vistaSnapshot(){
       return {closed:S.nonDisp.includes(k)&&!people.length,people};
     });
     const extra=[];
-    if(!ov.holiday&&withServices)for(const e of serviziGiorno(d))extra.push({type:"service",label:"Servizio · "+e.ora+" · "+e.volontari.map(titolo).join(", ")});
+    if(withServices)for(const e of serviziGiorno(d,data.week))extra.push({type:"service",label:"Servizio · "+e.ora+" · "+e.volontari.map(titolo).join(", ")});
     if(withEvents)for(const e of weekCalendarEvents(data.week,date))extra.push({type:"event",label:(e.modalita==="time"?e.ora+" · ":e.modalita==="all"?"Tutto il giorno · ":"")+e.titolo});
     if(!ov.holiday)for(const tipo of ["Permesso","Malattia","Assente"]){const names=[...ov.permits].filter(n=>(real[n]||"Permesso")===tipo).sort((a,b)=>a.localeCompare(b,"it"));if(names.length)extra.unshift({type:"permit",label:tipo+" · "+names.map(titolo).join(", ")});}
     return {day:g,date,shifts,extra,holiday:ov.holiday};

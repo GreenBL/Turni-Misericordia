@@ -95,6 +95,8 @@ $("stato-rich").addEventListener("click",()=>apriRichiesta());
 $("settimana").addEventListener("click",e=>{const past=e.target.closest("[data-past-toggle]");if(past){pastDayToggle(Number(past.dataset.pastToggle));return;}if(e.target.closest(".srv-disclosure"))return;const el=e.target.closest("[data-day]");if(el)apriGiornoMenu(Number(el.dataset.day));});
 $("settimana").addEventListener("keydown",e=>{if(e.target.closest(".srv-disclosure"))return;const el=e.target.closest("[data-day]");if(el&&(e.key==="Enter"||e.key===" ")){e.preventDefault();apriGiornoMenu(Number(el.dataset.day));}});
 $("giorno-menu-servizio").addEventListener("click",apriServizio);
+$("srv-date-select").addEventListener("change",srvDateChange);
+$("srv-plan-open").addEventListener("click",()=>{if(!roleStaff()||!S.pronto||!S.serviziDisponibili)return;chiudiTenda();motionAfter("exit",()=>requestAnimationFrame(openServicePlanner));});
 $("srv-cancel").addEventListener("click",chiudiServizio);
 $("srv-save").addEventListener("click",()=>salvaServizio());
 $("srv-ora").addEventListener("input",srvPaint);
@@ -374,6 +376,7 @@ function profSkeleton(loading=true){
 function profMake(tag,cls,txt){const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;}
 function profBookingVisibility(){
   const member=!ospite()&&!senzaIdentita(), active=profMemberPage==="bookings";
+  const quick=$("u4-profile-quick");if(quick)quick.hidden=!(member&&profMemberPage==="home");
   $("prof-bookings-menu").hidden=!member||profMemberPage!=="home";
   $("prof-bookings-view").hidden=!member||!active;
   const tips=profMemberPage==="tips";
@@ -729,11 +732,11 @@ function profMemberRender(){
 let authAdminData=null,authAdminBusy=false;
 function authAdminReset(){authAdminData=null;authAdminBusy=false;$("auth-admin-output").hidden=true;$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";$("auth-admin-keys").replaceChildren();$("auth-admin-sessions").replaceChildren();$("auth-admin-load").disabled=false;$("auth-admin-status").textContent="Carica le licenze per gestire gli accessi.";}
 function authAdminPaint(j){
-  authAdminData=j;$("auth-admin-output").hidden=false;const sel=$("auth-admin-who"),old=sel.value;sel.replaceChildren(...j.volontari.map(n=>new Option(titolo(n),n)));if(j.guestEnabled===true)sel.add(new Option("Ospite · sola lettura","guest"));if([...sel.options].some(o=>o.value===old))sel.value=old;
+  authAdminData=j;$("auth-admin-output").hidden=false;const sel=$("auth-admin-who"),old=sel.value;sel.replaceChildren(...j.volontari.map(n=>new Option(titolo(n),n)));if(j.guestEnabled===true)sel.add(new Option("Ospite · sola lettura","guest"));if(j.supervisorEnabled===true)sel.add(new Option("Supervisore · sola lettura estesa","supervisor"));if([...sel.options].some(o=>o.value===old))sel.value=old;
   const fmt=t=>new Date(t).toLocaleString("it-IT",{dateStyle:"short",timeStyle:"short"});
   for(const [id,rows,act] of [["auth-admin-keys",j.keys,"auth_admin_revoke_key"],["auth-admin-sessions",j.sessions,"auth_admin_revoke_session"]]){
     const box=$(id);box.replaceChildren();if(!rows.length){box.append(profMake("p","prof-note","Nessuna voce."));continue;}
-    for(const x of rows){const row=profMake("div","auth-admin-entry"),label=profMake("div");label.append(profMake("strong","",x.role==="guest"?"Ospite · "+x.id.slice(0,6):titolo(x.nome)),profMake("small","",id==="auth-admin-keys"?"Scadenza "+fmt(x.exp):"Ultimo accesso "+fmt(x.last)));const b=profMake("button","","Revoca");b.type="button";b.onclick=async()=>{if(await nativeConfirm("Il dispositivo non potrà più accedere con questa licenza.",{title:"Revocare l’accesso?",danger:true,ok:"Revoca"}))authAdminRequest(act,{id:x.id});};row.append(label,b);box.append(row);}
+    for(const x of rows){const row=profMake("div","auth-admin-entry"),label=profMake("div");label.append(profMake("strong","",x.role==="supervisor"?"Supervisore · "+x.id.slice(0,6):x.role==="guest"?"Ospite · "+x.id.slice(0,6):titolo(x.nome)),profMake("small","",id==="auth-admin-keys"?"Scadenza "+fmt(x.exp):"Ultimo accesso "+fmt(x.last)));const b=profMake("button","","Revoca");b.type="button";b.onclick=async()=>{if(await nativeConfirm("Il dispositivo non potrà più accedere con questa licenza.",{title:"Revocare l’accesso?",danger:true,ok:"Revoca"}))authAdminRequest(act,{id:x.id});};row.append(label,b);box.append(row);}
   }
 }
 async function authAdminRequest(azione,extra={},key=""){
@@ -778,7 +781,7 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261212.r0298";
+const APP_BUILD="2.0.20261217.r0340";
 // Measure only fragment navigation bars; no scroll listeners or animation-frame loops.
 function initFragmentGlass(){
  if(typeof ResizeObserver!=="function")return;

@@ -79,10 +79,42 @@ function disegnaAvvisi() {
   S.disegnati = true;
 }
 
+// Inbox read state is local and scoped to the signed-in volunteer.
+let inboxMode="notices",requestSeenIdentity="",requestSeen=new Set();
+function inboxSeen(){
+ const identity=String(localIdentity||"legacy");
+ if(requestSeenIdentity!==identity){requestSeenIdentity=identity;requestSeen=new Set();try{const data=JSON.parse(localStorage.getItem("turni-inbox-requests-v1:"+identity)||"[]");if(Array.isArray(data))requestSeen=new Set(data.map(String));}catch(e){}}
+ return requestSeen;
+}
+function inboxUnreadRequests(){const seen=inboxSeen();return (S.richieste||[]).filter(r=>r.stato==="aperta"&&!seen.has(String(r.id)));}
+function inboxMarkRequests(){
+ const seen=inboxSeen();for(const r of S.richieste||[])seen.add(String(r.id));
+ try{localStorage.setItem("turni-inbox-requests-v1:"+requestSeenIdentity,JSON.stringify([...seen].slice(-2000)));}catch(e){}
+}
+function inboxPaint(){
+ const host=$("inbox-switch");if(!host)return;
+ const allowed=!ospite()&&!senzaIdentita()&&!supervisore();
+ host.hidden=!allowed;
+ $("lista-avvisi").hidden=allowed&&inboxMode==="requests";
+ $("sez-richieste").hidden=!allowed||inboxMode!=="requests";
+ host.querySelectorAll("[data-inbox]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.inbox===inboxMode)));
+ const n=inboxUnreadRequests().length,el=$("inbox-request-count");el.hidden=!n;el.textContent=n>9?"9+":String(n);
+}
+function inboxSelect(mode){
+ inboxMode=mode==="requests"?"requests":"notices";
+ if(S.tab==="avvisi"&&!document.hidden&&!$("app").inert){if(inboxMode==="requests"){inboxMarkRequests();disegnaRichieste();}else{S.visteFino=leggiVisti();disegnaAvvisi();segnaVisti();}}
+ inboxPaint();aggiornaBadge();
+}
+$("inbox-switch").addEventListener("click",e=>{const b=e.target.closest("[data-inbox]");if(b)inboxSelect(b.dataset.inbox);});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.tab==="avvisi"&&!$("app").inert)inboxSelect(inboxMode);});
 function aggiornaBadge() {
   const b = $("badge-avvisi");
   const visti = leggiVisti();
-  const n = S.tab === "avvisi" || !S.avvisi ? 0 : S.avvisi.filter((a) => tsAvviso(a) > visti).length;
+  const notices = !S.avvisi ? 0 : S.avvisi.filter(a=>tsAvviso(a)>visti).length;
+  const requests=inboxUnreadRequests().length;
+  const n=notices+requests;
+  const noticeCount=$("inbox-notice-count");noticeCount.hidden=!notices;noticeCount.textContent=notices>9?"9+":String(notices);
+  inboxPaint();
   b.hidden = n === 0;
   b.textContent = n > 9 ? "9+" : String(n);
   $("tab-avvisi").setAttribute("aria-label", "Avvisi" + (n ? ", " + n + (n === 1 ? " nuovo" : " nuovi") : ""));
@@ -106,7 +138,7 @@ function impostaAvvisi(lista, silenzioso) {
   S.avvisi = lista;
   S.confermaId = S.confermaId && lista.some((a) => a.id === S.confermaId) ? S.confermaId : null;
   disegnaAvvisi();
-  if (S.tab === "avvisi") segnaVisti(); else aggiornaBadge();
+  if (S.tab === "avvisi" && inboxMode==="notices" && !document.hidden && !$("app").inert) segnaVisti(); else aggiornaBadge();
 }
 
 async function avvisoApi(corpo) {
@@ -332,6 +364,7 @@ function misuraTestata(){
 function mostraTestata(){annullaSnapHeader();resetMotoHeader();impostaOffsetHeader(0);}
 function suScroll(){
   const y=posizioneScroll(),delta=y-ultimoY;
+  if(document.documentElement.dataset.ui==="beta"||document.documentElement.dataset.ui4==="1"){ultimoY=y;return;}
   if(desktopWorkspace()||IN_IOS||ospite()||senzaIdentita()||minimalAttiva()){ultimoY=y;return;}
   // Gli eventi prodotti dallo snap stesso non devono interrompere l'animazione.
   if(scrollSnapAtteso!==null&&Math.abs(y-scrollSnapAtteso)<2){ultimoY=y;return;}
@@ -376,9 +409,7 @@ function vaiTab(nome) {
   ultimoY = 0;
   mostraTestata();
   if (nome === "avvisi") {
-    S.visteFino = leggiVisti(); // quello che arriva dopo è "nuovo"
-    disegnaAvvisi();
-    segnaVisti();
+    inboxSelect(inboxUnreadRequests().length?"requests":"notices");
   } else {
     aggiornaBadge();
   }

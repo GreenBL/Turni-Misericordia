@@ -299,8 +299,20 @@ function ccChecks(id, selected) {
     lab.append(input,document.createTextNode(g.slice(0,3)+" "+t));$(id).append(lab);
   }));
 }
+function u4FilterAdmin(){
+ const input=$("u4-admin-search"),result=$("u4-admin-results");if(!input||!result)return;
+ const q=input.value.trim().toLocaleLowerCase("it");let n=0;
+ for(const tile of $("cc-home").querySelectorAll("[data-cc-page]")){
+  const match=!q||tile.textContent.toLocaleLowerCase("it").includes(q);
+  tile.toggleAttribute("data-u4-filtered",!match);
+  if(match&&!tile.hidden)n++;
+ }
+ result.textContent=q?n+" strumenti trovati":"";
+}
+$("u4-admin-search").addEventListener("input",u4FilterAdmin);
 function ccKpi(){
   const k=$("cc-kpi");k.replaceChildren();
+  const week=$("u4-admin-week");if(week)week.textContent=S.settimana?periodoSettimana(S.settimana):"Settimana non disponibile";
   [["Volontari",S.volontari.length],["Posti occupati",Object.values(S.slot).reduce((a,x)=>a+x.length,0)],["Richieste aperte",(S.richieste||[]).filter(r=>r.stato==="aperta").length],["Prenotazioni",bookingV2()?(S.prenotazioni?.aperte?"Aperte":"Chiuse"):(S.bloccati?"Bloccato":"Aperto")]].forEach(([a,b])=>{
     const el=document.createElement("div"),v=document.createElement("strong");el.className="cc-kpi";v.textContent=b;el.append(document.createTextNode(a),v);k.append(el);
   });
@@ -352,6 +364,7 @@ function apriAdmin(pin) {
   $("admin").scrollTop=0;ccSetPriorita("info");
   ccLoaded=false;ccFeedback("Configurazione disponibile nelle sezioni dedicate.","info");
   ccKpi();
+  if($("u4-admin-search")){$("u4-admin-search").value="";u4FilterAdmin();}
   $("cc-vol").replaceChildren(...S.volontari.map(v=>new Option(titolo(v.nome),v.nome)));
   $("booking-admin-target").value="active";$("booking-danger-target").value="active";bookingAdminChecks();bookingAdminRefresh();
   ccChecks("cc-chiusi",S.nonDisp);
@@ -376,7 +389,7 @@ function chiudiAdmin() {
   document.body.style.overflow = "";
   $("app").inert = false;
   $("fab").inert = false;
-  $("apri-tenda").focus({ preventScroll: true });
+  (document.documentElement.dataset.ui4==="1"&&!ospite()&&!minimalAttiva()?document.querySelector('[data-u4-top="apri-tenda"]'):$("apri-tenda"))?.focus({preventScroll:true});
 }
 function apriTenda() {
   if (!S.pronto) { toast("Caricamento in corso…"); return; }
@@ -394,7 +407,7 @@ function apriImpostazioni(){
 function chiudiImpostazioni(){
   if(!$("settings-panel").classList.contains("aperta")||$("settings-panel").classList.contains("chiude"))return;
   chiudiOverlay("settings-panel","settings-sheet");
-  setTimeout(()=>{$("minimal-view").inert=false;$(minimalAttiva()?"min-settings":"apri-impostazioni").focus({preventScroll:true});},240);
+  setTimeout(()=>{$("minimal-view").inert=false;(document.documentElement.dataset.ui4==="1"&&!minimalAttiva()&&!ospite()?document.querySelector('[data-u4-top="apri-impostazioni"]'):$(minimalAttiva()?"min-settings":"apri-impostazioni"))?.focus({preventScroll:true});},240);
 }
 
 // Web Push: local capability token, no credential or secret in public source.

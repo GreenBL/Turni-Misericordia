@@ -183,12 +183,63 @@ const altriSu = (k, nome) => (S.slot[k] || []).filter((n) => n !== nome).length;
 function aggiornaBarra() { $("barra-turni").hidden = ospite()||senzaIdentita()||S.tab !== "turni" || S.bloccati; }
 
 // Con i turni bloccati: niente cognomi da scegliere, ma il programma della settimana e le richieste
+function supervisorApply(st){
+  if(st.authRole!=="supervisor"||st.authNome!=="supervisor")throw Error("Risposta del server non compatibile con il ruolo Supervisore.");
+  if(!settimanaValida(st.settimana))throw Error("Il server non ha restituito una settimana valida.");
+  const arr=x=>Array.isArray(x)?x.filter(v=>v&&typeof v==="object"):[];
+  const obj=x=>x&&typeof x==="object"&&!Array.isArray(x)?x:{};
+  rolesReady=true;authRole="supervisor";document.documentElement.dataset.role="supervisor";
+  document.documentElement.dataset.identity="guest";
+  delete document.documentElement.dataset.minimal;
+  S.volontario=null;S.versione=st.versione||"";S.settimana=st.settimana;S.slot=obj(st.slot);S.orari=obj(st.orari);S.nonDisp=Array.isArray(st.nonDisponibili)?st.nonDisponibili:[];S.cap=Number(st.capacita)||0;
+  S.prenotazioni=st.prenotazioni&&settimanaValida(st.prenotazioni.settimana)?st.prenotazioni:null;
+  S.disponibilita=obj(st.disponibilita);S.bloccati=!!st.bloccati;S.volontari=arr(st.volontari);S.eventiSettimana=arr(st.eventiSettimana);S.servizi=arr(st.servizi);S.avvisi=arr(st.avvisi);S.richieste=arr(st.richieste);S.pushDisponibili=false;S.avatars= obj(st.avatars);S.avatarFrames=obj(st.avatarFrames);S.sel=new Set();S.saved=new Set();
+  S.pronto=true;S.errore=false;S.aggiornato=new Date();
+  for(const id of ["sez-chi","sez-turni","legenda","sez-settimana","sez-richieste","sez-anteprima-lunedi","booking-home","stato-blocco","barra-turni","fab"])$(id).hidden=true;
+  $("top-settimana").textContent=periodoSettimana(S.settimana);
+  $("pill").textContent="Supervisione · Sola lettura";
+}
+function supervisorPaint(){
+ const box=$("supervisor-next");if(!box)return;box.hidden=!supervisore()||!S.pronto;if(box.hidden)return;
+ const list=x=>Array.isArray(x)?x.filter(Boolean):[];
+ const label=x=>esc(String(x??""));
+ const today=giornoRoma(),tomorrow=spostaData(today,1);
+ const clock='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+ const shield='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>';
+ const person=n=>'<span class="sg-nome sup-person">'+sharedAvatarHTML(n)+'<span class="shift-person-copy"><span>'+label(titolo(n))+'</span></span></span>';
+ const weekHTML=(title,week,slots,orari,availability,provisional)=>{
+   const status=provisional?"Provvisoria":S.bloccati?"Definitiva":"Corrente";
+   if(!settimanaValida(week))return '<section class="sup-week card" data-provisional="'+provisional+'"><h2>'+title+'</h2><p class="sub">Programma non disponibile.</p></section>';
+   const assigned=Object.values(slots||{}).reduce((a,v)=>a+list(v).length,0);
+   const days=Array.from({length:7},(_,d)=>{
+     const date=spostaData(week,d),isToday=date===today,isTomorrow=date===tomorrow,day=GIORNI[d]||"Domenica";
+     const holiday=list(availability?.festivi).map(Number).includes(d);
+     const heading='<div class="sup-day-head">'+dayCalendarIcon(date,-1)+'<div class="sup-day-copy"><strong>'+label(day)+'</strong><small>'+label(dataIT(date).slice(0,5))+'</small></div>'+(isToday?'<span class="oggi-pill">Oggi</span>':isTomorrow?'<span class="domani-pill">Domani</span>':'')+'</div>';
+     const cells=holiday?availabilityHolidayHTML():'<div class="sup-shifts">'+["M","P"].map(t=>{
+       const k=d+"-"+t,names=list(slots?.[k]).filter(n=>typeof n==="string"),closed=S.nonDisp.includes(k)&&!names.length;
+       return '<div class="sup-shift" data-shift="'+t+'"><div class="sup-shift-head"><span class="sup-shift-icon">'+(t==="M"?SVG_SOLE:SVG_TRAMONTO)+'</span><strong>'+(t==="M"?"Mattina":"Pomeriggio")+'</strong><small>'+names.length+(S.cap?"/"+S.cap:"")+'</small></div><div class="sup-people">'+(names.length?names.map(n=>'<div class="sg-nome sup-person">'+sharedAvatarHTML(n)+'<span class="shift-person-copy"><span>'+label(titolo(n))+'</span>'+(orari?.[k]?.[n]?'<small class="shift-custom-time">'+label(orari[k][n])+'</small>':'')+'</span></div>').join(""):'<span class="sup-empty">'+(closed?"Nessun turno previsto":"Nessun volontario")+'</span>')+'</div></div>';
+     }).join("")+'</div>';
+     const abs=Object.keys(availability?.assenze?.[d]||{}).map(n=>'<div class="sup-extra sup-absence"><strong>Assente</strong><span>'+label(titolo(n))+'</span></div>').join("");
+     const events=(provisional?weekCalendarEvents(week,date):list(S.eventiSettimana).filter(e=>e.data===date)).map(e=>'<div class="sup-extra sup-event"><strong>Evento'+(e.ora?" · "+label(e.ora):"")+'</strong><span>'+label(e.titolo||"")+'</span></div>').join("");
+     const services=list(S.servizi).filter(e=>e.data===date).map(e=>'<div class="sup-extra sup-service"><strong>Servizio · '+label(e.ora||"")+'</strong><span>'+label(list(e.volontari).map(n=>titolo(String(n))).join(", "))+'</span></div>').join("");
+     return '<article class="sup-day'+(isToday?' is-today':isTomorrow?' is-tomorrow':'')+(holiday?' is-holiday':'')+'">'+heading+cells+(abs||events||services?'<div class="sup-extras">'+abs+events+services+'</div>':'')+'</article>';
+   }).join("");
+   return '<section class="sup-week card" data-provisional="'+provisional+'"><header class="sup-week-head"><div><span class="sup-kicker">'+(provisional?"PROGRAMMA SUCCESSIVO":"PROGRAMMA ATTIVO")+'</span><h2>'+title+'</h2><p>'+label(periodoSettimana(week))+'</p></div><span class="sup-status">'+status+'</span></header><div class="sup-week-meta"><span>'+assigned+' assegnazioni</span><span>Mattina e pomeriggio</span></div><div class="sup-days">'+days+'</div></section>';
+ };
+ const p=S.prenotazioni;
+ const notices=list(S.avvisi).map(a=>'<article class="sup-feed-item"><strong>'+label(a.titolo||"Avviso")+'</strong><p>'+label(a.testo||"")+'</p></article>').join("");
+ const requests=list(S.richieste).map(r=>'<article class="sup-feed-item"><div class="sup-request-head"><strong>'+label(r.volontario||"Volontario")+'</strong><span>'+label(r.stato==="aperta"?"Da gestire":r.stato==="gestita"?"Gestita":r.stato||"")+'</span></div><p>'+label(r.tipo||"Variazione")+(r.settimana?" · "+label(r.settimana):"")+'</p></article>').join("");
+ const html='<div class="sup-hero"><div class="sup-hero-top"><span class="sup-shield">'+shield+'</span><span class="sup-kicker">AREA SUPERVISORE</span></div><h1>Programmazione turni</h1><p>Consulta entrambe le settimane, i servizi e le comunicazioni.</p><div class="sup-hero-meta"><span>'+shield+' Sola lettura</span><span>'+clock+' Aggiornamento automatico</span></div></div>'+weekHTML("Settimana corrente",S.settimana,S.slot,S.orari,S.disponibilita,false)+weekHTML("Prossima settimana",p?.settimana,p?.slot,p?.orari,p?.disponibilita,true)+'<div class="sup-feeds"><section class="card sup-feed"><header><h2>Avvisi</h2><span>'+list(S.avvisi).length+'</span></header>'+(notices||'<p class="sup-empty">Nessun avviso.</p>')+'</section><section class="card sup-feed"><header><h2>Richieste di variazione</h2><span>'+list(S.richieste).length+'</span></header>'+(requests||'<p class="sup-empty">Nessuna richiesta.</p>')+'</section></div>';
+ if(box.dataset.rendered!==html){box.innerHTML=html;box.dataset.rendered=html;}
+ if(typeof window.__supDesktopPaint==="function")window.__supDesktopPaint();
+}
 function disegnaVistaBloccata() {
   const b = (S.bloccati||ospite()) && S.pronto;
+  if(supervisore()){$("booking-home").hidden=true;$("stato-blocco").hidden=true;}
   ["sez-chi", "sez-turni", "legenda"].forEach((id) => $(id).classList.toggle("nascosto-b", b));
   $("sez-settimana").hidden = !b;
   disegnaAnteprimaLunedi();
-  $("sez-richieste").hidden = !S.pronto||ospite();
+  inboxPaint();
   $("stato-rich").hidden = !S.pronto||ospite();
   $("week-caption").textContent=ospite()?(S.bloccati?"Programma definitivo · Sola lettura":"Programma provvisorio · Sola lettura"):"Il contorno arancione indica una richiesta di variazione in attesa.";
   aggiornaBarra();
@@ -209,12 +260,12 @@ function sundayMondayHTML(p){
     const body=closed?'<span class="sg-vuoto">Nessun turno previsto</span>':names.length?names.map(n=>'<span class="sg-nome">'+sharedAvatarHTML(n)+'<span class="shift-person-copy"><span>'+esc(titolo(n))+'</span>'+bookingTimeHTML(k,n,p.orari||{})+'</span></span>').join(""):'<span class="sg-vuoto">Nessun volontario prenotato</span>';
     return '<div class="sg-c'+(!closed&&names.length>S.cap?' strao':'')+'"><div class="sg-e"><span class="sg-ico">'+(t==="M"?SVG_SOLE:SVG_TRAMONTO)+'</span>'+(t==="M"?"Mattina":"Pomeriggio")+(closed?"":"<i>"+names.length+"/"+S.cap+"</i>")+'</div><div class="sg-n">'+body+'</div></div>';
   }).join("")+'</div>'+availabilityHTML(day,0));
-  return '<section class="sunday-preview" aria-label="Anteprima del lunedì"><div class="sunday-preview-kicker"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>Prossima settimana</span><span>Provvisorio</span></div><article class="sg domani'+(holiday?' avail-holiday-day':'')+'">'+heading+cells+'<div class="sunday-preview-note">Il programma definitivo sarà disponibile da lunedì.</div></article></section>';
+  return '<section class="sunday-preview" aria-label="Anteprima del lunedì"><div class="sunday-preview-kicker"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>Prossima settimana</span><span>Provvisorio</span></div><article class="sg domani'+(holiday?' avail-holiday-day':'')+'">'+heading+cells+serviziHTML(0,"sunday",day)+'<div class="sunday-preview-note">Il programma definitivo sarà disponibile da lunedì.</div></article></section>';
 }
 function disegnaAnteprimaLunedi(){
   const section=$("sez-anteprima-lunedi"),box=$("anteprima-lunedi");
   if(!section||!box)return;
-  const preview=S.pronto?sundayMondayData():null;
+  const preview=S.pronto&&!supervisore()?sundayMondayData():null;
   section.hidden=!preview;
   if(!preview){if(box.childElementCount)box.replaceChildren();delete box.dataset.rendered;return;}
   const html=sundayMondayHTML(preview);
@@ -242,7 +293,7 @@ function disegnaSettimana() {
       return '<div class="sg-c' + (nomi.length > S.cap ? " strao" : "") + '"><div class="sg-e"><span class="sg-ico">' + (t === "M" ? SVG_SOLE : SVG_TRAMONTO) + "</span>" +
         (t === "M" ? "Mattina" : "Pomeriggio") + (chiuso ? "" : "<i>" + nomi.length + "/" + S.cap + "</i>") + '</div><div class="sg-n">' + corpo + "</div></div>";
     }).join("");
-    if(passato&&guestBoard){
+    if(passato&&(guestBoard||supervisore())){
       const label=g+(date[d]?" "+dataIT(date[d]).slice(0,5):"");
       return '<div class="sg passato" aria-label="'+esc(label)+', trascorso"><div class="sg-g">'+dayCalendarIcon(date[d],d)+'<strong>'+esc(label)+'</strong></div><div class="sg-t">'+celle+'</div>'+availabilityHTML(S.settimana,d)+serviziHTML(d)+eventiTurniHTML(date[d],"week")+'</div>';
     }
@@ -280,7 +331,7 @@ function disegnaRichieste() {
   const lista = S.richieste;
   const aperte = lista ? lista.filter((r) => r.stato === "aperta").length : 0;
   $("ric-conta").textContent = aperte ? aperte + " da gestire" : "";
-  $("lista-richieste").innerHTML = !lista ? "" : (lista.length ? lista.map(cardRichiesta).join("") : '<p class="ric-vuoto">Nessuna richiesta registrata.</p>');
+  $("lista-richieste").innerHTML = !lista ? '<p class="ric-vuoto">Caricamento richieste…</p>' : (lista.length ? [...lista].sort((a,b)=>Number(b.stato==="aperta")-Number(a.stato==="aperta")).map(cardRichiesta).join("") : '<p class="ric-vuoto">Nessuna richiesta registrata.</p>');
 }
 
 function impostaRichieste(lista, silenzioso) {
@@ -293,6 +344,8 @@ function impostaRichieste(lista, silenzioso) {
     if (nuove.length) toast("Nuova richiesta: " + titolo(nuove[0].volontario));
   }
   S.richieste = lista;
+  if(S.tab==="avvisi"&&inboxMode==="requests"&&!document.hidden&&!$("app").inert)inboxMarkRequests();
+  aggiornaBadge();
   if (S.confermaRichId && !lista.some((r) => r.id === S.confermaRichId)) S.confermaRichId = null;
   disegnaVistaBloccata();
 }
@@ -329,9 +382,14 @@ async function chiediEliminaRichiesta(id) {
 }
 
 // ---------- cassetti generici ----------
-const daOverlay = {};
+const daOverlay = {}, overlayTimers = new Map();
 function apriOverlay(id, foglioId, focusId) {
-  daOverlay[id] = document.activeElement;
+  if (overlayTimers.has(id)) {
+    clearTimeout(overlayTimers.get(id));
+    overlayTimers.delete(id);
+  } else {
+    daOverlay[id] = document.activeElement;
+  }
   const el = $(id);
   el.classList.remove("chiude");
   el.classList.add("aperta");
@@ -339,13 +397,20 @@ function apriOverlay(id, foglioId, focusId) {
   document.body.style.overflow = "hidden";
   $("app").inert = true;
   $("fab").inert = true;
-  if (focusId) $(focusId).focus({ preventScroll: true });
+  const sheet = $(foglioId);
+  if (el.classList.contains("u4-page-sheet")) sheet.scrollTop = 0;
+  const target = focusId && $(focusId);
+  if (target) {
+    const back = sheet.querySelector(".u4-back");
+    (el.classList.contains("u4-page-sheet") && target.matches("button") && back ? back : target).focus({preventScroll:true});
+  }
 }
 function chiudiOverlay(id, foglioId) {
   const el = $(id);
   if (!el.classList.contains("aperta") || el.classList.contains("chiude")) return;
   el.classList.add("chiude");
-  setTimeout(() => {
+  overlayTimers.set(id, setTimeout(() => {
+    overlayTimers.delete(id);
     el.classList.remove("aperta", "chiude");
     $(foglioId).style.transform = "";
     document.documentElement.style.removeProperty("--kb");
@@ -353,8 +418,9 @@ function chiudiOverlay(id, foglioId) {
     $("app").inert = false;
     $("fab").inert = false;
     const da = daOverlay[id];
-    if (da && da.focus) da.focus();
-  }, motionMs("exit"));
+    delete daOverlay[id];
+    if (da?.isConnected && da.focus) da.focus({preventScroll:true});
+  }, motionMs("exit")));
 }
 
 // ---------- richiesta di spostamento / permesso ----------
@@ -383,11 +449,12 @@ function srvPaint(){
   $("srv-vol").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(srv.vol.has(b.dataset.v))));
   $("srv-save").disabled=srv.busy||!srv.vol.size||!$("srv-ora").value;
   $("srv-save").textContent=srv.busy?"Attendi…":srv.id?"Salva modifiche":"Salva servizio";
-  $("srv-cancel").disabled=srv.busy;
+  $("srv-cancel").disabled=srv.busy;$("srv-date-select").disabled=srv.busy;
+  const count=$("u4-srv-count");if(count)count.textContent=srv.vol.size+(srv.vol.size===1?" partecipante selezionato":" partecipanti selezionati");
 }
 function srvLista(){
   const box=$("srv-list");box.replaceChildren();
-  serviziGiorno(srv.giorno).forEach(s=>{
+  serviziGiorno(srv.giorno,srv.settimana).forEach(s=>{
     const row=document.createElement("div"),label=document.createElement("span");
     row.className="srv-edit";label.textContent=s.ora+" · "+s.volontari.map(titolo).join(", ");
     const edit=document.createElement("button"),del=document.createElement("button");
@@ -398,21 +465,24 @@ function srvLista(){
   });
 }
 function apriServizio(){
-  if(rolesReady&&!roleStaff())return;
-  const g=giornoMenu;if(!g||!S.serviziDisponibili||g.settimana!==S.settimana||giornoPassato(g.d))return;
+  if(!roleStaff()||ospite())return;
+  const g=giornoMenu;if(!g||!S.serviziDisponibili||!srvDateValid(g.settimana,g.d))return;
   giornoMenu=null;$("giorno-menu").classList.remove("aperta","chiude");$("giorno-menu-foglio").style.transform="";
   srv={giorno:g.d,settimana:g.settimana,id:"",busy:false,vol:new Set()};
-  $("srv-title").textContent="Aggiungi servizio";$("srv-date").textContent=GIORNI[g.d]+" · "+dataIT(spostaData(g.settimana,g.d));
+  $("srv-title").textContent="Programma servizio";srvDateOptions();
   $("srv-ora").value="";$("srv-pin").value="";$("srv-error").textContent="";
   const box=$("srv-vol");box.replaceChildren();
   S.volontari.forEach(v=>{const b=document.createElement("button");b.type="button";b.className="opz";b.dataset.v=v.nome;b.textContent=titolo(v.nome);b.addEventListener("click",()=>{if(srv.busy)return;if(srv.vol.has(v.nome))srv.vol.delete(v.nome);else srv.vol.add(v.nome);srvPaint();});box.append(b);});
   srvLista();srvPaint();apriOverlay("servizio","srv-foglio",null);
 }
+function srvDateOptions(){const select=$("srv-date-select");select.replaceChildren();for(const week of srvWeeks()){const group=document.createElement("optgroup");group.label=week===S.settimana?"Settimana corrente":"Prossima settimana";for(let d=0;d<7;d++){if(!srvDateValid(week,d))continue;const date=spostaData(week,d);group.append(new Option((GIORNI[d]||"Domenica")+" · "+dataIT(date),date));}if(group.children.length)select.append(group);}select.value=spostaData(srv.settimana,srv.giorno);$("srv-date").textContent=(srv.settimana===S.settimana?"Settimana corrente":"Prossima settimana")+" · "+dataIT(select.value);}
+function srvDateChange(){if(srv.busy)return;const date=$("srv-date-select").value;for(const week of srvWeeks())for(let d=0;d<7;d++)if(srvDateValid(week,d)&&spostaData(week,d)===date){srv.settimana=week;srv.giorno=d;srv.id="";srv.vol.clear();$("srv-ora").value="";$("srv-error").textContent="";srvDateOptions();srvLista();srvPaint();return;}}
+function openServicePlanner(){if(!roleStaff()||!S.pronto||!S.serviziDisponibili)return;const week=srvWeeks().find(w=>spostaData(w,6)>=giornoRoma());if(!week)return;const next=spostaData(S.settimana,7),target=giornoRoma()===spostaData(S.settimana,6)?next:week;const d=Array.from({length:7},(_,i)=>i).find(i=>srvDateValid(target,i));if(d===undefined)return;giornoMenu={d,settimana:target};apriServizio();}
 function chiudiServizio(){if(srv.busy)return;$("srv-pin").value="";chiudiOverlay("servizio","srv-foglio");}
 async function salvaServizio(elimina=""){
   if(srv.busy)return;
   const err=$("srv-error"),pin=$("srv-pin").value.trim(),ora=$("srv-ora").value;
-  if(srv.settimana!==S.settimana||giornoPassato(srv.giorno)){err.textContent="La giornata non è più disponibile.";return;}
+  if(!srvDateValid(srv.settimana,srv.giorno)){err.textContent="La giornata non è più disponibile.";return;}
   if(!roleStaff()&&!/^\d{4,8}$/.test(pin)){err.textContent="Inserisci il PIN (4–8 cifre).";$("srv-pin").focus();return;}
   if(!elimina&&(!/^([01]\d|2[0-3]):[0-5]\d$/.test(ora)||!srv.vol.size)){err.textContent="Specifica l’ora e almeno un volontario.";return;}
   srv.busy=true;err.textContent="";$("srv-pin").value="";srvPaint();srvLista();
@@ -449,6 +519,11 @@ function rqPaint() {
   $("rq-context").textContent=hint+" La richiesta resta in attesa di gestione.";
   $("rq-invia").disabled=rq.invio||!rq.vol||rq.giorno===null;
   $("rq-annulla").disabled=rq.invio;
+  if(document.documentElement.dataset.ui4==="1"){
+    const progress=$("u4-rq-progress"),review=$("u4-rq-review");
+    if(progress)progress.querySelectorAll("[data-rq-step]").forEach(el=>{const step=Number(el.dataset.rqStep);el.dataset.done=String(step===1||step===2&&rq.giorno!==null||step===3&&!!rq.vol&&rq.giorno!==null);});
+    if(review)review.textContent=rq.giorno===null?"Seleziona una data per verificare la richiesta.":rq.tipo+" · "+GIORNI[rq.giorno]+" "+dataIT(spostaData(rq.settimana,rq.giorno))+(rq.vol?" · "+titolo(rq.vol):"");
+  }
 }
 function apriRichiesta(giorno = null) {
   if(ospite()||senzaIdentita()||!S.pronto||rq.invio)return;

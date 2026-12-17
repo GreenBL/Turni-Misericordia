@@ -11,17 +11,18 @@ function futureEventsReset(){futureEventGeneration++;futureEventCache.clear();fu
 function futureEventsScope(){const owner=JSON.stringify([localIdentity,authMode,authToken]);if(owner!==futureEventOwner){futureEventsReset();futureEventOwner=owner;}return owner;}
 function futureEventMonths(week){return [...new Set([week.slice(0,7),spostaData(week,6).slice(0,7)])];}
 function weekCalendarEvents(week,date){
- if(!week||ospite()||senzaIdentita())return [];
+ if(!week||(ospite()&&!supervisore())||senzaIdentita())return [];
  if(week===S.settimana)return S.eventiSettimana.filter(e=>e.data===date);
  futureEventsScope();return (futureEventCache.get(date.slice(0,7))?.rows||[]).filter(e=>e.data===date);
 }
 function futureEventsState(week){futureEventsScope();const months=futureEventMonths(week);return months.some(m=>futureEventFlights.has(m))?"loading":months.every(m=>futureEventCache.has(m)&&!futureEventCache.get(m).stale)?"ready":"unavailable";}
 function futureEventsRefresh(week){
+ if(supervisore())supervisorPaint();
  if(bookingDraft?.week===week&&!$("booking-panel").hidden)bookingEventsPaint();
  if($("vista").classList.contains("aperta")&&vistaData().week===week){vistaExportRefresh();vistaEventsStatus();}
 }
 function loadFutureWeekEvents(week){
- if(!week||week===S.settimana||ospite()||senzaIdentita()||!settimanaValida(week))return Promise.resolve();
+ if(!week||week===S.settimana||(ospite()&&!supervisore())||senzaIdentita()||!settimanaValida(week))return Promise.resolve();
  const owner=futureEventsScope(),gen=futureEventGeneration;
  const jobs=futureEventMonths(week).map(month=>{
    const hit=futureEventCache.get(month);if(hit&&Date.now()-hit.at<30000)return Promise.resolve();
@@ -273,6 +274,7 @@ careerThemeApply();careerPaintOwnAvatar();void refreshAvatarCatalog();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)void refreshAvatarCatalog();});
 $("identity-continue").onclick=()=>{if(identityChoice)changeIdentity(identityChoice);};
 $("identity-guest").onclick=()=>changeIdentity("guest");
+$("u4-profile-settings").onclick=()=>{if(profMemberPage!=="home")return;profileAfterClose=apriImpostazioni;profMemberBack();};$("u4-profile-notices").onclick=()=>{if(profMemberPage!=="home")return;profileAfterClose=()=>apriPush();profMemberBack();};
 $("header-profile").onclick=apriProfilo;$("min-profile").onclick=apriProfilo;
 
 
@@ -290,7 +292,7 @@ function initScrollEdge(){
   function hide(){if(visible){edge.classList.remove("edge-visible");visible=false;}}
   function update(){
     frame=0;
-    if(shown($("startup-splash"))||document.hidden){hide();return;}
+    if(shown($("startup-splash"))||document.hidden||(document.documentElement.dataset.ui4==="1"&&document.documentElement.dataset.u4OverlayOpen==="1")){hide();return;}
     let scroller=root,host=null;
     for(const [id,target] of routes){
       const el=$(id);
@@ -335,7 +337,7 @@ function initScrollEdge(){
   // Only watch visibility/layout changes and content insertion; ignore the edge's own updates.
   const observer=new MutationObserver(records=>{if(records.some(r=>r.target!==edge&&!edge.contains(r.target)))schedule();});
   observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden","class","aria-hidden","open"]});
-  observer.observe(document.documentElement,{attributes:true,attributeFilter:["data-tema","data-minimal","data-identity"]});
+  observer.observe(document.documentElement,{attributes:true,attributeFilter:["data-tema","data-minimal","data-identity","data-ui4","data-u4-overlay-open"]});
   schedule();
 }
 initScrollEdge();
@@ -345,6 +347,7 @@ function initPullRefresh(){
   const el=document.createElement("div");el.id="pull-refresh";el.dataset.state="idle";el.setAttribute("role","status");el.setAttribute("aria-live","polite");el.setAttribute("aria-label","");el.innerHTML='<svg class="ptr-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.2 8.5A8 8 0 1 0 20 13"/><path d="M19.2 3.5v5h-5"/></svg><svg class="ptr-result" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path/></svg>';document.body.append(el);
   const threshold=56;let gesture=null,busy=false,timer=0;
   function blocked(){
+    if(document.documentElement.dataset.ui4==="1"&&document.documentElement.dataset.u4OverlayOpen==="1")return true;
     if($("cal-import-dialog").open)return true;
     if(!S.pronto||senzaIdentita()||document.hidden||updateReloading||S.invio||S.salvando||S.caricando||$("net-recovery").open)return true;
     if(["startup-splash","booking-panel","cc-master-dialog","native-sheet","auth-test"].some(id=>!$(id).hidden&&getComputedStyle($(id)).display!=="none"))return true;
@@ -411,28 +414,51 @@ initPullRefresh();
 // Keep the compact booking action attached to the existing collapsing header.
 function initBookingSticky(){
   const sticky=$("booking-sticky"),source=$("booking-home-cta"),label=$("booking-sticky-label"),button=$("booking-sticky-cta"),variation=$("variation-sticky-cta"),variationSource=$("stato-rich");
-  let frame=0;
-  function paint(){
-    frame=0;
-    const live=S.tab==="turni"&&!minimalAttiva()&&!$("booking-home").hidden&&!ospite()&&!senzaIdentita()&&!!S.prenotazioni?.aperte;
-    const show=live&&source.getBoundingClientRect().bottom<=$("tabs").getBoundingClientRect().bottom+3;
-    const variationLive=S.tab==="turni"&&S.pronto&&!minimalAttiva()&&!ospite()&&!senzaIdentita()&&!variationSource.hidden&&!$("stato-blocco").hidden&&variationSource.getClientRects().length>0;
-    const showVariation=variationLive&&variationSource.getBoundingClientRect().bottom<=$("tabs").getBoundingClientRect().bottom+3;
+  const root=document.documentElement,reduce=matchMedia("(prefers-reduced-motion: reduce)");
+  let frame=0,exitTimer=0,wasBeta=false;
+  function resetExit(){clearTimeout(exitTimer);exitTimer=0;sticky.classList.remove("beta-fab-exit");sticky.inert=false;}
+  function setChildren(show,showVariation){
     if(button.hidden===show)button.hidden=!show;
     if(variation.hidden===showVariation)variation.hidden=!showVariation;
-    const any=show||showVariation;
-    if(sticky.hidden===any)sticky.hidden=!any;
     const both=show&&showVariation?"1":"0";if(sticky.dataset.both!==both)sticky.dataset.both=both;
+  }
+  function paint(){
+    frame=0;
+    const beta=root.dataset.ui==="beta",saveBar=beta&&!$("barra-turni").hidden;
+    const base=S.tab==="turni"&&!minimalAttiva()&&!ospite()&&!senzaIdentita();
+    const live=base&&!$("booking-home").hidden&&!!S.prenotazioni?.aperte;
+    const variationLive=base&&S.pronto&&!variationSource.hidden&&!$("stato-blocco").hidden&&variationSource.getClientRects().length>0;
+    const edge=(beta?$("testata"):$("tabs")).getBoundingClientRect().bottom+3;
+    let show=live&&!saveBar&&source.getBoundingClientRect().bottom<=edge;
+    let showVariation=variationLive&&!saveBar&&variationSource.getBoundingClientRect().bottom<=edge;
+    if(beta&&live&&variationLive){const together=show&&showVariation;show=together;showVariation=together;}
+    const any=show||showVariation;
     const saved=source.dataset.saved==="1",copy=(saved?"Modifica":"Prenota")+" prossima settimana";
     if(label.textContent!==copy)label.textContent=copy;
     if(button.dataset.saved!==(saved?"1":"0"))button.dataset.saved=saved?"1":"0";
+    if(button.getAttribute("aria-label")!==copy){button.setAttribute("aria-label",copy);button.title=copy;}
+    variation.setAttribute("aria-label","Richiedi variazione");variation.title="Richiedi variazione";
+    if(beta!==wasBeta){resetExit();sticky.classList.remove("beta-fab-enter");wasBeta=beta;}
+    if(!beta){resetExit();setChildren(show,showVariation);sticky.hidden=!any;return;}
+    if(!base||saveBar){resetExit();sticky.classList.remove("beta-fab-enter");sticky.hidden=true;setChildren(false,false);return;}
+    if(any){
+      const entering=sticky.hidden||sticky.classList.contains("beta-fab-exit");
+      resetExit();setChildren(show,showVariation);sticky.hidden=false;
+      if(entering){sticky.classList.remove("beta-fab-enter");void sticky.offsetWidth;sticky.classList.add("beta-fab-enter");}
+    }else if(!sticky.hidden&&!exitTimer){
+      sticky.classList.remove("beta-fab-enter");
+      sticky.inert=true;
+      if(reduce.matches){sticky.hidden=true;setChildren(false,false);resetExit();return;}
+      sticky.classList.add("beta-fab-exit");
+      exitTimer=setTimeout(()=>{sticky.hidden=true;setChildren(false,false);resetExit();},180);
+    }
   }
   function schedule(){if(!frame)frame=requestAnimationFrame(paint);}
   button.addEventListener("click",bookingOpen);
   variation.addEventListener("click",()=>apriRichiesta());
   window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("resize",schedule,{passive:true});
   const mo=new MutationObserver(schedule);
-  for(const el of [$("booking-home"),source,variationSource,$("stato-blocco"),$("tabs"),$("testata"),document.documentElement])mo.observe(el,{attributes:true,attributeFilter:["hidden","data-saved","data-attiva","data-minimal","data-identity","style","class"]});
+  for(const el of [$("booking-home"),source,variationSource,$("stato-blocco"),$("barra-turni"),$("tabs"),$("testata"),root])mo.observe(el,{attributes:true,attributeFilter:["hidden","data-saved","data-attiva","data-minimal","data-identity","data-ui","style","class"]});
   schedule();
 }
 // Track in-app views as real same-document browser history entries.

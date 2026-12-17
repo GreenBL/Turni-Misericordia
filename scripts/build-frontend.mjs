@@ -1,5 +1,5 @@
 // Reassemble classic scripts in their original order; preserves global hoisting.
-import {readFileSync,writeFileSync} from "node:fs";
+import {readFileSync,writeFileSync,mkdirSync} from "node:fs";
 const root=new URL("../",import.meta.url);
 const files=[
   "src/js/01-core.js",
@@ -13,7 +13,8 @@ const files=[
   "src/js/09-hours-desktop-christmas.js"
 ];
 const output=files.map(p=>readFileSync(new URL(p,root),"utf8")).join("");
-const release="r0298";
+const release="r"+String(JSON.parse(readFileSync(new URL("version.json",root),"utf8")).version).padStart(4,"0");
+if(!process.argv.includes("--check"))mkdirSync(new URL("assets/"+release+"/",root),{recursive:true});
 const target=new URL("assets/"+release+"/app.js",root);
 const cssFiles=[
   "src/css/01-base-components.css",
@@ -23,5 +24,6 @@ const cssFiles=[
   "src/css/05-seasonal.css"
 ];
 const products=[[target,output],[new URL("assets/"+release+"/app.css",root),cssFiles.map(p=>readFileSync(new URL(p,root),"utf8")).join("")],[new URL("assets/"+release+"/early.css",root),readFileSync(new URL("src/css/early.css",root),"utf8")]];
+for(const ext of ["js","css"])products.push([new URL("assets/"+release+"/foundation."+ext,root),readFileSync(new URL("src/"+ext+"/foundation."+ext,root),"utf8")]);
 for(const [path,content] of products){if(process.argv.includes("--check")){if(readFileSync(path,"utf8")!==content)throw Error("Bundle out of sync: "+path);}else writeFileSync(path,content);}
 console.log("Frontend bundles match sources");

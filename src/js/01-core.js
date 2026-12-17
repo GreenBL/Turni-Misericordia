@@ -118,9 +118,10 @@ try{authPendingToken=localStorage.getItem(AUTH_PENDING_KEY)||"";}catch(e){}
 if(!/^[a-f0-9]{64}$/.test(authPendingToken))authPendingToken="";
 let localIdentity="";
 try{localIdentity=localStorage.getItem(ID_KEY)||"";}catch(e){}
-const ospite=()=>localIdentity==="guest";
+const supervisore=()=>authMode==="secure"&&localIdentity==="supervisor";
+const ospite=()=>localIdentity==="guest"||localIdentity==="supervisor";
 const senzaIdentita=()=>!localIdentity;
-function syncIdentity(){document.documentElement.dataset.identity=ospite()?"guest":senzaIdentita()?"unset":"member";const name=ospite()?"Ospite":localIdentity?localIdentity.charAt(0)+localIdentity.slice(1).toLowerCase():"Profilo";for(const id of ["header-profile","min-profile"]){$(id).querySelector(".profile-name").textContent=name;$(id).querySelector(".id-avatar").textContent=ospite()?"–":name[0];}careerThemeApply();careerPaintOwnAvatar();}
+function syncIdentity(){document.documentElement.dataset.identity=ospite()?"guest":senzaIdentita()?"unset":"member";const name=supervisore()?"Supervisore":ospite()?"Ospite":localIdentity?localIdentity.charAt(0)+localIdentity.slice(1).toLowerCase():"Profilo";for(const id of ["header-profile","min-profile"]){$(id).querySelector(".profile-name").textContent=name;$(id).querySelector(".id-avatar").textContent=ospite()?"–":name[0];}careerThemeApply();careerPaintOwnAvatar();}
 let identityChoice="";
 const identityLoadingHTML=$("identity-names").innerHTML;
 function identityLoading(){const box=$("identity-names");box.setAttribute("aria-busy","true");box.innerHTML=identityLoadingHTML;identityChoice="";$("identity-continue").disabled=true;$("identity-continue").textContent="Continua";$("identity-status").textContent="Puoi consultare i turni anche come ospite.";}
@@ -140,8 +141,8 @@ async function changeIdentity(value){
 }
 function apriProfilo(){
   $("profile-avatar").textContent=ospite()?"–":localIdentity[0]||"?";$("profile-avatar").dataset.careerFrame="";$("profile-avatar").title="";
-  $("profile-name").textContent=ospite()?"Ospite":titolo(localIdentity);
-  $("profile-description").textContent=ospite()?(authMode==="secure"?"Ospite autorizzato · Sola lettura":"Consultazione · Sola lettura"):(roleAdmin()?"Admin · Volontario":roleStaff()?"Moderator · Volontario":"Volontario del Servizio Civile");
+  $("profile-name").textContent=supervisore()?"Supervisore":ospite()?"Ospite":titolo(localIdentity);
+  $("profile-description").textContent=supervisore()?"Supervisione · Sola lettura":ospite()?(authMode==="secure"?"Ospite autorizzato · Sola lettura":"Consultazione · Sola lettura"):(roleAdmin()?"Admin · Volontario":roleStaff()?"Moderator · Volontario":"Volontario del Servizio Civile");
   $("profile-change").textContent=ospite()?"Accedi come volontario":"Cambia volontario";
   $("profile-logout").hidden=ospite()&&authMode!=="secure";
   $("profile-change").hidden=authMode==="secure";$("profile-logout").textContent=authMode==="secure"?"Disattiva dispositivo":"Esci dal profilo";
@@ -153,6 +154,7 @@ function apriProfilo(){
   document.body.style.overflow="hidden";$("app").inert=true;$("fab").inert=true;$("minimal-view").inert=true;
   $("profile-sheet").scrollTop=0;profMenuOpen();profileAnimate("profile-enter");$("profile-back").focus({preventScroll:true});
 }
+let profileAfterClose=null;
 let profileReturnFocus=null,profilePreviousOverflow="",profileMotionTimer=0,profileClosing=false;
 const profileMotionClasses=["profile-enter","profile-forward","profile-backward","profile-tab-forward","profile-tab-backward","profile-exit"];
 function profileAnimate(cls){
@@ -169,6 +171,7 @@ function chiudiProfilo(){
     clearTimeout(profileMotionTimer);panel.classList.remove("aperta","prof-subview",...profileMotionClasses);
     document.body.style.overflow=profilePreviousOverflow;$("app").inert=false;$("fab").inert=false;$("minimal-view").inert=false;
     if(profileReturnFocus?.isConnected)profileReturnFocus.focus({preventScroll:true});
+    const next=profileAfterClose;profileAfterClose=null;if(next)queueMicrotask(next);
     panel.setAttribute("aria-hidden","true");profileReturnFocus=null;profileClosing=false;
   };
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){finish();return;}
@@ -244,7 +247,9 @@ function giornoPassato(d) { return Number.isInteger(d) && d>=0 && d<=6 && !!S.se
 function normalizzaServizi(lista) {
   return lista.filter(x=>x&&typeof x.id==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x.data)&&x.data>=giornoRoma()&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x.ora)&&Array.isArray(x.volontari)).map(x=>({id:x.id,data:x.data,ora:x.ora,volontari:[...new Set(x.volontari.filter(n=>typeof n==="string"))]})).sort((a,b)=>(a.data+a.ora).localeCompare(b.data+b.ora));
 }
-function serviziGiorno(d) { return S.settimana&&!giornoPassato(d)?S.servizi.filter(x=>x.data===spostaData(S.settimana,d)):[]; }
+function serviziGiorno(d,week=S.settimana) { if(!settimanaValida(week)||!Number.isInteger(d)||d<0||d>6)return [];const date=spostaData(week,d);return date>=giornoRoma()?S.servizi.filter(x=>x.data===date):[]; }
+function srvWeeks(){return settimanaValida(S.settimana)?[S.settimana,spostaData(S.settimana,7)]:[];}
+function srvDateValid(week,d){return srvWeeks().includes(week)&&Number.isInteger(d)&&d>=0&&d<=6&&spostaData(week,d)>=giornoRoma();}
 function partecipaServizio(n,d) { return serviziGiorno(d).some(x=>x.volontari.includes(n)); }
 const srvIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17V6a1 1 0 0 1 1-1h11v12M15 9h3l3 4v4h-2M3 17h2m4 0h6M8 8v5m-2.5-2.5h5"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>';
 const srvMark='<span class="srv-mark" role="img" aria-label="Partecipa a un servizio">'+srvIcon+'</span>';
@@ -275,10 +280,10 @@ function sharedAvatarNode(n){const el=profMake("span","prof-avatar");careerAvata
 function shiftPersonHTML(n,k,d,orari=S.orari){
   return sharedAvatarHTML(n)+'<span class="shift-person-copy"><span>'+esc(titolo(n))+'</span>'+bookingTimeHTML(k,n,orari)+'</span>'+(partecipaServizio(n,d)?srvMark:"");
 }
-function serviziHTML(d,view="week") {
+function serviziHTML(d,view="week",week=S.settimana) {
   serviceSyncWeek();
-  const rows=serviziGiorno(d);if(!rows.length)return "";
-  const day=spostaData(S.settimana,d),open=serviceExpanded.has(day),id="srv-"+view+"-"+day;
+  const rows=serviziGiorno(d,week);if(!rows.length)return "";
+  const day=spostaData(week,d),open=serviceExpanded.has(day),id="srv-"+view+"-"+day;
   const personIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>';
   const chevron='<svg class="srv-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
   return '<section class="srv-band srv-disclosure" data-service-day="'+day+'" data-open="'+open+'" aria-label="Servizi della giornata"><button type="button" class="srv-disclosure-toggle" aria-expanded="'+open+'" aria-controls="'+id+'"><span class="srv-disclosure-icon" aria-hidden="true">'+srvIcon+'</span><span class="srv-disclosure-label">Servizi programmati</span><span class="srv-count">'+rows.length+'</span>'+chevron+'</button><div class="srv-disclosure-body" id="'+id+'" aria-hidden="'+(!open)+'"'+(open?'':' inert')+'><div class="srv-disclosure-inner"><div class="srv-disclosure-list">'+rows.map((x,i)=>'<article class="srv-line"><div class="srv-head"><span class="srv-time">'+esc(x.ora)+'</span><span class="srv-item-label">Servizio'+(rows.length>1?' '+(i+1):'')+'</span></div><div class="srv-people">'+x.volontari.map(n=>'<span class="srv-person">'+sharedAvatarHTML(n)+'<span>'+esc(titolo(n))+'</span></span>').join("")+'</div></article>').join("")+'</div></div></div></section>';
@@ -527,7 +532,7 @@ async function netRetry(){
       const seq=S.seq;
       const st=await getStato(S.volontario,true);
       if(seq!==S.seq||S.invio||S.caricando||S.salvando||bookingBusy)throw Error("Un'altra operazione è in corso. Riprova.");
-      applica(st,false);togliPersi();disegnaTutto();profRefreshNext();
+      applica(st,false);if(!supervisore())togliPersi();disegnaTutto();if(!supervisore())profRefreshNext();
     }
     const uncertain=netState.uncertain;
     netState.fault=null;netState.uncertain=false;netState.dismissed=false;netState.lastFaultSample=null;

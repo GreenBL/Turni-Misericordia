@@ -98,6 +98,11 @@ function bookingFooter(){
   $("booking-clear").disabled=bookingBusy||!valid||![...d.keys].some(k=>!S.nonDisp.includes(k));
   $("booking-save").textContent=bookingBusy?"Salvataggio…":d.suggested?"Conferma turni":"Salva turni";
   $("booking-suggestion").hidden=!d.suggested;
+  betaBookingSummary();
+  if(document.documentElement.dataset.ui4==="1"){
+    const values=[d.keys.size,[...d.keys].filter(k=>k.endsWith("-M")).length,[...d.keys].filter(k=>k.endsWith("-P")).length];
+    ["u4-book-total","u4-book-morning","u4-book-afternoon"].forEach((id,i)=>{const el=$(id);if(el)el.textContent=String(values[i]);});
+  }
   if(!valid){$("booking-feedback").textContent="Le prenotazioni di questa settimana sono terminate.";document.querySelectorAll("#booking-days button,#booking-days input").forEach(el=>{el.disabled=true;});}
 }
 function bookingRender(){
@@ -114,14 +119,14 @@ function bookingRender(){
       const label=closed?(mine?"Assegnato · bloccato":"Non disponibile"):mine?"Scelto da te":full?"Al completo":(S.cap-others.length)+" posti liberi";
       const maleIndicator=!closed&&bookingHasMale(others,mine,localIdentity)?'<span class="booking-male" role="img" aria-label="Almeno un volontario uomo" title="Almeno un volontario uomo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="15" r="6"/><path d="M13.25 10.75 21 3M15 3h6v6"/></svg></span>':"";
       const names=[...others,...(mine?[localIdentity]:[])].map(n=>{const own=n===localIdentity,time=own?d.orari[k]:bookingTimeLabel(k,n,p.orari),name=esc(titolo(n));return (own?'<strong class="booking-own-name">'+name+'</strong>':name)+(time?" · "+esc(time):"");}).join(", ");
-      return '<div class="booking-slot-wrap"><button type="button" class="slot" data-book-slot="'+k+'" aria-pressed="'+mine+'" '+(disabled?"disabled":"")+'><span class="tick" aria-hidden="true">'+SVG_TICK+'</span><span class="riga1"><span class="ico">'+(t==="M"?SVG_SOLE:SVG_TRAMONTO)+'</span><span>'+(t==="M"?"Mattina":"Pomeriggio")+'</span></span><span class="booking-slot-meta"><span class="dots">'+dots+'</span>'+maleIndicator+'</span><span class="st">'+esc(label)+'</span><span class="nomi">'+names+'</span></button>'+(mine&&!closed?'<button type="button" class="booking-clock" data-book-clock="'+k+'" aria-expanded="'+(bookingRange?.key===k)+'" '+(bookingBusy?"disabled":"")+'>'+bookingClockSvg+esc(d.orari[k]||"Orario")+'</button>':"")+'</div>';
+      return '<div class="booking-slot-wrap"><button type="button" class="slot" data-book-slot="'+k+'" data-u4-book-state="'+(closed?(mine?'assigned':'closed'):mine?'selected':full?'full':'available')+'" aria-pressed="'+mine+'" '+(disabled?"disabled":"")+'><span class="tick" aria-hidden="true">'+SVG_TICK+'</span><span class="riga1"><span class="ico">'+(t==="M"?SVG_SOLE:SVG_TRAMONTO)+'</span><span>'+(t==="M"?"Mattina":"Pomeriggio")+'</span></span><span class="booking-slot-meta"><span class="dots">'+dots+'</span>'+maleIndicator+'</span><span class="st">'+esc(label)+'</span><span class="nomi">'+names+'</span></button>'+(mine&&!closed?'<button type="button" class="booking-clock" data-book-clock="'+k+'" aria-expanded="'+(bookingRange?.key===k)+'" '+(bookingBusy?"disabled":"")+'>'+bookingClockSvg+esc(d.orari[k]||"Orario")+'</button>':"")+'</div>';
     }).join("");
     return '<article class="booking-day'+(dayLocked?' booking-day-locked':'')+'"><h3>'+label+(dayLocked?'<small class="booking-day-locked-label">Prenotazioni bloccate · assegnazioni riservate all’admin</small>':'')+'</h3><div class="booking-day-grid"'+(dayLocked?' inert':'')+'>'+cards+(bookingRange&&Number(bookingRange.key[0])===i?bookingRangeHTML():"")+'</div>'+availabilityHTML(d.week,i,true)+'<div class="booking-events"></div></article>';
   }).join("");
   bookingRangeDraw();bookingFooter();bookingEventsPaint();
 }
 function bookingEventsPaint(){
- if(!bookingDraft)return;const week=bookingDraft.week,state=futureEventsState(week);const status=$("booking-events-status");status.hidden=state==="ready";status.textContent=state==="loading"?"Caricamento eventi…":"Eventi non ancora disponibili.";for(const [i,host] of [...$("booking-days").querySelectorAll(".booking-events")].entries()){const markup=eventiTurniHTML(spostaData(week,i),"booking",week);if(host.dataset.markup!==markup){host.innerHTML=markup;host.dataset.markup=markup;}}
+ if(!bookingDraft)return;const week=bookingDraft.week,state=futureEventsState(week);const status=$("booking-events-status");status.hidden=state==="ready";status.textContent=state==="loading"?"Caricamento eventi…":"Eventi non ancora disponibili.";for(const [i,host] of [...$("booking-days").querySelectorAll(".booking-events")].entries()){const markup=serviziHTML(i,"booking",week)+eventiTurniHTML(spostaData(week,i),"booking",week);if(host.dataset.markup!==markup){host.innerHTML=markup;host.dataset.markup=markup;}}
 }
 function bookingRangeHTML(){
   const q=bookingRange;
@@ -191,8 +196,9 @@ function bookingAdminChecks(){
 }
 
 function applica(st, reset) {
+  if(supervisore()){supervisorApply(st);return;}
   anonymousNotices=authMode==="secure"&&st.anonymousNotices===1;
-  rolesReady=authMode==="secure"&&st.rolesProtocol===1;authRole=rolesReady&&["admin","moderator","member","guest"].includes(st.authRole)?st.authRole:"member";document.documentElement.dataset.role=rolesReady?authRole:"legacy";
+  rolesReady=authMode==="secure"&&st.rolesProtocol===1;authRole=rolesReady&&["admin","moderator","member","guest","supervisor"].includes(st.authRole)?st.authRole:"member";document.documentElement.dataset.role=rolesReady?authRole:"legacy";
   if(rolesReady&&!roleStaff()&&$("admin").classList.contains("aperta"))chiudiAdmin();
   if (typeof st.oreAbilitate === "boolean") {
     ORE_ABILITATE = st.oreAbilitate;
@@ -210,7 +216,7 @@ function applica(st, reset) {
   const cambiaSettimana = !!S.settimana && nuovaSettimana !== S.settimana;
   S.settimana = nuovaSettimana;
   if(cambiaSettimana||ospite()||senzaIdentita())S.eventiSettimana=[];
-  if(!ospite()&&!senzaIdentita()&&Array.isArray(st.eventiSettimana))S.eventiSettimana=normalizzaEventiTurni(st.eventiSettimana);
+  if((!ospite()||supervisore())&&!senzaIdentita()&&Array.isArray(st.eventiSettimana))S.eventiSettimana=normalizzaEventiTurni(st.eventiSettimana);
   if(typeof st.pushAbilitate==="boolean"){const primaPush=S.pushDisponibili;S.pushDisponibili=st.pushAbilitate;if(S.pushDisponibili&&!primaPush)schedulePushPrompt();}
   if(Array.isArray(st.servizi)){S.serviziDisponibili=true;S.servizi=normalizzaServizi(st.servizi);}
   const primo = !S.pronto;
@@ -233,8 +239,8 @@ function applica(st, reset) {
   S.pronto = true;
   S.errore = false;
   bookingRemoteUpdate(S.prenotazioni);if($("admin").classList.contains("aperta"))bookingAdminRefresh();
-  if (!ospite()&&!senzaIdentita()&&Array.isArray(st.avvisi)) impostaAvvisi(st.avvisi);
-  if (!ospite()&&!senzaIdentita()&&Array.isArray(st.richieste)) impostaRichieste(st.richieste);
+  if ((!ospite()||supervisore())&&!senzaIdentita()&&Array.isArray(st.avvisi)) impostaAvvisi(st.avvisi);
+  if ((!ospite()||supervisore())&&!senzaIdentita()&&Array.isArray(st.richieste)) impostaRichieste(st.richieste);
   if (!ospite()&&!senzaIdentita()&&ORE_ABILITATE && Array.isArray(st.ore)) impostaOre(st);
   const ora = new Date();
   S.aggiornato = ora;
@@ -455,7 +461,7 @@ function impostaMinimal(attiva){
   $("settings-minimal").checked=minimalAttiva();
   window.scrollTo(0,0);
 }
-function disegnaTutto() { disegnaPeriodo(); disegnaChips(); disegnaGiorni(); disegnaHint(); disegnaBar(); disegnaStato(); disegnaVistaBloccata(); disegnaVista(); disegnaMinimal(); profRenderBookings(); }
+function disegnaTutto() { betaWeekSummary(); $("srv-plan-item").hidden=!(roleStaff()&&S.pronto&&S.serviziDisponibili&&!ospite());if(supervisore()){supervisorPaint();if(S.prenotazioni?.settimana)void loadFutureWeekEvents(S.prenotazioni.settimana);return;} disegnaPeriodo(); disegnaChips(); disegnaGiorni(); disegnaHint(); disegnaBar(); disegnaStato(); disegnaVistaBloccata(); disegnaVista(); disegnaMinimal(); profRenderBookings(); supervisorPaint();if(supervisore()&&S.prenotazioni?.settimana)void loadFutureWeekEvents(S.prenotazioni.settimana); }
 
 // ---------- azioni ----------
 function toggle(k) {
@@ -713,10 +719,10 @@ async function avviaInternal() {
     return true;
   } catch (e) {
     terminaSplash(true);
-    $("errore-msg").textContent = e.message;
+    $("errore-msg").textContent = e.message||"Errore durante il caricamento. Riprova senza disattivare il dispositivo.";
     $("errore").classList.add("show");
     S.errore = true;
-    if(authMode==="secure"&&authTokenValid(authToken)&&!authEnding){authRecoveryWait=true;authLog("Sincronizzazione accesso non riuscita: "+(e.netKind||"risposta non valida"));authScheduleRecovery();}
+    if(authMode==="secure"&&authTokenValid(authToken)&&!authEnding){authRecoveryWait=!supervisore();authLog("Sincronizzazione accesso non riuscita: "+(e.netKind||e.message||"risposta non valida"));if(authRecoveryWait)authScheduleRecovery();}
     if(authMode==="secure"&&senzaIdentita()){authScreen("boot",e.message);}else if(senzaIdentita()){$("identity-names").setAttribute("aria-busy","false");identityChoice="";$("identity-continue").disabled=true;$("identity-continue").textContent="Continua";$("identity-status").textContent="Impossibile caricare i volontari. Riprova o entra come ospite.";const retry=document.createElement("button");retry.className="id-secondary";retry.textContent="Riprova";retry.onclick=()=>{retry.remove();avvia();};$("identity-names").replaceChildren(retry);}
     if(!ospite()&&!senzaIdentita())disegnaAvvisi();
     disegnaMinimal();
