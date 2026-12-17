@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#0b131a">
 <script>try{if(localStorage.getItem("turni-tema")==="light"){document.documentElement.dataset.tema="light";document.querySelector('meta[name="theme-color"]').content="#eef5fa";}}catch(e){}</script>
 <script>try{if(localStorage.getItem("turni-ui-beta")==="1")document.documentElement.dataset.ui="beta"}catch(e){}</script>
-<link rel="stylesheet" href="assets/r0345/early.css">
+<link rel="stylesheet" href="assets/r0346/early.css">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -36,20 +36,29 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>try{if(localStorage.getItem("turni-tema")==="light")document.documentElement.dataset.tema="light";if(localStorage.getItem("turni-minimal")==="1")document.documentElement.dataset.minimal="1";const p=localStorage.getItem("turni-identita");document.documentElement.dataset.auth="pending";document.documentElement.dataset.identity=p==="guest"?"guest":p?"member":"unset"}catch(e){}</script>
-<link rel="stylesheet" href="assets/r0345/app.css">
-<link rel="stylesheet" href="assets/r0345/foundation.css">
+<link rel="stylesheet" href="assets/r0346/app.css">
+<link rel="stylesheet" href="assets/r0346/foundation.css">
 <style>
 /* Startup only. Keep the access screen independent. */
+html{--launch-bg:#091421}
+html[data-tema="light"]{--launch-bg:#f3f8fc}
+html:not(.startup-ready):not([data-minimal="1"]):has(#startup-splash:not([hidden])),
+html:not(.startup-ready):not([data-minimal="1"]):has(#startup-splash:not([hidden])) body{
+ background:var(--launch-bg)!important;
+}
 #startup-splash{
- --sky:#091421;--halo:#123952;--sp-title:#f6fafc;--sp-subtitle:#ffda80;
+ box-sizing:border-box;margin:0;inset:0;min-height:100dvh;
+ /* Paint through the home indicator even while the visual viewport resizes. */
+ box-shadow:0 0 0 100vmax var(--launch-bg);
+ --sky:var(--launch-bg);--halo:#123952;--sp-title:#f6fafc;--sp-subtitle:#ffda80;
  --sp-muted:#b1ccdc;--sp-accent:#7ddcff;--sp-track:#ffffff20;
  background:var(--sky);transition:opacity 280ms ease-out;
 }
 :root[data-tema="light"] #startup-splash{
- --sky:#f3f8fc;--halo:#d1eafa;--sp-title:#102b42;--sp-subtitle:#805917;
+ --halo:#d1eafa;--sp-title:#102b42;--sp-subtitle:#805917;
  --sp-muted:#415e73;--sp-accent:#006fa1;--sp-track:#00487620;
 }
-#startup-splash::before{background:radial-gradient(ellipse at 50% 40%,var(--halo),var(--sky) 70%);animation:none}
+#startup-splash::before{background:radial-gradient(ellipse 74% 58% at 50% 40%,var(--halo),var(--sky) 100%);animation:none}
 #startup-splash .launch{
  position:relative;display:grid;justify-items:center;text-align:center;width:min(100%,410px);
  color:var(--sp-title);font-family:"Plus Jakarta Sans",system-ui,sans-serif;
@@ -79,7 +88,7 @@
  .launch-name{font-size:24px;margin-top:22px}
  .launch-place{margin-top:5px}
  .launch-state{margin-top:15px}
- #startup-splash .launch{margin-bottom:26px}
+ #startup-splash[data-wait="long"] .launch{transform:translateY(-12px)}
 }
 @media(prefers-reduced-motion:no-preference){
  #startup-splash .launch{animation:launch-in 360ms ease-out backwards}
@@ -765,7 +774,7 @@ window.__turniBootFailed=show;
 window.__turniBootOK=function(){window.__turniBootStarted=true;clearTimeout(timer);};
 })();
 </script>
-<script src="assets/r0345/app.js"></script>
-<script src="assets/r0345/foundation.js"></script>
+<script src="assets/r0346/app.js"></script>
+<script src="assets/r0346/foundation.js"></script>
 </body>
 </html>
