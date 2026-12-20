@@ -413,13 +413,13 @@ function profBookingVisibility(){
   if(member&&profMemberPage==="home"){
     const menu=$("prof-bookings-menu");
     const links=[profMemberLink("Le mie prenotazioni",profCalIcon,profOpenBookings,"Turni salvati e prossima settimana")];
-    if(authMode==="secure"){links.push(profMemberLink("Mance in sospeso",profTipsIcon,tipsOpen,"Contatore personale"));const ready=profMemberCache?.nome===localIdentity;const history=profMemberLink("Storico servizi",profHistoryIcon,()=>{profMemberMonth="";profMemberPageSet("history");},"Archivio delle attività");const people=profMemberLink("Altri volontari",profUsersIcon,()=>{profMemberTab="people";profMemberPeriod="all";profMemberPageSet("people");},"Profili e classifica");const career=profMemberLink("Carriera e ricompense",CAREER_ICON,()=>profMemberPageSet("career"),"Livelli, avatar e temi");for(const b of [history,people,career])b.disabled=!ready;links.push(history,people);if(!profileUI4())links.push(career);}
+    if(authMode==="secure"){links.push(profMemberLink("Mance in sospeso",profTipsIcon,()=>tipsOpen(),"Contatore personale"),profMemberLink("Ore da recuperare",profSvg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),()=>tipsOpen(true),"Saldo personale di ore e minuti"));const ready=profMemberCache?.nome===localIdentity;const history=profMemberLink("Storico servizi",profHistoryIcon,()=>{profMemberMonth="";profMemberPageSet("history");},"Archivio delle attività");const people=profMemberLink("Altri volontari",profUsersIcon,()=>{profMemberTab="people";profMemberPeriod="all";profMemberPageSet("people");},"Profili e classifica");const career=profMemberLink("Carriera e ricompense",CAREER_ICON,()=>profMemberPageSet("career"),"Livelli, avatar e temi");for(const b of [history,people,career])b.disabled=!ready;links.push(history,people);if(!profileUI4())links.push(career);}
     const signature=JSON.stringify([localIdentity,authMode]);
     if(menu.dataset.signature!==signature||menu.querySelectorAll("button").length!==links.length){menu.replaceChildren(profMake("h3","prof-home-section-label","Attività e strumenti"),...links);menu.dataset.signature=signature;}else{menu.querySelectorAll("button").forEach((b,i)=>{b.disabled=links[i].disabled;});}
   }
 }
 const tipsFmt=new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"});
-let recoveryMode=false;
+let recoveryMode=false,recoveryFromUtilities=false;
 function counterFormat(n){
   if(!recoveryMode)return tipsFmt.format(n/100);
   const h=Math.floor(n/60),m=n%60;
@@ -432,13 +432,9 @@ const recoveryItem=$("ut-recovery-item");
 new MutationObserver(()=>{recoveryItem.hidden=!recoveryAllowed();})
   .observe($("tenda"),{attributes:true,attributeFilter:["class","aria-hidden"]});
 $("ut-recovery").addEventListener("click",()=>{
-  if(!recoveryAllowed())return;
-  chiudiTenda();
-  motionAfter("exit",()=>requestAnimationFrame(()=>{
-    if(!recoveryAllowed()||profileClosing||tipsBusy)return;
-    apriProfilo();
-    tipsOpen(true);
-  }));
+  if(!recoveryAllowed()||profileClosing||tipsBusy)return;
+  $("ut-recovery").focus({preventScroll:true});
+  apriProfilo(true);
 });
 let tipsSaved=0,tipsDraft=0,tipsRev=0,tipsReady=false,tipsBusy=false,tipsMessage="",tipsConflict=false,tipsEpoch=0;
 function tipsRender(){
@@ -472,11 +468,14 @@ async function tipsApi(azione,extra={}){
   if(!j.ok||!Number.isInteger(value)||value<0||value>1000000||!Number.isInteger(j.revision)||j.revision<0)throw Error(j.errore||"Contatore non disponibile.");
   return {value,revision:j.revision};
 }
-function tipsOpen(recovery=false){
+function tipsOpen(recovery=false,fromUtilities=false){
   if(profileClosing||tipsBusy||!recoveryAllowed())return;
   recoveryMode=recovery===true;
-  profileRemember();profMemberPage="tips";$("profile-panel").classList.add("prof-subview");$("profile-title").textContent=recoveryMode?"Ore da recuperare":"Mance in sospeso";profBookingVisibility();
-  profileArrive(false);void tipsLoad();
+  recoveryFromUtilities=recoveryMode&&fromUtilities;
+  if(!recoveryFromUtilities)profileRemember();
+  profMemberPage="tips";$("profile-panel").classList.add("prof-subview");$("profile-title").textContent=recoveryMode?"Ore da recuperare":"Mance in sospeso";profBookingVisibility();
+  if(!recoveryFromUtilities)profileArrive(false);
+  void tipsLoad();
 }
 async function tipsLoad(){
   if(tipsBusy)return;const epoch=++tipsEpoch;tipsReady=false;tipsBusy=true;tipsConflict=false;tipsMessage="Caricamento del saldo…";tipsRender();
@@ -495,9 +494,11 @@ async function tipsSave(){
   finally{tipsBusy=false;tipsRender();}
 }
 async function tipsBack(){
-  if(tipsBusy)return;
+  if(tipsBusy&&tipsReady)return;
   if(tipsReady&&tipsSaved!==tipsDraft&&!await nativeConfirm("Il saldo non salvato verrà scartato.",{title:"Scartare le modifiche?",danger:true,ok:"Scarta"}))return;
-  ++tipsEpoch;profMemberPage="home";profMenuOpen();profileArrive(true);
+  ++tipsEpoch;tipsBusy=false;
+  if(recoveryFromUtilities){chiudiProfilo();return;}
+  profMemberPage="home";profMenuOpen();profileArrive(true);
 }
 function profOpenBookings(){
   if(profileClosing||ospite()||senzaIdentita())return;
@@ -943,7 +944,7 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261220.r0350";
+const APP_BUILD="2.0.20261220.r0351";
 // Measure only fragment navigation bars; no scroll listeners or animation-frame loops.
 function initFragmentGlass(){
  if(typeof ResizeObserver!=="function")return;

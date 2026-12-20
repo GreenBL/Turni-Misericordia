@@ -158,7 +158,7 @@ async function changeIdentity(value){
   S.sel=new Set(S.saved);
   const url=new URL(location.href);url.hash="";location.replace(url.href);
 }
-function apriProfilo(){
+function apriProfilo(directRecovery=false){
   $("profile-avatar").textContent=ospite()?"–":localIdentity[0]||"?";$("profile-avatar").dataset.careerFrame="";$("profile-avatar").title="";
   $("profile-name").textContent=supervisore()?"Supervisore":ospite()?"Ospite":titolo(localIdentity);
   $("profile-description").textContent=supervisore()?"Supervisione · Sola lettura":ospite()?(authMode==="secure"?"Ospite autorizzato · Sola lettura":"Consultazione · Sola lettura"):(roleAdmin()?"Admin · Volontario":roleStaff()?"Moderator · Volontario":"Volontario del Servizio Civile");
@@ -171,7 +171,9 @@ function apriProfilo(){
   profMemberPage="home";panel.classList.remove("prof-subview");$("profile-title").textContent=ospite()?"Profilo ospite":"Il tuo profilo";
   panel.classList.add("aperta");panel.setAttribute("aria-hidden","false");
   document.body.style.overflow="hidden";$("app").inert=true;$("fab").inert=true;$("minimal-view").inert=true;
-  $("profile-sheet").scrollTop=0;profMenuOpen();profileAnimate("profile-enter");$("profile-back").focus({preventScroll:true});
+  $("profile-sheet").scrollTop=0;
+  if(directRecovery===true)tipsOpen(true,true);else profMenuOpen();
+  profileAnimate("profile-enter");$("profile-back").focus({preventScroll:true});
 }
 let profileAfterClose=null;
 let profileReturnFocus=null,profilePreviousOverflow="",profileMotionTimer=0,profileClosing=false;
