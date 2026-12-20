@@ -419,26 +419,46 @@ function profBookingVisibility(){
   }
 }
 const tipsFmt=new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"});
-const tipsAmounts=[10,50,100,200,500];
+let recoveryMode=false;
+function counterFormat(n){
+  if(!recoveryMode)return tipsFmt.format(n/100);
+  const h=Math.floor(n/60),m=n%60;
+  return [h?h+" h":"",m||!h?m+" min":""].filter(Boolean).join(" ");
+}
+function recoveryAllowed(){
+  return authMode==="secure"&&!ospite()&&!supervisore()&&!senzaIdentita();
+}
+const recoveryItem=$("ut-recovery-item");
+new MutationObserver(()=>{recoveryItem.hidden=!recoveryAllowed();})
+  .observe($("tenda"),{attributes:true,attributeFilter:["class","aria-hidden"]});
+$("ut-recovery").addEventListener("click",()=>{
+  if(!recoveryAllowed())return;
+  chiudiTenda();
+  motionAfter("exit",()=>requestAnimationFrame(()=>{
+    if(!recoveryAllowed()||profileClosing||tipsBusy)return;
+    apriProfilo();
+    tipsOpen(true);
+  }));
+});
 let tipsSaved=0,tipsDraft=0,tipsRev=0,tipsReady=false,tipsBusy=false,tipsMessage="",tipsConflict=false,tipsEpoch=0;
 function tipsRender(){
   if(profMemberPage!=="tips")return;
   const view=$("prof-tips-view"),card=profMake("div","prof-member-card");view.replaceChildren(card);
   const total=profMake("div","tips-total");
-  total.append(profMake("small","prof-note","Totale da ricevere"),profMake("strong","",tipsReady?tipsFmt.format(tipsDraft/100):"—"));
+  total.append(profMake("small","prof-note",recoveryMode?"Ore da recuperare":"Totale da ricevere"),profMake("strong","",tipsReady?counterFormat(tipsDraft):"—"));
   total.setAttribute("aria-live","polite");card.append(total);
-  card.append(profMake("p","prof-note","Promemoria personale delle mance da ricevere. Aggiungi le nuove somme e sottrai quelle già ricevute."));
+  card.append(profMake("p","prof-note",recoveryMode?"Aggiungi il tempo da recuperare e sottrai quello già recuperato. Il saldo è personale e non modifica i turni.":"Promemoria personale delle mance da ricevere. Aggiungi le nuove somme e sottrai quelle già ricevute."));
   for(const sign of [1,-1]){
-    card.append(profMake("h3","",sign>0?"Aggiungi mancia":"Sottrai mancia ricevuta"));
+    card.append(profMake("h3","",recoveryMode?(sign>0?"Da recuperare":"Già recuperate"):sign>0?"Aggiungi mancia":"Sottrai mancia ricevuta"));
     const grid=profMake("div","tips-grid");
-    for(const n of tipsAmounts){
-      const b=profMake("button","",(sign>0?"+":"−")+(n/100).toLocaleString("it-IT",{minimumFractionDigits:n<100?2:0,maximumFractionDigits:2}));
-      b.type="button";b.dataset.sign=sign>0?"plus":"minus";b.setAttribute("aria-label",(sign>0?"Aggiungi ":"Sottrai ")+tipsFmt.format(n/100));
+    for(const n of (recoveryMode?[5,15,30,60,120]:[10,50,100,200,500])){
+      const b=profMake("button","",(sign>0?"+":"−")+(recoveryMode?counterFormat(n):(n/100).toLocaleString("it-IT",{minimumFractionDigits:n<100?2:0,maximumFractionDigits:2})));
+      b.type="button";b.dataset.sign=sign>0?"plus":"minus";b.setAttribute("aria-label",(sign>0?"Aggiungi ":"Sottrai ")+counterFormat(n));
       b.disabled=!tipsReady||tipsBusy||tipsConflict||tipsDraft+sign*n<0||tipsDraft+sign*n>1000000;
       b.onclick=()=>{tipsDraft+=sign*n;tipsMessage="Modifiche non salvate";tipsRender();};grid.append(b);
     }card.append(grid);
   }
-  const status=profMake("p","prof-note tips-status",tipsMessage||(tipsReady?"Saldo salvato: "+tipsFmt.format(tipsSaved/100):"Caricamento…"));status.setAttribute("role","status");card.append(status);
+  const status=profMake("p","prof-note tips-status",tipsMessage||(tipsReady?"Saldo salvato: "+counterFormat(tipsSaved):"Caricamento…"));status.setAttribute("role","status");card.append(status);
   const actions=profMake("div","tips-actions");
   const reset=profMake("button","id-secondary",tipsConflict||!tipsReady?"Ricarica":"Annulla modifiche");reset.type="button";reset.disabled=tipsBusy||(!tipsConflict&&tipsReady&&tipsSaved===tipsDraft);
   reset.onclick=()=>{if(tipsConflict||!tipsReady){void tipsLoad();return;}tipsDraft=tipsSaved;tipsMessage="";tipsRender();};
@@ -448,17 +468,19 @@ function tipsRender(){
 async function tipsApi(azione,extra={}){
   const j=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({azione,...extra})});
   if(j.conflict===true)return j;
-  if(!j.ok||!Number.isInteger(j.cents)||j.cents<0||j.cents>1000000||!Number.isInteger(j.revision)||j.revision<0)throw Error(j.errore||"Contatore non disponibile.");
-  return j;
+  const value=recoveryMode?j.minutes:j.cents;
+  if(!j.ok||!Number.isInteger(value)||value<0||value>1000000||!Number.isInteger(j.revision)||j.revision<0)throw Error(j.errore||"Contatore non disponibile.");
+  return {value,revision:j.revision};
 }
-function tipsOpen(){
-  if(profileClosing||ospite()||senzaIdentita()||authMode!=="secure")return;
-  profileRemember();profMemberPage="tips";$("profile-panel").classList.add("prof-subview");$("profile-title").textContent="Mance in sospeso";profBookingVisibility();
+function tipsOpen(recovery=false){
+  if(profileClosing||tipsBusy||!recoveryAllowed())return;
+  recoveryMode=recovery===true;
+  profileRemember();profMemberPage="tips";$("profile-panel").classList.add("prof-subview");$("profile-title").textContent=recoveryMode?"Ore da recuperare":"Mance in sospeso";profBookingVisibility();
   profileArrive(false);void tipsLoad();
 }
 async function tipsLoad(){
   if(tipsBusy)return;const epoch=++tipsEpoch;tipsReady=false;tipsBusy=true;tipsConflict=false;tipsMessage="Caricamento del saldo…";tipsRender();
-  try{const j=await tipsApi("mance_read");if(epoch!==tipsEpoch)return;tipsSaved=tipsDraft=j.cents;tipsRev=j.revision;tipsReady=true;tipsMessage="";}
+  try{const j=await tipsApi(recoveryMode?"recupero_read":"mance_read");if(epoch!==tipsEpoch)return;tipsSaved=tipsDraft=j.value;tipsRev=j.revision;tipsReady=true;tipsMessage="";}
   catch(e){if(epoch===tipsEpoch)tipsMessage=e.message;}
   finally{if(epoch===tipsEpoch){tipsBusy=false;tipsRender();}}
 }
@@ -466,10 +488,10 @@ async function tipsSave(){
   if(tipsBusy||!tipsReady||tipsConflict||tipsSaved===tipsDraft)return;
   tipsBusy=true;tipsMessage="Salvataggio…";tipsRender();
   try{
-    const j=await tipsApi("mance_save",{cents:tipsDraft,revision:tipsRev});
+    const j=await tipsApi(recoveryMode?"recupero_save":"mance_save",{[recoveryMode?"minutes":"cents"]:tipsDraft,revision:tipsRev});
     if(j.conflict){tipsConflict=true;tipsMessage="Saldo modificato su un altro dispositivo. Ricarica prima di modificare.";return;}
-    tipsSaved=tipsDraft=j.cents;tipsRev=j.revision;tipsMessage="Saldo salvato e sincronizzato.";toast("Mance aggiornate","ok");
-  }catch(e){tipsMessage=e.message+" Riprova Salva: la stessa cifra non sarà sommata due volte.";}
+    tipsSaved=tipsDraft=j.value;tipsRev=j.revision;tipsMessage="Saldo salvato e sincronizzato.";toast(recoveryMode?"Ore aggiornate":"Mance aggiornate","ok");
+  }catch(e){tipsMessage=e.message+" Riprova a salvare.";}
   finally{tipsBusy=false;tipsRender();}
 }
 async function tipsBack(){
@@ -921,7 +943,7 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261217.r0349";
+const APP_BUILD="2.0.20261220.r0350";
 // Measure only fragment navigation bars; no scroll listeners or animation-frame loops.
 function initFragmentGlass(){
  if(typeof ResizeObserver!=="function")return;
