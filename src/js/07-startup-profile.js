@@ -315,7 +315,7 @@ function profRenderView(){
     for(const e of p.storico){const row=document.createElement("div");row.className="prof-row";row.textContent=dataIT(e.data)+(e.ora?" · "+e.ora:"");view.append(row);}
     if(!p.storico.length){const n=document.createElement("p");n.className="prof-note";n.textContent="Nessun servizio dettagliato.";view.append(n);}
   }
-  const note=document.createElement("p");note.className="prof-note";note.textContent="Servizi assegnati e trascorsi; non costituisce un'attestazione di presenza.";view.append(note);
+
 }
 $("prof-admin-load").onclick=()=>profRequest("profili_read");
 $("prof-admin-new").onclick=()=>{profResetForm();$("prof-admin-date").focus();};
@@ -368,6 +368,7 @@ function profMemberPageSet(page,direction="forward"){
 }
 function profMemberBack(){
   if(profileClosing)return;
+  if(profMemberPage==="register")return registroOpen.back();
   if(profMemberPage==="tips")return tipsBack();
   if(profMemberPage==="home"){chiudiProfilo();return;}
   if(profMemberPage==="bookings"){profMemberPage="home";profMenuOpen();profileArrive(true);return;}
@@ -387,10 +388,10 @@ async function profMemberLoad(force=false){
     const j=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({azione:"profili_personali"})});
     if(!j.ok||!Array.isArray(j.profili)||j.nome!==localIdentity)throw Error(j.errore||"Statistiche non disponibili.");
     if(epoch!==profMemberEpoch)return;
-    profMemberCache=j;profMemberAt=Date.now();view.setAttribute("aria-busy","false");if(profMemberPage!=="bookings"&&profMemberPage!=="tips"){profBookingVisibility();profMemberRender();}
+    profMemberCache=j;profMemberAt=Date.now();view.setAttribute("aria-busy","false");if(!["bookings","tips","register"].includes(profMemberPage)){profBookingVisibility();profMemberRender();}
   }catch(e){
     if(epoch!==profMemberEpoch)return;
-    view.setAttribute("aria-busy","false");if(profMemberPage==="bookings"||profMemberPage==="tips")return;if(cached)profMemberRender();else profSkeleton(false);profStatus((cached?"Statistiche non aggiornate · ":"")+e.message,true);
+    view.setAttribute("aria-busy","false");if(["bookings","tips","register"].includes(profMemberPage))return;if(cached)profMemberRender();else profSkeleton(false);profStatus((cached?"Statistiche non aggiornate · ":"")+e.message,true);
   }
 }
 function profStatus(message,retry){
@@ -404,8 +405,7 @@ function profOverview(view,p,loading=false){
     card.dataset.owner=localIdentity;
     profMemberStats(p||{nome:localIdentity},card);
     const trend=profMake("details","prof-trend");
-    trend.append(profMake("summary","","Attività degli ultimi 6 mesi"),card.querySelector(".prof-chart"),
-      profMake("p","prof-note","I servizi assegnati e trascorsi non attestano la presenza."));
+    trend.append(profMake("summary","","Attività degli ultimi 6 mesi"),card.querySelector(".prof-chart"));
     card.querySelector("h3").remove();
     card.append(trend);
     const career=profMake("button","prof-progress");
@@ -473,7 +473,9 @@ function profBookingVisibility(){
   $("prof-bookings-menu").hidden=!member||profMemberPage!=="home";
   $("prof-bookings-view").hidden=!member||!active;
   const tips=profMemberPage==="tips";
-  $("prof-content").hidden=active||tips;
+  $("profile-stats").hidden=!member;
+  $("prof-reg-view").hidden=!member||profMemberPage!=="register";
+  $("prof-content").hidden=active||tips||profMemberPage==="register";
   $("prof-tips-view").hidden=!member||!tips;
   if(member&&profMemberPage==="home"){
     const menu=$("prof-bookings-menu");
@@ -497,7 +499,7 @@ const recoveryItem=$("ut-recovery-item");
 new MutationObserver(()=>{recoveryItem.hidden=!recoveryAllowed();})
   .observe($("tenda"),{attributes:true,attributeFilter:["class","aria-hidden"]});
 $("ut-recovery").addEventListener("click",()=>{
-  if(!recoveryAllowed()||profileClosing||tipsBusy)return;
+  if(!recoveryAllowed()||profileClosing||tipsBusy&&tipsReady)return;
   $("ut-recovery").focus({preventScroll:true});
   apriProfilo(true);
 });
@@ -508,7 +510,7 @@ function tipsRender(){
   const total=profMake("div","tips-total");
   total.append(profMake("small","prof-note",recoveryMode?"Ore da recuperare":"Totale da ricevere"),profMake("strong","",tipsReady?counterFormat(tipsDraft):"—"));
   total.setAttribute("aria-live","polite");card.append(total);
-  card.append(profMake("p","prof-note",recoveryMode?"Aggiungi il tempo da recuperare e sottrai quello già recuperato. Il saldo è personale e non modifica i turni.":"Promemoria personale delle mance da ricevere. Aggiungi le nuove somme e sottrai quelle già ricevute."));
+  card.append(profMake("p","prof-note",recoveryMode?"Aggiungi il tempo da recuperare e sottrai quello già recuperato.":"Promemoria personale delle mance da ricevere. Aggiungi le nuove somme e sottrai quelle già ricevute."));
   for(const sign of [1,-1]){
     card.append(profMake("h3","",recoveryMode?(sign>0?"Da recuperare":"Già recuperate"):sign>0?"Aggiungi mancia":"Sottrai mancia ricevuta"));
     const grid=profMake("div","tips-grid");
@@ -534,7 +536,8 @@ async function tipsApi(azione,extra={}){
   return {value,revision:j.revision};
 }
 function tipsOpen(recovery=false,fromUtilities=false){
-  if(profileClosing||tipsBusy||!recoveryAllowed())return;
+  if(profileClosing||!recoveryAllowed()||tipsBusy&&tipsReady)return;
+  if(tipsBusy){++tipsEpoch;tipsBusy=false;}
   recoveryMode=recovery===true;
   recoveryFromUtilities=recoveryMode&&fromUtilities;
   if(!recoveryFromUtilities)profileRemember();
@@ -856,7 +859,7 @@ function careerEquipped(c){const prefs=careerPrefs(),title=c.rewards.find(r=>r.k
 function careerAvatar(c){const el=$("profile-avatar"),eq=careerEquipped(c);el.dataset.careerFrame=eq.frame?.frame||"";el.title=eq.title?.title||"";careerRefreshAppearance(c);}
 function careerHero(p,own,showLink=own){
   const c=careerStats(p),eq=own?careerEquipped(c):{},card=profMake("section","career-hero");card.dataset.rarity=c.rank[2];
-  const head=profMake("div","career-head"),icon=profMake("span","career-emblem"),copy=profMake("div","career-copy"),level=profMake("span","career-level");icon.innerHTML=CAREER_ICON;copy.append(profMake("small","","RANGO NON UFFICIALE"),profMake("strong","",c.rank[1]));level.append(profMake("small","","LVL"),profMake("b","",c.level));head.append(icon,copy,level);card.append(head);
+  const head=profMake("div","career-head"),icon=profMake("span","career-emblem"),copy=profMake("div","career-copy"),level=profMake("span","career-level");icon.innerHTML=CAREER_ICON;copy.append(profMake("small","","RANGO"),profMake("strong","",c.rank[1]));level.append(profMake("small","","LVL"),profMake("b","",c.level));head.append(icon,copy,level);card.append(head);
   if(eq.title)card.append(profMake("div","career-equipped-title",eq.title.title));
   const line=profMake("div","career-xp-line");line.append(profMake("strong","",careerNum(c.xp)+" XP"),profMake("small","",c.level===100?"Livello massimo":careerNum(c.next-c.xp)+" XP al livello "+(c.level+1)));
   const meter=profMake("div","career-meter"),fill=profMake("i");meter.setAttribute("role","progressbar");meter.setAttribute("aria-label","Progresso al prossimo livello");meter.setAttribute("aria-valuenow",String(Math.round(c.progress)));meter.setAttribute("aria-valuemin","0");meter.setAttribute("aria-valuemax","100");fill.style.width=c.progress+"%";meter.append(fill);card.append(line,meter);
@@ -901,7 +904,7 @@ function careerRender(p,view){
     for(const r of c.rewards){const row=profMake("div","career-reward"),icon=profMake("span","career-reward-icon"),copy=profMake("div","career-reward-copy");row.dataset.rarity=r.rarity;row.dataset.locked=String(!r.unlocked);icon.innerHTML=r.unlocked?CAREER_ICON:CAREER_LOCK;const unit={double:"giorni con almeno 2 servizi",morning:"servizi mattutini",afternoon:"servizi pomeridiani",months:"mesi con servizi",days:"giorni con servizi",level:"livelli"}[r.metric]||"servizi registrati";copy.append(profMake("strong","",r.name),profMake("small","",Math.min(r.value,r.n)+" / "+r.n+" "+unit),profMake("span","career-reward-title",r.title+(r.bonus?" · +"+careerNum(r.bonus)+" XP":"")+(r.frame?" · "+(r.frameName||"Cornice"):"")));const meter=profMake("div","career-reward-meter"),fill=profMake("i");fill.style.width=Math.min(100,100*r.value/r.n)+"%";meter.append(fill);copy.append(meter);row.append(icon,copy);if(r.unlocked)row.append(profMake("span","career-status","Sbloccato"));card.append(row);}
   }
   if(custom){view.append(card);return;}
-  view.append(card,profMake("p","prof-note","100 XP per servizio registrato e bonus traguardi. Livello 100 a 11.500 XP; ricompense extra anche oltre il livello massimo. Nessun XP per turni o prenotazioni. I ranghi sono inventati, senza effetti su qualifiche o permessi. I dati non attestano la presenza."));
+  view.append(card,profMake("p","prof-note","100 XP per servizio registrato e bonus traguardi. Livello 100 a 11.500 XP; ricompense extra anche oltre il livello massimo."));
 }
 
 function profMemberRender(){
@@ -918,7 +921,7 @@ function profMemberRender(){
   if(profMemberPage==="home"||profMemberPage==="detail"){
     if(!p){view.append(profMake("p","prof-note","Profilo non disponibile."));return;}
     if(profMemberPage==="detail"){const row=profMake("div","prof-row");row.append(sharedAvatarNode(p.nome),profMake("strong","",titolo(p.nome)));card.append(row);}
-    if(profMemberPage==="home"){const overview=profMake("section","prof-home-overview"),career=profMake("section","prof-home-career");card.classList.add("prof-home-data");profMemberStats(p,card);overview.append(profMake("h3","","Attività di servizio"),card);career.append(profMake("h3","","Carriera"),careerHero(p,true,false));view.append(overview,career,profMake("p","prof-note","Servizi assegnati e trascorsi. Non costituiscono un’attestazione di presenza."));careerCelebrate(careerStats(p));careerAvatar(careerStats(p));return;}else view.append(careerHero(p,false));
+    if(profMemberPage==="home"){const overview=profMake("section","prof-home-overview"),career=profMake("section","prof-home-career");card.classList.add("prof-home-data");profMemberStats(p,card);overview.append(profMake("h3","","Attività di servizio"),card);career.append(profMake("h3","","Carriera"),careerHero(p,true,false));view.append(overview,career);careerCelebrate(careerStats(p));careerAvatar(careerStats(p));return;}else view.append(careerHero(p,false));
     profMemberStats(p,card);
     card.append(profMemberLink("Storico servizi",profHistoryIcon,()=>{profMemberMonth="";profMemberPageSet("detailHistory");}));
   }else if(profMemberPage==="history"||profMemberPage==="detailHistory"){
@@ -939,7 +942,7 @@ function profMemberRender(){
     const list=profMemberTab==="rank"?ranked:[...people].sort((a,b)=>a.nome.localeCompare(b.nome,"it")),max=Math.max(1,...ranked.map(value));
     for(const x of list){const row=profMake("div","prof-row"+(x.nome===localIdentity?" mine":""));if(profMemberTab==="rank")row.append(profMake("span","prof-rank",(ranked.findIndex(y=>value(y)===value(x))+1)+"°"));row.append(sharedAvatarNode(x.nome));const c=careerStats(x),b=profMake("button","prof-person career-person");b.dataset.rarity=c.rank[2];b.append(profMake("strong","",titolo(x.nome)+(x.nome===localIdentity?" · Tu":"")));const subtitle=profMake("span","career-person-rank");subtitle.append(profMake("span","career-person-level","LVL "+c.level),profMake("span","",c.rank[1]));b.append(subtitle);b.type="button";b.onclick=()=>open(x);if(profMemberTab==="rank"){const bar=profMake("span","prof-meter"),fill=profMake("i");fill.style.width=100*value(x)/max+"%";bar.append(fill);b.append(bar);}const count=profMake("span","career-person-count");count.append(profMake("strong","",profMemberTab==="rank"?value(x):Number(x.totale)||0),profMake("small","",profMemberTab==="rank"&&profMemberPeriod==="month"?"nel mese":"servizi"));row.append(b,count);card.append(row);}
   }
-  view.append(card,profMake("p","prof-note","Servizi assegnati e trascorsi. Non costituiscono un'attestazione di presenza."));
+  view.append(card);
 }
 let authAdminData=null,authAdminBusy=false;
 function authAdminReset(){authAdminData=null;authAdminBusy=false;$("auth-admin-output").hidden=true;$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";$("auth-admin-keys").replaceChildren();$("auth-admin-sessions").replaceChildren();$("auth-admin-load").disabled=false;$("auth-admin-status").textContent="Carica le licenze per gestire gli accessi.";}
@@ -993,7 +996,7 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261221.r0355";
+const APP_BUILD="2.0.20261221.r0356";
 // Measure only fragment navigation bars; no scroll listeners or animation-frame loops.
 function initFragmentGlass(){
  if(typeof ResizeObserver!=="function")return;

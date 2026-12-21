@@ -172,7 +172,7 @@ function apriProfilo(directRecovery=false){
   panel.classList.add("aperta");panel.setAttribute("aria-hidden","false");
   document.body.style.overflow="hidden";$("app").inert=true;$("fab").inert=true;$("minimal-view").inert=true;
   $("profile-sheet").scrollTop=0;
-  if(directRecovery===true)tipsOpen(true,true);else profMenuOpen();
+  if(directRecovery==="register")registroOpen.enter(true);else if(directRecovery===true)tipsOpen(true,true);else profMenuOpen();
   profileAnimate("profile-enter");$("profile-back").focus({preventScroll:true});
 }
 let profileAfterClose=null;
@@ -540,7 +540,7 @@ function netFault(kind,detail="",uncertain=false){
   const el=$("net-recovery");if(!el.open&&!netState.dismissed){el.showModal();$("net-retry").focus({preventScroll:true});}
 }
 function netIsRead(az,method){
-  return method==="GET"||!method||["auth_read","auth_status","push_status","profili_personali","cc_read","auth_admin_list","calendario_lista","stampa_sede_pdf","mance_read"].includes(az);
+  return method==="GET"||!method||["auth_read","auth_status","push_status","profili_personali","cc_read","auth_admin_list","calendario_lista","stampa_sede_pdf","mance_read","recupero_read","registro_read"].includes(az);
 }
 async function netRetry(){
   if(netState.busy||netState.pending)return;
