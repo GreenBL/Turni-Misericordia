@@ -300,9 +300,7 @@ function sharedAvatarHTML(n){
 }
 function sharedAvatarNode(n){const el=profMake("span","prof-avatar");careerAvatarPaint(el,sharedAvatarFor(n),String(n||"?")[0]);el.dataset.careerFrame=sharedFrameFor(n);return el;}
 function shiftPersonHTML(n,k,d,orari=S.orari){
-  const edit=n===localIdentity&&authMode==="secure"&&!ospite()&&!S.nonDisp.includes(k)&&orari===S.orari&&document.documentElement.dataset.minimal!=="1"
-    ? '<button type="button" class="rg-shift" data-shift-time="'+k+'" aria-label="Modifica orario '+GIORNI[d]+' '+(k.endsWith("M")?"mattina":"pomeriggio")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>Orario</button>':"";
-  return sharedAvatarHTML(n)+'<span class="shift-person-copy"><span>'+esc(titolo(n))+'</span>'+bookingTimeHTML(k,n,orari)+'</span>'+edit+(partecipaServizio(n,d)?srvMark:"");
+  return sharedAvatarHTML(n)+'<span class="shift-person-copy"><span>'+esc(titolo(n))+'</span>'+bookingTimeHTML(k,n,orari)+'</span>'+(partecipaServizio(n,d)?srvMark:"");
 }
 function serviziHTML(d,view="week",week=S.settimana) {
   serviceSyncWeek();

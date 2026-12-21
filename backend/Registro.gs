@@ -38,6 +38,16 @@ function registroAzione_(d,actor){
     if(end===1440&&slots[slots.length-1][1]===null&&Object.keys(days).some(k=>k!==date&&days[k].value?.slots.some(s=>s[1]===null)))throw Error("Altra entrata aperta.");
   }
   if(JSON.stringify(prev.value)===JSON.stringify(value))return {ok:true,rev:prev.rev};
+  // Timbratura rapida: verifica il turno sul foglio, anche dopo un cambio di assegnazione.
+  if(d.clock===true||value?.slots.some(slot=>slot[1]===null)){
+    const week=settimaneSottoLock_().attiva;
+    const day=(Date.parse(date)-Date.parse(week))/86400000;
+    const mine=leggiStato_(getFoglio_()).per[actor]?.turni||[];
+    if(day<0||day>6||date>Utilities.formatDate(new Date(),"Europe/Rome","yyyy-MM-dd")||
+       !mine.some(key=>key===day+"-M"||key===day+"-P")){
+      return {ok:false,denied:true,previous:prev};
+    }
+  }
   if(prev.rev!==d.rev)return {ok:false,conflict:true,errore:"Giornata modificata altrove."};
   sheet.getRange(row||sheet.getLastRow()+1,1,1,5).setValues([[actor,"D"+date,JSON.stringify(value),prev.rev+1,new Date()]]);
   SpreadsheetApp.flush();

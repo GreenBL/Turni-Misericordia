@@ -108,7 +108,7 @@ html[data-role="supervisor"] #errore-msg{display:block!important;white-space:nor
 
 #supervisor-next .sg>.sub{padding:8px 12px;margin:0}
 </style>
-<link rel="stylesheet" href="assets/r0354/registro.css">
+<link rel="stylesheet" href="assets/r0355/registro.css">
 </head>
 <body>
 <div id="startup-splash" data-phase="init" aria-label="Caricamento turni">
@@ -210,7 +210,7 @@ html[data-role="supervisor"] #errore-msg{display:block!important;white-space:nor
 <nav id="sup-desktop-nav" aria-label="Navigazione supervisore" hidden><div class="sup-desktop-brand"><img src="misericordialogo3.png" alt="Misericordia di Marineo" width="40" height="40"><span>Supervisione</span></div><span class="sup-nav-label">PROGRAMMA</span><button type="button" data-sup-target="current" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 10h18"/></svg><span>Settimana corrente</span></button><button type="button" data-sup-target="next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 10h18m8 4 3 3-3 3m-5-3h8"/></svg><span>Prossima settimana</span></button><span class="sup-nav-label">COMUNICAZIONI</span><button type="button" data-sup-target="communications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18s-3-2-3-9M10 21h4"/></svg><span>Avvisi e richieste</span><b id="sup-desktop-count" hidden></b></button><div class="sup-nav-bottom"><span>Sola lettura</span><button type="button" data-sup-action="saver" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM8 21h8m-4-4v4M7 12l3-3 3 2 4-5"/></svg>Screensaver</button><button type="button" data-sup-action="fullscreen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg><span data-full-label>Schermo intero</span></button><button type="button" data-sup-action="utilities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Utilità</button><button type="button" data-sup-action="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 17h16M8 4v6M16 14v6"/></svg>Impostazioni</button><button type="button" data-sup-action="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>Profilo</button></div></nav><nav id="u4-nav" aria-label="Navigazione UI 4" hidden><div class="u4-desktop-brand"><img src="misericordialogo3.png" alt="Misericordia di Marineo" width="34" height="34"><span>Turni SCU</span></div><button type="button" data-u4-tab="turni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18"/></svg><span>Turni</span></button><button type="button" data-u4-tab="avvisi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18s-3-2-3-9M10 21h4"/></svg><span>Avvisi</span><b id="u4-count" hidden></b></button><button type="button" data-u4-tab="calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18m4 5h3m4 0h3"/></svg><span>Eventi</span></button><button type="button" data-u4-tab="ore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2"/></svg><span>Ore</span></button><button type="button" data-u4-tab="profilo"><span id="u4-nav-avatar" aria-hidden="true"></span><span>Profilo</span></button></nav><div id="u4-actions" hidden><div id="u4-action-menu" hidden aria-label="Azioni disponibili"><button type="button" data-u4-action="booking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18"/></svg><span>Prenota turni</span></button><button type="button" data-u4-action="variation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4"/></svg><span>Richiedi variazione</span></button><button type="button" data-u4-action="service"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span>Aggiungi servizio</span></button></div><button id="u4-action-toggle" type="button" aria-label="Azioni" aria-expanded="false" aria-controls="u4-action-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
 <main id="pannello-turni" role="tabpanel" aria-labelledby="tab-turni"><div class="u4-page-intro" hidden><div class="u4-brand-lockup"><img src="misericordialogo3.png" alt="Misericordia di Marineo" width="42" height="42" decoding="async"></div><h1>Turni</h1><p id="u4-period-caption"></p></div>
 
-    <div class="reg" id="reg-home" hidden></div>
+    
     <section id="u4-week" hidden aria-label="Navigazione della settimana"><div class="u4-week-head">
         <h2 id="u4-week-period"></h2>
         <button type="button" id="u4-today">Oggi</button>
@@ -632,13 +632,16 @@ html[data-role="supervisor"] #errore-msg{display:block!important;white-space:nor
 <div id="giorno-menu" role="dialog" aria-modal="true" aria-labelledby="giorno-menu-title">
   <div class="sh-foglio" id="giorno-menu-foglio">
     <div class="sh-maniglia" id="giorno-menu-maniglia" aria-hidden="true"><span></span></div>
-    <h2 id="giorno-menu-title">Azioni del giorno</h2>
-    <p class="sh-info">Gestisci servizi e richieste per la data selezionata.</p>
+    <div class="gd-head"><h2 id="giorno-menu-title">Azioni del giorno</h2><button type="button" aria-label="Chiudi" id="giorno-menu-annulla">×</button></div>
+    <section id="gd-mine" hidden aria-label="Il tuo turno">
+      <div id="gd-times"></div>
+      <div id="gd-clock" hidden></div>
+    </section>
     <div class="day-actions">
       <button type="button" class="day-action" id="giorno-menu-servizio"><span class="day-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="day-action-copy"><strong>Aggiungi servizio</strong><small>Indica orario e partecipanti.</small></span></button>
-      <button type="button" class="day-action" id="giorno-menu-richiesta"><span class="day-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-12 5h8m-3-3 3 3-3 3"/></svg></span><span class="day-action-copy"><strong>Richiedi spostamento o permesso</strong><small>Richiedi una variazione per questa data.</small></span></button>
+      <button type="button" class="day-action" id="giorno-menu-richiesta"><span class="day-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-12 5h8m-3-3 3 3-3 3"/></svg></span><span class="day-action-copy"><strong>Spostamento o permesso</strong><small>Invia una richiesta per questa giornata.</small></span></button>
     </div>
-    <div class="sh-azioni"><button type="button" class="sec" id="giorno-menu-annulla">Chiudi</button></div>
+
   </div>
 </div>
 
@@ -777,8 +780,8 @@ window.__turniBootFailed=show;
 window.__turniBootOK=function(){window.__turniBootStarted=true;clearTimeout(timer);};
 })();
 </script>
-<script src="assets/r0354/app.js"></script>
-<script src="assets/r0354/registro.js"></script>
+<script src="assets/r0355/app.js"></script>
+<script src="assets/r0355/registro.js"></script>
 <script src="assets/r0349/foundation.js"></script>
 </body>
 </html>
