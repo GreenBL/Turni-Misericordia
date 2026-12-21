@@ -1,0 +1,15 @@
+.reg{font:500 15px/1.35 system-ui;color:light-dark(#142743,#eff6ff);background:light-dark(#fff,#13243b);color-scheme:light dark;border:0;border-radius:22px;box-shadow:0 6px 24px #0124;padding:14px;box-sizing:border-box}
+dialog.reg{margin:auto;width:min(96vw,490px);max-width:96vw;max-height:88dvh;overscroll-behavior:contain}
+dialog.reg::backdrop{background:#07182b88;backdrop-filter:blur(5px)}
+#reg-home:not([hidden]),.reg header,.reg .pair{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#reg-home{margin:10px auto;padding:6px 10px;width:96%;max-width:680px;order:0}
+.reg small{display:block;font-size:12px}.reg small:empty,.reg [hidden]{display:none!important}
+.reg button,.reg input,.reg textarea,.reg select{font:inherit;color:inherit;min-width:0;background:transparent;border:0;padding:9px;min-height:44px;border-radius:13px;cursor:pointer}
+.reg button:active{background:#7892ac35}.reg .go,.reg .out{background:#06745d;color:white;padding-inline:22px;font-weight:700}.reg .out{background:#b13039}
+.reg .rgrow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 1.25fr;align-items:center;text-align:center;border-bottom:1px solid #879abc32;padding:5px 0}
+.reg .rgrow button{padding:5px 0;font-weight:650;font-variant-numeric:tabular-nums}.reg .rgrow small,.reg b{font-size:clamp(10px,2.8vw,13px);letter-spacing:-.4px}
+.reg .dim{opacity:.55}.reg .current{background:#089bc21c;border-radius:12px}.reg .today{box-shadow:inset 0 0 0 2px #089bc2}
+.reg .warn,.reg [role=alert]{color:light-dark(#b43612,#ffab81)}.reg p{font-size:13px;margin:12px 0}.reg .arrow{font-size:25px;width:44px}
+.reg form :is(input,textarea,select){background:#8294a51c;width:100%;margin:7px 0;font-size:16px;box-sizing:border-box}
+.reg .pair input{flex:1;width:36%}.reg summary{padding:12px 0}
+@media print{body>*:not(dialog.reg),.reg header button,.reg>button{display:none!important}dialog.reg[open]{position:static;max-height:none;width:100%;box-shadow:none;color:black;background:white}dialog.reg::backdrop{background:white}}
