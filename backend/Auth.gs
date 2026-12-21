@@ -128,6 +128,7 @@ function authGate_(d){
   }
   if(az==="avatar_frame_save")return {reply:avatarFrameSave_(d,actor)};
   if(az==="avatar_save")return {reply:avatarSave_(d,actor)};
+  if(az==="turno_orario")return {reply:turnoOrarioAttivo_(d,actor)};
   if(az==="registro_read"||az==="registro_save")return {reply:registroAzione_(d,actor)};
   if(az==="recupero_read"||az==="recupero_save")return {reply:recuperoAzione_(d,actor)};
   if(az==="mance_read"||az==="mance_save")return {reply:manceAzione_(d,actor)};

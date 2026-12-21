@@ -1,0 +1,64 @@
+.reg{font:500 15px/1.35 system-ui;color:light-dark(#142743,#eff6ff);background:light-dark(#fff,#13243b);color-scheme:light dark;border:0;border-radius:22px;box-shadow:0 6px 24px #0124;padding:14px;box-sizing:border-box}
+dialog.reg{margin:auto;width:min(96vw,490px);max-width:96vw;max-height:88dvh;overscroll-behavior:contain}
+dialog.reg::backdrop{background:#07182b88;backdrop-filter:blur(5px)}
+#reg-home:not([hidden]),.reg header,.reg .pair{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#reg-home{margin:10px auto;padding:6px 10px;width:96%;max-width:680px;order:0}
+.reg small{display:block;font-size:12px}.reg small:empty,.reg [hidden]{display:none!important}
+.reg button,.reg input,.reg textarea,.reg select{font:inherit;color:inherit;min-width:0;background:transparent;border:0;padding:9px;min-height:44px;border-radius:13px;cursor:pointer}
+.reg button:active{background:#7892ac35}.reg .go,.reg .out{background:#06745d;color:white;padding-inline:22px;font-weight:700}.reg .out{background:#b13039}
+.reg .rgrow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 1.25fr;align-items:center;text-align:center;border-bottom:1px solid #879abc32;padding:5px 0}
+.reg .rgrow button{padding:5px 0;font-weight:650;font-variant-numeric:tabular-nums}.reg .rgrow small,.reg b{font-size:clamp(10px,2.8vw,13px);letter-spacing:-.4px}
+.reg .dim{opacity:.55}.reg .current{background:#089bc21c;border-radius:12px}.reg .today{box-shadow:inset 0 0 0 2px #089bc2}
+.reg .warn,.reg [role=alert]{color:light-dark(#b43612,#ffab81)}.reg p{font-size:13px;margin:12px 0}.reg .arrow{font-size:25px;width:44px}
+.reg form :is(input,textarea,select){background:#8294a51c;width:100%;margin:7px 0;font-size:16px;box-sizing:border-box}
+.reg .pair input{flex:1;width:36%}.reg summary{padding:12px 0}
+@media print{body>*:not(dialog.reg),.reg header button,.reg>button{display:none!important}dialog.reg[open]{position:static;max-height:none;width:100%;box-shadow:none;color:black;background:white}dialog.reg::backdrop{background:white}}
+
+/* Registro • UI 4 */
+.reg{--ink:var(--u4-text,light-dark(#142743,#eff6ff));--paper:var(--u4-surface,light-dark(#fff,#112137));--line:color-mix(in srgb,var(--ink) 11%,transparent);--tint:light-dark(#006a81,#65dbef);--alert:light-dark(#a7430a,#ffb780);background:var(--paper);color:var(--ink);font-family:inherit}
+#reg-home:not([hidden]){width:100%;margin:12px auto;border-radius:18px;border:1px solid var(--line);box-shadow:none;padding:7px 12px;gap:4px}
+#reg-home [data-act=open]{text-align:left;flex:1;padding:4px;line-height:1.55}
+#reg-home small{opacity:.78}
+#reg-home .go,#reg-home .out,.reg form .go{border-radius:24px;padding:10px 22px}
+#reg-home [role=status]:not(:empty){width:100%;text-align:center}
+dialog.reg{padding:16px;box-shadow:0 12px 60px #03142b30;border-radius:26px}
+dialog.reg:not(.rg-edit){width:min(100vw,485px);max-width:100vw}
+.reg header button:not(.go),.reg>button,.reg .arrow{color:var(--tint);font-weight:600;padding-inline:4px}
+.reg header{border-bottom:1px solid var(--line);padding-bottom:6px;gap:2px}
+.reg header strong{font-size:15px}
+.reg .rg-month,.reg .rg-summary,.reg .rg-switch,.rg-times{display:flex;align-items:center}
+.reg .rg-month{margin:12px 0 4px;font-size:21px;letter-spacing:-.7px}
+.rg-month strong{margin-right:auto}.rg-month strong:first-letter{text-transform:uppercase}
+.reg .rg-summary{justify-content:space-between;margin:6px 0 18px}
+.rg-summary strong{font-size:30px;font-weight:700;letter-spacing:-1px}
+.rg-switch{background:var(--line);padding:3px;border-radius:13px}
+.reg .rg-switch button{min-height:34px;padding:6px 14px;font-size:13px;font-weight:600;border-radius:10px}
+.rg-switch button.on{background:var(--paper);box-shadow:0 1px 5px #0002}
+.reg .rgrow{border-color:var(--line);padding:4px 0}
+.reg .rg-label{opacity:.64;padding-bottom:9px}
+.reg .rg-label small{font-weight:700;font-size:11px}
+.reg .rgrow button{min-height:52px;font-weight:500;line-height:1.5}
+.reg .rgrow button small{opacity:.55}
+.reg .rgrow .worked small,.reg .rgrow .warn small,.reg .rgrow .absence small{opacity:1;font-weight:730}
+.reg .worked small,.reg .absence small{color:var(--tint)}
+.reg .current{background:color-mix(in srgb,var(--tint) 7%,transparent)}
+.reg .rgrow .today{box-shadow:inset 0 0 0 1.5px var(--tint);font-weight:750}
+.reg .rgrow .warn,.reg .rgrow .warn small{color:var(--alert)}
+.reg .rgrow b{border-left:1px solid var(--line);line-height:26px}
+.reg p i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--alert)}
+.reg .rg-note{font-weight:600;margin-top:18px}
+.reg .rg-times{gap:8px}.rg-times>*{flex:1;min-width:0}
+.reg form select{margin-block:18px}.reg form textarea{padding:12px}
+.reg form header{border:0}.reg form [data-act=delete]{color:var(--alert)}
+#pannello-turni .rg-shift{display:inline-flex;align-items:center;gap:4px;min-height:36px;border:0;background:color-mix(in srgb,currentColor 8%,transparent);color:inherit;border-radius:12px;padding:6px 8px;cursor:pointer;font:600 12px system-ui}
+.rg-shift svg{width:16px;height:16px}
+@media(max-width:520px){dialog.reg:not(.rg-edit){margin:0;width:100vw;height:100dvh;max-height:100dvh;border-radius:0;padding:max(10px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom))}dialog.reg.rg-edit{margin:auto auto 0;width:100%;max-width:100%;border-radius:24px 24px 0 0;padding-bottom:max(20px,env(safe-area-inset-bottom))}}
+@media print{.reg .rg-switch,.reg .arrow{display:none!important}}
+
+.reg{color-scheme:dark;--tint:var(--u4-accent,#83d8e8);--alert:#ffb780}
+html[data-tema="light"] .reg{color-scheme:light;--tint:var(--u4-accent,#006c85);--alert:#a7430a}
+.reg .rgrow b{font-size:12px}
+.reg .rgrow button small{font-size:12px}
+.reg .rgrow .dim{opacity:.7}
+.reg .rgrow .warn small:after{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:currentColor;vertical-align:middle;margin-left:2px}
+@media(max-width:360px){.reg .rgrow button small,.reg .rgrow b{font-size:10px}.reg header strong{font-size:14px}.reg header button{font-size:13px}}
