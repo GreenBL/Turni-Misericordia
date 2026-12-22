@@ -1,4 +1,4 @@
-# Registro personale — import da carta (r0357)
+# Registro personale — import da carta (r0358)
 
 Aprire Utilità → Registro personale oppure Profilo → Registro personale con ruolo admin.
 Selezionare il volontario, aprire **Importa JSON**, incollare il testo o caricare un file .json, verificare l'anteprima e confermare. I membri, moderatori, supervisori e ospiti non possono leggere o scrivere il registro; la modifica degli orari del turno rimane separata.
@@ -32,3 +32,9 @@ Tipi: Servizio, Formazione (almeno un intervallo completo), Riposo, Festivo, Per
 L'import non cancella le giornate assenti dal file. Se una giornata esiste con valori diversi, la sostituzione richiede conferma; le revisioni proteggono da modifiche concorrenti. Una giornata identica viene ignorata anche in caso di retry. Per correggere una giornata, aprirla dal riepilogo e modificare il JSON precompilato.
 
 Il foglio RegistroPersonale e i dati già sincronizzati restano invariati fino a un import esplicito. Non vengono lette o eliminate le vecchie bozze locali. Il nuovo registro funziona online; non effettua timbrature automatiche.
+
+## Regolarità
+
+Controllo dal 18/09/2026 (avvio del progetto) fino a ieri, nel fuso di Roma. Ogni data deve avere una voce: servizio, formazione, riposo, festivo, permesso o malattia. Servizio e formazione richiedono ore firmate esplicite da 3 a 5 ore incluse; le giornate senza attività non richiedono una firma né il minimo giornaliero, ma le eventuali ore positive entrano nel conteggio. Le settimane vanno da lunedì a domenica e sommano le ore firmate anche tra mesi diversi: limite inclusivo di 25 ore. Oggi e le date future non contribuiscono al controllo. Il totale non sostituisce le firme mancanti con la durata degli intervalli.
+
+Non regolare indica almeno un superamento o un minimo giornaliero non rispettato; Da completare indica date o firme mancanti senza violazioni già rilevate; Regolare indica nessuna anomalia. Il controllo è informativo: non blocca l'import di anomalie reali e non modifica il saldo ore da recuperare.

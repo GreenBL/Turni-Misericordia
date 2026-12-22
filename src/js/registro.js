@@ -27,6 +27,29 @@ function registroParse(text){
   });
   return {nome:j.volontario.trim().toUpperCase(),entries:entries.sort((a,b)=>a.date.localeCompare(b.date))};
 }
+// Regolarità del registro cartaceo: solo giornate trascorse e ore firmate.
+const REGISTRO_INIZIO="2026-09-18";
+function registroOffset(date,n){return new Date(Date.parse(date)+n*86400000).toISOString().slice(0,10);}
+function registroWeek(date){return registroOffset(date,-((new Date(date).getUTCDay()+6)%7));}
+function registroRegolarita(days,start,today){
+  const entries={},weeks={};let missing=0,unsigned=0,daily=0,weekly=0,checked=0;
+  for(let date=start;date<today;date=registroOffset(date,1)){
+    const v=days[date]?.value,work=v&&["Servizio","Formazione"].includes(v.type);
+    const signed=Number.isInteger(v?.signed)&&v.signed>=0?v.signed:null;
+    const week=weeks[registroWeek(date)]??={minutes:0,missing:0,unsigned:0,daily:0,over:false};
+    let issue="";
+    if(!v){issue="missing";missing++;week.missing++;}
+    else if(work&&signed===null){issue="unsigned";unsigned++;week.unsigned++;}
+    else if(signed!==null&&(signed>300||(work||signed>0)&&signed<180)){
+      issue=signed>300?"high":"low";daily++;week.daily++;
+    }
+    week.minutes+=signed??0;
+    entries[date]={issue,signed};checked++;
+  }
+  for(const w of Object.values(weeks)){w.over=w.minutes>1500;if(w.over)weekly++;}
+  const status=daily||weekly?"irregular":missing||unsigned?"pending":checked?"regular":"empty";
+  return {entries,weeks,missing,unsigned,daily,weekly,checked,status};
+}
 window.registroOpen=(()=>{
   const modal=$("prof-reg-view"),item=$("ut-reg-item"),profile=$("profile-panel");
   const allowed=()=>recoveryAllowed()&&roleAdmin();
@@ -43,6 +66,7 @@ window.registroOpen=(()=>{
   const example=()=>JSON.stringify({volontario:state?.nome||localIdentity,giornate:[{data:giornoRoma(),tipo:"Servizio",intervalli:[["09:00","13:00"]],oreFirmate:"04:00",note:""}]},null,2);
   function shell(){
     modal.innerHTML='<section class="prof-member-card rg-filter"><label>Volontario<select id="rg-person"></select></label><label>Mese<input id="rg-month" type="month"></label></section>'+
+       '<section class="prof-member-card rg-regularity" id="rg-regularity" aria-live="polite"></section>'+
       '<section class="prof-member-card rg-summary"><div><small>Ore registrate</small><strong id="rg-total">—</strong></div><div><small>Ore firmate</small><strong id="rg-signed">—</strong></div><div><small>Giornate</small><strong id="rg-count">—</strong></div></section>'+
       '<section class="prof-member-card rg-archive"><div class="rg-head"><h3>Riepilogo mensile</h3><div class="rg-actions"><button type="button" id="rg-print">Stampa</button><button type="button" id="rg-toggle-import" aria-expanded="false" aria-controls="rg-import">Importa JSON</button></div></div><div id="rg-list"></div></section>'+
       '<section class="prof-member-card rg-import" id="rg-import" hidden><div class="rg-head"><h3>Importa registro cartaceo</h3><button type="button" id="rg-close-import" aria-label="Chiudi import">Chiudi</button></div>'+
@@ -80,33 +104,62 @@ window.registroOpen=(()=>{
   function controls(disabled){
     for(const id of ["rg-person","rg-month","rg-print","rg-example","rg-file","rg-json","rg-preview","rg-close-import","rg-toggle-import","rg-submit","rg-overwrite"])get(id).disabled=disabled;
   }
+  const issueText={missing:"Giornata mancante",unsigned:"Ore firmate mancanti",low:"Meno di 3 h",high:"Oltre 5 h"};
+  const statusText={regular:"Regolare",pending:"Da completare",irregular:"Non regolare",empty:"Nessun giorno da verificare"};
   function renderArchive(){
     if(!state)return;
-    const month=get("rg-month").value||monthNow(),days=Object.entries(state.days).filter(([k,d])=>k.startsWith(month)&&d.value).sort(([a],[b])=>a.localeCompare(b));
+    const month=get("rg-month").value||monthNow(),today=giornoRoma(),check=registroRegolarita(state.days,REGISTRO_INIZIO,today);
+    const card=get("rg-regularity");card.replaceChildren();card.dataset.state=check.status;
+    const head=profMake("div","rg-head");
+    head.append(profMake("h3","","Regolarità"),profMake("span","rg-status-pill",statusText[check.status]));
+    const stats=profMake("div","rg-check-stats");
+    for(const [n,label] of [[check.missing,"Giorni mancanti"],[check.unsigned,"Firme mancanti"],[check.daily,"Giorni fuori limite"],[check.weekly,"Settimane oltre 25 h"]]){
+      const cell=profMake("div","");cell.append(profMake("strong","",String(n)),profMake("small","",label));stats.append(cell);
+    }
+    const range=profMake("small","","Dal "+dataIT(REGISTRO_INIZIO)+" a ieri · "+check.checked+" giornate");
+    card.append(head,range,stats,profMake("small","","3–5 h per giornata di servizio o formazione · max 25 h settimanali (lun–dom)."));
+    const first=Object.keys(check.entries).find(date=>check.entries[date].issue||check.weeks[registroWeek(date)].over);
+    if(first){
+      const jump=profMake("button","rg-issue-jump","Vai alla prima anomalia");jump.type="button";jump.onclick=()=>{get("rg-month").value=first.slice(0,7);renderArchive();get("rg-list").scrollIntoView({block:"start"});};card.append(jump);
+    }
+    const days=Object.entries(state.days).filter(([k,d])=>k.startsWith(month)&&d.value).sort(([a],[b])=>a.localeCompare(b));
     get("rg-total").textContent=fmt(days.reduce((n,[,d])=>n+duration(d.value),0));
     const signed=days.filter(([,d])=>d.value.signed!=null);
     get("rg-signed").textContent=signed.length?fmt(signed.reduce((n,[,d])=>n+d.value.signed,0)):"—";
     get("rg-count").textContent=days.length;
+    const dates=[...new Set([...days.map(([k])=>k),...Object.keys(check.entries).filter(k=>k.startsWith(month))])].sort();
     const list=get("rg-list");list.replaceChildren();
-    if(!days.length){list.append(profMake("p","rg-empty","Nessuna giornata registrata."));return;}
+    if(!dates.length){list.append(profMake("p","rg-empty","Nessuna giornata da mostrare."));return;}
     let lastWeek="";
-    for(const [date,{value:v}] of days){
-      const week=k=>{const d=new Date(k+"T12:00Z");d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10);};
-      const start=week(date);
+    for(const date of dates){
+      const v=state.days[date]?.value,entry=check.entries[date],start=registroWeek(date);
       if(start!==lastWeek){
-        const weekTotal=Object.entries(state.days).filter(([k,d])=>d.value&&week(k)===start).reduce((n,[,d])=>n+duration(d.value),0);
-        const end=new Date(Date.parse(start)+6*86400000).toISOString().slice(0,10);
-        const heading=profMake("div","rg-week-label");heading.append(profMake("span","",dateLabel(start)+" – "+dateLabel(end)),profMake("strong","",fmt(weekTotal)+" / 25 h"));list.append(heading);lastWeek=start;
+        const w=check.weeks[start],end=registroOffset(start,6);
+        const heading=profMake("div","rg-week-label"),left=profMake("span","rg-week-main",dateLabel(start)+" – "+dateLabel(end));
+        if(w){
+          const status=w.over||w.daily?"irregular":w.missing||w.unsigned?"pending":"regular";
+          left.append(profMake("small","rg-week-status",w.over?"Oltre il limite settimanale":w.daily?"Giornate fuori limite":w.missing||w.unsigned?"Da completare":end>=today?"Regolare finora":"Regolare"));
+          heading.dataset.state=status;
+        }
+        heading.append(left,profMake("strong","",w?fmt(w.minutes)+" / 25 h":"Non verificata"));list.append(heading);lastWeek=start;
       }
-      const row=profMake("button","rg-row");row.type="button";const left=profMake("span","rg-row-main"),right=profMake("span","rg-row-end");
-      left.append(profMake("strong","",dateLabel(date)),profMake("small","",v.type+(v.slots.length?" · "+v.slots.map(([a,b])=>time(a)+"–"+(b==null?"…":time(b))).join(", "):"")));
-      if(v.note)left.append(profMake("small","",v.note));
-      right.append(profMake("strong","",v.slots.length?fmt(duration(v)):"—"),profMake("small","",v.signed==null?"": "Firma "+fmt(v.signed)));
-      row.append(left,right);row.onclick=()=>{if(busy)return;get("rg-json").value=JSON.stringify({volontario:state.nome,giornate:[{data:date,tipo:v.type,intervalli:v.slots.map(([a,b])=>[time(a),b==null?null:time(b)]),oreFirmate:v.signed==null?null:time(v.signed),note:v.note}]},null,2);resetPreview();toggleImport(true);};list.append(row);
+      const row=profMake(v?"button":"div","rg-row");if(v)row.type="button";
+      const left=profMake("span","rg-row-main"),right=profMake("span","rg-row-end");
+      left.append(profMake("strong","",dateLabel(date)));
+      if(v){left.append(profMake("small","",v.type+(v.slots.length?" · "+v.slots.map(([a,b])=>time(a)+"–"+(b==null?"…":time(b))).join(", "):"")));if(v.note)left.append(profMake("small","",v.note));}
+      const issue=entry?.issue;
+      if(issue){row.dataset.state=issue==="missing"||issue==="unsigned"?"pending":"irregular";left.append(profMake("small","rg-day-status",issueText[issue]));}
+      else if(!entry)left.append(profMake("small","","Non verificata"));
+      else left.append(profMake("small","rg-day-status","Regolare"));
+      if(v)right.append(profMake("strong","",v.signed==null?"—":fmt(v.signed)),profMake("small","","Firmate"));
+      else right.append(profMake("strong","","—"));
+      row.append(left,right);
+      if(v)row.onclick=()=>{if(busy)return;get("rg-json").value=JSON.stringify({volontario:state.nome,giornate:[{data:date,tipo:v.type,intervalli:v.slots.map(([a,b])=>[time(a),b==null?null:time(b)]),oreFirmate:v.signed==null?null:time(v.signed),note:v.note}]},null,2);resetPreview();toggleImport(true);};
+      list.append(row);
     }
   }
   async function load(nome){
-    const id=++epoch;busy=true;state=null;controls(true);msg("Caricamento registro…");get("rg-list").replaceChildren();
+    const id=++epoch;busy=true;state=null;controls(true);msg("Caricamento registro…");get("rg-list").replaceChildren();get("rg-regularity").replaceChildren();delete get("rg-regularity").dataset.state;
     for(const k of ["rg-total","rg-signed","rg-count"])get(k).textContent="—";
     try{
       const j=await api({azione:"registro_read",nome});if(id!==epoch||!visible())return;

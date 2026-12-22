@@ -82,3 +82,19 @@ dialog.rg-edit [role=alert]:empty{display:none}
   #register-print .rg-week-label,#register-print .rg-row{display:flex;justify-content:space-between;gap:16px;width:100%;padding:10px 0;text-align:left;background:white;color:black;border:0;border-bottom:1px solid #ccc}
   #register-print .rg-row-main,#register-print .rg-row-end{display:grid;gap:4px} 
 }
+
+#prof-reg-view .rg-regularity{display:grid;gap:12px}
+#prof-reg-view .rg-regularity:empty{display:none}
+#prof-reg-view .rg-status-pill{font-size:13px;font-weight:700;border-radius:999px;padding:7px 11px;background:var(--u4-inset);color:var(--u4-text)}
+#prof-reg-view [data-state=regular]{--rg-state:var(--u4-success,#287947)}
+#prof-reg-view [data-state=pending]{--rg-state:var(--u4-text)}
+#prof-reg-view [data-state=irregular]{--rg-state:var(--u4-danger,var(--danger,#b83c45))}
+#prof-reg-view [data-state] .rg-status-pill{color:var(--rg-state,var(--u4-text));border:1px solid currentColor}
+#prof-reg-view .rg-check-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 14px}
+#prof-reg-view .rg-check-stats>div{min-width:0;padding:9px 0;border-top:1px solid var(--u4-separator,var(--u4-border))}
+#prof-reg-view .rg-check-stats strong{display:block;font-size:21px;line-height:1.2}
+#prof-reg-view .rg-week-main{min-width:0;display:grid;gap:3px}
+#prof-reg-view .rg-week-label{align-items:flex-start}
+#prof-reg-view .rg-week-label strong{max-width:48%;white-space:normal;text-align:right}
+#prof-reg-view .rg-day-status,#prof-reg-view .rg-week-status{font-weight:600;color:var(--rg-state,var(--u4-muted))}
+#prof-reg-view .rg-row-end{max-width:45%;overflow-wrap:anywhere}
