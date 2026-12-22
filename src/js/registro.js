@@ -27,6 +27,12 @@ function registroParse(text){
   });
   return {nome:j.volontario.trim().toUpperCase(),entries:entries.sort((a,b)=>a.date.localeCompare(b.date))};
 }
+// Il modulo rapido produce esattamente lo stesso payload dell'import JSON.
+function registroManualEntry(nome,date,type,slots,signed,note,rev=0){
+  const intervalli=["Servizio","Formazione"].includes(type)?slots.map(([a,b])=>[a,b==="00:00"?"24:00":b]):[];
+  const result=registroParse(JSON.stringify({volontario:nome,giornate:[{data:date,tipo:type,intervalli,oreFirmate:signed.trim()||null,note}]}));
+  return {...result.entries[0],rev};
+}
 // Regolarità del registro cartaceo: solo giornate trascorse e ore firmate.
 const REGISTRO_INIZIO="2026-09-18";
 function registroOffset(date,n){return new Date(Date.parse(date)+n*86400000).toISOString().slice(0,10);}
@@ -79,8 +85,17 @@ window.registroOpen=(()=>{
       '<div class="rg-actions"><button type="button" id="rg-example">Esempio JSON</button><label class="rg-file">Scegli file<input id="rg-file" type="file" accept=".json,application/json"></label></div>'+
       '<label>JSON<textarea id="rg-json" rows="8" spellcheck="false" autocomplete="off" placeholder="Incolla qui il JSON"></textarea></label><button type="button" id="rg-preview" class="rg-primary">Verifica import</button>'+
       '<div id="rg-preview-list" hidden></div><label id="rg-overwrite-wrap" class="rg-check" hidden><input id="rg-overwrite" type="checkbox"> Sostituisci le giornate già registrate</label><button type="button" id="rg-submit" class="rg-primary" hidden>Conferma import</button></section>'+
-      '<p id="rg-status" role="status" aria-live="polite"></p>';
+      '<p id="rg-status" role="status" aria-live="polite"></p>'+
+      '<div class="rg-fab-wrap"><button type="button" class="rg-primary rg-fab" id="rg-add" aria-haspopup="dialog"><span aria-hidden="true">+</span> Giornata</button></div>'+
+      '<dialog id="rg-manual" aria-labelledby="rg-manual-title"><form id="rg-manual-form"><header><div><h3 id="rg-manual-title">Aggiungi giornata</h3><small id="rg-manual-person"></small></div><button id="rg-manual-close" type="button" aria-label="Chiudi">×</button></header>'+
+      '<div class="rg-manual-grid"><label>Data<input id="rg-manual-date" type="date" required></label><label>Tipo<select id="rg-manual-type"><option>Servizio</option><option>Formazione</option><option>Riposo</option><option>Festivo</option><option>Permesso</option><option>Malattia</option></select></label></div>'+
+      '<div id="rg-manual-work"><div id="rg-manual-slots"></div><button type="button" id="rg-manual-more">+ Intervallo</button></div>'+
+      '<label>Ore firmate (HH:MM)<input id="rg-manual-signed" type="text" placeholder="04:00" maxlength="5" autocomplete="off"></label>'+
+      '<label>Note (facoltative)<textarea id="rg-manual-note" rows="2" maxlength="300"></textarea></label>'+
+      '<p id="rg-manual-msg" role="alert"></p><button id="rg-manual-save" class="rg-primary" type="submit">Salva giornata</button></form></dialog>';
     get("rg-month").value=monthNow();
+    get("rg-add").onclick=()=>openManual();
+    get("rg-add").disabled=true;
     get("rg-person").onchange=()=>{const nome=get("rg-person").value;resetPreview();get("rg-json").value="";load(nome);};
     get("rg-month").onchange=renderArchive;
     get("rg-toggle-import").onclick=()=>toggleImport(true);
@@ -108,7 +123,7 @@ window.registroOpen=(()=>{
     preview=null;get("rg-preview-list").hidden=true;get("rg-preview-list").replaceChildren();get("rg-overwrite-wrap").hidden=true;get("rg-overwrite").checked=false;get("rg-submit").hidden=true;
   }
   function controls(disabled){
-    for(const id of ["rg-person","rg-month","rg-print","rg-example","rg-file","rg-json","rg-preview","rg-close-import","rg-toggle-import","rg-submit","rg-overwrite"])get(id).disabled=disabled;
+    for(const id of ["rg-person","rg-month","rg-add","rg-print","rg-example","rg-file","rg-json","rg-preview","rg-close-import","rg-toggle-import","rg-submit","rg-overwrite"])get(id).disabled=disabled;
   }
   const issueText={missing:"Giornata mancante",unsigned:"Ore firmate mancanti",low:"Meno di 3 h",high:"Oltre 5 h"};
   const statusText={regular:"Regolare",pending:"Da completare",irregular:"Non regolare",empty:"Nessun giorno da verificare"};
@@ -163,7 +178,7 @@ window.registroOpen=(()=>{
         }
         list.append(group);lastWeek=start;
       }
-      const row=profMake(v?"button":"div","rg-row");if(v)row.type="button";else row.tabIndex=-1;
+      const row=profMake("button","rg-row");row.type="button";
       row.dataset.date=date;
       if(date===today)row.setAttribute("aria-current","date");
       const tile=profMake("span","rg-date-tile"),weekday=new Date(date+"T12:00Z").toLocaleDateString("it-IT",{weekday:"short",timeZone:"UTC"});
@@ -179,10 +194,64 @@ window.registroOpen=(()=>{
       }else if(date>=today&&currentPeriod)left.append(profMake("small","",date===today?"Oggi · non verificata":"Non verificata"));
       row.append(tile,left);
       if(v?.signed!=null){right.append(profMake("strong","",fmt(v.signed)),profMake("small","","Firmate"));row.append(right);}
-      if(v){const arrow=profMake("span","rg-row-chevron","›");arrow.setAttribute("aria-hidden","true");row.append(arrow);}
-      if(v)row.onclick=()=>{if(busy)return;get("rg-json").value=JSON.stringify({volontario:state.nome,giornate:[{data:date,tipo:v.type,intervalli:v.slots.map(([a,b])=>[time(a),b==null?null:time(b)]),oreFirmate:v.signed==null?null:time(v.signed),note:v.note}]},null,2);resetPreview();toggleImport(true);};
+      const arrow=profMake("span","rg-row-chevron",v?"›":"+");arrow.setAttribute("aria-hidden","true");row.append(arrow);
+      row.onclick=()=>openManual(date);
       group.append(row);
     }
+  }
+  function openManual(date){
+    if(!state||busy||!visible())return;
+    const dialog=get("rg-manual"),form=get("rg-manual-form"),dateInput=get("rg-manual-date"),type=get("rg-manual-type"),
+      slots=get("rg-manual-slots"),signed=get("rg-manual-signed"),note=get("rg-manual-note"),work=get("rg-manual-work"),alert=get("rg-manual-msg"),save=get("rg-manual-save");
+    if(dialog.open)return;
+    const today=giornoRoma(),month=get("rg-month").value||monthNow();
+    const missing=Object.keys(registroRegolarita(state.days,registroPeriodo(today),today).entries).filter(d=>d.startsWith(month)&&!state.days[d]?.value);
+    dateInput.value=date||missing.at(-1)||(month===monthNow()?today:month+"-01");
+    dateInput.max=date&&date>today?date:today;
+    get("rg-manual-person").textContent=titolo(state.nome);
+    const addSlot=(a="",b="")=>{
+      const row=profMake("div","rg-manual-slot");
+      row.innerHTML='<label>Entrata<input type="time" step="60" required></label><label>Uscita<input type="time" step="60" required></label><button type="button" aria-label="Rimuovi intervallo">×</button>';
+      const inputs=row.querySelectorAll("input");inputs[0].value=a;inputs[1].value=b==="24:00"?"00:00":b;
+      row.querySelector("button").onclick=()=>{row.remove();if(!slots.childElementCount)addSlot();};
+      slots.append(row);
+    };
+    const syncType=()=>{
+      const active=["Servizio","Formazione"].includes(type.value);
+      work.hidden=!active;slots.querySelectorAll("input").forEach(el=>{el.disabled=!active;});
+      if(active&&!slots.childElementCount)addSlot();
+    };
+    const populate=()=>{
+      const v=state.days[dateInput.value]?.value;
+      get("rg-manual-title").textContent=v?"Modifica giornata":"Aggiungi giornata";
+      save.textContent=v?"Salva modifiche":"Salva giornata";
+      type.value=v?.type||"Servizio";signed.value=v?.signed==null?"":time(v.signed);note.value=v?.note||"";
+      slots.replaceChildren();if(v?.slots.length)for(const [a,b] of v.slots)addSlot(time(a),time(b));else addSlot();
+      alert.textContent="";syncType();
+    };
+    dateInput.onchange=populate;type.onchange=syncType;
+    get("rg-manual-more").onclick=()=>{if(slots.childElementCount<24)addSlot();else alert.textContent="Massimo 24 intervalli.";};
+    get("rg-manual-close").onclick=()=>{if(!busy)dialog.close();};
+    dialog.oncancel=e=>{if(busy)e.preventDefault();};
+    form.onsubmit=async e=>{
+      e.preventDefault();if(busy||!visible())return;
+      const day=dateInput.value,prev=state.days[day],name=state.nome;
+      let entry;
+      try{
+        const intervals=Array.from(slots.children,row=>Array.from(row.querySelectorAll("input"),el=>el.value));
+        entry=registroManualEntry(name,day,type.value,intervals,signed.value,note.value,prev?.rev||0);
+      }catch(err){alert.textContent=err.message;return;}
+      if(prev?.value&&!same(prev.value,entry.value)&&!confirm("Sostituire la giornata del "+dataIT(day)+"?"))return;
+      const id=epoch;busy=true;controls(true);form.querySelectorAll("button,input,select,textarea").forEach(el=>el.disabled=true);alert.textContent="Salvataggio…";
+      try{
+        const j=await api({azione:"registro_import",nome:name,entries:[entry],overwrite:!!prev?.value});
+        if(id!==epoch||!visible())return;
+        state=j;renderPeople();get("rg-month").value=day.slice(0,7);renderArchive();resetPreview();dialog.close();msg("Giornata salvata.");
+        const target=get("rg-list").querySelector('[data-date="'+day+'"]');if(target){target.focus({preventScroll:true});target.scrollIntoView({block:"center"});}
+      }catch(err){if(id===epoch&&visible())alert.textContent=err.message+" Ricarica il registro in caso di conflitto.";}
+      finally{if(id===epoch&&visible()){busy=false;controls(false);form.querySelectorAll("button,input,select,textarea").forEach(el=>el.disabled=false);syncType();}}
+    };
+    populate();dialog.showModal();
   }
   function renderPeople(){
     if(!state)return;
@@ -204,7 +273,7 @@ window.registroOpen=(()=>{
       if(j.nome!==nome||!Array.isArray(j.volontari)||!j.days)throw Error("Risposta registro non valida.");
       state=j;renderPeople();renderArchive();msg("");
     }catch(e){if(id===epoch&&visible()){msg(e.message,true);const b=profMake("button","rg-retry","Riprova");b.onclick=()=>load(nome);get("rg-list").append(b);}}
-    finally{if(id===epoch){busy=false;if(visible()){controls(false);if(!state){get("rg-preview").disabled=true;get("rg-toggle-import").disabled=true;}}}}
+    finally{if(id===epoch){busy=false;if(visible()){controls(false);if(!state){get("rg-preview").disabled=true;get("rg-toggle-import").disabled=true;get("rg-add").disabled=true;}}}}
   }
   const same=(a,b)=>!!a&&a.type===b.type&&a.note===b.note&&a.signed===b.signed&&JSON.stringify(a.slots)===JSON.stringify(b.slots);
   function validate(){
@@ -239,7 +308,7 @@ window.registroOpen=(()=>{
   function open(){if(!allowed()||profileClosing)return;if(profile.classList.contains("aperta"))open.enter(false);else apriProfilo("register");}
   open.enter=fromMenu=>{if(!allowed())return;direct=fromMenu;if(!direct)profileRemember();profMemberPage="register";profile.classList.add("prof-subview");$("profile-title").textContent="Registro personale";profBookingVisibility();shell();load(localIdentity);if(!direct)profileArrive(false);};
   open.back=()=>{if(busy)return;if(get("rg-json")?.value.trim()&&!confirm("Chiudere senza importare il JSON?"))return;clear();if(direct)chiudiProfilo();else{profMemberPage="home";profMenuOpen();profileArrive(true);}};
-  function clear(){epoch++;busy=false;state=null;preview=null;modal.replaceChildren();}
+  function clear(){epoch++;busy=false;state=null;preview=null;if(get("rg-manual")?.open)get("rg-manual").close();modal.replaceChildren();}
   function watch(){item.hidden=!allowed();if(!allowed()&&profMemberPage==="register"){clear();if(profile.classList.contains("aperta"))chiudiProfilo();}else if(!profile.classList.contains("aperta")&&(state||busy||modal.childElementCount))clear();}
   $("ut-reg").onclick=open;
   new MutationObserver(watch).observe(document.documentElement,{attributes:true,attributeFilter:["data-role","data-auth","data-identity"]});

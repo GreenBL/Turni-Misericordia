@@ -122,3 +122,13 @@ assert.equal(afterImport.regolarita.states.PARISI,"irregular");
 assert.equal(afterImport.regolarita.states.ALTRO,"pending");
 assert.equal(call("registro_read").regolarita.states.PARISI,"irregular");
 console.log("Stati dropdown: parità frontend/backend, priorità anomalie, accesso admin e aggiornamento dopo import verificati");
+
+const manual=(type,slots,signed,rev=0)=>JSON.parse(JSON.stringify(ctx.registroManualEntry("PARISI","2026-12-21",type,slots,signed,"",rev)));
+assert.deepEqual(manual("Servizio",[["09:00","13:00"]],"04:00",7),{...valid.entries[0],rev:7});
+assert.equal(manual("Servizio",[["20:00","00:00"]],"").value.slots[0][1],1440);
+assert.equal(manual("Servizio",[["09:00","13:00"]],"").value.signed,null);
+assert.deepEqual(manual("Riposo",[["",""]],"").value.slots,[]);
+assert.throws(()=>manual("Servizio",[["09:00",""]],"04:00"));
+assert.throws(()=>manual("Servizio",[["09:00","13:00"],["12:00","14:00"]],"04:00"));
+assert.throws(()=>manual("Servizio",[["09:00","13:00"]],"4"));
+console.log("Modulo rapido: payload condiviso, revisione, riposi, firme e validazione intervalli verificati");
