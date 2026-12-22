@@ -1,0 +1,228 @@
+"use strict";
+// Formato leggibile e ripetibile per trascrizioni da un registro cartaceo.
+function registroParse(text){
+  if(text.length>500000)throw Error("JSON troppo grande.");
+  const j=JSON.parse(text),types=["Servizio","Riposo","Festivo","Permesso","Malattia","Formazione"];
+  if(!j||typeof j.volontario!=="string"||!Array.isArray(j.giornate)||!j.giornate.length||j.giornate.length>366)throw Error("Indica volontario e giornate (1–366).");
+  const minutes=(v,end=false)=>{
+    if(typeof v!=="string"||!/^([01]\d|2[0-3]):[0-5]\d$/.test(v)&&!(end&&v==="24:00"))throw Error("Usa orari HH:MM.");
+    const [h,m]=v.split(":").map(Number);return h*60+m;
+  };
+  const seen=new Set();
+  const entries=j.giornate.map(g=>{
+    const date=g?.data;
+    if(typeof date!=="string"||!/^20\d\d-\d\d-\d\d$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||seen.has(date))throw Error("Data non valida o duplicata: "+String(date));
+    seen.add(date);
+    if(!types.includes(g.tipo)||!Array.isArray(g.intervalli)||g.intervalli.length>24||(["Servizio","Formazione"].includes(g.tipo)!==(g.intervalli.length>0)))throw Error(date+": tipo o intervalli non validi.");
+    let end=0;
+    const slots=g.intervalli.map(s=>{
+      if(!Array.isArray(s)||s.length!==2)throw Error(date+": ogni intervallo contiene entrata e uscita.");
+      const a=minutes(s[0]),b=minutes(s[1],true);
+      if(a<end||b<=a)throw Error(date+": intervalli sovrapposti, non ordinati o incompleti.");
+      end=b;return [a,b];
+    });
+    const note=g.note??"";if(typeof note!=="string"||note.length>300)throw Error(date+": nota non valida.");
+    const signed=g.oreFirmate==null?null:minutes(g.oreFirmate,true);
+    return {date,value:{type:g.tipo,slots,note,signed}};
+  });
+  return {nome:j.volontario.trim().toUpperCase(),entries:entries.sort((a,b)=>a.date.localeCompare(b.date))};
+}
+window.registroOpen=(()=>{
+  const modal=$("prof-reg-view"),item=$("ut-reg-item"),profile=$("profile-panel");
+  const allowed=()=>recoveryAllowed()&&roleAdmin();
+  let state=null,epoch=0,direct=false,busy=false,preview=null;
+  const time=n=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+  const fmt=n=>Math.floor(n/60)+" h"+(n%60?" "+n%60+" min":"");
+  const duration=v=>(v?.slots||[]).reduce((n,[a,b])=>n+(b==null?0:b-a),0);
+  const dateLabel=k=>new Date(k+"T12:00Z").toLocaleDateString("it-IT",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"});
+  const monthNow=()=>giornoRoma().slice(0,7);
+  const visible=()=>allowed()&&profMemberPage==="register"&&profile.classList.contains("aperta");
+  const api=async d=>{const j=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)});if(!j.ok)throw Error(j.errore||"Operazione non riuscita.");return j;};
+  const get=id=>modal.querySelector("#"+id);
+  const msg=(s,error=false)=>{const el=get("rg-status");if(el){el.textContent=s;el.dataset.error=String(error);}};
+  const example=()=>JSON.stringify({volontario:state?.nome||localIdentity,giornate:[{data:giornoRoma(),tipo:"Servizio",intervalli:[["09:00","13:00"]],oreFirmate:"04:00",note:""}]},null,2);
+  function shell(){
+    modal.innerHTML='<section class="prof-member-card rg-filter"><label>Volontario<select id="rg-person"></select></label><label>Mese<input id="rg-month" type="month"></label></section>'+
+      '<section class="prof-member-card rg-summary"><div><small>Ore registrate</small><strong id="rg-total">—</strong></div><div><small>Ore firmate</small><strong id="rg-signed">—</strong></div><div><small>Giornate</small><strong id="rg-count">—</strong></div></section>'+
+      '<section class="prof-member-card rg-archive"><div class="rg-head"><h3>Riepilogo mensile</h3><div class="rg-actions"><button type="button" id="rg-print">Stampa</button><button type="button" id="rg-toggle-import" aria-expanded="false" aria-controls="rg-import">Importa JSON</button></div></div><div id="rg-list"></div></section>'+
+      '<section class="prof-member-card rg-import" id="rg-import" hidden><div class="rg-head"><h3>Importa registro cartaceo</h3><button type="button" id="rg-close-import" aria-label="Chiudi import">Chiudi</button></div>'+
+      '<div class="rg-actions"><button type="button" id="rg-example">Esempio JSON</button><label class="rg-file">Scegli file<input id="rg-file" type="file" accept=".json,application/json"></label></div>'+
+      '<label>JSON<textarea id="rg-json" rows="8" spellcheck="false" autocomplete="off" placeholder="Incolla qui il JSON"></textarea></label><button type="button" id="rg-preview" class="rg-primary">Verifica import</button>'+
+      '<div id="rg-preview-list" hidden></div><label id="rg-overwrite-wrap" class="rg-check" hidden><input id="rg-overwrite" type="checkbox"> Sostituisci le giornate già registrate</label><button type="button" id="rg-submit" class="rg-primary" hidden>Conferma import</button></section>'+
+      '<p id="rg-status" role="status" aria-live="polite"></p>';
+    get("rg-month").value=monthNow();
+    get("rg-person").onchange=()=>{const nome=get("rg-person").value;resetPreview();get("rg-json").value="";load(nome);};
+    get("rg-month").onchange=renderArchive;
+    get("rg-toggle-import").onclick=()=>toggleImport(true);
+    get("rg-print").onclick=()=>{
+      if(!state||busy)return;
+      const copy=profMake("section","rg-print");copy.id="register-print";
+      copy.append(profMake("h1","","Registro personale · "+titolo(state.nome)+" · "+get("rg-month").value),get("rg-list").cloneNode(true));
+      document.body.append(copy);try{window.print();}finally{copy.remove();}
+    };
+    get("rg-close-import").onclick=()=>toggleImport(false);
+    get("rg-example").onclick=()=>{get("rg-json").value=example();resetPreview();get("rg-json").focus();};
+    get("rg-file").onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>500000){msg("File troppo grande.",true);return;}const id=epoch;try{const text=await f.text();if(id===epoch&&visible()){get("rg-json").value=text;resetPreview();msg("");}}catch{msg("File non leggibile.",true);}finally{e.target.value="";}};
+    get("rg-json").oninput=resetPreview;
+    get("rg-preview").onclick=validate;
+    get("rg-overwrite").onchange=()=>{get("rg-submit").disabled=!!preview?.replaced&&!get("rg-overwrite").checked;};
+    get("rg-submit").onclick=submit;
+  }
+  function toggleImport(open){
+    if(busy)return;
+    get("rg-import").hidden=!open;get("rg-toggle-import").setAttribute("aria-expanded",String(open));
+    (open?get("rg-json"):get("rg-toggle-import")).focus({preventScroll:true});
+    if(open)get("rg-import").scrollIntoView({block:"start",behavior:"instant"});
+  }
+  function resetPreview(){
+    preview=null;get("rg-preview-list").hidden=true;get("rg-preview-list").replaceChildren();get("rg-overwrite-wrap").hidden=true;get("rg-overwrite").checked=false;get("rg-submit").hidden=true;
+  }
+  function controls(disabled){
+    for(const id of ["rg-person","rg-month","rg-print","rg-example","rg-file","rg-json","rg-preview","rg-close-import","rg-toggle-import","rg-submit","rg-overwrite"])get(id).disabled=disabled;
+  }
+  function renderArchive(){
+    if(!state)return;
+    const month=get("rg-month").value||monthNow(),days=Object.entries(state.days).filter(([k,d])=>k.startsWith(month)&&d.value).sort(([a],[b])=>a.localeCompare(b));
+    get("rg-total").textContent=fmt(days.reduce((n,[,d])=>n+duration(d.value),0));
+    const signed=days.filter(([,d])=>d.value.signed!=null);
+    get("rg-signed").textContent=signed.length?fmt(signed.reduce((n,[,d])=>n+d.value.signed,0)):"—";
+    get("rg-count").textContent=days.length;
+    const list=get("rg-list");list.replaceChildren();
+    if(!days.length){list.append(profMake("p","rg-empty","Nessuna giornata registrata."));return;}
+    let lastWeek="";
+    for(const [date,{value:v}] of days){
+      const week=k=>{const d=new Date(k+"T12:00Z");d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10);};
+      const start=week(date);
+      if(start!==lastWeek){
+        const weekTotal=Object.entries(state.days).filter(([k,d])=>d.value&&week(k)===start).reduce((n,[,d])=>n+duration(d.value),0);
+        const end=new Date(Date.parse(start)+6*86400000).toISOString().slice(0,10);
+        const heading=profMake("div","rg-week-label");heading.append(profMake("span","",dateLabel(start)+" – "+dateLabel(end)),profMake("strong","",fmt(weekTotal)+" / 25 h"));list.append(heading);lastWeek=start;
+      }
+      const row=profMake("button","rg-row");row.type="button";const left=profMake("span","rg-row-main"),right=profMake("span","rg-row-end");
+      left.append(profMake("strong","",dateLabel(date)),profMake("small","",v.type+(v.slots.length?" · "+v.slots.map(([a,b])=>time(a)+"–"+(b==null?"…":time(b))).join(", "):"")));
+      if(v.note)left.append(profMake("small","",v.note));
+      right.append(profMake("strong","",v.slots.length?fmt(duration(v)):"—"),profMake("small","",v.signed==null?"": "Firma "+fmt(v.signed)));
+      row.append(left,right);row.onclick=()=>{if(busy)return;get("rg-json").value=JSON.stringify({volontario:state.nome,giornate:[{data:date,tipo:v.type,intervalli:v.slots.map(([a,b])=>[time(a),b==null?null:time(b)]),oreFirmate:v.signed==null?null:time(v.signed),note:v.note}]},null,2);resetPreview();toggleImport(true);};list.append(row);
+    }
+  }
+  async function load(nome){
+    const id=++epoch;busy=true;state=null;controls(true);msg("Caricamento registro…");get("rg-list").replaceChildren();
+    for(const k of ["rg-total","rg-signed","rg-count"])get(k).textContent="—";
+    try{
+      const j=await api({azione:"registro_read",nome});if(id!==epoch||!visible())return;
+      if(j.nome!==nome||!Array.isArray(j.volontari)||!j.days)throw Error("Risposta registro non valida.");
+      state=j;get("rg-person").replaceChildren(...j.volontari.map(n=>new Option(titolo(n),n)));get("rg-person").value=j.nome;renderArchive();msg("");
+    }catch(e){if(id===epoch&&visible()){msg(e.message,true);const b=profMake("button","rg-retry","Riprova");b.onclick=()=>load(nome);get("rg-list").append(b);}}
+    finally{if(id===epoch){busy=false;if(visible()){controls(false);if(!state){get("rg-preview").disabled=true;get("rg-toggle-import").disabled=true;}}}}
+  }
+  const same=(a,b)=>!!a&&a.type===b.type&&a.note===b.note&&a.signed===b.signed&&JSON.stringify(a.slots)===JSON.stringify(b.slots);
+  function validate(){
+    resetPreview();msg("");if(!state||busy||!visible())return;
+    try{
+      const j=registroParse(get("rg-json").value);if(j.nome!==state.nome)throw Error("Il volontario nel JSON non coincide con quello selezionato.");
+      const entries=j.entries.map(e=>({...e,rev:state.days[e.date]?.rev||0}));
+      let replaced=0,unchanged=0;
+      const list=get("rg-preview-list");
+      for(const e of entries){
+        const prev=state.days[e.date]?.value,eq=same(prev,e.value);
+        if(eq)unchanged++;else if(prev)replaced++;
+        const row=profMake("div","rg-preview-row");const a=profMake("span","rg-row-main");
+        a.append(profMake("strong","",dateLabel(e.date)),profMake("small","",e.value.type+" · "+e.value.slots.map(([s,t])=>time(s)+"–"+time(t)).join(", ")));
+        if(prev&&!eq)a.append(profMake("small","","Prima: "+prev.type+" · "+prev.slots.map(([s,t])=>time(s)+"–"+(t==null?"…":time(t))).join(", ")));
+        row.append(a,profMake("span","rg-tag",eq?"Invariata":prev?"Sostituzione":"Nuova"));list.append(row);
+      }
+      list.prepend(profMake("p","rg-preview-summary",entries.length+" giornate · "+(entries.length-replaced-unchanged)+" nuove · "+replaced+" da sostituire · "+unchanged+" invariate"));
+      preview={nome:j.nome,entries,replaced};list.hidden=false;get("rg-overwrite-wrap").hidden=!replaced;
+      get("rg-submit").hidden=false;get("rg-submit").disabled=!!replaced;msg("Anteprima pronta.");
+    }catch(e){msg(e.message,true);}
+  }
+  async function submit(){
+    if(!preview||busy||!visible()||preview.replaced&&!get("rg-overwrite").checked)return;
+    const id=epoch, payload=preview;busy=true;controls(true);msg("Importazione…");
+    try{
+      const j=await api({azione:"registro_import",nome:payload.nome,entries:payload.entries,overwrite:get("rg-overwrite").checked});
+      if(id!==epoch||!visible())return;state=j;get("rg-month").value=payload.entries[0].date.slice(0,7);renderArchive();get("rg-json").value="";resetPreview();msg(j.imported+" giornate importate · "+j.unchanged+" invariate.");get("rg-import").hidden=true;get("rg-toggle-import").setAttribute("aria-expanded","false");
+    }catch(e){if(id===epoch&&visible()){msg(e.message+" Ricarica il registro prima di riprovare.",true);resetPreview();const b=profMake("button","rg-retry","Ricarica registro");b.onclick=()=>load(payload.nome);get("rg-list").prepend(b);}}
+    finally{if(id===epoch){busy=false;if(visible())controls(false);}}
+  }
+  function open(){if(!allowed()||profileClosing)return;if(profile.classList.contains("aperta"))open.enter(false);else apriProfilo("register");}
+  open.enter=fromMenu=>{if(!allowed())return;direct=fromMenu;if(!direct)profileRemember();profMemberPage="register";profile.classList.add("prof-subview");$("profile-title").textContent="Registro personale";profBookingVisibility();shell();load(localIdentity);if(!direct)profileArrive(false);};
+  open.back=()=>{if(busy)return;if(get("rg-json")?.value.trim()&&!confirm("Chiudere senza importare il JSON?"))return;clear();if(direct)chiudiProfilo();else{profMemberPage="home";profMenuOpen();profileArrive(true);}};
+  function clear(){epoch++;busy=false;state=null;preview=null;modal.replaceChildren();}
+  function watch(){item.hidden=!allowed();if(!allowed()&&profMemberPage==="register"){clear();if(profile.classList.contains("aperta"))chiudiProfilo();}else if(!profile.classList.contains("aperta")&&(state||busy||modal.childElementCount))clear();}
+  $("ut-reg").onclick=open;
+  new MutationObserver(watch).observe(document.documentElement,{attributes:true,attributeFilter:["data-role","data-auth","data-identity"]});
+  new MutationObserver(watch).observe(profile,{attributes:true,attributeFilter:["class"]});
+  new MutationObserver(watch).observe($("tenda"),{attributes:true,attributeFilter:["class"]});watch();
+  return open;
+})();
+
+// Il menu del giorno mantiene la modifica dell'orario del turno per i volontari.
+(()=>{
+  const sheet=$("giorno-menu"),mine=$("gd-mine"),times=$("gd-times");
+  function paint(){
+    const g=giornoMenu;
+    const keys=g&&sheet.classList.contains("aperta")&&S.pronto&&g.settimana===S.settimana&&recoveryAllowed()&&!availabilityHoliday(g.settimana,g.d)?["M","P"].map(t=>g.d+"-"+t).filter(k=>S.slot[k]?.includes(localIdentity)):[];
+    if(g&&sheet.classList.contains("aperta")){
+      const date=spostaData(g.settimana,g.d),title=new Date(date+"T12:00Z").toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"});
+      $("giorno-menu-title").textContent=title[0].toUpperCase()+title.slice(1);
+    }
+    mine.hidden=!keys.length;
+    const markup=keys.map(key=>{
+      const label=key.endsWith("M")?"Mattina":"Pomeriggio",value=bookingTimeLabel(key,localIdentity);
+      return '<div class="gd-row"><div><small>Il tuo turno · '+label+'</small><strong>'+esc(value||"Orario standard")+'</strong></div>'+
+        (S.nonDisp.includes(key)?'<small>Bloccato</small>':'<button type="button" data-shift-time="'+key+'" aria-label="Modifica orario '+label+'">Orario</button>')+'</div>';
+    }).join("");
+    if(times.innerHTML!==markup)times.innerHTML=markup;
+  }
+  sheet.addEventListener("shift-updated",paint);
+  new MutationObserver(paint).observe(sheet,{attributes:true,attributeFilter:["class"]});
+  new MutationObserver(()=>{if(giornoMenu)paint();}).observe($("settimana"),{childList:true});
+})();
+
+(()=>{
+  const panel=document.createElement("dialog");
+  panel.className="reg rg-edit";panel.setAttribute("aria-label","Orario del turno");
+  document.body.append(panel);
+  $("gd-times").addEventListener("click",e=>{
+    const key=e.target.closest("[data-shift-time]")?.dataset.shiftTime;
+    if(!key||!giornoMenu||giornoMenu.settimana!==S.settimana||!key.startsWith(giornoMenu.d+"-")||!S.pronto||!recoveryAllowed()||!S.slot[key]?.includes(localIdentity)||S.nonDisp.includes(key))return;
+    const user=localIdentity,settimana=S.settimana,previous=bookingTimeLabel(key,user);
+    const morning=key.endsWith("M"),start=previous.slice(0,5)||(morning?"09:00":"15:00"),
+      end=previous.slice(6)||(morning?"13:00":"19:00");
+    panel.innerHTML='<header><strong>Orario del turno</strong><button type="button">Chiudi</button></header>'+
+      '<p>'+GIORNI[Number(key[0])]+' '+dataIT(spostaData(settimana,Number(key[0])))+' · '+(morning?"Mattina":"Pomeriggio")+'</p>'+
+      '<form><div class="rg-times"><label>Inizio<input type="time" step="900" required></label><label>Fine<input type="time" step="900" required></label></div>'+
+      '<p>Visibile nella settimana corrente. Intervalli di 15 minuti.</p><p role="alert"></p>'+
+      '<header><button type="button" class="reset">Rimuovi orario</button><button class="go">Salva</button></header></form>';
+    const form=panel.querySelector("form"),[a,b]=form.querySelectorAll("input"),reset=form.querySelector(".reset"),msg=form.querySelector("[role=alert]");
+    a.value=start;b.value=end==="24:00"?"00:00":end;
+    reset.hidden=!previous;
+    panel.querySelector("button").onclick=()=>panel.close();
+    let busy=false;
+    panel.oncancel=e=>{if(busy)e.preventDefault();};
+    async function save(value){
+      if(busy||user!==localIdentity||!recoveryAllowed())return;
+      busy=true;msg.textContent="Salvataggio…";
+      panel.querySelectorAll("button,input").forEach(el=>el.disabled=true);
+      try{
+        const r=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({azione:"turno_orario",settimana,key,previous,value})});
+        if(!r.ok){msg.textContent=r.errore||"Modifica non riuscita.";if(r.conflict)void aggiorna();return;}
+        panel.close();
+        if(user===localIdentity&&settimana===S.settimana){
+          if(value)(S.orari[key]??={})[user]=value;else if(S.orari[key])delete S.orari[key][user];
+          disegnaSettimana();$("giorno-menu").dispatchEvent(new Event("shift-updated"));void aggiorna();toast("Orario aggiornato","ok");
+        }
+      }catch{msg.textContent="Salvataggio non confermato. Aggiorna i turni e riprova.";}
+      finally{busy=false;panel.querySelectorAll("button,input").forEach(el=>el.disabled=false);}
+    }
+    reset.onclick=()=>save("");
+    form.onsubmit=e=>{
+      e.preventDefault();
+      const finish=b.value==="00:00"?"24:00":b.value;
+      if(finish<=a.value){msg.textContent="La fine deve seguire l’inizio.";return;}
+      save(a.value+"–"+finish);
+    };
+    panel.showModal();
+  });
+})();

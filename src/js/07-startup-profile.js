@@ -474,14 +474,14 @@ function profBookingVisibility(){
   $("prof-bookings-view").hidden=!member||!active;
   const tips=profMemberPage==="tips";
   $("profile-stats").hidden=!member;
-  $("prof-reg-view").hidden=!member||profMemberPage!=="register";
+  $("prof-reg-view").hidden=!member||!roleAdmin()||profMemberPage!=="register";
   $("prof-content").hidden=active||tips||profMemberPage==="register";
   $("prof-tips-view").hidden=!member||!tips;
   if(member&&profMemberPage==="home"){
     const menu=$("prof-bookings-menu");
     const links=[profMemberLink("Le mie prenotazioni",profCalIcon,profOpenBookings,"Turni salvati e prossima settimana")];
-    if(authMode==="secure"){links.push(profMemberLink("Registro personale",profHistoryIcon,()=>registroOpen(),"Presenze e ore mensili"),profMemberLink("Mance in sospeso",profTipsIcon,()=>tipsOpen(),"Contatore personale"),profMemberLink("Ore da recuperare",profSvg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),()=>tipsOpen(true),"Saldo personale di ore e minuti"));const ready=profileUI4()||profMemberCache?.nome===localIdentity;const history=profMemberLink("Storico servizi",profHistoryIcon,()=>{profMemberMonth="";profMemberPageSet("history");},"Archivio delle attività");const people=profMemberLink("Altri volontari",profUsersIcon,()=>{profMemberTab="people";profMemberPeriod="all";profMemberPageSet("people");},"Profili e classifica");const career=profMemberLink("Carriera e ricompense",CAREER_ICON,()=>profMemberPageSet("career"),"Livelli, avatar e temi");for(const b of [history,people,career])b.disabled=!ready;links.push(history,people);if(!profileUI4())links.push(career);}
-    const signature=JSON.stringify([localIdentity,authMode]);
+    if(authMode==="secure"){if(roleAdmin())links.push(profMemberLink("Registro personale",profHistoryIcon,()=>registroOpen(),"Archivio e import JSON"));links.push(profMemberLink("Mance in sospeso",profTipsIcon,()=>tipsOpen(),"Contatore personale"),profMemberLink("Ore da recuperare",profSvg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),()=>tipsOpen(true),"Saldo personale di ore e minuti"));const ready=profileUI4()||profMemberCache?.nome===localIdentity;const history=profMemberLink("Storico servizi",profHistoryIcon,()=>{profMemberMonth="";profMemberPageSet("history");},"Archivio delle attività");const people=profMemberLink("Altri volontari",profUsersIcon,()=>{profMemberTab="people";profMemberPeriod="all";profMemberPageSet("people");},"Profili e classifica");const career=profMemberLink("Carriera e ricompense",CAREER_ICON,()=>profMemberPageSet("career"),"Livelli, avatar e temi");for(const b of [history,people,career])b.disabled=!ready;links.push(history,people);if(!profileUI4())links.push(career);}
+    const signature=JSON.stringify([localIdentity,authMode,roleAdmin()]);
     if(menu.dataset.signature!==signature||menu.querySelectorAll("button").length!==links.length){menu.replaceChildren(profMake("h3","prof-home-section-label","Attività e strumenti"),...links);menu.dataset.signature=signature;}else{menu.querySelectorAll("button").forEach((b,i)=>{b.disabled=links[i].disabled;});}
   }
 }
@@ -996,7 +996,7 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261221.r0356";
+const APP_BUILD="2.0.20261222.r0357";
 // Measure only fragment navigation bars; no scroll listeners or animation-frame loops.
 function initFragmentGlass(){
  if(typeof ResizeObserver!=="function")return;

@@ -172,7 +172,7 @@ function apriProfilo(directRecovery=false){
   panel.classList.add("aperta");panel.setAttribute("aria-hidden","false");
   document.body.style.overflow="hidden";$("app").inert=true;$("fab").inert=true;$("minimal-view").inert=true;
   $("profile-sheet").scrollTop=0;
-  if(directRecovery==="register")registroOpen.enter(true);else if(directRecovery===true)tipsOpen(true,true);else profMenuOpen();
+  if(directRecovery==="register"&&roleAdmin())registroOpen.enter(true);else if(directRecovery===true)tipsOpen(true,true);else profMenuOpen();
   profileAnimate("profile-enter");$("profile-back").focus({preventScroll:true});
 }
 let profileAfterClose=null;

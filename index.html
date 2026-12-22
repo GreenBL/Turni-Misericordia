@@ -21,7 +21,7 @@
 </script>
 <meta name="theme-color" content="#0b131a">
 <script>try{if(localStorage.getItem("turni-tema")==="light"){document.documentElement.dataset.tema="light";document.querySelector('meta[name="theme-color"]').content="#eef5fa";}}catch(e){}</script>
-<link rel="stylesheet" href="assets/r0349/early.css">
+<link rel="stylesheet" href="assets/r0357/early.css">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -35,8 +35,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>try{if(localStorage.getItem("turni-tema")==="light")document.documentElement.dataset.tema="light";if(localStorage.getItem("turni-minimal")==="1")document.documentElement.dataset.minimal="1";const p=localStorage.getItem("turni-identita");document.documentElement.dataset.auth="pending";document.documentElement.dataset.identity=p==="guest"?"guest":p?"member":"unset"}catch(e){}</script>
-<link rel="stylesheet" href="assets/r0349/app.css">
-<link rel="stylesheet" href="assets/r0352/foundation.css">
+<link rel="stylesheet" href="assets/r0357/app.css">
+<link rel="stylesheet" href="assets/r0357/foundation.css">
 <style>
 /* Startup only. Keep the access screen independent. */
 html{--launch-bg:#091421}
@@ -108,7 +108,7 @@ html[data-role="supervisor"] #errore-msg{display:block!important;white-space:nor
 
 #supervisor-next .sg>.sub{padding:8px 12px;margin:0}
 </style>
-<link rel="stylesheet" href="assets/r0356/registro.css">
+<link rel="stylesheet" href="assets/r0357/registro.css">
 </head>
 <body>
 <div id="startup-splash" data-phase="init" aria-label="Caricamento turni">
@@ -421,7 +421,7 @@ html[data-role="supervisor"] #errore-msg{display:block!important;white-space:nor
       </button>
     </section>
     <div class="u4-util-label">Operatività</div><section class="ut"><button type="button" class="ut-testa" id="ut-hours"><span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="ut-nome">Contatore ore<small>Calcola le 25 ore settimanali in 6 giorni.</small></span></button></section>
-    <section class="ut" id="ut-reg-item" hidden><button type="button" class="ut-testa" id="ut-reg"><span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/><path d="M12 7v5l3 2"/></svg></span><span class="ut-nome">Registro personale<small>Presenze e ore mensili.</small></span></button></section>
+    <section class="ut" id="ut-reg-item" hidden><button type="button" class="ut-testa" id="ut-reg"><span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/><path d="M12 7v5l3 2"/></svg></span><span class="ut-nome">Registro personale<small>Archivio e import JSON</small></span></button></section>
     <section class="ut" id="ut-recovery-item" hidden><button type="button" class="ut-testa" id="ut-recovery"><span class="ut-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/><path d="M12 7v5l3 2"/></svg></span><span class="ut-nome">Ore da recuperare<small>Aggiorna il tuo saldo personale.</small></span></button></section>
     <section class="ut">
       <button type="button" class="ut-testa" id="ut-stampa">
@@ -635,7 +635,7 @@ html[data-role="supervisor"] #errore-msg{display:block!important;white-space:nor
     <div class="gd-head"><h2 id="giorno-menu-title">Azioni del giorno</h2><button type="button" aria-label="Chiudi" id="giorno-menu-annulla">×</button></div>
     <section id="gd-mine" hidden aria-label="Il tuo turno">
       <div id="gd-times"></div>
-      <div id="gd-clock" hidden></div>
+
     </section>
     <div class="day-actions">
       <button type="button" class="day-action" id="giorno-menu-servizio"><span class="day-action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="day-action-copy"><strong>Aggiungi servizio</strong><small>Indica orario e partecipanti.</small></span></button>
@@ -780,8 +780,8 @@ window.__turniBootFailed=show;
 window.__turniBootOK=function(){window.__turniBootStarted=true;clearTimeout(timer);};
 })();
 </script>
-<script src="assets/r0356/app.js"></script>
-<script src="assets/r0356/registro.js"></script>
-<script src="assets/r0349/foundation.js"></script>
+<script src="assets/r0357/app.js"></script>
+<script src="assets/r0357/registro.js"></script>
+<script src="assets/r0357/foundation.js"></script>
 </body>
 </html>

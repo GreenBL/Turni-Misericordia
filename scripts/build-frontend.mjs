@@ -25,5 +25,6 @@ const cssFiles=[
 ];
 const products=[[target,output],[new URL("assets/"+release+"/app.css",root),cssFiles.map(p=>readFileSync(new URL(p,root),"utf8")).join("")],[new URL("assets/"+release+"/early.css",root),readFileSync(new URL("src/css/early.css",root),"utf8")]];
 for(const ext of ["js","css"])products.push([new URL("assets/"+release+"/foundation."+ext,root),readFileSync(new URL("src/"+ext+"/foundation."+ext,root),"utf8")]);
+for(const ext of ["js","css"])products.push([new URL("assets/"+release+"/registro."+ext,root),readFileSync(new URL("src/"+ext+"/registro."+ext,root),"utf8")]);
 for(const [path,content] of products){if(process.argv.includes("--check")){if(readFileSync(path,"utf8")!==content)throw Error("Bundle out of sync: "+path);}else writeFileSync(path,content);}
 console.log("Frontend bundles match sources");

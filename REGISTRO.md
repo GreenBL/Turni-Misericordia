@@ -1,0 +1,34 @@
+# Registro personale — import da carta (r0357)
+
+Aprire Utilità → Registro personale oppure Profilo → Registro personale con ruolo admin.
+Selezionare il volontario, aprire **Importa JSON**, incollare il testo o caricare un file .json, verificare l'anteprima e confermare. I membri, moderatori, supervisori e ospiti non possono leggere o scrivere il registro; la modifica degli orari del turno rimane separata.
+
+Formato: un volontario per file, massimo 366 date distinte. Usare il cognome esatto del roster e date ISO. Non inserire dati inventati quando la carta non è leggibile; lasciare fuori le giornate dubbie e verificarle prima di importarle.
+
+```json
+{
+  "volontario": "PARISI",
+  "giornate": [
+    {
+      "data": "2026-12-21",
+      "tipo": "Servizio",
+      "intervalli": [["09:00", "13:00"]],
+      "oreFirmate": "04:00",
+      "note": ""
+    },
+    {
+      "data": "2026-12-22",
+      "tipo": "Riposo",
+      "intervalli": [],
+      "oreFirmate": null,
+      "note": ""
+    }
+  ]
+}
+```
+
+Tipi: Servizio, Formazione (almeno un intervallo completo), Riposo, Festivo, Permesso, Malattia (nessun intervallo). Intervalli HH:MM ordinati, non sovrapposti, nello stesso giorno; 24:00 è ammesso come uscita. Ore firmate opzionali in HH:MM, oppure null se non riportate; note opzionali, massimo 300 caratteri. Il totale registrato è la somma esatta degli intervalli, separato dalle ore firmate. Eventuali differenze non modificano automaticamente il saldo ore da recuperare.
+
+L'import non cancella le giornate assenti dal file. Se una giornata esiste con valori diversi, la sostituzione richiede conferma; le revisioni proteggono da modifiche concorrenti. Una giornata identica viene ignorata anche in caso di retry. Per correggere una giornata, aprirla dal riepilogo e modificare il JSON precompilato.
+
+Il foglio RegistroPersonale e i dati già sincronizzati restano invariati fino a un import esplicito. Non vengono lette o eliminate le vecchie bozze locali. Il nuovo registro funziona online; non effettua timbrature automatiche.

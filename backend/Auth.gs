@@ -115,7 +115,7 @@ function authGate_(d){
   delete d.sessionToken;delete d._authSession;delete d._authRole;
   const role=authSupervisor_(session)?"supervisor":authRole_(actor);d._authRole=role;
   perfAuthorize_(d);
-  if(!["auth_read","profili_personali","profili_read","cc_read","notify_read","mance_read","recupero_read","registro_read","registro_save","push_status","auth_admin_list","admin_accesso"].includes(az))perfStateInvalidate_(az);
+  if(!["auth_read","profili_personali","profili_read","cc_read","notify_read","mance_read","recupero_read","registro_read","registro_import","push_status","auth_admin_list","admin_accesso"].includes(az))perfStateInvalidate_(az);
   if(az==="auth_logout"){authDeleteSession_(hash);return {reply:{ok:true}};}
   if(authSupervisor_(session)){
     if(az==="auth_read"){const route=String(d.route||"state");if(route==="state")return {read:{volontario:actor},supervisorRead:true,actor,role};if(route==="calendario_lista")return {read:{azione:route,volontario:actor,mese:String(d.mese||"")},actor,role};if(route==="stampa_sede_pdf")return {read:{azione:route},actor,role};}
@@ -129,7 +129,7 @@ function authGate_(d){
   if(az==="avatar_frame_save")return {reply:avatarFrameSave_(d,actor)};
   if(az==="avatar_save")return {reply:avatarSave_(d,actor)};
   if(az==="turno_orario")return {reply:turnoOrarioAttivo_(d,actor)};
-  if(az==="registro_read"||az==="registro_save")return {reply:registroAzione_(d,actor)};
+  if(["registro_read","registro_save","registro_import"].includes(az)){authRequireRole_(d,["admin"]);return {reply:registroAzione_(d,actor)};}
   if(az==="recupero_read"||az==="recupero_save")return {reply:recuperoAzione_(d,actor)};
   if(az==="mance_read"||az==="mance_save")return {reply:manceAzione_(d,actor)};
   if(["notify_read","notify_send","richiesta_rifiuta"].includes(az))authRequireRole_(d,["admin","moderator"]);
