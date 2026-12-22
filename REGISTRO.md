@@ -1,4 +1,4 @@
-# Registro personale — import da carta (r0358)
+# Registro personale — import da carta (r0359)
 
 Aprire Utilità → Registro personale oppure Profilo → Registro personale con ruolo admin.
 Selezionare il volontario, aprire **Importa JSON**, incollare il testo o caricare un file .json, verificare l'anteprima e confermare. I membri, moderatori, supervisori e ospiti non possono leggere o scrivere il registro; la modifica degli orari del turno rimane separata.
@@ -35,6 +35,8 @@ Il foglio RegistroPersonale e i dati già sincronizzati restano invariati fino a
 
 ## Regolarità
 
-Controllo dal 18/09/2026 (avvio del progetto) fino a ieri, nel fuso di Roma. Ogni data deve avere una voce: servizio, formazione, riposo, festivo, permesso o malattia. Servizio e formazione richiedono ore firmate esplicite da 3 a 5 ore incluse; le giornate senza attività non richiedono una firma né il minimo giornaliero, ma le eventuali ore positive entrano nel conteggio. Le settimane vanno da lunedì a domenica e sommano le ore firmate anche tra mesi diversi: limite inclusivo di 25 ore. Oggi e le date future non contribuiscono al controllo. Il totale non sostituisce le firme mancanti con la durata degli intervalli.
+Controllo dal primo giorno del mese precedente (non prima dell’avvio del progetto, 18/09/2026) fino a ieri, nel fuso di Roma. Ogni data deve avere una voce: servizio, formazione, riposo, festivo, permesso o malattia. Servizio e formazione richiedono ore firmate esplicite da 3 a 5 ore incluse; le giornate senza attività non richiedono una firma né il minimo giornaliero, ma le eventuali ore positive entrano nel conteggio. Le settimane vanno da lunedì a domenica e sommano le ore firmate anche tra mesi diversi: limite inclusivo di 25 ore. Oggi e le date future non contribuiscono al controllo. Il totale non sostituisce le firme mancanti con la durata degli intervalli.
 
 Non regolare indica almeno un superamento o un minimo giornaliero non rispettato; Da completare indica date o firme mancanti senza violazioni già rilevate; Regolare indica nessuna anomalia. Il controllo è informativo: non blocca l'import di anomalie reali e non modifica il saldo ore da recuperare.
+
+Lo storico prima del mese precedente resta consultabile senza anomalie o date mancanti generate. Nella settimana iniziale il conteggio parte dal primo giorno incluso nel periodo di controllo; le settimane successive comprendono entrambi i mesi quando necessario.

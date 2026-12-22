@@ -76,3 +76,16 @@ const over=audit(cross,"2026-09-28","2026-10-04");
 assert.equal(over.weekly,1);assert.equal(over.daily,0);assert.equal(over.status,"irregular");
 assert.equal(audit({},"2026-09-18","2026-09-18").status,"empty");
 console.log("Regolarità: date passate, firme, soglie inclusive, riposi, settimane tra mesi e anomalie verificate");
+
+// Periodo mobile: cambio mese e anno, storico escluso, oggi escluso.
+assert.equal(ctx.registroPeriodo("2026-12-22"),"2026-11-01");
+assert.equal(ctx.registroPeriodo("2027-01-01"),"2026-12-01");
+assert.equal(ctx.registroPeriodo("2026-10-01"),"2026-09-18");
+const rolling={"2026-10-31":work(600),"2026-11-01":work(300),"2026-11-02":work(300),"2026-12-01":work(600)};
+const recent=audit(rolling,ctx.registroPeriodo("2026-12-01"),"2026-12-01");
+assert.equal(recent.checked,30);
+assert.equal(recent.daily,0);
+assert.equal(recent.weeks["2026-10-26"].minutes,300);
+assert.equal(recent.entries["2026-10-31"],undefined);
+assert.equal(recent.entries["2026-12-01"],undefined);
+console.log("Periodo mobile: mese precedente e corrente, esclusione storico e oggi verificati");
