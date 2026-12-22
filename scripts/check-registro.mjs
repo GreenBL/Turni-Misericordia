@@ -20,6 +20,7 @@ const server=vm.createContext({
  authRequireRole_:(d,roles)=>{if(!roles.includes(d._authRole))throw Error("denied");},
  ccConfig_:()=>({volontari:["PARISI","ALTRO"],manutenzione:false}),
  getFoglio_:()=>({getParent:()=>({getSheetByName:()=>sheet})}),
+ Utilities:{formatDate:()=>"2026-12-22"},
  SpreadsheetApp:{flush(){}}
 });
 vm.runInContext(read("backend/Registro.gs"),server);
@@ -89,3 +90,35 @@ assert.equal(recent.weeks["2026-10-26"].minutes,300);
 assert.equal(recent.entries["2026-10-31"],undefined);
 assert.equal(recent.entries["2026-12-01"],undefined);
 console.log("Periodo mobile: mese precedente e corrente, esclusione storico e oggi verificati");
+
+
+// Riepilogo di tutti i volontari: stesso esito del frontend, anche con anomalie + incompletezze.
+const names=["REGOLARE","INCOMPLETO","IRREGOLARE","SETTIMANA","VUOTO"];
+const today="2026-12-22",start=ctx.registroPeriodo(today);
+const rest={type:"Riposo",slots:[],note:"",signed:null};
+const service=n=>({type:"Servizio",slots:[[540,780]],note:"",signed:n});
+const data=Object.fromEntries(names.map(name=>[name,{}]));
+for(let date=start;date<today;date=ctx.registroOffset(date,1))
+  for(const name of names.slice(0,4))data[name][date]={value:{...rest}};
+data.INCOMPLETO["2026-12-21"]={value:service(null)};
+delete data.IRREGOLARE["2026-12-20"];
+data.IRREGOLARE["2026-12-21"]={value:service(301)};
+delete data.SETTIMANA["2026-12-20"];
+for(let n=14;n<=19;n++)data.SETTIMANA["2026-12-"+n]={value:service(300)};
+data.REGOLARE["2026-10-31"]={value:service(600)};
+data.REGOLARE[today]={value:service(600)};
+const rosterRows=Object.entries(data).flatMap(([name,days])=>Object.entries(days).map(([date,d])=>[name,"D"+date,JSON.stringify(d.value),1]));
+const statuses=server.registroStati_(names,rosterRows,today);
+for(const name of names)assert.equal(statuses.states[name],audit(data[name],start,today).status,name);
+assert.equal(statuses.states.REGOLARE,"regular");
+assert.equal(statuses.states.INCOMPLETO,"pending");
+assert.equal(statuses.states.IRREGOLARE,"irregular");
+assert.equal(statuses.states.SETTIMANA,"irregular");
+assert.equal(statuses.states.VUOTO,"pending");
+assert.equal(call("registro_read").regolarita.states.PARISI,"pending");
+const badDay={date:"2026-12-21",rev:2,value:service(301)};
+const afterImport=call("registro_import",{entries:[badDay],overwrite:true});
+assert.equal(afterImport.regolarita.states.PARISI,"irregular");
+assert.equal(afterImport.regolarita.states.ALTRO,"pending");
+assert.equal(call("registro_read").regolarita.states.PARISI,"irregular");
+console.log("Stati dropdown: parità frontend/backend, priorità anomalie, accesso admin e aggiornamento dopo import verificati");

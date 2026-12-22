@@ -1,4 +1,4 @@
-# Registro personale — import da carta (r0359)
+# Registro personale — import da carta (r0360)
 
 Aprire Utilità → Registro personale oppure Profilo → Registro personale con ruolo admin.
 Selezionare il volontario, aprire **Importa JSON**, incollare il testo o caricare un file .json, verificare l'anteprima e confermare. I membri, moderatori, supervisori e ospiti non possono leggere o scrivere il registro; la modifica degli orari del turno rimane separata.
@@ -40,3 +40,5 @@ Controllo dal primo giorno del mese precedente (non prima dell’avvio del proge
 Non regolare indica almeno un superamento o un minimo giornaliero non rispettato; Da completare indica date o firme mancanti senza violazioni già rilevate; Regolare indica nessuna anomalia. Il controllo è informativo: non blocca l'import di anomalie reali e non modifica il saldo ore da recuperare.
 
 Lo storico prima del mese precedente resta consultabile senza anomalie o date mancanti generate. Nella settimana iniziale il conteggio parte dal primo giorno incluso nel periodo di controllo; le settimane successive comprendono entrambi i mesi quando necessario.
+
+Il selettore dei volontari mostra 🔴 Irregolare quando almeno un limite viene violato (anche in presenza di incompletezze) oppure 🟠 Incompleto in presenza di giornate/firme mancanti senza violazioni. Le opzioni regolari non hanno icone. Il riepilogo viene restituito dal backend admin insieme al registro e ricalcolato dopo ogni import, senza richieste aggiuntive per i singoli volontari.

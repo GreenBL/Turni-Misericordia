@@ -23,6 +23,36 @@ function registroUguale_(a,b){
   if(!a||!b)return a===b;
   return a.type===b.type&&a.note===b.note&&a.signed===b.signed&&JSON.stringify(a.slots)===JSON.stringify(b.slots);
 }
+// Riepilogo compatto, solo admin e senza ulteriori letture del foglio.
+function registroStati_(volontari,rows,today){
+  const offset=(date,n)=>new Date(Date.parse(date)+n*86400000).toISOString().slice(0,10);
+  const previous=offset(today.slice(0,7)+"-01",-1).slice(0,7)+"-01";
+  const start=previous<"2026-09-18"?"2026-09-18":previous;
+  const byName=Object.create(null),states=Object.create(null),invalid=new Set();
+  for(const name of volontari)byName[name]=Object.create(null);
+  for(const [name,key,json] of rows){
+    if(!Object.prototype.hasOwnProperty.call(byName,name))continue;
+    const date=String(key).slice(1);
+    if(date<start||date>=today)continue;
+    if(!registroDataValida_(date)||Object.prototype.hasOwnProperty.call(byName[name],date)){invalid.add(name);continue;}
+    try{byName[name][date]=registroValore_(JSON.parse(json));}catch(e){invalid.add(name);}
+  }
+  for(const name of volontari){
+    const weeks=Object.create(null);let pending=false,irregular=false,checked=false;
+    for(let date=start;date<today;date=offset(date,1)){
+      checked=true;
+      const v=byName[name][date],work=v&&["Servizio","Formazione"].includes(v.type);
+      const signed=v?.signed??null;
+      if(!v||work&&signed===null)pending=true;
+      else if(signed!==null&&(signed>300||(work||signed>0)&&signed<180))irregular=true;
+      const week=offset(date,-((new Date(date).getUTCDay()+6)%7));
+      weeks[week]=(weeks[week]||0)+(signed??0);
+      if(weeks[week]>1500)irregular=true;
+    }
+    states[name]=irregular?"irregular":invalid.has(name)?"unknown":pending?"pending":checked?"regular":"empty";
+  }
+  return {today,states};
+}
 function registroAzione_(d,actor){
   authRequireRole_(d,["admin"]);
   const cfg=ccConfig_(),volontari=cfg.volontari,nome=d.nome||actor;
@@ -38,7 +68,8 @@ function registroAzione_(d,actor){
     if(!registroDataValida_(date)||Object.prototype.hasOwnProperty.call(days,date))throw Error("Registro: data non valida o duplicata.");
     days[date]={value:JSON.parse(json),rev:Number(rev)||0};indices[date]=i;
   });
-  if(d.azione==="registro_read")return {ok:true,nome,volontari,days};
+  const riepilogo=()=>registroStati_(volontari,rows,Utilities.formatDate(new Date(),"Europe/Rome","yyyy-MM-dd"));
+  if(d.azione==="registro_read")return {ok:true,nome,volontari,days,regolarita:riepilogo()};
   if(cfg.manutenzione)throw Error("Scrittura non disponibile.");
   if(!Array.isArray(d.entries)||!d.entries.length||d.entries.length>366)throw Error("Import: da 1 a 366 giornate.");
   const seen=new Set(),changes=[];
@@ -67,5 +98,5 @@ function registroAzione_(d,actor){
     sheet.getRange(2,1,rows.length,5).setValues(rows);
     SpreadsheetApp.flush();
   }
-  return {ok:true,nome,days,volontari,imported:changes.length,unchanged};
+  return {ok:true,nome,days,volontari,imported:changes.length,unchanged,regolarita:riepilogo()};
 }

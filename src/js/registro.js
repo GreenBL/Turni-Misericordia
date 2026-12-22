@@ -184,13 +184,25 @@ window.registroOpen=(()=>{
       group.append(row);
     }
   }
+  function renderPeople(){
+    if(!state)return;
+    const today=giornoRoma(),statuses=state.regolarita?.today===today?state.regolarita.states:null;
+    const select=get("rg-person");
+    select.replaceChildren(...state.volontari.map(n=>{
+      const status=n===state.nome?registroRegolarita(state.days,registroPeriodo(today),today).status:statuses?.[n];
+      const name=titolo(n);
+      const label=status==="irregular"?"🔴 "+name+" · Irregolare":status==="pending"?"🟠 "+name+" · Incompleto":status==="regular"||status==="empty"?name:name+" · Stato non disponibile";
+      return new Option(label,n);
+    }));
+    select.value=state.nome;
+  }
   async function load(nome){
     const id=++epoch;busy=true;state=null;controls(true);msg("Caricamento registro…");get("rg-list").replaceChildren();get("rg-regularity").replaceChildren();delete get("rg-regularity").dataset.state;
     for(const k of ["rg-total","rg-signed","rg-count"])get(k).textContent="—";
     try{
       const j=await api({azione:"registro_read",nome});if(id!==epoch||!visible())return;
       if(j.nome!==nome||!Array.isArray(j.volontari)||!j.days)throw Error("Risposta registro non valida.");
-      state=j;get("rg-person").replaceChildren(...j.volontari.map(n=>new Option(titolo(n),n)));get("rg-person").value=j.nome;renderArchive();msg("");
+      state=j;renderPeople();renderArchive();msg("");
     }catch(e){if(id===epoch&&visible()){msg(e.message,true);const b=profMake("button","rg-retry","Riprova");b.onclick=()=>load(nome);get("rg-list").append(b);}}
     finally{if(id===epoch){busy=false;if(visible()){controls(false);if(!state){get("rg-preview").disabled=true;get("rg-toggle-import").disabled=true;}}}}
   }
@@ -220,7 +232,7 @@ window.registroOpen=(()=>{
     const id=epoch, payload=preview;busy=true;controls(true);msg("Importazione…");
     try{
       const j=await api({azione:"registro_import",nome:payload.nome,entries:payload.entries,overwrite:get("rg-overwrite").checked});
-      if(id!==epoch||!visible())return;state=j;get("rg-month").value=payload.entries[0].date.slice(0,7);renderArchive();get("rg-json").value="";resetPreview();msg(j.imported+" giornate importate · "+j.unchanged+" invariate.");get("rg-import").hidden=true;get("rg-toggle-import").setAttribute("aria-expanded","false");
+      if(id!==epoch||!visible())return;state=j;renderPeople();get("rg-month").value=payload.entries[0].date.slice(0,7);renderArchive();get("rg-json").value="";resetPreview();msg(j.imported+" giornate importate · "+j.unchanged+" invariate.");get("rg-import").hidden=true;get("rg-toggle-import").setAttribute("aria-expanded","false");
     }catch(e){if(id===epoch&&visible()){msg(e.message+" Ricarica il registro prima di riprovare.",true);resetPreview();const b=profMake("button","rg-retry","Ricarica registro");b.onclick=()=>load(payload.nome);get("rg-list").prepend(b);}}
     finally{if(id===epoch){busy=false;if(visible())controls(false);}}
   }
