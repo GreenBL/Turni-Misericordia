@@ -197,7 +197,7 @@ function supervisorApply(st){
   S.pronto=true;S.errore=false;S.aggiornato=new Date();
   for(const id of ["sez-chi","sez-turni","legenda","sez-settimana","sez-richieste","sez-anteprima-lunedi","booking-home","stato-blocco","barra-turni","fab"])$(id).hidden=true;
   $("top-settimana").textContent=periodoSettimana(S.settimana);
-  $("pill").textContent="Supervisione · Sola lettura";
+  $("pill").textContent="Supervisione · Turni in sola lettura";
 }
 function supervisorPaint(){
  const box=$("supervisor-next");if(!box)return;box.hidden=!supervisore()||!S.pronto;if(box.hidden)return;
@@ -229,7 +229,7 @@ function supervisorPaint(){
  const p=S.prenotazioni;
  const notices=list(S.avvisi).map(a=>'<article class="sup-feed-item"><strong>'+label(a.titolo||"Avviso")+'</strong><p>'+label(a.testo||"")+'</p></article>').join("");
  const requests=list(S.richieste).map(r=>'<article class="sup-feed-item"><div class="sup-request-head"><strong>'+label(r.volontario||"Volontario")+'</strong><span>'+label(r.stato==="aperta"?"Da gestire":r.stato==="gestita"?"Gestita":r.stato||"")+'</span></div><p>'+label(r.tipo||"Variazione")+(r.settimana?" · "+label(r.settimana):"")+'</p></article>').join("");
- const html='<div class="sup-hero"><div class="sup-hero-top"><span class="sup-shield">'+shield+'</span><span class="sup-kicker">AREA SUPERVISORE</span></div><h1>Programmazione turni</h1><p>Consulta entrambe le settimane, i servizi e le comunicazioni.</p><div class="sup-hero-meta"><span>'+shield+' Sola lettura</span><span>'+clock+' Aggiornamento automatico</span></div></div>'+weekHTML("Settimana corrente",S.settimana,S.slot,S.orari,S.disponibilita,false)+weekHTML("Prossima settimana",p?.settimana,p?.slot,p?.orari,p?.disponibilita,true)+'<div class="sup-feeds"><section class="card sup-feed"><header><h2>Avvisi</h2><span>'+list(S.avvisi).length+'</span></header>'+(notices||'<p class="sup-empty">Nessun avviso.</p>')+'</section><section class="card sup-feed"><header><h2>Richieste di variazione</h2><span>'+list(S.richieste).length+'</span></header>'+(requests||'<p class="sup-empty">Nessuna richiesta.</p>')+'</section></div>';
+ const html='<div class="sup-hero"><div class="sup-hero-top"><span class="sup-shield">'+shield+'</span><span class="sup-kicker">AREA SUPERVISORE</span></div><h1>Programmazione turni</h1><p>Consulta entrambe le settimane, i servizi e le comunicazioni.</p><div class="sup-hero-meta"><span>'+shield+' Turni in sola lettura</span><span>'+clock+' Aggiornamento automatico</span></div></div>'+weekHTML("Settimana corrente",S.settimana,S.slot,S.orari,S.disponibilita,false)+weekHTML("Prossima settimana",p?.settimana,p?.slot,p?.orari,p?.disponibilita,true)+'<div class="sup-feeds"><section class="card sup-feed"><header><h2>Avvisi</h2><span>'+list(S.avvisi).length+'</span></header>'+(notices||'<p class="sup-empty">Nessun avviso.</p>')+'</section><section class="card sup-feed"><header><h2>Richieste di variazione</h2><span>'+list(S.richieste).length+'</span></header>'+(requests||'<p class="sup-empty">Nessuna richiesta.</p>')+'</section></div>';
  if(box.dataset.rendered!==html){box.innerHTML=html;box.dataset.rendered=html;}
  if(typeof window.__supDesktopPaint==="function")window.__supDesktopPaint();
 }

@@ -132,3 +132,40 @@ assert.throws(()=>manual("Servizio",[["09:00",""]],"04:00"));
 assert.throws(()=>manual("Servizio",[["09:00","13:00"],["12:00","14:00"]],"04:00"));
 assert.throws(()=>manual("Servizio",[["09:00","13:00"]],"4"));
 console.log("Modulo rapido: payload condiviso, revisione, riposi, firme e validazione intervalli verificati");
+
+// Firma desktop: autorizzazione lato server, oggi soltanto, nessuna sovrascrittura.
+const sig={azione:"registro_firma_supervisore",nome:"PARISI",date:"2026-12-22",entrata:"09:00",uscita:"13:00"};
+const before=writes;
+const sign=(extra={},role="supervisor",actor="supervisor")=>server.registroFirmaSupervisore_({...sig,...extra,_authRole:role},actor);
+for(const role of ["admin","member","moderator","guest"])assert.throws(()=>sign({},role));
+assert.throws(()=>sign({},"supervisor","PARISI"));
+assert.throws(()=>sign({date:"2026-12-21"}));
+assert.throws(()=>sign({nome:"NON_VALIDO"}));
+assert.throws(()=>sign({uscita:"08:00"}));
+assert.equal(writes,before);
+assert.equal(sign().ok,true);
+assert.equal(writes,before+1);
+const persisted=rows.find(r=>r[0]==="PARISI"&&r[1]==="D2026-12-22");
+assert.equal(JSON.parse(persisted[2]).signed,240);
+assert.equal(sign().unchanged,true);
+assert.equal(writes,before+1);
+assert.throws(()=>sign({uscita:"14:00"}));
+assert.equal(writes,before+1);
+rows.push(["ALTRO","D2026-12-22",JSON.stringify({type:"Formazione",slots:[[540,780]],note:"Corso",signed:null}),5,new Date()]);
+assert.equal(sign({nome:"ALTRO"}).ok,true);
+const completed=rows.find(r=>r[0]==="ALTRO"&&r[1]==="D2026-12-22");
+assert.equal(completed[3],6);assert.deepEqual(JSON.parse(completed[2]),{type:"Formazione",slots:[[540,780]],note:"Corso",signed:240});
+assert.equal(call("registro_read").days["2026-12-22"].value.signed,240);
+assert.throws(()=>call("registro_read",{},"supervisor"));
+// Exercise authenticated dispatch using a controlled session, including spoofed client role.
+vm.runInContext(read("backend/Auth.gs"),server);
+vm.runInContext('authSessionHash_=()=> "mock";authLookupHash_=()=>mockSession;perfAuthorize_=()=>{};perfStateInvalidate_=()=>{};authRole_=n=>n==="PARISI"?"admin":n==="guest"?"guest":"member";',server);
+server.mockSession={nome:"supervisor",role:"supervisor"};
+assert.equal(server.authGate_({...sig,_authRole:"admin"}).reply.unchanged,true);
+assert.equal(server.authGate_({azione:"registro_read"}).reply.ok,false);
+for(const [nome,role] of [["PARISI","member"],["ALTRO","member"],["guest","guest"]]){
+ server.mockSession={nome,role};assert.throws(()=>server.authGate_({...sig,_authRole:"supervisor"}));
+}
+server.mockSession=null;assert.equal(server.authGate_(sig).reply.authRequired,true);
+assert.ok(read("index.html").indexOf('id="sup-sign-dialog"')<read("index.html").indexOf('assets/r0362/foundation.js'));
+console.log("Firma supervisore: ruolo autenticato, accesso esclusivo, idempotenza, oggi, conflitti, note e import amministrativo verificati");

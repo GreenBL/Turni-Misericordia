@@ -947,7 +947,7 @@ function profMemberRender(){
 let authAdminData=null,authAdminBusy=false;
 function authAdminReset(){authAdminData=null;authAdminBusy=false;$("auth-admin-output").hidden=true;$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";$("auth-admin-keys").replaceChildren();$("auth-admin-sessions").replaceChildren();$("auth-admin-load").disabled=false;$("auth-admin-status").textContent="Carica le licenze per gestire gli accessi.";}
 function authAdminPaint(j){
-  authAdminData=j;$("auth-admin-output").hidden=false;const sel=$("auth-admin-who"),old=sel.value;sel.replaceChildren(...j.volontari.map(n=>new Option(titolo(n),n)));if(j.guestEnabled===true)sel.add(new Option("Ospite · sola lettura","guest"));if(j.supervisorEnabled===true)sel.add(new Option("Supervisore · sola lettura estesa","supervisor"));if([...sel.options].some(o=>o.value===old))sel.value=old;
+  authAdminData=j;$("auth-admin-output").hidden=false;const sel=$("auth-admin-who"),old=sel.value;sel.replaceChildren(...j.volontari.map(n=>new Option(titolo(n),n)));if(j.guestEnabled===true)sel.add(new Option("Ospite · sola lettura","guest"));if(j.supervisorEnabled===true)sel.add(new Option("Supervisore · turni e firma presenze","supervisor"));if([...sel.options].some(o=>o.value===old))sel.value=old;
   const fmt=t=>new Date(t).toLocaleString("it-IT",{dateStyle:"short",timeStyle:"short"});
   for(const [id,rows,act] of [["auth-admin-keys",j.keys,"auth_admin_revoke_key"],["auth-admin-sessions",j.sessions,"auth_admin_revoke_session"]]){
     const box=$(id);box.replaceChildren();if(!rows.length){box.append(profMake("p","prof-note","Nessuna voce."));continue;}
@@ -996,7 +996,7 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261222.r0361";
+const APP_BUILD="2.0.20261222.r0362";
 // Measure only fragment navigation bars; no scroll listeners or animation-frame loops.
 function initFragmentGlass(){
  if(typeof ResizeObserver!=="function")return;

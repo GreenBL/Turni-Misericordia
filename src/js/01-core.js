@@ -161,7 +161,7 @@ async function changeIdentity(value){
 function apriProfilo(directRecovery=false){
   $("profile-avatar").textContent=ospite()?"–":localIdentity[0]||"?";$("profile-avatar").dataset.careerFrame="";$("profile-avatar").title="";
   $("profile-name").textContent=supervisore()?"Supervisore":ospite()?"Ospite":titolo(localIdentity);
-  $("profile-description").textContent=supervisore()?"Supervisione · Sola lettura":ospite()?(authMode==="secure"?"Ospite autorizzato · Sola lettura":"Consultazione · Sola lettura"):(roleAdmin()?"Admin · Volontario":roleStaff()?"Moderator · Volontario":"Volontario del Servizio Civile");
+  $("profile-description").textContent=supervisore()?"Supervisione · Turni in sola lettura":ospite()?(authMode==="secure"?"Ospite autorizzato · Sola lettura":"Consultazione · Sola lettura"):(roleAdmin()?"Admin · Volontario":roleStaff()?"Moderator · Volontario":"Volontario del Servizio Civile");
   $("profile-change").textContent=ospite()?"Accedi come volontario":"Cambia volontario";
   $("profile-logout").hidden=ospite()&&authMode!=="secure";
   $("profile-change").hidden=authMode==="secure";$("profile-logout").textContent=authMode==="secure"?"Disattiva dispositivo":"Esci dal profilo";

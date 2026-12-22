@@ -1,4 +1,4 @@
-// Accesso esclusivamente amministrativo; chiamato sotto il lock di doPost.
+// Registro admin; firma puntuale del supervisore sotto il lock di doPost.
 function registroDataValida_(date){
   return typeof date==="string"&&/^20\d\d-\d\d-\d\d$/.test(date)&&
     Number.isFinite(Date.parse(date))&&new Date(date).toISOString().slice(0,10)===date;
@@ -99,4 +99,43 @@ function registroAzione_(d,actor){
     SpreadsheetApp.flush();
   }
   return {ok:true,nome,days,volontari,imported:changes.length,unchanged,regolarita:riepilogo()};
+}
+
+
+// Il supervisore firma unicamente una presenza di oggi, senza leggere o sovrascrivere l'archivio.
+function registroFirmaSupervisore_(d,actor){
+  authRequireRole_(d,["supervisor"]);
+  if(actor!=="supervisor")throw Error("Operazione riservata al supervisore.");
+  const cfg=ccConfig_(),nome=d.nome;
+  if(cfg.manutenzione)throw Error("Scrittura non disponibile.");
+  if(!cfg.volontari.includes(nome))throw Error("Volontario non valido.");
+  const today=Utilities.formatDate(new Date(),"Europe/Rome","yyyy-MM-dd");
+  if(d.date!==today)throw Error("La data è cambiata. Riapri la finestra di firma.");
+  const parse=v=>{
+    if(typeof v!=="string"||!/^([01]\d|2[0-3]):[0-5]\d$/.test(v))throw Error("Inserisci entrata e uscita in formato HH:MM.");
+    const [h,m]=v.split(":").map(Number);return h*60+m;
+  };
+  const a=parse(d.entrata),b=parse(d.uscita);
+  if(b<=a)throw Error("L’uscita deve essere successiva all’entrata.");
+  // La firma registra le ore dichiarate; eventuali sforamenti restano visibili nel registro.
+  const ss=getFoglio_().getParent();let sheet=ss.getSheetByName("RegistroPersonale");
+  const rows=sheet&&sheet.getLastRow()>1?sheet.getRange(2,1,sheet.getLastRow()-1,5).getValues():[];
+  const key="D"+today,indices=[];
+  rows.forEach(([n,k],i)=>{if(n===nome&&String(k)===key)indices.push(i);});
+  if(indices.length>1)throw Error("Giornata duplicata: contatta un amministratore.");
+  let value={type:"Servizio",slots:[[a,b]],note:"Firma registrata dal supervisore",signed:b-a},rev=1;
+  if(indices.length){
+    const row=rows[indices[0]],prev=registroValore_(JSON.parse(row[2]));
+    const matching=["Servizio","Formazione"].includes(prev.type)&&JSON.stringify(prev.slots)===JSON.stringify([[a,b]]);
+    if(!matching||prev.signed!==null&&prev.signed!==b-a)throw Error("Giornata già registrata con dati diversi. Contatta un amministratore per correggerla.");
+    if(prev.signed===b-a)return {ok:true,unchanged:true,date:today};
+    value={...prev,signed:b-a};rev=(Number(row[3])||0)+1;
+  }
+  if(!sheet){sheet=ss.insertSheet("RegistroPersonale");sheet.appendRow(["Volontario","Giorno ISO","Dati JSON","Revisione","Aggiornato"]);sheet.setFrozenRows(1);}
+  const row=[nome,key,JSON.stringify(registroValore_(value)),rev,new Date()];
+  if(indices.length)rows[indices[0]]=row;else rows.push(row);
+  const missing=rows.length+1-sheet.getMaxRows();if(missing>0)sheet.insertRowsAfter(sheet.getMaxRows(),missing);
+  sheet.getRange(2,1,rows.length,5).setValues(rows);SpreadsheetApp.flush();
+  try{ccLog_("registro_firma_supervisore",nome+" · "+today+" · "+d.entrata+"–"+d.uscita);}catch(e){/* la presenza è già salvata */}
+  return {ok:true,date:today,unchanged:false};
 }

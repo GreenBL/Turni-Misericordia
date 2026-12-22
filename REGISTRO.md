@@ -1,7 +1,7 @@
-# Registro personale — import da carta (r0361)
+# Registro personale — import da carta (r0362)
 
 Aprire Utilità → Registro personale oppure Profilo → Registro personale con ruolo admin.
-Selezionare il volontario, aprire **Importa JSON**, incollare il testo o caricare un file .json, verificare l'anteprima e confermare. I membri, moderatori, supervisori e ospiti non possono leggere o scrivere il registro; la modifica degli orari del turno rimane separata.
+Selezionare il volontario, aprire **Importa JSON**, incollare il testo o caricare un file .json, verificare l'anteprima e confermare. I membri, moderatori e ospiti non possono leggere o scrivere il registro; i supervisori possono soltanto firmare la presenza odierna tramite l’azione dedicata, senza consultare o importare l’archivio; la modifica degli orari del turno rimane separata.
 
 Formato: un volontario per file, massimo 366 date distinte. Usare il cognome esatto del roster e date ISO. Non inserire dati inventati quando la carta non è leggibile; lasciare fuori le giornate dubbie e verificarle prima di importarle.
 
@@ -44,3 +44,7 @@ Lo storico prima del mese precedente resta consultabile senza anomalie o date ma
 Il selettore dei volontari mostra 🔴 Irregolare quando almeno un limite viene violato (anche in presenza di incompletezze) oppure 🟠 Incompleto in presenza di giornate/firme mancanti senza violazioni. Le opzioni regolari non hanno icone. Il riepilogo viene restituito dal backend admin insieme al registro e ricalcolato dopo ogni import, senza richieste aggiuntive per i singoli volontari.
 
 Azione rapida + Giornata: selezionare la data, il tipo, gli intervalli effettivi e le ore firmate (facoltative se assenti sulla carta). Toccando un giorno nell'agenda si apre lo stesso modulo per aggiungerlo o correggerlo. Il modulo non presume ore firmate né orari: usa la medesima validazione e la revisione dell'import JSON, con conferma per sostituire una giornata esistente.
+
+## Firma rapida del supervisore desktop
+
+Nel desktop UI4 (larghezza minima 1000 px e puntatore fine), il supervisore dispone dell'azione Firma presenza nella navigazione laterale. Seleziona un volontario e gli orari di entrata/uscita per la data odierna di Roma. Il backend autorizza esclusivamente il ruolo supervisore autenticato, salva il servizio e la durata firmata dichiarata, senza restituire l'archivio. Una firma identica è idempotente; un record non firmato con lo stesso intervallo può essere completato, senza perdere note o tipo. Dati diversi richiedono correzione amministrativa. Il limite desktop è di interfaccia: la dimensione dello schermo non è un attributo di sicurezza verificabile dal server.

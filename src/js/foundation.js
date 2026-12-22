@@ -195,17 +195,20 @@ try{
 }catch(e){fallback(e);}
 })();
 
-/* Read-only desktop supervisor: same rendered data, local navigation only. */
+/* Desktop supervisor: read-only scheduling and a dedicated attendance action. */
 (function(){
 "use strict";
 const root=document.documentElement,nav=document.getElementById("sup-desktop-nav"),board=document.getElementById("supervisor-next");
 if(!nav||!board)return;
 const media=matchMedia("(min-width:1000px) and (hover:hover) and (pointer:fine)");
-let page="current";
+let page="current",signBusy=false,signDate="";
+const signDialog=document.getElementById("sup-sign-dialog"),signForm=document.getElementById("sup-sign-form");
+const signPerson=document.getElementById("sup-sign-person"),signIn=document.getElementById("sup-sign-in"),signOut=document.getElementById("sup-sign-out"),signError=document.getElementById("sup-sign-error"),signDuration=document.getElementById("sup-sign-duration");
+if(!signDialog||!signForm||!signPerson||!signIn||!signOut||!signError||!signDuration)return;
 function active(){return media.matches&&root.dataset.role==="supervisor"&&root.dataset.ui4==="1"&&!board.hidden;}
 function paint(){
  const on=active();nav.hidden=!on;
- if(!on){delete root.dataset.supDesktop;delete board.dataset.supPage;return;}
+ if(!on){if(signDialog?.open)signDialog.close();delete root.dataset.supDesktop;delete board.dataset.supPage;return;}
  root.dataset.supDesktop="1";board.dataset.supPage=page;
  nav.querySelectorAll("[data-sup-target]").forEach(b=>{if(b.dataset.supTarget===page)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
  for(const [action,id] of [["saver","guest-saver-launch"],["fullscreen","desktop-fullscreen"]]){const btn=nav.querySelector('[data-sup-action="'+action+'"]'),source=document.getElementById(id);if(btn&&source){btn.hidden=source.hidden;if(action==="fullscreen"){const label=source.getAttribute("aria-label")||"Schermo intero";btn.querySelector("[data-full-label]").textContent=label;btn.setAttribute("aria-pressed",source.getAttribute("aria-pressed")||"false");}}}
@@ -216,8 +219,36 @@ function safe(){try{paint();}catch(e){nav.hidden=true;delete root.dataset.supDes
 nav.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b||!active())return;
  if(b.dataset.supTarget){page=b.dataset.supTarget;safe();window.scrollTo(0,0);}
+ else if(b.dataset.supAction==="sign"){openSign();}
  else if(b.dataset.supAction){const ids={utilities:"apri-tenda",settings:"apri-impostazioni",profile:"header-profile",saver:"guest-saver-launch",fullscreen:"desktop-fullscreen"};document.getElementById(ids[b.dataset.supAction])?.click();}
 });
+function openSign(){
+ if(!active()||!supervisore()||signBusy||signDialog.open)return;
+ signForm.reset();signDate=giornoRoma();document.getElementById("sup-sign-date").textContent=new Date(signDate+"T12:00Z").toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"});
+ signPerson.replaceChildren(new Option("Seleziona volontario",""),...S.volontari.filter(v=>typeof v.nome==="string").map(v=>new Option(titolo(v.nome),v.nome)));
+ signPerson.value="";signError.textContent="";signDuration.textContent="";signDialog.showModal();
+}
+const signMinutes=v=>{const [h,m]=v.split(":").map(Number);return h*60+m;};
+function signUpdate(){
+ const mins=signMinutes(signOut.value)-signMinutes(signIn.value);
+ signDuration.textContent=signIn.value&&signOut.value&&mins>0?Math.floor(mins/60)+" h"+(mins%60?" "+mins%60+" min":"")+" firmate":"";
+}
+signIn.addEventListener("input",signUpdate);signOut.addEventListener("input",signUpdate);
+document.getElementById("sup-sign-close").onclick=()=>{if(!signBusy)signDialog.close();};
+signDialog.addEventListener("cancel",e=>{if(signBusy)e.preventDefault();});
+signForm.onsubmit=async e=>{
+ e.preventDefault();if(!active()||!supervisore()||signBusy||!signDialog.open)return;
+ if(signMinutes(signOut.value)<=signMinutes(signIn.value)){signError.textContent="L’uscita deve essere successiva all’entrata.";return;}
+ const token=authToken,nome=signPerson.value;
+ const payload={azione:"registro_firma_supervisore",nome,date:signDate,entrata:signIn.value,uscita:signOut.value};
+ signBusy=true;signError.textContent="Salvataggio…";signForm.querySelectorAll("button,input,select").forEach(el=>el.disabled=true);
+ try{
+  const result=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+  if(!result.ok)throw Error(result.errore||"Firma non salvata.");
+  if(active()&&authToken===token&&signDialog.open){signDialog.close();toast(result.unchanged?"Presenza già firmata":"Firma salvata · "+titolo(nome),"ok");}
+ }catch(err){if(active()&&authToken===token&&signDialog.open)signError.textContent=err.message||"Salvataggio non riuscito.";}
+ finally{signBusy=false;signForm.querySelectorAll("button,input,select").forEach(el=>el.disabled=false);}
+};
 const observer=new MutationObserver(safe);
 observer.observe(root,{attributes:true,attributeFilter:["data-role","data-ui4","data-identity"]});
 observer.observe(board,{attributes:true,attributeFilter:["hidden"]});for(const id of ["guest-saver-launch","desktop-fullscreen"]){const b=document.getElementById(id);if(b)observer.observe(b,{attributes:true,attributeFilter:["hidden","aria-pressed"]});}

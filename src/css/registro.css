@@ -159,3 +159,23 @@ dialog.rg-edit [role=alert]:empty{display:none}
 #prof-reg-view #rg-manual-save{min-height:48px}
 @media(max-width:520px){#prof-reg-view #rg-manual{width:100%;max-width:100%;margin:auto auto 0;border-radius:24px 24px 0 0;padding-bottom:max(16px,env(safe-area-inset-bottom))}}
 @media(max-width:360px){#prof-reg-view .rg-manual-grid{grid-template-columns:1fr}}
+
+/* Unica azione di scrittura del supervisore, nel desktop UI4. */
+#sup-desktop-nav .sup-sign-launch{background:var(--u4-accent);color:var(--u4-on-accent);font-weight:700;justify-content:center;margin:4px 0 8px;border-radius:12px}
+#sup-desktop-nav .sup-sign-launch:hover{background:var(--u4-accent);filter:brightness(.96)}
+#sup-sign-dialog{box-sizing:border-box;width:min(400px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid var(--u4-border);border-radius:var(--u4-modal-radius,20px);padding:20px;margin:auto;background:var(--u4-surface);color:var(--u4-text);box-shadow:var(--u4-shadow);font-family:system-ui,-apple-system,sans-serif}
+#sup-sign-dialog::backdrop{background:#0007}
+#sup-sign-form{display:grid;gap:14px}
+#sup-sign-form header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#sup-sign-form h2{margin:0;font-size:21px;letter-spacing:-.03em}
+#sup-sign-form p{margin:4px 0 0;color:var(--u4-muted);font-size:13px}
+#sup-sign-form p:empty{display:none}
+#sup-sign-form label{display:grid;gap:6px;min-width:0;font-weight:600;font-size:13px;color:var(--u4-muted)}
+#sup-sign-form :is(select,input){box-sizing:border-box;width:100%;min-width:0;min-height:44px;background:var(--u4-inset);color:var(--u4-text);border:1px solid var(--u4-border);border-radius:var(--u4-control-radius,13px);padding:8px 10px;font:500 16px system-ui}
+#sup-sign-form button{min-height:44px;border:0;border-radius:var(--u4-control-radius,13px);background:var(--u4-inset);color:var(--u4-text);font:600 14px system-ui;cursor:pointer}
+#sup-sign-form button:disabled{opacity:.55}
+#sup-sign-close{width:44px;border-radius:50%!important;font-size:24px!important}
+#sup-sign-form .sup-sign-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#sup-sign-form .sup-sign-save{background:var(--u4-accent);color:var(--u4-on-accent)}
+#sup-sign-form #sup-sign-duration{font-weight:700;color:var(--u4-text)}
+#sup-sign-form :focus-visible{outline:2px solid var(--u4-accent);outline-offset:2px}
