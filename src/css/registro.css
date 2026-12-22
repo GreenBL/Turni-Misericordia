@@ -179,3 +179,8 @@ dialog.rg-edit [role=alert]:empty{display:none}
 #sup-sign-form .sup-sign-save{background:var(--u4-accent);color:var(--u4-on-accent)}
 #sup-sign-form #sup-sign-duration{font-weight:700;color:var(--u4-text)}
 #sup-sign-form :focus-visible{outline:2px solid var(--u4-accent);outline-offset:2px}
+
+/* Selettore di sistema del supervisore: nessun overlay applicativo. */
+#sup-sign-form #sup-sign-person{appearance:auto;-webkit-appearance:menulist;background:Field;color:FieldText;border:1px solid GrayText;color-scheme:light dark}
+html[data-tema=light] #sup-sign-form #sup-sign-person{color-scheme:light}
+html[data-tema=dark] #sup-sign-form #sup-sign-person{color-scheme:dark}

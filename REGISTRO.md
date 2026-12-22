@@ -1,4 +1,4 @@
-# Registro personale — import da carta (r0362)
+# Registro personale — import da carta (r0363)
 
 Aprire Utilità → Registro personale oppure Profilo → Registro personale con ruolo admin.
 Selezionare il volontario, aprire **Importa JSON**, incollare il testo o caricare un file .json, verificare l'anteprima e confermare. I membri, moderatori e ospiti non possono leggere o scrivere il registro; i supervisori possono soltanto firmare la presenza odierna tramite l’azione dedicata, senza consultare o importare l’archivio; la modifica degli orari del turno rimane separata.

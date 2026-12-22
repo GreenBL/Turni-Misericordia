@@ -167,5 +167,5 @@ for(const [nome,role] of [["PARISI","member"],["ALTRO","member"],["guest","guest
  server.mockSession={nome,role};assert.throws(()=>server.authGate_({...sig,_authRole:"supervisor"}));
 }
 server.mockSession=null;assert.equal(server.authGate_(sig).reply.authRequired,true);
-assert.ok(read("index.html").indexOf('id="sup-sign-dialog"')<read("index.html").indexOf('assets/r0362/foundation.js'));
+assert.ok(read("index.html").indexOf('id="sup-sign-dialog"')<read("index.html").indexOf('assets/r'+String(JSON.parse(read("version.json")).version).padStart(4,'0')+'/foundation.js'));
 console.log("Firma supervisore: ruolo autenticato, accesso esclusivo, idempotenza, oggi, conflitti, note e import amministrativo verificati");

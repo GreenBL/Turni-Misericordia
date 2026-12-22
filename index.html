@@ -21,7 +21,7 @@
 </script>
 <meta name="theme-color" content="#0b131a">
 <script>try{if(localStorage.getItem("turni-tema")==="light"){document.documentElement.dataset.tema="light";document.querySelector('meta[name="theme-color"]').content="#eef5fa";}}catch(e){}</script>
-<link rel="stylesheet" href="assets/r0362/early.css">
+<link rel="stylesheet" href="assets/r0363/early.css">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -35,8 +35,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>try{if(localStorage.getItem("turni-tema")==="light")document.documentElement.dataset.tema="light";if(localStorage.getItem("turni-minimal")==="1")document.documentElement.dataset.minimal="1";const p=localStorage.getItem("turni-identita");document.documentElement.dataset.auth="pending";document.documentElement.dataset.identity=p==="guest"?"guest":p?"member":"unset"}catch(e){}</script>
-<link rel="stylesheet" href="assets/r0362/app.css">
-<link rel="stylesheet" href="assets/r0362/foundation.css">
+<link rel="stylesheet" href="assets/r0363/app.css">
+<link rel="stylesheet" href="assets/r0363/foundation.css">
 <style>
 /* Startup only. Keep the access screen independent. */
 html{--launch-bg:#091421}
@@ -108,7 +108,7 @@ html[data-role="supervisor"] #errore-msg{display:block!important;white-space:nor
 
 #supervisor-next .sg>.sub{padding:8px 12px;margin:0}
 </style>
-<link rel="stylesheet" href="assets/r0362/registro.css">
+<link rel="stylesheet" href="assets/r0363/registro.css">
 </head>
 <body>
 <div id="startup-splash" data-phase="init" aria-label="Caricamento turni">
@@ -780,10 +780,10 @@ window.__turniBootFailed=show;
 window.__turniBootOK=function(){window.__turniBootStarted=true;clearTimeout(timer);};
 })();
 </script>
-<dialog id="sup-sign-dialog" aria-labelledby="sup-sign-title"><form id="sup-sign-form"><header><div><h2 id="sup-sign-title">Firma presenza</h2><p id="sup-sign-date"></p></div><button type="button" id="sup-sign-close" aria-label="Chiudi">×</button></header><label>Volontario<select id="sup-sign-person" required></select></label><div class="sup-sign-times"><label>Entrata<input id="sup-sign-in" type="time" required step="60"></label><label>Uscita<input id="sup-sign-out" type="time" required step="60"></label></div><p id="sup-sign-duration" aria-live="polite"></p><p id="sup-sign-error" role="alert"></p><button type="submit" class="sup-sign-save">Salva firma</button></form></dialog>
-<script src="assets/r0362/app.js"></script>
-<script src="assets/r0362/registro.js"></script>
-<script src="assets/r0362/foundation.js"></script>
+<dialog id="sup-sign-dialog" aria-labelledby="sup-sign-title"><form id="sup-sign-form"><header><div><h2 id="sup-sign-title">Firma presenza</h2><p id="sup-sign-date"></p></div><button type="button" id="sup-sign-close" aria-label="Chiudi">×</button></header><label>Volontario<select id="sup-sign-person" data-system-select required></select></label><div class="sup-sign-times"><label>Entrata<input id="sup-sign-in" type="time" required step="60"></label><label>Uscita<input id="sup-sign-out" type="time" required step="60"></label></div><p id="sup-sign-duration" aria-live="polite"></p><p id="sup-sign-error" role="alert"></p><button type="submit" class="sup-sign-save">Salva firma</button></form></dialog>
+<script src="assets/r0363/app.js"></script>
+<script src="assets/r0363/registro.js"></script>
+<script src="assets/r0363/foundation.js"></script>
 
 </body>
 </html>
