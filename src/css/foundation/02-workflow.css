@@ -425,7 +425,8 @@ html[data-ui4="1"][data-identity="member"]:not([data-minimal="1"]) #app>main:not
 
 html[data-ui4="1"] #u4-top-controls:not([hidden]) {
   display: flex;
-  position: absolute;
+  /* Floating shortcuts stay anchored while the main view scrolls. */
+  position: fixed;
   top: calc(12px + env(safe-area-inset-top,0px));
   right: max(12px,env(safe-area-inset-right,0px));
   z-index: var(--z-header,12);
