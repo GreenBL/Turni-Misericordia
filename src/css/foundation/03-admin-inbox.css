@@ -1,0 +1,422 @@
+/* UI4 administration and export workspace. */
+.u4-admin-intro,
+.u4-util-label,
+.u4-export-heading {
+  display: none;
+}
+
+html[data-ui4="1"] #admin {
+  background: var(--u4-bg);
+  color: var(--u4-text);
+  scroll-padding-top: 100px;
+}
+
+html[data-ui4="1"] #admin .vista-in {
+  max-width: 1120px;
+  padding-inline: clamp(12px,3vw,26px);
+}
+
+html[data-ui4="1"] #admin .cc-nav {
+  background: var(--u4-bg);
+  border-color: var(--u4-border);
+  padding-bottom: 10px;
+}
+
+html[data-ui4="1"] #admin .cc-nav button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--u4-surface);
+  border-color: var(--u4-border);
+  color: var(--u4-text);
+}
+
+html[data-ui4="1"] #admin .cc-nav h2 {
+  font-size: 20px;
+  letter-spacing: -.03em;
+}
+
+html[data-ui4="1"] #admin .u4-admin-intro {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 16px;
+}
+
+.u4-admin-intro>span,
+.u4-export-heading>span {
+  font-size: 11px;
+  color: var(--u4-muted);
+  font-weight: 650;
+}
+
+.u4-admin-intro h2,
+.u4-export-heading h2 {
+  font-size: 28px;
+  letter-spacing: -.045em;
+  margin: 0;
+  color: var(--u4-text);
+}
+
+.u4-admin-intro p,
+.u4-export-heading p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--u4-muted);
+}
+
+.u4-admin-intro label {
+  font-size: 12px;
+  font-weight: 650;
+  margin-top: 8px;
+}
+
+#u4-admin-search {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--u4-border);
+  border-radius: 12px;
+  background: var(--u4-surface);
+  color: var(--u4-text);
+  font-size: 16px;
+}
+
+html[data-ui4="1"] #cc-home [data-u4-filtered] {
+  display: none !important;
+}
+
+html[data-ui4="1"] #admin .cc-hero {
+  border: 1px solid var(--u4-border);
+  border-radius: 18px;
+  box-shadow: none;
+  padding: 14px;
+}
+
+html[data-ui4="1"] #admin .cc-hero .cc-head h2 {
+  font-size: 16px;
+}
+
+html[data-ui4="1"] #admin .cc-hero .cc-kpi {
+  background: var(--u4-inset);
+  border: 0;
+  border-radius: 12px;
+  color: var(--u4-muted);
+}
+
+html[data-ui4="1"] #admin .cc-hero .cc-kpi strong {
+  font-size: clamp(19px,5vw,27px);
+  color: var(--u4-text);
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-ui4="1"] #admin .cc-group-title {
+  font-size: 14px;
+  font-weight: 750;
+  color: var(--u4-muted);
+  margin: 20px 2px 8px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html[data-ui4="1"] #admin .cc-tile {
+  color: var(--u4-text);
+}
+
+html[data-ui4="1"] #admin .cc-tile small {
+  color: var(--u4-muted);
+}
+
+html[data-ui4="1"] #admin .cc-tile-danger {
+  border-color: color-mix(in srgb,var(--err) 45%,var(--u4-border));
+}
+
+html[data-ui4="1"] #admin .cc-tile-danger .cc-tile-icon {
+  color: var(--err);
+}
+
+html[data-ui4="1"] #admin .cc-fragment>.card {
+  background: var(--u4-surface);
+  border: 1px solid var(--u4-border);
+  border-radius: 16px;
+  box-shadow: none;
+}
+
+html[data-ui4="1"] #admin .cc-fragment :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea) {
+  background: var(--u4-inset);
+  color: var(--u4-text);
+  border-color: var(--u4-border);
+  border-radius: 10px;
+  font-size: 16px;
+  min-height: 44px;
+}
+
+html[data-ui4="1"] #admin .cc-fragment .cc-body button[data-cc]:not(.danger),
+html[data-ui4="1"] #admin .cc-fragment .admin-salva {
+  min-height: 44px;
+  border-radius: 12px;
+}
+
+html[data-ui4="1"] #tenda-pannello {
+  background: var(--u4-surface);
+  color: var(--u4-text);
+  border: 1px solid var(--u4-border);
+  border-radius: 26px 26px 0 0;
+}
+
+html[data-ui4="1"] #tenda-pannello .u4-util-label {
+  display: block;
+  color: var(--u4-muted);
+  font-size: 12px;
+  font-weight: 750;
+  margin: 16px 2px 6px;
+}
+
+html[data-ui4="1"] #tenda-pannello .ut-ico {
+  background: var(--u4-surface);
+  color: var(--u4-accent);
+  border-radius: 10px;
+}
+
+html[data-ui4="1"] #tenda-pannello .ut-nome small {
+  color: var(--u4-muted);
+}
+
+html[data-ui4="1"] #vista {
+  background: var(--u4-bg);
+  color: var(--u4-text);
+}
+
+html[data-ui4="1"] #vista .vista-in {
+  padding-inline: clamp(12px,3vw,24px);
+}
+
+html[data-ui4="1"] #vista .vista-barra {
+  padding: 8px 0;
+}
+
+html[data-ui4="1"] #vista .vista-barra button {
+  width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+}
+
+html[data-ui4="1"] #vista .u4-export-heading {
+  display: grid;
+}
+
+html[data-ui4="1"] #vista #vista-week-toggle:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 4px;
+  background: var(--u4-inset);
+  padding: 4px;
+  border-radius: 14px;
+}
+
+html[data-ui4="1"] #vista #vista-week-toggle button {
+  min-height: 44px;
+  border-radius: 10px;
+  color: var(--u4-text);
+}
+
+html[data-ui4="1"] #vista .export-options label {
+  min-height: 44px;
+}
+
+html[data-ui4="1"] #vista .export-options button {
+  min-height: 44px;
+}
+
+html[data-ui4="1"] #vista .export-actions button {
+  border-radius: 12px;
+}
+
+html[data-ui4="1"] #vista #vista-copy-image {
+  background: var(--u4-accent);
+  color: var(--u4-on-accent);
+}
+
+@media (min-width:1000px) and (hover:hover) and (pointer:fine) {
+  html[data-ui4="1"] #admin .cc-hero .cc-grid {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+  }
+
+  html[data-ui4="1"] #admin .u4-admin-intro {
+    max-width: 540px;
+  }
+
+  html[data-ui4="1"] #vista .export-actions {
+    max-width: 720px;
+  }
+}
+
+/* Institutional identity: logo in the scrolling page, never a fixed top bar. */
+.u4-profile-brand {
+  display: none;
+}
+
+html[data-ui4="1"] .u4-brand-lockup {
+  gap: 9px;
+  color: var(--u4-text);
+}
+
+html[data-ui4="1"] .u4-brand-lockup img {
+  flex: none;
+  filter: none;
+}
+
+html[data-ui4="1"] .u4-brand-lockup>span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+html[data-ui4="1"] .u4-brand-lockup strong {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  color: var(--u4-text);
+  line-height: 1.15;
+}
+
+html[data-ui4="1"] .u4-brand-lockup small {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--u4-muted);
+  padding: 0;
+}
+
+html[data-ui4="1"] .u4-page-intro:not([hidden]) {
+  gap: 10px;
+  padding-top: 0;
+  padding-bottom: 12px;
+}
+
+html[data-ui4="1"] .u4-page-intro h1 {
+  padding-right: 0;
+  position: relative;
+  padding-left: 12px;
+}
+
+html[data-ui4="1"] .u4-page-intro h1::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 5px;
+  bottom: 5px;
+  width: 3px;
+  border-radius: 4px;
+  background: var(--u4-gold);
+}
+
+html[data-ui4="1"] .u4-page-intro p {
+  padding-left: 12px;
+}
+
+html[data-ui4="1"] #u4-week:not([hidden]) {
+  border-top: 2px solid var(--u4-gold);
+}
+
+html[data-ui4="1"] #profile-panel:not(.prof-subview) .u4-profile-brand {
+  margin: 4px 0 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--u4-border);
+}
+
+html[data-ui4="1"] #admin .u4-admin-intro .u4-brand-lockup {
+  margin-bottom: 10px;
+}
+
+@media (max-width:350px) {
+  html[data-ui4="1"] .u4-brand-lockup strong {
+    font-size: 12px;
+  }
+
+  html[data-ui4="1"] .u4-brand-lockup small {
+    font-size: 9px;
+  }
+}
+
+/* Unified inbox, shared across classic and UI4. */
+#inbox-switch:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 5px;
+  padding: 4px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  margin: 0 0 10px;
+}
+
+#inbox-switch button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font: 650 14px system-ui;
+}
+
+#inbox-switch button[aria-pressed="true"] {
+  background: color-mix(in srgb,var(--brand) 17%,var(--card));
+  color: var(--ink);
+}
+
+#inbox-switch button span:not([hidden]) {
+  display: grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  background: #d52e42;
+  color: white;
+  border-radius: 999px;
+  font-size: 10px;
+}
+
+#inbox-switch[hidden],
+#lista-avvisi[hidden],
+#sez-richieste[hidden],
+#inbox-switch span[hidden] {
+  display: none !important;
+}
+
+#badge-avvisi:not([hidden]),
+#u4-count:not([hidden]) {
+  background: #d52e42;
+  color: #fff;
+}
+
+html[data-ui4="1"] #inbox-switch:not([hidden]) {
+  border-color: var(--u4-border);
+  margin: 0;
+}
+
+html[data-ui4="1"] #inbox-switch button {
+  color: var(--u4-text);
+}
+
+html[data-ui4="1"] #pannello-avvisi #sez-richieste {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+html[data-ui4="1"] #pannello-avvisi .ric {
+  border-radius: 16px;
+  background: var(--u4-surface);
+  border-color: var(--u4-border);
+  box-shadow: none;
+}
+
+html[data-ui4="1"] #pannello-avvisi .ric button {
+  min-height: 44px;
+}

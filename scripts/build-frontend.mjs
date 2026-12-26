@@ -1,5 +1,5 @@
 // Reassemble classic scripts in their original order; preserves global hoisting.
-import {readFileSync,writeFileSync,mkdirSync} from "node:fs";
+import {readdirSync,readFileSync,writeFileSync,mkdirSync} from "node:fs";
 const root=new URL("../",import.meta.url);
 const files=[
   "src/js/01-core.js",
@@ -16,15 +16,28 @@ const output=files.map(p=>readFileSync(new URL(p,root),"utf8")).join("");
 const release="r"+String(JSON.parse(readFileSync(new URL("version.json",root),"utf8")).version).padStart(4,"0");
 if(!process.argv.includes("--check"))mkdirSync(new URL("assets/"+release+"/",root),{recursive:true});
 const target=new URL("assets/"+release+"/app.js",root);
-const cssFiles=[
-  "src/css/01-base-components.css",
-  "src/css/02-actions-identity-profile.css",
-  "src/css/03-calendar-navigation.css",
-  "src/css/04-desktop-utilities.css",
-  "src/css/05-seasonal.css"
-];
-const products=[[target,output],[new URL("assets/"+release+"/app.css",root),cssFiles.map(p=>readFileSync(new URL(p,root),"utf8")).join("")],[new URL("assets/"+release+"/early.css",root),readFileSync(new URL("src/css/early.css",root),"utf8")]];
-for(const ext of ["js","css"])products.push([new URL("assets/"+release+"/foundation."+ext,root),readFileSync(new URL("src/"+ext+"/foundation."+ext,root),"utf8")]);
-for(const ext of ["js","css"])products.push([new URL("assets/"+release+"/registro."+ext,root),readFileSync(new URL("src/"+ext+"/registro."+ext,root),"utf8")]);
-for(const [path,content] of products){if(process.argv.includes("--check")){if(readFileSync(path,"utf8")!==content)throw Error("Bundle out of sync: "+path);}else writeFileSync(path,content);}
+const products = [[target, output]];
+
+// Keep each bundle in a predictable cascade order on every platform.
+for (const name of ["early", "app", "foundation", "registro"]) {
+  const dir = new URL("src/css/" + name + "/", root);
+  const files = readdirSync(dir).filter(file => file.endsWith(".css")).sort();
+  const order = files.map(file => file.slice(0, 2));
+  if (!files.length || files.some(file => !/^\d{2}-.+\.css$/.test(file)) ||
+      new Set(order).size !== files.length) {
+    throw Error("Expected CSS modules with unique NN- prefixes in " + dir.pathname);
+  }
+  const css = files.map(file => readFileSync(new URL(file, dir), "utf8")).join("\n");
+  products.push([new URL(name + ".css", target), css]);
+}
+for (const name of ["foundation.js", "registro.js"]) {
+  products.push([new URL(name, target), readFileSync(new URL("src/js/" + name, root), "utf8")]);
+}
+for (const [path, content] of products) {
+  if (process.argv.includes("--check")) {
+    if (readFileSync(path, "utf8") !== content) throw Error("Bundle out of sync: " + path);
+  } else {
+    writeFileSync(path, content);
+  }
+}
 console.log("Frontend bundles match sources");

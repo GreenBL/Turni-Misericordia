@@ -1,0 +1,335 @@
+/* Transient dialogs have a single surface and no page header. */
+html[data-ui4="1"] :is(.u4-transient,#pin,#giorno-menu,#push-panel,#guida).u4-transient.aperta,
+html[data-ui4="1"] #cc-master-dialog:not([hidden]) {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  overflow: hidden;
+  background: rgba(0,0,0,.50);
+}
+
+html[data-ui4="1"] :is(.u4-transient,#native-sheet,#cc-master-dialog).u4-transient :is(.sh-foglio,.guida-foglio,.cc-master-sheet,.native-surface) {
+  --kb: 0px;
+  --u4-sheet-bg: var(--u4-surface);
+  --u4-sheet-secondary: var(--u4-inset);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(var(--u4-overlay-height,100dvh) - 16px);
+  min-width: 0;
+  margin: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 12px 16px calc(16px + env(safe-area-inset-bottom,0px));
+  background: var(--u4-surface) !important;
+  color: var(--u4-text);
+  border: 0;
+  border-radius: var(--u4-modal-radius) var(--u4-modal-radius) 0 0;
+  box-shadow: 0 -10px 40px #0003;
+}
+
+html[data-ui4="1"] :is(.u4-transient,#native-sheet,#cc-master-dialog).u4-transient :is(.sh-azioni,.native-actions,.cc-master-actions,.push-buttons) {
+  position: static;
+  background: var(--u4-surface) !important;
+  border: 0;
+  box-shadow: none;
+  margin: 12px 0 0;
+  padding: 0;
+  gap: 8px;
+}
+
+html[data-ui4="1"] :is(.u4-transient,#native-sheet,#cc-master-dialog).u4-transient :is(.sh-azioni,.native-actions,.cc-master-actions,.push-buttons)>button {
+  min-height: 44px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+html[data-ui4="1"] .u4-transient :is(.sh-maniglia,.native-handle) {
+  margin-top: -8px;
+  margin-bottom: 8px;
+}
+
+html[data-ui4="1"] .u4-transient .u4-fragment-title {
+  font-size: 22px;
+  letter-spacing: -.02em;
+  color: var(--u4-text);
+}
+
+html[data-ui4="1"] :is(.u4-page-sheet,.u4-transient) :is(input:not([type=checkbox]):not([type=radio]),select,textarea) {
+  max-width: 100%;
+  box-sizing: border-box;
+  font-size: max(16px,1em);
+}
+
+html[data-ui4="1"] :is(.u4-page-sheet,.u4-existing-page,.u4-transient) [hidden] {
+  display: none !important;
+}
+
+@media (min-width:700px) {
+  html[data-ui4="1"] :is(.u4-transient,#pin,#giorno-menu,#push-panel,#guida).u4-transient.aperta,
+  html[data-ui4="1"] #cc-master-dialog:not([hidden]) {
+    align-items: center;
+    padding: 16px;
+  }
+
+  html[data-ui4="1"] :is(.u4-transient,#native-sheet,#cc-master-dialog).u4-transient :is(.sh-foglio,.guida-foglio,.cc-master-sheet,.native-surface) {
+    border-radius: var(--u4-modal-radius);
+    max-height: calc(var(--u4-overlay-height,100dvh) - 32px);
+    padding-bottom: 16px;
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  html[data-ui4="1"] :is(.u4-page-sheet,.u4-existing-page,.u4-transient),
+  html[data-ui4="1"] :is(.u4-page-sheet,.u4-existing-page,.u4-transient) * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* UI4 spacing rhythm: separate independent actions and cards; group only related rows. */
+html[data-ui4="1"] #tenda.u4-page-sheet .u4-util-label {
+  margin: var(--u4-section-gap) 2px 10px;
+}
+
+html[data-ui4="1"] #tenda.u4-page-sheet .u4-fragment-title+.u4-util-label {
+  margin-top: 16px;
+}
+
+html[data-ui4="1"] #tenda.u4-page-sheet .ut .ut-testa {
+  border-bottom: 0;
+  min-height: 56px;
+  padding: 12px 14px;
+}
+
+html[data-ui4="1"] #push-panel #push-intro {
+  margin: 0 0 16px;
+  line-height: 1.5;
+}
+
+html[data-ui4="1"] #push-panel :is(.push-state,.push-privacy) {
+  margin: 0 0 var(--u4-card-gap);
+  padding: 16px;
+  background: var(--u4-surface);
+  border: 1px solid var(--u4-separator);
+  border-radius: 14px;
+}
+
+html[data-ui4="1"] #push-panel.u4-transient :is(.push-state,.push-privacy) {
+  background: var(--u4-inset);
+}
+
+html[data-ui4="1"] #push-panel .push-buttons {
+  gap: var(--u4-item-gap);
+  margin: 18px 0 0;
+}
+
+html[data-ui4="1"] #push-panel #push-error:empty {
+  display: none;
+}
+
+html[data-ui4="1"] #settings-sheet .settings-section {
+  margin-top: var(--u4-section-gap);
+  margin-bottom: 10px;
+}
+
+html[data-ui4="1"] #settings-sheet .settings-group+.settings-group {
+  margin-top: var(--u4-card-gap);
+}
+
+html[data-ui4="1"] .u4-page-sheet .sh-campo+.sh-campo {
+  margin-top: var(--u4-card-gap);
+}
+
+html[data-ui4="1"] .u4-page-sheet .sh-azioni {
+  margin-top: var(--u4-section-gap);
+}
+
+/* Export is a document workspace: retain its compact original toolbar. */
+html[data-ui4="1"] #vista .vista-in {
+  width: 100%;
+  max-width: 1150px;
+  gap: 14px;
+  padding-inline: max(16px,env(safe-area-inset-left,0px));
+  box-sizing: border-box;
+}
+
+html[data-ui4="1"] #vista .vista-barra.u4-fragment-nav {
+  display: flex !important;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-start;
+  padding: calc(6px + env(safe-area-inset-top,0px)) 0 6px;
+  margin: 0;
+}
+
+html[data-ui4="1"] #vista .vista-barra>.spazio {
+  display: block;
+  flex: 1;
+}
+
+html[data-ui4="1"] #vista .u4-export-heading {
+  margin: 0 0 2px;
+  gap: 4px;
+}
+
+html[data-ui4="1"] #vista .u4-export-heading h2 {
+  font-size: clamp(28px,7vw,34px);
+  line-height: 1.16;
+  font-weight: 750;
+}
+
+html[data-ui4="1"] #vista .u4-export-heading>span {
+  display: none;
+}
+
+html[data-ui4="1"] #vista .export-options {
+  padding: 10px 12px;
+  gap: 8px 14px;
+  background: var(--u4-surface);
+  border: 1px solid var(--u4-separator);
+  border-radius: 14px;
+}
+
+html[data-ui4="1"] #vista .export-actions {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 8px;
+  max-width: none;
+  padding: 0;
+}
+
+html[data-ui4="1"] #vista .export-actions button {
+  min-width: 0;
+  min-height: 48px;
+  line-height: 1.2;
+  padding: 8px 6px;
+  white-space: normal;
+}
+
+html[data-ui4="1"] #vista #vista-preview {
+  border: 1px solid var(--u4-separator);
+  border-radius: 14px;
+  background: var(--u4-surface);
+  overflow: hidden;
+}
+
+html[data-ui4="1"] #vista.pulita .vista-barra {
+  display: none !important;
+}
+
+html[data-ui4="1"] #vista.pulita .vista-in {
+  gap: 0;
+  padding-inline: 0;
+}
+
+html[data-ui4="1"] #vista.pulita #vista-preview {
+  border: 0;
+  border-radius: 0;
+}
+
+@media (max-width:360px) {
+  html[data-ui4="1"] #vista .vista-barra {
+    gap: 6px;
+    --u4-back-size: 44px;
+  }
+}
+
+/* Full-width scroll surfaces with content-only gutters. No viewport overhangs or masks. */
+html[data-ui4="1"] .u4-page-sheet.aperta>.u4-fragment-scroll {
+  padding: 0 0 calc(24px + env(safe-area-inset-bottom,0px)) !important;
+}
+
+html[data-ui4="1"] .u4-page-sheet .u4-fragment-scroll > :not(.u4-fragment-nav) {
+  box-sizing: border-box;
+  width: calc(100% - 2 * var(--u4-fragment-pad));
+  max-width: var(--u4-fragment-width);
+  margin-inline: auto !important;
+}
+
+html[data-ui4="1"] .u4-page-sheet .u4-fragment-scroll > .u4-fragment-nav {
+  width: 100%;
+  max-width: none;
+  padding-inline: max(16px,calc((100% - var(--u4-fragment-width))/2),env(safe-area-inset-left,0px)) max(16px,calc((100% - var(--u4-fragment-width))/2),env(safe-area-inset-right,0px)) !important;
+}
+
+html[data-ui4="1"] #profile-nav {
+  width: 100%;
+  max-width: none;
+}
+
+html[data-ui4="1"] :is(.booking-nav,.hours-nav) {
+  width: 100%;
+  max-width: none;
+}
+
+html[data-ui4="1"] :is(#admin,#vista,#stampa-sede).u4-existing-page {
+  padding-inline: 0 !important;
+}
+
+html[data-ui4="1"] :is(#admin,#vista,#stampa-sede) .vista-in {
+  width: 100%;
+  max-width: none !important;
+  padding-inline: 0 !important;
+  box-sizing: border-box;
+}
+
+html[data-ui4="1"] :is(#admin,#vista,#stampa-sede) .vista-in > :not(.u4-fragment-nav) {
+  width: calc(100% - 32px);
+  max-width: var(--u4-workspace-width,680px);
+  box-sizing: border-box;
+  margin-inline: auto !important;
+}
+
+html[data-ui4="1"] #admin {
+  --u4-workspace-width: 1250px;
+}
+
+html[data-ui4="1"] #vista {
+  --u4-workspace-width: 1150px;
+}
+
+html[data-ui4="1"] #stampa-sede {
+  --u4-workspace-width: 680px;
+}
+
+html[data-ui4="1"] :is(#admin,#vista,#stampa-sede) .vista-in > .u4-fragment-nav {
+  width: 100%;
+  max-width: none;
+  padding-inline: max(16px,calc((100% - var(--u4-workspace-width))/2),env(safe-area-inset-left,0px)) max(16px,calc((100% - var(--u4-workspace-width))/2),env(safe-area-inset-right,0px)) !important;
+}
+
+html[data-ui4="1"] #vista.pulita .vista-in>#vista-preview {
+  width: 100%;
+  max-width: var(--u4-workspace-width);
+  margin-inline: auto !important;
+}
+
+/* The transparent wrapper reserves an initial safe area, then only its button floats. */
+html[data-ui4="1"] #profile-nav-inner {
+  pointer-events: none;
+  padding-top: calc(8px + env(safe-area-inset-top,0px));
+  padding-bottom: 8px;
+}
+
+html[data-ui4="1"] #profile-nav-inner .u4-back {
+  pointer-events: auto;
+}
+
+html[data-ui4="1"] #vista .vista-barra.u4-fragment-nav {
+  padding-top: calc(8px + env(safe-area-inset-top,0px));
+  padding-bottom: 8px;
+}
+
+html[data-ui4="1"] #vista .vista-barra button:not(.u4-back) svg {
+  width: 20px;
+  height: 20px;
+}
+
+@media (prefers-reduced-motion:reduce) {
+  html[data-ui4="1"] .u4-back,
+  html[data-ui4="1"] #vista .vista-barra button {
+    transition: none !important;
+  }
+}

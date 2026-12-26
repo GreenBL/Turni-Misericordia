@@ -1,0 +1,222 @@
+/* Shared monograms */
+html body [data-mono] {
+  background: var(--mono-bg) !important;
+  color: var(--mono-ink) !important;
+  font-weight: 750;
+  line-height: 1;
+  text-align: center;
+  letter-spacing: -.025em;
+}
+
+html body .shift-avatar[data-mono="2"],
+html body .av[data-mono="2"] {
+  font-size: 10px !important;
+}
+
+html body .id-avatar[data-mono="2"]:not(#profile-avatar),
+html body .prof-avatar[data-mono="2"] {
+  font-size: 13px !important;
+}
+
+html body #profile-avatar[data-mono="2"] {
+  font-size: 22px !important;
+}
+
+#profile-edit {
+  display: none;
+}
+
+html[data-ui4="1"] #profile-panel #profile-edit:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  background: transparent;
+  padding: 0 10px 0 0;
+  margin: 0 0 -7px;
+  border: 0;
+  color: var(--u4-accent);
+  font: 600 14px system-ui;
+  cursor: pointer;
+}
+
+#profile-edit:after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 1.6px 1.6px 0 0;
+  transform: rotate(45deg);
+}
+
+#profile-edit:disabled {
+  opacity: .55;
+}
+
+.mono-intro {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 8px 4px 0;
+}
+
+.mono-preview {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  font: 750 27px system-ui;
+}
+
+.mono-label {
+  display: grid;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+  font: 600 14px system-ui;
+}
+
+.mono-label small,
+.mono-status {
+  color: var(--u4-muted);
+  font: 500 13px system-ui;
+}
+
+#profile-panel .mono-input {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  height: 46px;
+  background: var(--u4-inset);
+  border: 1px solid var(--u4-border);
+  color: var(--u4-text);
+  font: 700 19px system-ui;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: 8px 12px;
+  border-radius: 12px;
+}
+
+#profile-panel .mono-input:focus {
+  outline: 2px solid var(--u4-accent);
+}
+
+.mono-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(60px,1fr));
+  gap: 10px 4px;
+}
+
+.mono-choice {
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  padding: 5px 0;
+  border: 0;
+  color: var(--u4-text);
+  background: transparent;
+  cursor: pointer;
+}
+
+.mono-choice small {
+  font: 500 11px system-ui;
+}
+
+.mono-choice:disabled {
+  opacity: 1;
+  cursor: default;
+  color: var(--u4-muted);
+}
+
+.mono-dot {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #80808045;
+}
+
+.mono-dot svg {
+  width: 17px;
+  height: 17px;
+}
+
+.mono-choice[aria-pressed=true] .mono-dot {
+  outline: 2px solid var(--u4-accent);
+  outline-offset: 2px;
+}
+
+.mono-choice[aria-pressed=true] .mono-dot:after {
+  content: "";
+  width: 7px;
+  height: 14px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.mono-save,
+.mono-reset {
+  font: 650 15px system-ui;
+  min-height: 46px;
+  border-radius: 14px;
+  padding: 10px;
+  border: 0;
+  cursor: pointer;
+  background: var(--u4-accent);
+  color: var(--u4-on-accent);
+}
+
+.mono-reset,
+.mono-save:disabled {
+  background: var(--u4-inset);
+  color: var(--u4-text);
+}
+
+.mono-reset:disabled {
+  opacity: .55;
+}
+
+@media (min-height:440px) {
+  #profile-panel .mono-save {
+    position: sticky;
+    top: calc(var(--profile-nav-h,64px) + 4px);
+    z-index: 2;
+    box-shadow: 0 0 0 5px var(--u4-surface);
+  }
+
+  #profile-panel .mono-choice {
+    scroll-margin-top: 64px;
+  }
+}
+
+#u4-nav-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  overflow: hidden;
+  position: relative;
+  background: var(--u4-accent);
+  color: var(--u4-on-accent);
+  font: 750 12px/1 system-ui;
+  letter-spacing: 0;
+}
+
+#u4-nav-avatar[data-mono="2"] {
+  font-size: 10px;
+}
+
+#u4-nav-avatar[data-career-frame]:not([data-career-frame=""])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--frame-color);
+  border-radius: 50%;
+}

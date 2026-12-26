@@ -1,0 +1,501 @@
+/* iOS visual consolidation: one neutral surface system, compact inset grouped lists. */
+html[data-ui4="1"]:not([data-career-theme]:not([data-career-theme=""])) {
+  --bg: var(--u4-bg);
+  --card: var(--u4-surface);
+  --ink: var(--u4-text);
+  --muted: var(--u4-muted);
+  --line: var(--u4-border);
+  --brand: var(--u4-accent);
+}
+
+html[data-ui4="1"] body {
+  background: var(--u4-bg);
+  color: var(--u4-text);
+}
+
+html[data-ui4="1"] :is(#tenda-pannello,#settings-sheet,#push-sheet,#rq-foglio,#srv-foglio,#sp-foglio) {
+  border: 0;
+  box-shadow: none;
+}
+
+html[data-ui4="1"] #tenda-pannello .ut {
+  background: var(--u4-list);
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  box-shadow: none;
+}
+
+html[data-ui4="1"] #tenda-pannello .u4-util-label+.ut {
+  border-radius: 12px 12px 0 0;
+}
+
+html[data-ui4="1"] #tenda-pannello .ut:has(+.u4-util-label),
+html[data-ui4="1"] #tenda-pannello .ut:has(+.tenda-maniglia) {
+  border-radius: 0 0 12px 12px;
+}
+
+html[data-ui4="1"] #tenda-pannello .u4-util-label+.ut:has(+.tenda-maniglia) {
+  border-radius: 12px;
+}
+
+html[data-ui4="1"] #tenda-pannello .ut:has(+.ut:not([hidden])) .ut-testa {
+  border-bottom: 1px solid var(--u4-separator);
+}
+
+html[data-ui4="1"] #tenda-pannello .ut-testa {
+  min-height: 54px;
+  padding: 9px 12px;
+  gap: 12px;
+  text-align: left;
+}
+
+html[data-ui4="1"] #tenda-pannello .ut-testa::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-top: 2px solid var(--u4-muted);
+  border-right: 2px solid var(--u4-muted);
+  transform: rotate(45deg);
+  margin-left: auto;
+  flex: none;
+  opacity: .65;
+}
+
+html[data-ui4="1"] #tenda-pannello .ut-ico,
+html[data-ui4="1"] #settings-sheet .settings-icon,
+html[data-ui4="1"] #profile-panel #prof-bookings-menu .prof-menu-icon {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  color: var(--u4-accent);
+}
+
+html[data-ui4="1"] #tenda-pannello .ut-ico svg,
+html[data-ui4="1"] #settings-sheet .settings-icon svg,
+html[data-ui4="1"] #profile-panel #prof-bookings-menu .prof-menu-icon svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.75;
+}
+
+html[data-ui4="1"] #tenda-pannello .ut-nome {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+html[data-ui4="1"] #tenda-pannello .ut-nome small {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+html[data-ui4="1"] #settings-sheet .settings-group {
+  border: 0;
+  border-radius: 12px;
+  background: var(--u4-list);
+}
+
+html[data-ui4="1"] #settings-sheet .settings-row+.settings-row {
+  border-color: var(--u4-separator);
+}
+
+html[data-ui4="1"] #profile-panel #prof-bookings-menu {
+  background: var(--u4-list);
+  border-radius: 12px;
+}
+
+html[data-ui4="1"] #profile-panel #prof-bookings-menu>h3 {
+  padding: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--u4-muted);
+}
+
+html[data-ui4="1"] #profile-panel #prof-bookings-menu .prof-link+.prof-link {
+  border-color: var(--u4-separator);
+}
+
+html[data-ui4="1"] #profile-panel .prof-menu-copy strong {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+html[data-ui4="1"] #profile-panel .prof-menu-copy small {
+  font-size: 12px;
+  font-weight: 400;
+}
+
+html[data-ui4="1"] #profile-panel .prof-menu-chevron {
+  flex: 0 0 14px;
+}
+
+html[data-ui4="1"] #admin .cc-tile-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  background: var(--u4-list);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+html[data-ui4="1"] #admin .cc-tile {
+  display: grid;
+  grid-template-columns: 24px minmax(0,1fr) 16px;
+  grid-template-rows: auto auto;
+  column-gap: 12px;
+  row-gap: 2px;
+  text-align: left;
+  align-items: center;
+  min-height: 54px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-ui4="1"] #admin .cc-tile+.cc-tile {
+  border-top: 1px solid var(--u4-separator);
+}
+
+html[data-ui4="1"] #admin .cc-tile-top {
+  display: contents;
+}
+
+html[data-ui4="1"] #admin .cc-tile-icon {
+  grid-column: 1;
+  grid-row: 1/3;
+  width: 24px;
+  height: 24px;
+  background: transparent;
+  border-radius: 0;
+  color: var(--u4-accent);
+}
+
+html[data-ui4="1"] #admin .cc-tile-icon svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.75;
+}
+
+html[data-ui4="1"] #admin .cc-tile-arrow {
+  grid-column: 3;
+  grid-row: 1/3;
+  color: var(--u4-muted);
+  justify-self: end;
+}
+
+html[data-ui4="1"] #admin .cc-tile strong {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+html[data-ui4="1"] #admin .cc-tile small {
+  grid-column: 2;
+  grid-row: 2;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+html[data-ui4="1"] #admin .cc-tile-state:not(:empty) {
+  grid-column: 2;
+  grid-row: 3;
+  justify-self: start;
+}
+
+html[data-ui4="1"] #admin .cc-tile-danger .cc-tile-icon,
+html[data-ui4="1"] #admin .cc-tile-danger strong {
+  color: var(--err);
+}
+
+html[data-ui4="1"] #admin .cc-tile[hidden] {
+  display: none !important;
+}
+
+html[data-ui4="1"] #admin .cc-hero,
+html[data-ui4="1"] #admin .cc-fragment>.card {
+  border: 0;
+  background: var(--u4-surface);
+}
+
+html[data-ui4="1"] #admin .cc-hero .cc-crown {
+  width: 28px;
+  height: 28px;
+  background: transparent;
+}
+
+html[data-ui4="1"] #admin .cc-hero .cc-crown svg {
+  width: 20px;
+  height: 20px;
+}
+
+html[data-ui4="1"] #admin .cc-hero .cc-kpi {
+  padding: 10px;
+  min-height: 64px;
+}
+
+html[data-ui4="1"] #admin .u4-admin-intro h2 {
+  font-size: 32px;
+}
+
+html[data-ui4="1"] #u4-nav button[aria-current="page"] {
+  background: color-mix(in srgb,var(--u4-accent) 11%,transparent);
+}
+
+html[data-ui4="1"] #u4-week:not([hidden]) {
+  border: 0;
+}
+
+html[data-ui4="1"] .u4-page-intro h1::before {
+  display: none;
+}
+
+html[data-ui4="1"] .u4-page-intro h1,
+html[data-ui4="1"] .u4-page-intro p {
+  padding-left: 0;
+}
+
+html[data-ui4="1"] #u4-action-toggle {
+  border: 0;
+}
+
+html[data-ui4="1"] #inbox-switch:not([hidden]) {
+  gap: 2px;
+}
+
+html[data-ui4="1"] #inbox-switch button {
+  min-height: 40px;
+  font-size: 14px;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+html[data-ui4="1"] #inbox-switch button[aria-pressed="true"] {
+  box-shadow: 0 1px 3px #0002;
+  font-weight: 650;
+}
+
+/* Export is an independent appearance context: controls follow the selected export theme, not the app theme. */
+html[data-ui4="1"] #vista[data-vista-tema="light"] {
+  --u4-bg: #f2f2f7;
+  --u4-surface: #fff;
+  --u4-inset: #e5e5ea;
+  --u4-border: #d1d1d6;
+  --u4-text: #1c1c1e;
+  --u4-muted: #636366;
+  --u4-accent: #0071a8;
+  --u4-on-accent: #fff;
+  --u4-glass: #ffffffdf;
+  --bg: var(--u4-bg);
+  --card: var(--u4-surface);
+  --ink: var(--u4-text);
+  --muted: var(--u4-muted);
+  --line: var(--u4-border);
+  --brand: var(--u4-accent);
+  color-scheme: light;
+}
+
+html[data-ui4="1"] #vista[data-vista-tema="dark"] {
+  --u4-bg: #000;
+  --u4-surface: #1c1c1e;
+  --u4-inset: #2c2c2e;
+  --u4-border: #38383a;
+  --u4-text: #f2f2f7;
+  --u4-muted: #a1a1a8;
+  --u4-accent: #64d2ff;
+  --u4-on-accent: #081b23;
+  --u4-glass: #242426e0;
+  --bg: var(--u4-bg);
+  --card: var(--u4-surface);
+  --ink: var(--u4-text);
+  --muted: var(--u4-muted);
+  --line: var(--u4-border);
+  --brand: var(--u4-accent);
+  color-scheme: dark;
+}
+
+html[data-ui4="1"] #vista .vista-barra {
+  background: var(--u4-bg);
+  color: var(--u4-text);
+}
+
+html[data-ui4="1"] #vista .vista-barra button {
+  border: 0;
+  box-shadow: none;
+  background: var(--u4-surface);
+  color: var(--u4-accent);
+}
+
+html[data-ui4="1"] #vista .vista-barra svg {
+  width: 20px;
+  height: 20px;
+}
+
+html[data-ui4="1"] #vista .vista-barra svg[hidden] {
+  display: none !important;
+}
+
+html[data-ui4="1"] #vista .export-options :is(label,button) {
+  color: var(--u4-text);
+  font-weight: 500;
+  font-size: 14px;
+}
+
+html[data-ui4="1"] #vista #vista-week-toggle button[aria-pressed="true"] {
+  background: var(--u4-surface);
+  color: var(--u4-text);
+  box-shadow: 0 1px 3px #0002;
+}
+
+html[data-ui4="1"] #vista .export-actions .tasto {
+  background: var(--u4-surface);
+  color: var(--u4-accent);
+  border: 0;
+}
+
+html[data-ui4="1"] #vista #vista-custom {
+  background: var(--u4-surface);
+  color: var(--u4-text);
+}
+
+html[data-ui4="1"] #vista #vista-custom select {
+  background: var(--u4-inset);
+  color: var(--u4-text);
+}
+
+html[data-ui4="1"] #vista.pulita .u4-export-heading {
+  display: none;
+}
+
+@media (min-width:1000px) and (hover:hover) and (pointer:fine) {
+  html[data-ui4="1"] #admin .cc-tile-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 1px;
+    background: var(--u4-separator);
+  }
+
+  html[data-ui4="1"] #admin .cc-tile {
+    background: var(--u4-list);
+    border: 0;
+  }
+}
+
+/* Shared overlay surface context. Sticky footer, handle and content use the same opaque paint. */
+html[data-ui4="1"] :is(.sh-foglio,.tenda-pannello,.guida-foglio,.native-surface,.cc-master-sheet,#cal-import-dialog) {
+  --u4-sheet-bg: var(--u4-surface);
+  --u4-sheet-secondary: var(--u4-inset);
+  background: var(--u4-sheet-bg);
+  color: var(--u4-text);
+  background-image: none;
+}
+
+html[data-ui4="1"] :is(#tenda-pannello,#settings-sheet,#push-sheet,#rq-foglio,#srv-foglio,#sp-foglio) {
+  --u4-sheet-bg: var(--u4-bg);
+  background: var(--u4-sheet-bg);
+}
+
+html[data-ui4="1"] :is(.sh-foglio,.tenda-pannello,.native-surface,.cc-master-sheet,.guida-foglio,#cal-import-dialog) :is(.sh-azioni,.native-actions,.cc-master-actions,.push-buttons,.ci-actions,.tenda-maniglia,.sh-maniglia,.tenda-testa,.native-handle) {
+  background-color: var(--u4-sheet-bg);
+  background-image: none;
+  color: var(--u4-text);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html[data-ui4="1"] :is(#rq-foglio,#srv-foglio,#sp-foglio) .sh-azioni {
+  background: var(--u4-sheet-bg);
+  border-top: 1px solid var(--u4-separator);
+  margin-inline: -16px;
+  padding: 12px 16px 4px;
+  box-sizing: border-box;
+}
+
+html[data-ui4="1"] #settings-sheet .tenda-maniglia,
+html[data-ui4="1"] #tenda-pannello .tenda-maniglia {
+  background: var(--u4-sheet-bg);
+}
+
+html[data-ui4="1"] :is(.sh-foglio,.tenda-pannello) :is(.sh-maniglia,.tenda-maniglia) span {
+  background: var(--u4-border);
+}
+
+html[data-ui4="1"] :is(.sh-foglio,.native-surface,.cc-master-sheet,#cal-import-dialog) :is(.sec,.id-secondary,#native-cancel,#cc-master-cancel,#push-close,#push-disable) {
+  background: var(--u4-sheet-secondary);
+  color: var(--u4-text);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+html[data-ui4="1"] :is(.sh-foglio,.native-surface,#cal-import-dialog) :is(.sh-azioni .pieno,.min-primary,#native-ok,#push-enable,#srv-save) {
+  background: var(--u4-accent);
+  color: var(--u4-on-accent);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+html[data-ui4="1"] #booking-panel {
+  --u4-sheet-bg: var(--u4-bg);
+  background: var(--u4-sheet-bg);
+}
+
+html[data-ui4="1"] #booking-panel :is(.booking-nav,.booking-footer) {
+  background: var(--u4-sheet-bg);
+  border-color: var(--u4-separator);
+  box-shadow: none;
+}
+
+html[data-ui4="1"] #profile-panel #prof-tips-view .prof-member-card {
+  --u4-sheet-bg: var(--u4-surface);
+  background: var(--u4-sheet-bg);
+}
+
+html[data-ui4="1"] #profile-panel .tips-actions {
+  background: var(--u4-sheet-bg,var(--u4-surface));
+  box-shadow: none;
+}
+
+html[data-ui4="1"] #vista :is(.vista-barra,.export-actions) {
+  background: var(--u4-bg);
+  background-image: none;
+}
+
+html[data-ui4="1"] #u4-action-menu:not([hidden]) {
+  background: var(--u4-surface);
+  background-image: none;
+  overflow: hidden;
+  padding: 4px;
+  gap: 0;
+  border-radius: 14px;
+}
+
+html[data-ui4="1"] #u4-action-menu button {
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  font-weight: 500;
+  gap: 10px;
+}
+
+html[data-ui4="1"] #u4-action-menu button svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+
+html[data-ui4="1"] #u4-action-menu button:not([hidden])~button:not([hidden]) {
+  border-top: 1px solid var(--u4-separator);
+}
+
+html[data-ui4="1"] #u4-action-menu button:active {
+  background: var(--u4-inset);
+}

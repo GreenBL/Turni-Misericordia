@@ -1,0 +1,537 @@
+/* Overlay layout.
+   Pages: one scroll owner, sharp large title, compact back bar.
+   Modals: one bounded surface, safe-area/keyboard-aware, coherent footer. */
+.u4-ui-only,
+.u4-nav-label,
+.u4-profile-back-label {
+  display: none !important;
+}
+
+html[data-ui4="1"] .u4-ui-only:not([hidden]),
+html[data-ui4="1"] .u4-nav-label:not([hidden]) {
+  display: revert !important;
+}
+
+html[data-ui4="1"] .u4-managed-overlay {
+  z-index: var(--u4-overlay-z,40) !important;
+}
+
+html[data-ui4="1"][data-u4-overlay-open="1"] #scroll-edge {
+  display: none !important;
+}
+
+html[data-ui4="1"] :is(.u4-page-sheet,.u4-existing-page,.u4-transient):not([hidden]) {
+  top: var(--u4-overlay-top,0px) !important;
+  bottom: auto !important;
+  height: var(--u4-overlay-height,100dvh) !important;
+  box-sizing: border-box;
+}
+
+html[data-ui4="1"] .u4-page-sheet.aperta {
+  display: block !important;
+  position: fixed;
+  left: 0;
+  right: 0;
+  padding: 0 !important;
+  overflow: hidden;
+  background: var(--u4-bg) !important;
+  animation: none !important;
+}
+
+html[data-ui4="1"] .u4-page-sheet.aperta>.u4-fragment-scroll {
+  --u4-sheet-bg: var(--u4-bg);
+  --kb: 0px;
+  display: block;
+  position: relative !important;
+  inset: auto !important;
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 max(var(--u4-fragment-pad),calc((100% - var(--u4-fragment-width))/2)) calc(24px + env(safe-area-inset-bottom,0px)) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: var(--u4-bg) !important;
+  color: var(--u4-text);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-top: calc(60px + env(safe-area-inset-top,0px));
+  scroll-padding-bottom: 72px;
+  transform: none !important;
+  animation: u4-page-enter var(--u4-fragment-enter) var(--u4-fragment-ease) backwards !important;
+}
+
+html[data-ui4="1"] .u4-page-sheet.chiude>.u4-fragment-scroll {
+  animation: u4-page-exit var(--u4-fragment-exit) ease-in forwards !important;
+  pointer-events: none;
+}
+
+html[data-ui4="1"] .u4-page-sheet .u4-fragment-scroll :is(.sh-maniglia,.tenda-maniglia) {
+  display: none !important;
+}
+
+html[data-ui4="1"] #push-panel.u4-transient .u4-ui-only {
+  display: none !important;
+}
+
+/* UI4 floating navigation: transparent hit-test wrapper, local glass controls only. */
+html[data-ui4="1"] :is(.u4-page-sheet,.u4-existing-page) :is(.u4-fragment-nav,#profile-nav) {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 0;
+  padding: calc(8px + env(safe-area-inset-top,0px)) 16px 8px;
+  margin: 0;
+  box-sizing: border-box;
+  flex: none;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: var(--u4-text);
+  overflow: visible;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  pointer-events: none;
+}
+
+html[data-ui4="1"] :is(.u4-page-sheet,.u4-existing-page) :is(.u4-fragment-nav,#profile-nav)::before,
+html[data-ui4="1"] :is(.u4-page-sheet,.u4-existing-page) :is(.u4-fragment-nav,#profile-nav)::after {
+  content: none !important;
+}
+
+html[data-ui4="1"] :is(.u4-page-sheet,.u4-existing-page) .u4-back,
+html[data-ui4="1"] #vista .vista-barra button {
+  pointer-events: auto;
+  display: grid !important;
+  place-items: center;
+  flex: 0 0 var(--u4-back-size);
+  width: var(--u4-back-size) !important;
+  height: var(--u4-back-size) !important;
+  min-width: var(--u4-back-size) !important;
+  min-height: var(--u4-back-size) !important;
+  padding: 0 !important;
+  margin: 0;
+  border-radius: 50% !important;
+  box-sizing: border-box;
+  gap: 0 !important;
+  color: var(--u4-text) !important;
+  background: var(--u4-surface) !important;
+  border: 1px solid color-mix(in srgb,var(--u4-text) 15%,transparent) !important;
+  box-shadow: inset 0 1px 1px #ffffff18,0 3px 14px #0002 !important;
+  font-size: 0 !important;
+  transition: scale 120ms ease,background 120ms ease;
+}
+
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  html[data-ui4="1"] :is(.u4-page-sheet,.u4-existing-page) .u4-back,
+  html[data-ui4="1"] #vista .vista-barra button {
+    background: var(--u4-back-glass) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(160%) !important;
+    backdrop-filter: blur(28px) saturate(160%) !important;
+  }
+}
+
+html[data-ui4="1"] :is(.u4-page-sheet,.u4-existing-page) .u4-back:active,
+html[data-ui4="1"] #vista .vista-barra button:active {
+  scale: .93;
+}
+
+html[data-ui4="1"] :is(.u4-page-sheet,.u4-existing-page) .u4-back:focus-visible,
+html[data-ui4="1"] #vista .vista-barra button:focus-visible {
+  outline: 2px solid var(--u4-accent);
+  outline-offset: 3px;
+}
+
+html[data-ui4="1"] :is(.u4-page-sheet,.u4-existing-page) .u4-back :is(svg,.u4-nav-label,.u4-profile-back-label) {
+  display: none !important;
+}
+
+html[data-ui4="1"] :is(.u4-page-sheet,.u4-existing-page) .u4-back::before {
+  content: "" !important;
+  display: block;
+  width: 11px;
+  height: 11px;
+  box-sizing: border-box;
+  border-left: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  margin: 0;
+}
+
+html[data-ui4="1"] :is(.u4-page-sheet,.u4-existing-page) :is(.u4-fragment-title,#profile-title) {
+  display: block;
+  color: var(--u4-text);
+  font-size: clamp(28px,7vw,34px);
+  line-height: 1.16;
+  font-weight: 750;
+  letter-spacing: -.04em;
+  text-align: left;
+  margin: 12px 0 16px;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+
+html[data-ui4="1"] :is(#settings-sheet,#tenda-pannello) {
+  scrollbar-gutter: auto;
+}
+
+html[data-ui4="1"] #settings-sheet .settings-section {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+  color: var(--u4-muted);
+  margin: 22px 0 7px;
+  padding: 0 12px;
+}
+
+html[data-ui4="1"] #settings-sheet .settings-group,
+html[data-ui4="1"] #settings-sheet>.ut {
+  background: var(--u4-list,var(--u4-surface));
+  border: 0;
+  border-radius: 12px;
+  box-shadow: none;
+  overflow: hidden;
+  margin: 0;
+}
+
+html[data-ui4="1"] #settings-sheet .settings-row {
+  min-height: 54px;
+  gap: 12px;
+  box-sizing: border-box;
+}
+
+html[data-ui4="1"] #settings-sheet .settings-row+.settings-row {
+  border: 0;
+  background-image: linear-gradient(var(--u4-separator,var(--u4-border)),var(--u4-separator,var(--u4-border)));
+  background-size: calc(100% - 52px) 1px;
+  background-position: right top;
+  background-repeat: no-repeat;
+}
+
+html[data-ui4="1"] #settings-sheet .settings-icon,
+html[data-ui4="1"] #settings-sheet .ut-ico {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  background: var(--settings-icon-color,#64748b);
+  color: white;
+  box-shadow: none;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+html[data-ui4="1"] #settings-sheet .settings-icon svg,
+html[data-ui4="1"] #settings-sheet .ut-ico svg {
+  width: 17px;
+  height: 17px;
+}
+
+html[data-ui4="1"] #settings-sheet .settings-row:has(#settings-dark) {
+  --settings-icon-color: #5856d6;
+}
+
+html[data-ui4="1"] #settings-sheet .settings-row:has(#settings-minimal) {
+  --settings-icon-color: #007aff;
+}
+
+html[data-ui4="1"] #settings-sheet #xmas-settings {
+  --settings-icon-color: #d23d43;
+}
+
+html[data-ui4="1"] #settings-sheet #siri-settings {
+  --settings-icon-color: #8b5cf6;
+}
+
+html[data-ui4="1"] #settings-sheet #u4-desktop-settings {
+  --settings-icon-color: #007aff;
+}
+
+html[data-ui4="1"] #settings-sheet .ut {
+  --settings-icon-color: #64748b;
+}
+
+html[data-ui4="1"] #settings-sheet .settings-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+html[data-ui4="1"] #settings-sheet .settings-copy strong {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+html[data-ui4="1"] #settings-sheet .settings-copy small {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--u4-muted);
+}
+
+html[data-ui4="1"] #settings-sheet .ios-switch {
+  flex-shrink: 0;
+}
+
+html[data-ui4="1"] #settings-sheet .ut-testa {
+  min-height: 54px;
+  padding: 10px 12px;
+  width: 100%;
+  background: transparent;
+}
+
+html[data-ui4="1"] #settings-sheet .settings-note {
+  margin: 18px 12px 0;
+  color: var(--u4-muted);
+  font-size: 12px;
+}
+
+html[data-ui4="1"] #settings-sheet .u4-settings-version {
+  margin-top: 6px;
+}
+
+html[data-ui4="1"] #tenda.u4-page-sheet .ut {
+  border: 0;
+  background: var(--u4-list,var(--u4-surface));
+  border-radius: 12px;
+  box-shadow: none;
+  margin: 0 0 var(--u4-item-gap);
+}
+
+html[data-ui4="1"] #profile-panel.aperta,
+html[data-ui4="1"] #booking-panel:not([hidden]),
+html[data-ui4="1"] #hours-tool.aperta {
+  background: var(--u4-bg);
+  overflow: hidden;
+}
+
+html[data-ui4="1"] #profile-nav,
+html[data-ui4="1"] .booking-nav,
+html[data-ui4="1"] .hours-nav {
+  position: relative !important;
+  flex: none;
+  padding-inline: max(16px,env(safe-area-inset-left,0px));
+  box-sizing: border-box;
+}
+
+html[data-ui4="1"] #profile-nav {
+  padding: 0 !important;
+}
+
+html[data-ui4="1"] #profile-nav-inner {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: calc(var(--u4-fragment-width) + 32px);
+  min-height: 0;
+  margin-inline: auto;
+  padding: calc(6px + env(safe-area-inset-top,0px)) 16px 4px;
+  box-sizing: border-box;
+}
+
+html[data-ui4="1"] #profile-nav-inner>span[aria-hidden="true"],
+html[data-ui4="1"] .booking-nav>span:empty,
+html[data-ui4="1"] #vista .vista-barra>.spazio {
+  display: none;
+}
+
+html[data-ui4="1"] #profile-sheet {
+  --u4-nav-height: var(--profile-nav-h,58px);
+}
+
+html[data-ui4="1"] #booking-scroll {
+  --u4-nav-height: var(--booking-nav-h,58px);
+}
+
+html[data-ui4="1"] #hours-scroll {
+  --u4-nav-height: var(--hours-nav-h,58px);
+}
+
+html[data-ui4="1"] :is(#profile-sheet,#booking-scroll,#hours-scroll) {
+  margin-top: calc(-1 * var(--u4-nav-height)) !important;
+  scroll-padding-top: calc(var(--u4-nav-height) + 12px) !important;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+html[data-ui4="1"] :is(#profile-sheet,#booking-scroll,#hours-scroll)::before {
+  display: block !important;
+  content: "" !important;
+  height: var(--u4-nav-height);
+  pointer-events: none;
+}
+
+html[data-ui4="1"] :is(#profile-nav,.booking-nav,.hours-nav) {
+  margin-bottom: 0 !important;
+  z-index: 4 !important;
+}
+
+html[data-ui4="1"] #profile-page-content {
+  width: 100%;
+  max-width: calc(var(--u4-fragment-width) + 32px);
+  padding: 8px 16px calc(24px + env(safe-area-inset-bottom,0px));
+  margin-inline: auto;
+}
+
+html[data-ui4="1"] #profile-panel:not(.prof-subview) #prof-content {
+  display: block;
+}
+
+html[data-ui4="1"] #profile-panel:not(.prof-subview) #prof-content:empty {
+  display: none;
+}
+
+html[data-ui4="1"] #booking-scroll .booking-content {
+  padding-top: 8px;
+}
+
+html[data-ui4="1"] :is(#admin,#vista,#stampa-sede).u4-existing-page {
+  padding-top: 0 !important;
+  background: var(--u4-bg);
+  overscroll-behavior: contain;
+}
+
+html[data-ui4="1"] .u4-context-heading:not([hidden]) {
+  display: flex !important;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0 12px;
+}
+
+html[data-ui4="1"] .u4-context-heading>div {
+  min-width: 0;
+}
+
+html[data-ui4="1"] .u4-context-heading small {
+  color: var(--u4-muted);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+html[data-ui4="1"] .u4-context-heading .u4-fragment-title {
+  margin: 4px 0 8px;
+}
+
+html[data-ui4="1"] :is(.u4-context-heading,.u4-export-tools)>button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--u4-surface);
+  color: var(--u4-accent);
+  padding: 8px;
+}
+
+html[data-ui4="1"] :is(.u4-context-heading,.u4-export-tools)>button svg {
+  width: 20px;
+  height: 20px;
+}
+
+html[data-ui4="1"] .u4-export-tools:not([hidden]) {
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 0 10px;
+}
+
+html[data-ui4="1"] .u4-export-tools :is(svg,button)[hidden],
+html[data-ui4="1"] #vista.pulita :is(.u4-fragment-nav,.u4-export-tools) {
+  display: none !important;
+}
+
+html[data-ui4="1"] .u4-page-sheet .sh-azioni {
+  position: static !important;
+  bottom: auto;
+  margin: 20px 0 0;
+  padding: 12px 0 4px;
+  gap: 10px;
+  background: var(--u4-bg);
+  border: 0;
+  box-shadow: none;
+}
+
+html[data-ui4="1"] .u4-page-sheet .sh-azioni button {
+  min-height: 48px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+html[data-ui4="1"] #booking-panel .booking-footer {
+  flex: none;
+  background: var(--u4-bg);
+  border-color: var(--u4-separator);
+  box-shadow: none;
+}
+
+html[data-ui4="1"] .u4-existing-page:is(.aperta,.booking-entering):not(#profile-panel):not([hidden],.chiude,.booking-exit,.profile-exit),
+html[data-ui4="1"] #profile-panel.profile-enter,
+html[data-ui4="1"] #auth-test:not([hidden]) {
+  animation: u4-page-enter var(--u4-fragment-enter) var(--u4-fragment-ease) backwards !important;
+}
+
+html[data-ui4="1"] .u4-existing-page:is(.chiude,.profile-exit,.booking-exit) {
+  animation: u4-page-exit var(--u4-fragment-exit) ease-in forwards !important;
+  pointer-events: none;
+}
+
+html[data-ui4="1"] #profile-panel:is(.profile-enter,.profile-exit) :is(#profile-nav,#profile-page-content) {
+  animation: none;
+}
+
+html[data-ui4="1"] #profile-panel.profile-forward #profile-page-content,
+html[data-ui4="1"] #admin .cc-page-enter {
+  animation: u4-page-enter var(--u4-fragment-enter) var(--u4-fragment-ease) backwards;
+}
+
+html[data-ui4="1"] #profile-panel.profile-backward #profile-page-content,
+html[data-ui4="1"] #admin .cc-page-back {
+  animation: u4-page-back var(--u4-fragment-enter) var(--u4-fragment-ease) backwards;
+}
+
+@keyframes u4-page-enter {
+  from {
+    opacity: .72;
+    transform: translateX(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes u4-page-exit {
+  to {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+}
+
+@keyframes u4-page-back {
+  from {
+    opacity: .72;
+    transform: translateX(-20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

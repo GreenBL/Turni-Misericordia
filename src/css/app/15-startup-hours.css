@@ -1,0 +1,503 @@
+@keyframes startup-home-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes startup-card-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+html.startup-reveal header.top {
+  animation: startup-home-in 290ms ease-out both;
+}
+
+html.startup-reveal #pannello-turni:not([hidden])> :is(.card,.booking-test-card,.stato):not([hidden]) {
+  animation: startup-card-in 280ms var(--ease-out) var(--startup-delay,0ms) both;
+}
+
+html.startup-reveal #pannello-turni> :nth-child(2) {
+  --startup-delay: 25ms;
+}
+
+html.startup-reveal #pannello-turni> :nth-child(3) {
+  --startup-delay: 50ms;
+}
+
+html.startup-reveal #pannello-turni> :nth-child(4) {
+  --startup-delay: 75ms;
+}
+
+html.startup-reveal #pannello-turni> :nth-child(n+5) {
+  --startup-delay: 100ms;
+}
+
+@media (prefers-reduced-motion:reduce) {
+  html.startup-reveal header.top,
+  html.startup-reveal #pannello-turni> :is(.card,.booking-test-card,.stato) {
+    animation: none !important;
+  }
+}
+
+/* Temporary WebKit compositing refresh; never intercepts input. */
+#ojapp-blur-cover {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-diagnostic-cover,1100);
+  background: rgba(255,255,255,.01);
+  pointer-events: none;
+  animation: ojapp-cover-fade .3s;
+}
+
+#ojapp-blur-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 90%;
+  height: 100%;
+  z-index: var(--z-diagnostic-panel,1101);
+  background: rgba(255,255,255,.01);
+  pointer-events: none;
+  transform: translateX(110%);
+  transition: transform .3s;
+}
+
+@keyframes ojapp-cover-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Session-only status bar experiments. Default header motion is untouched. */
+#ios-lab-dock {
+  position: fixed;
+  z-index: var(--z-lab-dock,19);
+  bottom: calc(12px + env(safe-area-inset-bottom,0px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(94vw,480px);
+  padding: 12px;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md,16px);
+  box-shadow: 0 6px 26px #0005;
+  font-size: var(--font-xs,12px);
+  display: grid;
+  gap: 8px;
+}
+
+#ios-lab-dock[hidden] {
+  display: none;
+}
+
+#ios-lab-dock .ios-lab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#ios-lab-dock button {
+  flex: 1;
+  min-width: 85px;
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--ink);
+  background: var(--bg);
+  font: 600 12px system-ui;
+}
+
+#ios-lab-dock button[aria-pressed="true"] {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+#ios-lab-dock pre,
+#ios-lab-summary {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 11px/1.5 ui-monospace,monospace;
+  margin: 0;
+}
+
+html[data-ios-lab-solid="1"] header.top {
+  background: #075d85 !important;
+}
+
+#ios-lab-strip {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 11px;
+  z-index: var(--z-diagnostic-panel,1101);
+  pointer-events: none;
+  background: #075d85;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* Local six-day hours calculator. Independent of bookings and attendance records. */
+#hours-tool {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-panel,25);
+  background: var(--bg);
+  color: var(--ink);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#hours-tool.aperta {
+  display: flex;
+  animation: hours-enter var(--motion-screen) var(--ease-out) both;
+}
+
+#hours-tool.chiude {
+  animation: hours-exit var(--motion-exit) var(--ease-in) both;
+  pointer-events: none;
+}
+
+@keyframes hours-enter {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes hours-exit {
+  to {
+    transform: translateX(18px);
+    opacity: 0;
+  }
+}
+
+.hours-nav {
+  flex: none;
+  padding: calc(10px + env(safe-area-inset-top,0px)) 16px 10px;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 44px minmax(0,1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.hours-nav h2 {
+  margin: 0;
+  font-size: var(--font-heading);
+}
+
+.hours-nav small {
+  color: var(--muted);
+  font-size: var(--font-micro,10px);
+  letter-spacing: .1em;
+  font-weight: 700;
+}
+
+#hours-back {
+  width: var(--nav-control);
+  height: var(--nav-control);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+#hours-back svg {
+  width: var(--nav-icon);
+  height: var(--nav-icon);
+}
+
+#hours-reset {
+  background: none;
+  color: var(--muted);
+  border: 0;
+  font-family: inherit;
+  font-size: var(--font-label);
+  font-weight: 600;
+  min-height: var(--control-md);
+}
+
+#hours-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .hours-nav {
+    position: relative;
+    z-index: var(--z-actions);
+    background: var(--glass-surface);
+    -webkit-backdrop-filter: var(--glass-nav);
+    backdrop-filter: var(--glass-nav);
+  }
+
+  #hours-scroll {
+    margin-top: calc(-1 * var(--hours-nav-h,calc(var(--nav-control) + 21px + env(safe-area-inset-top,0px))));
+    scroll-padding-top: var(--hours-nav-h,calc(var(--nav-control) + 21px + env(safe-area-inset-top,0px)));
+  }
+
+  #hours-scroll::before {
+    content: "";
+    display: block;
+    height: var(--hours-nav-h,calc(var(--nav-control) + 21px + env(safe-area-inset-top,0px)));
+    pointer-events: none;
+  }
+}
+
+.hours-inner {
+  max-width: 660px;
+  margin: auto;
+  padding: 16px 16px calc(20px + env(safe-area-inset-bottom,0px));
+  display: grid;
+  gap: 12px;
+}
+
+.hours-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  padding: 16px;
+  min-width: 0;
+}
+
+.hours-total {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 6px 0 12px;
+}
+
+#hours-total {
+  font-size: clamp(34px,10vw,46px);
+  font-weight: 800;
+  letter-spacing: -.05em;
+  color: var(--brand);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+#hours-tool[data-result="over"] #hours-total {
+  color: var(--err);
+}
+
+#hours-tool[data-result="complete"] #hours-total {
+  color: var(--ok,#28b87a);
+}
+
+.hours-muted {
+  color: var(--muted);
+  font-size: var(--font-xs,12px);
+}
+
+.hours-meter {
+  height: 6px;
+  background: var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+#hours-meter-fill {
+  height: 100%;
+  width: 0;
+  background: var(--brand);
+  border-radius: 8px;
+  transition: width 180ms ease,background 180ms ease;
+}
+
+#hours-tool[data-result="over"] #hours-meter-fill {
+  background: var(--err);
+}
+
+#hours-tool[data-result="complete"] #hours-meter-fill {
+  background: var(--ok,#28b87a);
+}
+
+.hours-quick {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+#hours-tool .hours-chip {
+  flex: 1;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  color: var(--ink);
+  font: 600 13px system-ui;
+  touch-action: manipulation;
+}
+
+#hours-tool button:disabled {
+  opacity: .45;
+}
+
+#hours-days {
+  padding: 10px 12px;
+}
+
+.hours-table-head,
+.hours-day {
+  display: grid;
+  grid-template-columns: minmax(48px,.8fr) minmax(0,1.15fr) minmax(0,1.15fr) minmax(48px,.85fr);
+  gap: 7px;
+  align-items: center;
+}
+
+.hours-table-head {
+  padding: 4px 0 8px;
+  color: var(--muted);
+  font-size: var(--font-compact,11px);
+  text-align: center;
+}
+
+.hours-table-head span:first-child {
+  text-align: left;
+}
+
+.hours-day {
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+
+.hours-day-name {
+  font-size: var(--font-label,13px);
+  font-weight: 650;
+}
+
+.hours-day-output {
+  font-size: var(--font-xs,12px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.hours-day[data-valid="ok"] .hours-day-output {
+  color: var(--ok,#28b87a);
+}
+
+.hours-day[data-valid="bad"] .hours-day-output {
+  color: var(--err);
+}
+
+.hours-day input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: var(--radius-md);
+  padding: 4px 2px;
+  font: 600 16px system-ui;
+  text-align: center;
+  appearance: none;
+  -webkit-appearance: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.hours-day input::-webkit-date-and-time-value {
+  text-align: center;
+}
+
+.hours-day-note {
+  grid-column: 2/-1;
+  font-size: var(--font-compact,11px);
+  color: var(--err);
+  margin: 0;
+}
+
+.hours-day-note:empty {
+  display: none;
+}
+
+#hours-status {
+  font-size: var(--font-label,13px);
+  line-height: 1.4;
+  color: var(--muted);
+  margin: 10px 0 0;
+}
+
+#hours-tool[data-result="over"] #hours-status {
+  color: var(--err);
+}
+
+#hours-tool[data-result="complete"] #hours-status {
+  color: var(--ok,#28b87a);
+}
+
+.hours-bottom {
+  display: grid;
+  gap: 8px;
+}
+
+.hours-bottom button {
+  min-height: 44px;
+}
+
+#hours-complete[hidden] {
+  display: none;
+}
+
+#hours-saved {
+  text-align: center;
+  font-size: var(--font-compact,11px);
+  color: var(--muted);
+}
+
+@media (max-width:350px) {
+  .hours-inner {
+    padding-inline: 10px;
+  }
+
+  .hours-day,
+  .hours-table-head {
+    gap: 4px;
+    grid-template-columns: 44px minmax(0,1fr) minmax(0,1fr) 48px;
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  #hours-tool.aperta,
+  #hours-tool.chiude {
+    animation: none;
+  }
+
+  #hours-meter-fill {
+    transition: none;
+  }
+}

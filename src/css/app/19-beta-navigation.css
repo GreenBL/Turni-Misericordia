@@ -1,0 +1,745 @@
+/* UI 3.0 experimental presentation layer. No classic styles are overridden outside this scope. */
+.beta-only,
+#beta-nav {
+  display: none !important;
+}
+
+html[data-ui="beta"] {
+  --beta-pad: clamp(12px,3vw,26px);
+  --beta-bottom: calc(10px + env(safe-area-inset-bottom,0px));
+  --beta-glass: color-mix(in srgb,var(--card) 78%,transparent);
+  --beta-hairline: color-mix(in srgb,var(--ink) 15%,transparent);
+  --beta-shadow: 0 12px 35px #0003,0 1px 3px #0002,inset 0 1px 0 #ffffff20;
+  --radius-xl: 26px;
+  --radius-lg: 20px;
+  --radius-md: 15px;
+  --radius-sm: 11px;
+}
+
+html[data-ui="beta"] .beta-only {
+  display: block !important;
+}
+
+html[data-ui="beta"] .classic-title,
+html[data-ui="beta"] #tabs {
+  display: none !important;
+}
+
+html[data-ui="beta"] #app {
+  max-width: none;
+  width: 100%;
+  min-height: 100dvh;
+}
+
+html[data-ui="beta"] #app>.testata {
+  position: sticky !important;
+  top: 0 !important;
+  transform: none !important;
+  overflow: visible !important;
+  z-index: var(--z-header,12);
+}
+
+html[data-ui="beta"] .testata .header-collapse {
+  height: auto !important;
+  transform: none !important;
+  overflow: visible !important;
+}
+
+html[data-ui="beta"] .top {
+  padding: calc(10px + env(safe-area-inset-top,0px)) var(--beta-pad) 11px !important;
+  gap: 7px;
+  background: var(--card);
+  color: var(--ink);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+  isolation: auto;
+}
+
+html[data-ui="beta"] .top::before,
+html[data-ui="beta"] .top::after {
+  display: none;
+}
+
+html[data-ui="beta"] .top-headrow {
+  gap: 8px;
+  align-items: center;
+}
+
+html[data-ui="beta"] .top .brand {
+  min-width: 0;
+  gap: 10px;
+}
+
+html[data-ui="beta"] .top .marchio {
+  width: 37px;
+  height: 37px;
+  flex: none;
+  border-radius: 12px;
+  background: color-mix(in srgb,var(--brand) 10%,var(--card));
+  border: 1px solid var(--line);
+}
+
+html[data-ui="beta"] .top .org {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: .025em;
+  white-space: normal;
+}
+
+html[data-ui="beta"] #beta-page-title {
+  font-size: clamp(24px,5.6vw,32px);
+  font-weight: 800;
+  letter-spacing: -.05em;
+  line-height: 1.04;
+  color: var(--ink);
+  margin: 2px 0 0;
+}
+
+html[data-ui="beta"] .top .azioni {
+  gap: 5px;
+}
+
+html[data-ui="beta"] .top .icona {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+html[data-ui="beta"] .top .icona svg {
+  width: 18px;
+  height: 18px;
+}
+
+html[data-ui="beta"] .top-context {
+  gap: 8px;
+  color: var(--muted);
+}
+
+html[data-ui="beta"] .top-week {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+html[data-ui="beta"] .top-context .pill {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  box-shadow: none;
+}
+
+html[data-ui="beta"] .profile-trigger {
+  background: var(--bg);
+  color: var(--ink);
+  border-color: var(--line);
+  box-shadow: none;
+}
+
+html[data-ui="beta"] .profile-trigger .id-avatar {
+  background: color-mix(in srgb,var(--brand) 18%,var(--card));
+  color: var(--brand);
+}
+
+html[data-ui="beta"] #app>main:not([hidden]) {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 16px var(--beta-pad) calc(205px + env(safe-area-inset-bottom,0px)) !important;
+  gap: 14px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+html[data-ui="beta"] #beta-nav:not([hidden]) {
+  display: grid !important;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0,1fr);
+  align-items: stretch;
+  position: fixed;
+  z-index: var(--z-header,12);
+  bottom: var(--beta-bottom);
+  left: 50%;
+  transform: translateX(-50%);
+  height: var(--beta-nav-h);
+  padding: 5px;
+  gap: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--beta-hairline);
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: var(--beta-shadow);
+  isolation: isolate;
+}
+
+@supports ((backdrop-filter:blur(16px)) or (-webkit-backdrop-filter:blur(16px))) {
+  html[data-ui="beta"] #beta-nav:not([hidden]) {
+    background: var(--beta-glass);
+    -webkit-backdrop-filter: blur(20px) saturate(145%);
+    backdrop-filter: blur(20px) saturate(145%);
+  }
+}
+
+html[data-ui="beta"] #beta-nav[hidden],
+html[data-ui="beta"] #beta-nav [hidden],
+html[data-ui="beta"][data-minimal="1"] #beta-nav,
+html[data-ui="beta"][data-identity="unset"] #beta-nav {
+  display: none !important;
+}
+
+html[data-ui="beta"] .beta-nav-ind {
+  position: absolute;
+  z-index: 0;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc((100% - 10px)/var(--beta-count,4));
+  transform: translateX(calc(100% * var(--beta-index,0)));
+  border-radius: 999px;
+  background: color-mix(in srgb,var(--brand) 15%,var(--card));
+  border: 1px solid color-mix(in srgb,var(--brand) 18%,transparent);
+  box-shadow: inset 0 1px 1px #ffffff18;
+  transition: transform 270ms cubic-bezier(.2,.8,.2,1);
+  pointer-events: none;
+}
+
+html[data-ui="beta"] .beta-tab {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: 700 10px/1.1 inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+html[data-ui="beta"] .beta-tab span {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+html[data-ui="beta"] .beta-tab svg {
+  width: 23px;
+  height: 23px;
+  flex: none;
+}
+
+html[data-ui="beta"] .beta-tab[aria-current="page"] {
+  color: var(--brand);
+}
+
+html[data-ui="beta"] .beta-tab:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -3px;
+}
+
+html[data-ui="beta"] .beta-tab b {
+  position: absolute;
+  top: 4px;
+  left: calc(50% + 6px);
+  background: #c53043;
+  color: #fff;
+  min-width: 17px;
+  padding: 3px;
+  border-radius: 99px;
+  font-size: 10px;
+  line-height: 1;
+  text-align: center;
+}
+
+html[data-ui="beta"] #booking-sticky:not([hidden]) {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html[data-ui="beta"] #barra-turni:not([hidden]) {
+  bottom: calc(var(--beta-bottom) + var(--beta-nav-h) + 8px);
+  padding-bottom: 10px;
+}
+
+html[data-ui="beta"] #app:has(#barra-turni:not([hidden])) #booking-sticky {
+  bottom: calc(var(--beta-bottom) + var(--beta-nav-h) + 90px);
+}
+
+html[data-ui="beta"] #fab:not([hidden]) {
+  border-radius: 999px;
+}
+
+html[data-ui="beta"] .card {
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+
+html[data-ui="beta"] .head h2,
+html[data-ui="beta"] .cal-heading h2 {
+  font-weight: 800;
+  letter-spacing: -.035em;
+}
+
+html[data-ui="beta"] #sez-settimana {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+html[data-ui="beta"] #settimana {
+  gap: 12px;
+}
+
+html[data-ui="beta"] .sg {
+  border: 1px solid var(--line);
+  background: var(--card);
+  box-shadow: none;
+  overflow: hidden;
+}
+
+html[data-ui="beta"] .sg-g {
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+
+html[data-ui="beta"] .sg.oggi {
+  border-color: var(--brand);
+}
+
+html[data-ui="beta"] .sg-e {
+  font-weight: 700;
+}
+
+html[data-ui="beta"] .sg-nome {
+  border-radius: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+html[data-ui="beta"] .giorno {
+  border-radius: 22px;
+  box-shadow: none;
+}
+
+html[data-ui="beta"] .slot[aria-pressed=true] {
+  border-color: var(--brand);
+}
+
+html[data-ui="beta"] .booking-test-card {
+  border-radius: 24px;
+  box-shadow: none;
+}
+
+html[data-ui="beta"] .booking-test-cta {
+  border-radius: 999px;
+}
+
+html[data-ui="beta"] .booking-slot-wrap {
+  min-width: 0;
+}
+
+html[data-ui="beta"] .cal-card {
+  border-radius: 24px;
+}
+
+html[data-ui="beta"] .cal-day {
+  border-radius: 13px;
+}
+
+html[data-ui="beta"] .cal-event {
+  border-radius: 18px;
+}
+
+html[data-ui="beta"] .prof-member-card,
+html[data-ui="beta"] .profile-stat {
+  border-radius: 22px;
+  box-shadow: none;
+}
+
+html[data-ui="beta"] .prof-link {
+  min-height: 48px;
+}
+
+html[data-ui="beta"] .sh-foglio,
+html[data-ui="beta"] .tenda-pannello {
+  border-radius: 30px 30px 0 0;
+  border: 1px solid var(--line);
+  box-shadow: 0 -10px 40px #0003;
+}
+
+html[data-ui="beta"] .ut {
+  border-radius: 17px;
+}
+
+html[data-ui="beta"] .ut-testa {
+  min-height: 58px;
+}
+
+html[data-ui="beta"] .settings-group {
+  border-radius: 20px;
+}
+
+html[data-ui="beta"] .settings-row {
+  min-height: 58px;
+}
+
+html[data-ui="beta"] #profile-nav,
+html[data-ui="beta"] .hours-nav {
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+
+html[data-ui="beta"] #supervisor-next .sup-hero {
+  border-radius: 26px;
+}
+
+html[data-ui="beta"] #supervisor-next .sup-week {
+  border-radius: 26px;
+}
+
+@media (min-width:650px) {
+  html[data-ui="beta"] #settimana {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+
+@media (min-width:1000px) and (hover:hover) and (pointer:fine) {
+  html[data-ui="beta"] #beta-nav:not([hidden]) {
+    top: calc(130px + env(safe-area-inset-top,0px));
+    bottom: auto;
+    left: 18px;
+    transform: none;
+    grid-auto-flow: row;
+    grid-auto-rows: 68px;
+    grid-auto-columns: minmax(0,1fr);
+    border-radius: 32px;
+  }
+
+  html[data-ui="beta"] .beta-nav-ind {
+    top: 5px;
+    bottom: auto;
+    height: 68px;
+    width: 70px;
+    transform: translateY(calc(68px * var(--beta-index,0)));
+    border-radius: 25px;
+  }
+
+  html[data-ui="beta"] #app>main:not([hidden]) {
+    max-width: 1440px;
+    width: calc(100% - 120px);
+    margin-left: 112px;
+    margin-right: 8px;
+  }
+
+  html[data-ui="beta"] #settimana {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+
+  html[data-ui="beta"] #barra-turni:not([hidden]) {
+    padding-left: 112px;
+  }
+}
+
+@media (min-width:1500px) and (hover:hover) and (pointer:fine) {
+  html[data-ui="beta"] #settimana {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+  }
+}
+
+@media (max-width:360px) {
+  html[data-ui="beta"] .top .marchio {
+    display: none;
+  }
+
+  html[data-ui="beta"] .top .icona {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+  }
+
+  html[data-ui="beta"] .top-context .pill {
+    display: none;
+  }
+
+  html[data-ui="beta"] .beta-tab span {
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  html[data-ui="beta"] .beta-nav-ind {
+    transition: none;
+  }
+
+  html[data-ui="beta"] #booking-sticky,
+  html[data-ui="beta"] .entra-tab {
+    animation: none;
+  }
+}
+
+/* Beta navigation refinement: navigation and contextual actions are separate. */
+html[data-ui="beta"] #beta-nav:not([hidden]) {
+  width: min(390px,calc(100% - 32px));
+  --beta-nav-h: 64px;
+}
+
+html[data-ui="beta"] {
+  --beta-nav-h: 64px;
+}
+
+html[data-ui="beta"] #booking-sticky>button {
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0 auto;
+  min-height: 42px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1.25;
+  box-shadow: 0 3px 12px #0002;
+  white-space: normal;
+  text-align: center;
+}
+
+html[data-ui="beta"] #booking-sticky[data-both="1"]>button {
+  flex: 1;
+  margin: 0;
+  padding: 7px 8px;
+  font-size: 11px;
+}
+
+html[data-ui="beta"] #booking-sticky-cta::after {
+  display: none;
+}
+
+html[data-ui="beta"] #app:has(#barra-turni:not([hidden])) #booking-sticky {
+  display: none !important;
+}
+
+html[data-ui="beta"] #barra-turni:not([hidden]) {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: min(460px,calc(100% - 24px));
+  box-sizing: border-box;
+  border: 1px solid var(--beta-hairline);
+  border-radius: 20px;
+  padding: 10px 12px;
+  background: var(--card);
+  box-shadow: var(--beta-shadow);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html[data-ui="beta"] #app>main:not([hidden]) {
+  padding-bottom: calc(145px + env(safe-area-inset-bottom,0px)) !important;
+}
+
+html[data-ui="beta"] #app:has(#barra-turni:not([hidden]))>main:not([hidden]) {
+  padding-bottom: calc(220px + env(safe-area-inset-bottom,0px)) !important;
+}
+
+html[data-ui="beta"][data-identity="guest"] #app>main:not([hidden]) {
+  padding-bottom: calc(24px + env(safe-area-inset-bottom,0px)) !important;
+}
+
+html[data-ui="beta"] #fab:not([hidden]) {
+  bottom: calc(var(--beta-bottom) + var(--beta-nav-h) + 10px);
+  right: max(16px,calc(50% - 195px));
+  height: 44px;
+  padding-inline: 16px;
+  font-size: 13px;
+}
+
+@media (min-width:1000px) and (hover:hover) and (pointer:fine) {
+  html[data-ui="beta"] #beta-nav:not([hidden]) {
+    width: 82px;
+    height: auto;
+  }
+
+  html[data-ui="beta"] #booking-sticky:not([hidden]) {
+    transform: none;
+    width: auto;
+  }
+
+  html[data-ui="beta"] #barra-turni:not([hidden]) {
+    bottom: 16px;
+    left: auto;
+    right: 24px;
+    transform: none;
+  }
+
+  html[data-ui="beta"] #fab:not([hidden]) {
+    bottom: 24px;
+    right: 24px;
+  }
+
+  html[data-ui="beta"] #app>main:not([hidden]) {
+    padding-bottom: 100px !important;
+  }
+
+  html[data-ui="beta"][data-identity="guest"] #app>main:not([hidden]) {
+    width: 100%;
+    margin: 0 auto;
+    padding-bottom: 24px !important;
+  }
+}
+
+/* Beta contextual FABs: stable two-action group, accessible icon-only controls. */
+html[data-ui="beta"] #booking-sticky:not([hidden]) {
+  position: fixed;
+  top: auto;
+  bottom: calc(var(--beta-bottom) + var(--beta-nav-h) + 12px);
+  left: auto;
+  right: max(16px,calc(50% - 195px));
+  transform: none;
+  width: auto;
+  max-width: none;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  pointer-events: none;
+  animation: none;
+}
+
+html[data-ui="beta"] #booking-sticky>button,
+html[data-ui="beta"] #booking-sticky[data-both="1"]>button {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  max-width: 48px;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+  border-radius: 16px;
+  box-shadow: 0 4px 14px #0003,inset 0 1px 0 #ffffff20;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  transition: transform 150ms ease,filter 150ms ease;
+}
+
+html[data-ui="beta"] #booking-sticky>button[hidden] {
+  display: none !important;
+}
+
+html[data-ui="beta"] #booking-sticky>button>span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+html[data-ui="beta"] #booking-sticky>button>svg {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+html[data-ui="beta"] #booking-sticky>button:active {
+  transform: scale(.92);
+}
+
+html[data-ui="beta"] #booking-sticky>button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+html[data-ui="beta"] #booking-sticky #booking-sticky-cta {
+  background: #128d55;
+  border: 1px solid #ffffff35;
+  color: white;
+}
+
+html[data-ui="beta"] #booking-sticky #variation-sticky-cta {
+  background: var(--card);
+  border: 1px solid var(--beta-hairline);
+  color: var(--brand);
+}
+
+html[data-ui="beta"] #booking-sticky.beta-fab-enter:not([hidden]) {
+  animation: betaFabEnter 260ms cubic-bezier(.2,.8,.25,1.08) both;
+}
+
+html[data-ui="beta"] #booking-sticky.beta-fab-exit:not([hidden]) {
+  animation: betaFabExit 180ms ease-in both;
+  pointer-events: none;
+}
+
+html[data-ui="beta"] #booking-sticky.beta-fab-exit>button {
+  pointer-events: none;
+}
+
+@keyframes betaFabEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(.88);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes betaFabExit {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(.94);
+  }
+}
+
+@media (min-width:1000px) and (hover:hover) and (pointer:fine) {
+  html[data-ui="beta"] #booking-sticky:not([hidden]) {
+    bottom: 24px;
+    right: 24px;
+    left: auto;
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  html[data-ui="beta"] #booking-sticky.beta-fab-enter:not([hidden]),
+  html[data-ui="beta"] #booking-sticky.beta-fab-exit:not([hidden]) {
+    animation: none;
+  }
+
+  html[data-ui="beta"] #booking-sticky>button {
+    transition: none;
+  }
+}

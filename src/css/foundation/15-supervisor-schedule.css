@@ -1,0 +1,31 @@
+html[data-role="supervisor"] #booking-home,
+html[data-role="supervisor"] #stato-blocco,
+html[data-role="supervisor"] #stato-rich,
+html[data-role="supervisor"] #sez-anteprima-lunedi,
+html[data-role="supervisor"] #fab,
+html[data-role="supervisor"] #barra-turni {
+  display: none !important;
+}
+
+#supervisor-next[hidden] {
+  display: none !important;
+}
+
+html[data-role="supervisor"] #pannello-turni #supervisor-next[hidden] {
+  display: none !important;
+}
+
+html[data-role="supervisor"] #errore-msg {
+  display: block !important;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#supervisor-next .sg-g {
+  cursor: default;
+}
+
+#supervisor-next .sg>.sub {
+  padding: 8px 12px;
+  margin: 0;
+}

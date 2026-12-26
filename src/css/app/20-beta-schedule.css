@@ -1,0 +1,586 @@
+/* Beta weekly summary and booking metrics */
+html[data-ui="beta"] .beta-only[hidden] {
+  display: none !important;
+}
+
+html[data-ui="beta"] #beta-week-summary:not([hidden]) {
+  display: grid !important;
+  gap: 15px;
+  min-width: 0;
+  padding: 17px;
+  border-radius: 26px;
+  background: linear-gradient(125deg,color-mix(in srgb,var(--brand) 13%,var(--card)),var(--card) 80%);
+  border: 1px solid color-mix(in srgb,var(--brand) 22%,var(--line));
+  box-shadow: 0 3px 14px #0001;
+}
+
+html[data-ui="beta"] .beta-week-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+html[data-ui="beta"] .beta-week-head small {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+html[data-ui="beta"] .beta-week-head h2 {
+  margin: 4px 0 0;
+  font-size: clamp(20px,5vw,28px);
+  line-height: 1.13;
+  letter-spacing: -.04em;
+}
+
+html[data-ui="beta"] #beta-week-state {
+  flex: none;
+  padding: 6px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb,var(--ok) 13%,var(--card));
+  border: 1px solid color-mix(in srgb,var(--ok) 25%,var(--line));
+  color: var(--ok);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+html[data-ui="beta"] .beta-week-metrics,
+html[data-ui="beta"] #beta-booking-summary:not([hidden]) {
+  display: flex !important;
+  gap: 7px;
+  min-width: 0;
+}
+
+html[data-ui="beta"] .beta-week-metrics>div,
+html[data-ui="beta"] #beta-booking-summary>div {
+  flex: 1;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  display: grid;
+  gap: 3px;
+}
+
+html[data-ui="beta"] .beta-week-metrics>div[hidden] {
+  display: none;
+}
+
+html[data-ui="beta"] .beta-week-metrics strong,
+html[data-ui="beta"] #beta-booking-summary strong {
+  font-size: clamp(23px,6vw,30px);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+html[data-ui="beta"] .beta-week-metrics small,
+html[data-ui="beta"] #beta-booking-summary small {
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--muted);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+html[data-ui="beta"] #booking-home:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 7px 12px;
+  align-items: center;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb,var(--ok) 35%,var(--line));
+  background: color-mix(in srgb,var(--ok) 7%,var(--card));
+  border-radius: 24px;
+  margin: 0;
+}
+
+html[data-ui="beta"] #booking-home .booking-test-status {
+  grid-column: 1;
+  grid-row: 1;
+  color: var(--ok);
+  font-size: 11px;
+}
+
+html[data-ui="beta"] #booking-home .booking-test-copy {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+}
+
+html[data-ui="beta"] #booking-home .booking-test-copy strong {
+  font-size: 18px;
+  letter-spacing: -.025em;
+}
+
+html[data-ui="beta"] #booking-home .booking-test-cta {
+  grid-column: 2;
+  grid-row: 1/3;
+  min-width: 0;
+  width: auto;
+  padding: 10px 13px;
+  border-radius: 15px;
+  font-size: 13px;
+}
+
+html[data-ui="beta"] #booking-home .booking-test-cta::after,
+html[data-ui="beta"] #booking-home .booking-test-cta::before {
+  animation: none;
+}
+
+html[data-ui="beta"] #stato-blocco {
+  border-radius: 23px;
+  padding: 13px;
+  gap: 10px;
+}
+
+html[data-ui="beta"] .stato-rich {
+  border-radius: 13px;
+  font-size: 13px;
+  min-height: 44px;
+}
+
+html[data-ui="beta"] #sez-turni,
+html[data-ui="beta"] #sez-settimana {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+html[data-ui="beta"] #sez-turni>.head,
+html[data-ui="beta"] #sez-settimana>.head {
+  margin: 0 2px 8px;
+}
+
+html[data-ui="beta"] #sez-turni>.sub,
+html[data-ui="beta"] #sez-settimana>.sub {
+  margin-inline: 2px;
+  line-height: 1.45;
+}
+
+html[data-ui="beta"] #giorni,
+html[data-ui="beta"] #settimana {
+  gap: 12px;
+}
+
+html[data-ui="beta"] #giorni .giorno {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--card);
+  min-width: 0;
+}
+
+html[data-ui="beta"] #giorni .giorno h3 {
+  margin: 0 0 8px;
+  padding: 0 2px;
+}
+
+html[data-ui="beta"] .giorno-menu-trigger {
+  min-height: 42px;
+}
+
+html[data-ui="beta"] .day-calendar {
+  width: 37px;
+  height: 37px;
+  border-radius: 12px;
+}
+
+html[data-ui="beta"] .day-calendar[data-day-state=today] {
+  --day-color: var(--brand);
+}
+
+html[data-ui="beta"] .day-heading {
+  font-size: 14px;
+  letter-spacing: -.02em;
+}
+
+html[data-ui="beta"] .sg {
+  border-radius: 24px;
+  min-width: 0;
+}
+
+html[data-ui="beta"] .sg-g {
+  padding: 10px 12px;
+  gap: 9px;
+  background: var(--card);
+}
+
+html[data-ui="beta"] .sg-g strong {
+  font-size: 15px;
+  letter-spacing: -.025em;
+  min-width: 0;
+}
+
+html[data-ui="beta"] .sg.oggi,
+html[data-ui="beta"] .sg.domani {
+  box-shadow: none;
+  border-width: 2px;
+}
+
+html[data-ui="beta"] .sg-t {
+  padding: 9px;
+  gap: 8px;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+}
+
+html[data-ui="beta"] .sg-c {
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--bg);
+  padding: 10px 8px;
+  min-width: 0;
+}
+
+html[data-ui="beta"] .sg-c+ .sg-c {
+  border-left: 1px solid var(--line);
+}
+
+html[data-ui="beta"] .sg-c:first-child .sg-ico,
+html[data-ui="beta"] .turni>.slot:first-child .ico,
+html[data-ui="beta"] .booking-slot-wrap:first-child .ico,
+html[data-ui="beta"] .sup-shift[data-shift=M] .sup-shift-icon {
+  color: #d39b35;
+}
+
+html[data-ui="beta"] .sg-c.strao {
+  background: color-mix(in srgb,var(--danger) 9%,var(--card));
+}
+
+html[data-ui="beta"] .sg-e {
+  font-size: 11px;
+  gap: 4px;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+
+html[data-ui="beta"] .sg-e i {
+  padding: 3px 5px;
+  background: var(--card);
+  border-radius: 7px;
+}
+
+html[data-ui="beta"] .sg-n {
+  display: grid;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+html[data-ui="beta"] .sg-nome:not(.sup-person) {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 6px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  min-width: 0;
+  white-space: normal;
+}
+
+html[data-ui="beta"] .sg-nome.servizio {
+  background: color-mix(in srgb,var(--service) 9%,var(--card));
+  border-color: color-mix(in srgb,var(--service) 23%,var(--line));
+  color: var(--service-ink);
+}
+
+html[data-ui="beta"] .sg-nome .shift-avatar {
+  width: 25px;
+  height: 25px;
+  flex: none;
+}
+
+html[data-ui="beta"] .sg-vuoto {
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+html[data-ui="beta"] .sg.passato:not(.past-expanded),
+html[data-ui="beta"] .giorno.passato:not(.past-expanded) {
+  filter: none;
+  opacity: .76;
+}
+
+html[data-ui="beta"] .slot {
+  min-height: 116px;
+  padding: 12px 10px;
+  gap: 7px;
+  border-radius: 16px;
+  background: var(--bg);
+  border-color: var(--line);
+  box-shadow: none;
+}
+
+html[data-ui="beta"] .slot .riga1 {
+  gap: 5px;
+  font-size: 13px;
+  padding-right: 18px;
+}
+
+html[data-ui="beta"] .slot .ico {
+  width: 20px;
+  height: 20px;
+}
+
+html[data-ui="beta"] .slot .nomi {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+html[data-ui="beta"] .slot .st {
+  font-size: 12px;
+}
+
+html[data-ui="beta"] .slot[aria-pressed=true]:not(:disabled) {
+  background: color-mix(in srgb,var(--brand) 13%,var(--card));
+  border: 2px solid var(--brand);
+  color: var(--ink);
+  padding: 11px 9px;
+}
+
+html[data-ui="beta"] .slot[aria-pressed=true]:not(:disabled) :is(.ico,.nomi,.st) {
+  color: var(--ink);
+}
+
+html[data-ui="beta"] .slot[aria-pressed=true]:not(:disabled) .dots span {
+  border-color: var(--brand);
+}
+
+html[data-ui="beta"] .slot[aria-pressed=true]:not(:disabled) .dots span.mio {
+  background: var(--brand);
+}
+
+html[data-ui="beta"] .slot[aria-pressed=true]:not(:disabled) .tick {
+  background: var(--brand);
+  color: var(--card);
+}
+
+html[data-ui="beta"] .slot:disabled:not([aria-pressed=true]) {
+  background: color-mix(in srgb,var(--muted) 6%,var(--card));
+  opacity: .66;
+}
+
+html[data-ui="beta"] .slot .tick {
+  width: 19px;
+  height: 19px;
+  top: 8px;
+  right: 8px;
+}
+
+html[data-ui="beta"] .srv-band.srv-disclosure {
+  margin: 7px 9px 9px;
+  border: 1px solid color-mix(in srgb,var(--service) 25%,var(--line));
+  border-radius: 15px;
+  background: color-mix(in srgb,var(--service) 6%,var(--card));
+  overflow: hidden;
+}
+
+html[data-ui="beta"] .srv-band.cal-turni-disclosure {
+  border-color: color-mix(in srgb,var(--brand) 25%,var(--line));
+  background: color-mix(in srgb,var(--brand) 6%,var(--card));
+}
+
+html[data-ui="beta"] .srv-disclosure-toggle {
+  min-height: 48px;
+  padding: 8px 10px;
+  gap: 8px;
+}
+
+html[data-ui="beta"] .srv-disclosure-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 11px;
+}
+
+html[data-ui="beta"] .srv-disclosure-label {
+  font-size: 12px;
+}
+
+html[data-ui="beta"] .srv-disclosure-list {
+  padding: 0 8px 8px;
+}
+
+html[data-ui="beta"] .srv-disclosure .srv-line {
+  border-radius: 13px;
+  padding: 10px;
+}
+
+html[data-ui="beta"] .avail-holiday-day {
+  border-color: color-mix(in srgb,var(--avail-holiday) 40%,var(--line));
+}
+
+html[data-ui="beta"] .avail-holiday-content {
+  padding: 12px;
+  margin: 8px;
+  border-radius: 15px;
+  border: 1px solid color-mix(in srgb,var(--avail-holiday) 22%,var(--line));
+}
+
+html[data-ui="beta"] .avail-row {
+  border-radius: 12px;
+}
+
+html[data-ui="beta"] #booking-panel .booking-content {
+  max-width: 1000px;
+  padding: 20px var(--beta-pad) 30px;
+}
+
+html[data-ui="beta"] #booking-panel .booking-heading {
+  align-items: flex-start;
+}
+
+html[data-ui="beta"] #booking-panel .booking-heading h2 {
+  font-size: clamp(24px,6vw,32px);
+  letter-spacing: -.04em;
+}
+
+html[data-ui="beta"] #beta-booking-summary:not([hidden]) {
+  margin: 12px 0;
+}
+
+html[data-ui="beta"] .booking-tools {
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
+html[data-ui="beta"] #booking-clear {
+  border-radius: 999px;
+  min-height: 40px;
+  padding-inline: 12px;
+}
+
+html[data-ui="beta"] #booking-days {
+  gap: 12px;
+}
+
+html[data-ui="beta"] .booking-day {
+  border-radius: 24px;
+  min-width: 0;
+}
+
+html[data-ui="beta"] .booking-day h3 {
+  background: var(--card);
+  padding: 13px 13px 9px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  letter-spacing: -.02em;
+}
+
+html[data-ui="beta"] .booking-day-grid {
+  padding: 9px;
+  gap: 8px;
+  align-items: stretch;
+}
+
+html[data-ui="beta"] .booking-slot-wrap {
+  grid-template-rows: minmax(112px,1fr) auto;
+}
+
+html[data-ui="beta"] .booking-clock {
+  border-radius: 12px;
+  min-height: 40px;
+}
+
+html[data-ui="beta"] .booking-slot-wrap .slot[aria-pressed=true]:not(:disabled) .booking-male {
+  color: var(--brand);
+  background: var(--card);
+}
+
+html[data-ui="beta"] .booking-day-locked {
+  background: color-mix(in srgb,var(--muted) 6%,var(--card));
+}
+
+html[data-ui="beta"] .booking-day-locked h3 {
+  background: transparent;
+}
+
+html[data-ui="beta"] .booking-day-locked .booking-day-grid {
+  opacity: .63;
+}
+
+html[data-ui="beta"] .booking-footer {
+  padding: 10px var(--beta-pad) calc(12px + env(safe-area-inset-bottom,0px));
+  background: var(--card);
+}
+
+html[data-ui="beta"] .booking-footer-row {
+  max-width: 1000px;
+  padding: 0;
+}
+
+html[data-ui="beta"] #booking-save {
+  border-radius: 16px;
+  min-height: 48px;
+}
+
+html[data-ui="beta"] #supervisor-next {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  gap: 15px;
+}
+
+html[data-ui="beta"] #supervisor-next .sup-day {
+  border-radius: 22px;
+  border-color: var(--line);
+  background: var(--card);
+}
+
+html[data-ui="beta"] #supervisor-next .sup-shift {
+  border-radius: 15px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+html[data-ui="beta"] #supervisor-next .sup-week {
+  padding: 13px;
+}
+
+@media (min-width:650px) {
+  html[data-ui="beta"] #giorni,
+  html[data-ui="beta"] #booking-days {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    align-items: start;
+  }
+}
+
+@media (min-width:1200px) and (hover:hover) and (pointer:fine) {
+  html[data-ui="beta"] #giorni,
+  html[data-ui="beta"] #booking-days {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+}
+
+@media (max-width:350px) {
+  html[data-ui="beta"] .beta-week-metrics>div,
+  html[data-ui="beta"] #beta-booking-summary>div {
+    padding: 8px;
+  }
+
+  html[data-ui="beta"] .sg-t {
+    gap: 5px;
+    padding: 6px;
+  }
+
+  html[data-ui="beta"] .sg-c {
+    padding: 8px 5px;
+  }
+
+  html[data-ui="beta"] .sg-nome:not(.sup-person) {
+    font-size: 11px;
+    gap: 4px;
+  }
+}

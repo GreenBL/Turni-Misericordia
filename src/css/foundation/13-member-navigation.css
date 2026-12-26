@@ -1,0 +1,252 @@
+/* UI 4.1.1 • Member surfaces and navigation */
+html[data-ui4="1"][data-identity="member"] :is(#u4-week,#pannello-turni .sg,#pannello-avvisi .avviso,#pannello-avvisi .ric,#pannello-calendario .cal-card,#profile-panel .prof-member-card,#settings-sheet .settings-group,#tenda-pannello .ut,#push-panel .push-state,#push-panel .push-privacy) {
+  border-radius: var(--u4-radius);
+  box-shadow: var(--u4-lift);
+}
+
+html[data-ui4="1"] :is(#pannello-avvisi .avviso,#pannello-avvisi .ric,#pannello-calendario .cal-card) {
+  background-color: var(--u4-surface);
+  padding: var(--u4-space-4);
+}
+
+html[data-ui4="1"] #pannello-avvisi :is(.avviso:not(.nuovo),.ric.gestita),
+html[data-ui4="1"] #pannello-calendario .cal-card {
+  border: var(--u4-edge);
+}
+
+html[data-ui4="1"] #pannello-avvisi .avviso.nuovo {
+  border-color: color-mix(in srgb,var(--u4-gold) 65%,var(--u4-border));
+}
+
+html[data-ui4="1"] :is(#pannello-avvisi,#pannello-turni,#pannello-calendario) .head h2 {
+  font-size: clamp(19px,5vw,22px);
+  font-weight: 720;
+  letter-spacing: -.03em;
+  line-height: 1.2;
+}
+
+html[data-ui4="1"] :is(#inbox-switch,.prof-nav,.sh-azioni,.push-buttons,#u4-profile-quick) button {
+  border-radius: var(--u4-control-radius);
+  min-height: var(--u4-touch);
+}
+
+html[data-ui4="1"] #inbox-switch:not([hidden]) {
+  background: var(--u4-inset);
+  border: var(--u4-edge);
+  border-radius: var(--u4-radius);
+  padding: var(--u4-space-1);
+}
+
+html[data-ui4="1"] #inbox-switch button[aria-pressed=true] {
+  box-shadow: 0 1px 5px #00152820;
+}
+
+html[data-ui4="1"] #pannello-calendario button.cal-day[aria-pressed=true] {
+  color: var(--u4-on-accent);
+  background: var(--u4-accent);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+html[data-ui4="1"] #pannello-calendario button.cal-day[aria-pressed=true]::after {
+  background: currentColor;
+}
+
+html[data-ui4="1"] #u4-nav:not([hidden]) {
+  box-shadow: inset 0 1px 0 #ffffff26,0 4px 12px #00172b15,0 12px 32px #00172b20;
+  border-color: color-mix(in srgb,var(--u4-text) 14%,transparent);
+}
+
+html[data-ui4="1"] #u4-nav[data-indicator]::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  pointer-events: none;
+  width: var(--indicator-w);
+  height: var(--indicator-h);
+  border-radius: 999px;
+  transform: translate3d(var(--indicator-x),var(--indicator-y),0);
+  background: color-mix(in srgb,var(--u4-accent) 17%,transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--u4-accent) 18%,transparent),inset 0 1px 1px #ffffff20;
+}
+
+html[data-ui4="1"] #u4-nav[data-indicator] button {
+  position: relative;
+}
+
+html[data-ui4="1"] #u4-nav[data-indicator] button[aria-current=page] {
+  background: transparent;
+  color: var(--u4-accent);
+}
+
+html[data-ui4="1"] #u4-nav button:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (min-width:1000px) and (hover:hover) and (pointer:fine) {
+  html[data-ui4="1"] #u4-nav[data-indicator]::before {
+    border-radius: var(--u4-control-radius);
+  }
+}
+
+@media (max-width:360px) {
+  html[data-ui4="1"] :is(#pannello-avvisi .avviso,#pannello-avvisi .ric,#pannello-calendario .cal-card) {
+    padding: var(--u4-space-3);
+  }
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  html[data-ui4="1"] #u4-nav[data-indicator]::before {
+    transition: transform var(--u4-open) var(--u4-glide);
+  }
+
+  html[data-ui4="1"] :is(#u4-nav,#u4-top-controls,#u4-week-days,#inbox-switch,.sh-azioni,.push-buttons,#u4-profile-quick,.prof-nav) button,
+  html[data-ui4="1"] :is(#u4-action-toggle,#fab,#stato-rich,button.cal-day) {
+    transition: scale var(--u4-press) var(--u4-ease),background-color var(--u4-motion) ease,color var(--u4-motion) ease;
+  }
+
+  html[data-ui4="1"] :is(#u4-nav,#u4-top-controls,#u4-week-days,#inbox-switch,.sh-azioni,.push-buttons,#u4-profile-quick,.prof-nav) button:enabled:active,
+  html[data-ui4="1"] :is(#u4-action-toggle,#fab,#stato-rich,button.cal-day):enabled:active {
+    scale: .96;
+  }
+
+  html[data-ui4="1"] #u4-top-controls button:active {
+    transform: none;
+  }
+
+  html[data-ui4="1"] #pannello-avvisi .avviso.anima {
+    animation: u4-enter var(--u4-open) var(--u4-ease) backwards;
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  html[data-ui4="1"] {
+    --u4-motion: 0ms;
+    --u4-press: 0ms;
+    --u4-open: 0ms;
+    --u4-close: 0ms;
+    --motion-sheet: 0ms;
+  }
+
+  html[data-ui4="1"] :is(#u4-nav,#u4-top-controls,#u4-week-days,#inbox-switch) button,
+  html[data-ui4="1"] :is(#u4-action-toggle,#fab,#stato-rich,.cal-day,.avviso.anima) {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+html[data-ui4="1"] #u4-week-days button {
+  border-radius: var(--u4-control-radius);
+}
+
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  html[data-ui4="1"] #u4-nav:not([hidden]) {
+    background: linear-gradient(165deg,#ffffff10,transparent 58%),color-mix(in srgb,var(--u4-surface) 82%,transparent);
+    -webkit-backdrop-filter: blur(24px) saturate(155%);
+    backdrop-filter: blur(24px) saturate(155%);
+  }
+}
+
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more) {
+  html[data-ui4="1"] :is(#u4-nav:not([hidden]),#u4-top-controls button,.u4-back) {
+    background: var(--u4-surface) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* Profile values reserve their final line boxes, even on a cold start. */
+#profile-panel .prof-home-data .prof-chart[hidden] {
+  display: none !important;
+}
+
+#profile-panel .prof-pending {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  color: transparent !important;
+  border-radius: 7px;
+  pointer-events: none;
+  max-width: 100%;
+}
+
+#profile-panel .prof-pending::before {
+  content: "";
+  position: absolute;
+  inset: 12% 0;
+  border-radius: inherit;
+  background: color-mix(in srgb,var(--u4-muted) 17%,transparent);
+}
+
+#profile-panel .profile-stat strong.prof-pending {
+  width: 2.1em;
+}
+
+#profile-panel .prof-level.prof-pending {
+  width: 5.2em;
+}
+
+#profile-panel .prof-rank.prof-pending {
+  width: 56%;
+}
+
+#profile-panel .prof-xp.prof-pending {
+  width: 4.4em;
+}
+
+#profile-panel .prof-wait {
+  display: grid;
+  gap: 18px;
+  padding: 18px;
+}
+
+#profile-panel .prof-wait .prof-pending {
+  height: 18px;
+  width: 86%;
+}
+
+#profile-panel .prof-wait .prof-pending:last-child {
+  width: 54%;
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  #profile-panel .prof-pending::after {
+    content: "";
+    position: absolute;
+    inset: 12% 0;
+    border-radius: inherit;
+    background: linear-gradient(105deg,transparent 15%,color-mix(in srgb,var(--u4-accent) 15%,transparent) 50%,transparent 85%);
+    animation: prof-value-light 1.65s ease-in-out infinite;
+  }
+}
+
+@keyframes prof-value-light {
+  0% {
+    transform: translateX(-105%);
+  }
+
+  80%,
+  100% {
+    transform: translateX(105%);
+  }
+}
+
+#profile-panel .prof-progress-caption {
+  line-height: 1.35;
+}
+
+#profile-panel .prof-rank {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#profile-panel .prof-home-data .prof-next {
+  box-sizing: border-box;
+  min-height: 78px;
+}
+
+@media (max-width:420px) {
+  #profile-panel .prof-progress-caption {
+    min-height: 2.7em;
+  }
+}

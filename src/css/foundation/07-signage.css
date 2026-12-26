@@ -1,0 +1,487 @@
+/* UI4 digital signage: reuse authorized live schedule, with an optimized full-screen surface. */
+html[data-ui4="1"] #guest-saver:not([hidden]) {
+  display: flex;
+}
+
+html[data-ui4="1"] #guest-saver[hidden],
+#sup-desktop-nav button[hidden],
+#u4-desktop-settings[hidden] {
+  display: none !important;
+}
+
+html[data-ui4="1"] #guest-saver .gs-layout {
+  max-width: 1680px;
+  gap: clamp(22px,4vw,70px);
+}
+
+html[data-ui4="1"] #guest-saver .gs-logo {
+  width: clamp(120px,16vw,250px);
+  filter: none;
+}
+
+html[data-ui4="1"] #guest-saver .gs-person {
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+html[data-ui4="1"] #guest-saver .gs-controls {
+  gap: 8px;
+  top: 16px;
+  right: 16px;
+}
+
+html[data-ui4="1"] #guest-saver .gs-controls button {
+  min-height: 44px;
+  border-radius: 999px;
+  background: #152b3c;
+  color: #e5f4ff;
+  border: 1px solid #ffffff25;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+html[data-ui4="1"] #guest-saver .gs-controls button[hidden] {
+  display: none !important;
+}
+
+html[data-ui4="1"] #guest-saver .gs-ribbons {
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
+}
+
+html[data-ui4="1"] #guest-saver .gs-wave-a,
+html[data-ui4="1"] #guest-saver .gs-wave-b {
+  animation-duration: 50s;
+  will-change: auto;
+}
+
+@media (prefers-reduced-motion:reduce) {
+  html[data-ui4="1"] #guest-saver .gs-wave-a,
+  html[data-ui4="1"] #guest-saver .gs-wave-b {
+    animation: none;
+  }
+}
+
+@media (min-width:1000px) and (hover:hover) and (pointer:fine) {
+  html[data-ui4="1"] #u4-top-controls:not([hidden])~main .u4-page-intro {
+    padding-right: 300px;
+  }
+}
+
+/* Signage remake: a calm institutional clock and readable operational board. */
+#guest-saver:not([hidden]) {
+  --gs-bg: #091a29;
+  --gs-card: #132d40;
+  --gs-line: #38546a;
+  --gs-blue: #8cddff;
+  --gs-gold: #f7d478;
+  --gs-text: #f2f8fc;
+  --gs-muted: #b8d0df;
+  padding: clamp(54px,7vh,86px) clamp(24px,5vw,94px) 40px;
+  background: var(--gs-bg);
+  color: var(--gs-text);
+}
+
+#guest-saver:not([hidden]) .gs-layout {
+  max-width: 1800px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0,.84fr) minmax(0,1.16fr);
+  gap: clamp(32px,5vw,96px);
+  align-items: center;
+  margin: auto;
+}
+
+#guest-saver:not([hidden]) .gs-identity {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  text-align: center;
+  min-width: 0;
+}
+
+#guest-saver:not([hidden]) .gs-logo {
+  width: clamp(110px,13vw,240px);
+  max-height: 24vh;
+  object-fit: contain;
+  margin: 0;
+  filter: none;
+}
+
+#guest-saver:not([hidden]) .gs-org {
+  font-size: clamp(16px,1.65vw,31px);
+  font-weight: 650;
+  letter-spacing: -.02em;
+  margin: 0;
+}
+
+#guest-saver .gs-time-block {
+  width: 100%;
+  margin-top: clamp(6px,3vh,30px);
+}
+
+#guest-saver:not([hidden]) #gs-clock {
+  font: 650 clamp(68px,10.5vw,190px)/.95 system-ui,-apple-system,sans-serif;
+  letter-spacing: -.085em;
+  font-variant-numeric: tabular-nums;
+  color: var(--gs-text);
+  margin: 0;
+  white-space: nowrap;
+  text-shadow: none;
+}
+
+#guest-saver:not([hidden]) #gs-date {
+  font-size: clamp(15px,1.6vw,27px);
+  color: var(--gs-muted);
+  margin: 14px 0 0;
+  text-transform: capitalize;
+  letter-spacing: 0;
+}
+
+#guest-saver:not([hidden]) .gs-info {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+#guest-saver:not([hidden]) .gs-shift,
+#guest-saver:not([hidden]) #gs-services {
+  border: 1px solid var(--gs-line);
+  border-radius: 20px;
+  background: var(--gs-card);
+  padding: clamp(16px,2.1vw,30px);
+  margin: 0;
+  box-shadow: none;
+}
+
+#guest-saver:not([hidden]) .gs-shift-head {
+  gap: 10px;
+}
+
+#guest-saver #gs-shift-kicker {
+  font-size: clamp(10px,.9vw,15px);
+  letter-spacing: .09em;
+  color: var(--gs-blue);
+  font-weight: 700;
+}
+
+#guest-saver #gs-shift-title {
+  font-size: clamp(23px,2.5vw,43px);
+  line-height: 1.13;
+  letter-spacing: -.035em;
+  color: var(--gs-text);
+  font-weight: 700;
+}
+
+#guest-saver:not([hidden]) #gs-shift-sub {
+  color: var(--gs-muted);
+  font-size: clamp(13px,1.15vw,19px);
+  margin: 10px 0 16px;
+}
+
+#guest-saver:not([hidden]) #gs-shift-sub:empty {
+  display: none;
+}
+
+#guest-saver:not([hidden]) #gs-count {
+  background: transparent;
+  border: 0;
+  color: var(--gs-blue);
+  min-width: 35px;
+  min-height: 35px;
+  font-size: clamp(20px,2vw,34px);
+  padding: 0;
+}
+
+#guest-saver:not([hidden]) #gs-people {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 10px;
+}
+
+#guest-saver:not([hidden]) #gs-people[data-count="1"] {
+  grid-template-columns: 1fr;
+}
+
+#guest-saver:not([hidden]) #gs-people[hidden],
+#guest-saver:not([hidden]) #gs-empty[hidden],
+#guest-saver:not([hidden]) #gs-services[hidden] {
+  display: none !important;
+}
+
+#guest-saver:not([hidden]) .gs-person {
+  display: flex;
+  align-items: center;
+  min-height: 70px;
+  gap: 10px;
+  padding: 12px;
+  background: #ffffff09;
+  border: 1px solid #ffffff19;
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+#guest-saver:not([hidden]) .gs-person-avatar {
+  width: clamp(29px,3vw,48px);
+  height: clamp(29px,3vw,48px);
+  background: #28516a;
+  color: var(--gs-blue);
+  font-size: clamp(14px,1.5vw,24px);
+}
+
+#guest-saver:not([hidden]) .gs-person strong {
+  font-size: clamp(17px,1.9vw,33px);
+  color: var(--gs-text);
+  font-weight: 650;
+}
+
+#guest-saver:not([hidden]) .gs-person small {
+  color: var(--gs-muted);
+  font-size: clamp(12px,1.1vw,17px);
+}
+
+#guest-saver .gs-person-state {
+  display: none !important;
+}
+
+#guest-saver:not([hidden]) .gs-person[data-state="upcoming"] {
+  background: #ffffff09;
+  border-color: #f7d47838;
+}
+
+#guest-saver:not([hidden]) .gs-person[data-state="upcoming"] .gs-person-avatar {
+  background: #544727;
+  color: var(--gs-gold);
+}
+
+#guest-saver:not([hidden]) .gs-service-heading {
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+#guest-saver:not([hidden]) .gs-service-heading strong {
+  font-size: clamp(19px,2vw,34px);
+  color: var(--gs-text);
+  letter-spacing: -.025em;
+}
+
+#guest-saver:not([hidden]) .gs-service-heading small {
+  display: none;
+}
+
+#guest-saver:not([hidden]) .gs-service-icon {
+  width: 28px;
+  height: 28px;
+  background: transparent;
+  color: var(--gs-gold);
+}
+
+#guest-saver:not([hidden]) .gs-service-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+#guest-saver:not([hidden]) #gs-services-count {
+  color: var(--gs-gold);
+}
+
+#guest-saver:not([hidden]) .gs-service-row {
+  background: #ffffff09;
+  grid-template-columns: minmax(72px,auto) 1fr;
+  padding: 12px;
+  gap: 14px;
+  border: 1px solid #ffffff15;
+  border-radius: 12px;
+}
+
+#guest-saver:not([hidden]) .gs-service-time {
+  color: var(--gs-gold);
+  font-size: clamp(24px,2.6vw,45px);
+  font-weight: 650;
+}
+
+#guest-saver:not([hidden]) .gs-service-name {
+  background: transparent;
+  color: var(--gs-text);
+  padding: 0;
+  font-size: clamp(15px,1.5vw,26px);
+  font-weight: 550;
+}
+
+#guest-saver:not([hidden]) .gs-service-name::before {
+  display: none;
+}
+
+#guest-saver:not([hidden]) .gs-service-names {
+  gap: 6px 16px;
+}
+
+#guest-saver:not([hidden]) .gs-foot {
+  justify-content: flex-end;
+  bottom: 15px;
+  pointer-events: none;
+}
+
+#guest-saver .gs-foot:has(#gs-sync:empty) {
+  display: none;
+}
+
+#guest-saver:not([hidden]) .gs-controls {
+  opacity: 0;
+  transition: opacity 180ms;
+  gap: 8px;
+}
+
+#guest-saver:hover .gs-controls:focus-within,
+#guest-saver .gs-controls:hover,
+#guest-saver[data-controls="show"] .gs-controls {
+  opacity: 1;
+}
+
+#guest-saver:not([hidden]) .gs-controls button {
+  min-height: 44px;
+  background: #152b3c;
+  color: #e5f4ff;
+  border: 1px solid #ffffff25;
+  border-radius: 999px;
+  padding: 9px 14px;
+  box-shadow: none;
+}
+
+#guest-saver .gs-atmosphere {
+  background: radial-gradient(ellipse at 15% 35%,#183f57 0%,#091a29 65%);
+}
+
+#guest-saver .gs-ribbons {
+  opacity: .42;
+}
+
+#guest-saver .gs-wave-a,
+#guest-saver .gs-wave-b {
+  animation-duration: 70s;
+  will-change: auto;
+}
+
+:root[data-xmas="1"] #guest-saver:not([hidden]) {
+  --gs-bg: #23131d;
+  --gs-card: #42232c;
+  --gs-line: #8a6356;
+  --gs-blue: #b7e5d6;
+  --gs-gold: #ffe0a2;
+  --gs-muted: #e4cfc5;
+}
+
+:root[data-xmas="1"] #guest-saver:not([hidden]) .gs-xmas-greeting {
+  margin-top: 10px;
+  gap: 5px;
+}
+
+:root[data-xmas="1"] #guest-saver:not([hidden]) .gs-xmas-greeting span {
+  display: none;
+}
+
+:root[data-xmas="1"] #guest-saver:not([hidden]) .gs-xmas-greeting strong {
+  font-size: clamp(28px,4vw,70px);
+}
+
+@media (max-height:700px) {
+  #guest-saver:not([hidden]) .gs-layout {
+    gap: 24px;
+  }
+
+  #guest-saver:not([hidden]) .gs-logo {
+    max-height: 17vh;
+  }
+
+  #guest-saver:not([hidden]) #gs-clock {
+    font-size: clamp(58px,9vw,125px);
+  }
+
+  #guest-saver:not([hidden]) .gs-person {
+    min-height: 48px;
+    padding: 8px;
+  }
+
+  #guest-saver:not([hidden]) .gs-shift,
+  #guest-saver:not([hidden]) #gs-services {
+    padding: 14px;
+  }
+
+  #guest-saver:not([hidden]) .gs-info {
+    gap: 10px;
+  }
+}
+
+@media (max-width:850px) {
+  #guest-saver:not([hidden]) .gs-layout {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  #guest-saver:not([hidden]) .gs-logo {
+    max-height: 13vh;
+  }
+
+  #guest-saver:not([hidden]) #gs-clock {
+    font-size: clamp(64px,14vw,125px);
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  #guest-saver .gs-wave-a,
+  #guest-saver .gs-wave-b {
+    animation: none;
+  }
+}
+
+#siri-settings[hidden],
+#siri-details[hidden],
+#siri-setup[hidden] {
+  display: none !important;
+}
+
+#siri-details {
+  display: grid;
+  gap: 12px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+#siri-setup {
+  display: grid;
+  gap: 10px;
+}
+
+#siri-setup ol {
+  padding-left: 20px;
+  margin: 0;
+}
+
+#siri-setup li {
+  margin: 6px 0;
+}
+
+#siri-code {
+  user-select: all;
+  word-break: break-all;
+}
+
+#siri-details :is(button,a) {
+  min-height: 44px;
+  text-align: center;
+  align-content: center;
+}
+
+#siri-settings .siri-icon {
+  color: #8f84df;
+}
