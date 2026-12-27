@@ -36,7 +36,7 @@ assert.throws(()=>mock.pushAzione_(call),/Attendi/);
 assert(!locked);
 
 function peer(name){
-  return {readyState:1,deserializeAttachment:()=>({name,until:Date.now()+10000}),send(m){this.sent.push(m);},sent:[],close(){this.readyState=3;}};
+  return {readyState:1,serializeAttachment(p){this.saved={...p}},deserializeAttachment:()=>({name,until:Date.now()+10000}),send(m){this.sent.push(m);},sent:[],close(){this.readyState=3;}};
 }
 const a=peer("A"),b=peer("B"),room=new RadioRoom({getWebSockets:()=>[a,b]});
 const frame=new ArrayBuffer(2560);
@@ -59,3 +59,22 @@ const v=JSON.parse(read("version.json"));
 const path="assets/r"+String(v.version).padStart(4,"0")+"/radio-mic.js";
 assert(read("index.html").includes(path)&&read("sw.js").includes(path));
 console.log("Radio OK: readiness, signed identity, invitation cooldown, floor control, disconnect and worklet.");
+
+const c=peer("C"),e=peer("E");
+const trial=new RadioRoom({getWebSockets:()=>[c,e],storage:{setAlarm:async()=>{}}});
+trial.webSocketMessage(c,"listen");
+trial.webSocketMessage(c,"probe");
+assert(c.saved.probe>Date.now()+89000);
+trial.webSocketMessage(c,"cancel-probe");
+assert(!c.saved.probe);
+trial.webSocketMessage(c,"probe");
+Object.assign(trial.peers.get(c),{last:Date.now()-95000,probe:Date.now()-1});
+await trial.alarm();
+await trial.alarm();
+assert.deepEqual(c.sent,["probe"]);
+assert(!c.saved.probe);
+assert.deepEqual(e.sent,[]);
+trial.webSocketMessage(c,"probe");
+trial.webSocketMessage(c,"foreground");
+assert(!c.saved.listen&&!c.saved.probe);
+console.log("Radio background OK");

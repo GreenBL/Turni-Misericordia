@@ -219,3 +219,20 @@
 .radio-note,#radio-info {font-size:13px;line-height:1.5;color:var(--u4-muted);margin:10px 0}
 #radio-info:empty {display:none}
 #radio-panel #radio-call:disabled {color:var(--u4-muted)}
+
+#radio-options {
+  background:var(--u4-surface);
+  border:1px solid var(--u4-border);
+  border-radius:16px;
+  padding:4px 14px;
+  margin:12px 0;
+  font-size:14px;
+}
+#radio-options label {display:flex;align-items:center;gap:8px;min-height:48px;cursor:pointer}
+#radio-background {flex:none;margin:0;width:20px;height:20px;accent-color:var(--u4-accent)}
+#radio-options small {margin-left:auto;color:var(--u4-accent);font-weight:700}
+#radio-trial {padding-bottom:8px}
+#radio-trial p {font-size:13px;line-height:1.45;margin:0 0 10px;color:var(--u4-muted)}
+#radio-trial #radio-result:not(:empty) {margin:10px 0 0}
+#radio-trial #radio-result:empty {display:none}
+#radio-panel :is(#radio-resume,#radio-test) {width:100%;background:var(--u4-inset);color:var(--u4-accent)}

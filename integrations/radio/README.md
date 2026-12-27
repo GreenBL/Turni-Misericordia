@@ -28,13 +28,19 @@ Il Worker continua a gestire /send con il codice che era già sul server. L'este
 
 ## Collaudo
 
-1. Verifica che /radio/ready restituisca `{"radio":1}` e che la normale schermata Notifiche funzioni.
+1. Verifica che /radio/ready restituisca `{"radio":1,"background":1}` e che la normale schermata Notifiche funzioni.
 2. Entra con due volontari diversi. Abilita il microfono su uno, tieni premuto il tasto centrale, attendi il bip e parla. L'altro deve sentire la voce e vedere il canale occupato. Rilascia e inverti i ruoli.
 3. Chiudi la pagina durante una trasmissione. Il canale deve liberarsi. Per provare l'invito serve un altro volontario fuori dal canale con notifiche già attive. L'invito apre la schermata senza attivare il microfono.
 4. Per sospendere la Radio mantenendo la migrazione, distribuisci nella cartella radio il solo modulo push come entrypoint predefinito mantenendo l'export RadioRoom, il binding e la cronologia migrazioni. Non eliminare la classe.
 
 ## Limiti
 
-Una sessione per nome, connessione di 30 minuti, massimo 45 secondi consecutivi per intervento. Solo in primo piano. Una chiamata push collettiva ogni due minuti. Audio PCM mono 16 kHz a blocchi di 80 ms, trasporto WSS fino al Worker e da lì ai destinatari. Il Worker gestisce l'audio in memoria, senza registrazioni e senza cifratura da utente a utente. Evita dati sanitari o identificativi dei pazienti. Per le emergenze usa i canali operativi ufficiali.
+Una sessione per nome, connessione di 30 minuti, massimo 45 secondi consecutivi per intervento. Trasmissione solo in primo piano. Una chiamata push collettiva ogni due minuti. Audio PCM mono 16 kHz a blocchi di 80 ms, trasporto WSS fino al Worker e da lì ai destinatari. Il Worker gestisce l'audio in memoria, senza registrazioni e senza cifratura da utente a utente. Evita dati sanitari o identificativi dei pazienti. Per le emergenze usa i canali operativi ufficiali.
 
 Il traffico usa Workers e Durable Objects. Controlla l'utilizzo nel pannello Cloudflare, soprattutto per sessioni prolungate. Le quote Cloudflare Realtime SFU/TURN non si applicano.
+
+## Ascolto in background (beta)
+
+Entra nel canale, attiva Ascolto in background e premi Prova a schermo spento. Blocca il telefono e attendi almeno due minuti prima di sbloccare. Il Worker invia un segnale privato dopo circa 90–120 secondi. Il dispositivo genera un bip locale. Verifica di sentirlo prima dello sblocco, il messaggio sul display da solo conferma soltanto la ricezione del segnale.
+
+La scelta vale per la sessione corrente. Passando in background il microfono si spegne. Il server tollera 180 secondi senza heartbeat invece di 65. Il sistema operativo può sospendere audio o rete, soprattutto durante il silenzio. Chiudendo la schermata Radio si esce dal canale.

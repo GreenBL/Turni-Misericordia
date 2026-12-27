@@ -21,8 +21,8 @@
 </script>
 <meta name="theme-color" content="#0b1422">
 <script>try{if(localStorage.getItem("turni-tema")==="light"){document.documentElement.dataset.tema="light";document.querySelector('meta[name="theme-color"]').content="#f3f6fb";}}catch(e){}</script>
-<meta name="radio-worklet" content="assets/r0374/radio-mic.js">
-<link rel="stylesheet" href="assets/r0374/early.css">
+<meta name="radio-worklet" content="assets/r0375/radio-mic.js">
+<link rel="stylesheet" href="assets/r0375/early.css">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -36,9 +36,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>try{if(localStorage.getItem("turni-tema")==="light")document.documentElement.dataset.tema="light";if(localStorage.getItem("turni-minimal")==="1")document.documentElement.dataset.minimal="1";const p=localStorage.getItem("turni-identita");document.documentElement.dataset.auth="pending";document.documentElement.dataset.identity=p==="guest"?"guest":p?"member":"unset"}catch(e){}</script>
-<link rel="stylesheet" href="assets/r0374/app.css">
-<link rel="stylesheet" href="assets/r0374/foundation.css">
-<link rel="stylesheet" href="assets/r0374/registro.css">
+<link rel="stylesheet" href="assets/r0375/app.css">
+<link rel="stylesheet" href="assets/r0375/foundation.css">
+<link rel="stylesheet" href="assets/r0375/registro.css">
 </head>
 <body>
 <div id="startup-splash" data-phase="init" aria-label="Caricamento turni">
@@ -434,12 +434,21 @@
         </div>
       </div>
       <p id="radio-info" role="status"></p>
+      <button type="button" id="radio-resume" hidden>Riattiva audio</button>
+      <div id="radio-options" hidden>
+        <label for="radio-background"><input type="checkbox" autocomplete="off" id="radio-background">Ascolto in background <small>Beta</small></label>
+        <div id="radio-trial" hidden>
+          <p>Bloccando lo schermo il microfono si spegne. Il sistema può interrompere l’ascolto.</p>
+          <button type="button" id="radio-test">Prova a schermo spento</button>
+          <p role="status" id="radio-result"></p>
+        </div>
+      </div>
       <div id="radio-people" hidden>
         <div class="radio-row"><strong id="radio-count"></strong><button type="button" id="radio-call">Invita via push</button></div>
         <ul id="radio-list"></ul>
       </div>
       <label id="radio-wake-row" hidden><input type="checkbox" id="radio-wake"> Mantieni lo schermo acceso</label>
-      <p class="radio-note">La radio funziona con l’app aperta. Uscendo dal canale si spegne il microfono. L’app non salva l’audio.</p>
+      <p class="radio-note">Se chiudi la pagina Radio esci dal canale. L’app non salva l’audio.</p>
     </section>
     <div id="comms-notices">
     <p class="sh-info" id="push-intro">Ricevi le notifiche su questo dispositivo anche quando l’app è chiusa.</p>
@@ -754,9 +763,9 @@ window.__turniBootOK=function(){window.__turniBootStarted=true;clearTimeout(time
 })();
 </script>
 <dialog id="sup-sign-dialog" aria-labelledby="sup-sign-title"><form id="sup-sign-form"><header><div><h2 id="sup-sign-title">Firma presenza</h2><p id="sup-sign-date"></p></div><button type="button" id="sup-sign-close" aria-label="Chiudi">×</button></header><label>Volontario<select id="sup-sign-person" data-system-select required></select></label><div class="sup-sign-times"><label>Entrata<input id="sup-sign-in" type="time" required step="60"></label><label>Uscita<input id="sup-sign-out" type="time" required step="60"></label></div><p id="sup-sign-duration" aria-live="polite"></p><p id="sup-sign-error" role="alert"></p><button type="submit" class="sup-sign-save">Salva firma</button></form></dialog>
-<script src="assets/r0374/app.js"></script>
-<script src="assets/r0374/registro.js"></script>
-<script src="assets/r0374/foundation.js"></script>
+<script src="assets/r0375/app.js"></script>
+<script src="assets/r0375/registro.js"></script>
+<script src="assets/r0375/foundation.js"></script>
 
 </body>
 </html>

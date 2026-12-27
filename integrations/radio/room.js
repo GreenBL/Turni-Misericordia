@@ -36,8 +36,15 @@ export class RadioRoom {
     if(!peer)return;
     if(now>=peer.until)return this.remove(s,4001);
     if(typeof msg==="string"){
-      if(msg==="ping"){
-        if(now-peer.last>5000){peer.last=now;s.serializeAttachment({name:peer.name,last:now,until:peer.until});}
+      if(msg==="listen"||msg==="foreground"||msg==="probe"||msg==="cancel-probe"){
+        if(msg==="listen")peer.listen=true;
+        if(msg==="foreground"){peer.listen=false;delete peer.probe;}
+        if(msg==="probe"&&peer.listen&&!peer.probe)peer.probe=now+90000;
+        if(msg==="cancel-probe")delete peer.probe;
+        peer.last=now;
+        s.serializeAttachment(peer);
+      }else if(msg==="ping"){
+        if(now-peer.last>5000){peer.last=now;s.serializeAttachment(peer);}
         s.send("pong");
       }else if(msg==="take"){
         if(this.tx||now-(peer.at||0)<500){s.send("busy");return;}
@@ -69,7 +76,16 @@ export class RadioRoom {
   webSocketClose(s){this.remove(s,1000);}
   webSocketError(s){this.remove(s,1011);}
   async alarm(){
-    for(const [s,p] of this.peers)if(Date.now()>=p.until||Date.now()-p.last>65000)this.remove(s,4001);
+    const now=Date.now();
+    for(const [s,p] of this.peers){
+      if(now>=p.until||now-p.last>(p.listen?180000:65000)){this.remove(s,4001);continue;}
+      // Private test, delivered once on the normal 30 s alarm. No audio stored.
+      if(p.listen&&p.probe&&now>=p.probe){
+        delete p.probe;
+        s.serializeAttachment(p);
+        if(s.readyState===1)s.send("probe");
+      }
+    }
     if(this.peers.size)await this.ctx.storage.setAlarm(Date.now()+30000);
   }
 }
