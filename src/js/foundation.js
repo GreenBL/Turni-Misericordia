@@ -209,6 +209,7 @@ try{
  }else window.addEventListener("resize",schedule,{passive:true});
  enabled=true;
  root.dataset.ui4="1";
+ syncThemeChrome();
  if(typeof mostraTestata==="function"){mostraTestata();misuraTestata();}
  safePaint();
 }catch(e){fallback(e);}

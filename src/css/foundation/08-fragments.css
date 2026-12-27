@@ -224,8 +224,8 @@ html[data-ui4="1"] #settings-sheet .ut-ico {
   border-radius: 7px;
   display: grid;
   place-items: center;
-  background: var(--settings-icon-color,#64748b);
-  color: white;
+  background: var(--theme-icon-bg,var(--settings-icon-color,#64748b));
+  color: var(--theme-icon-fg,white);
   box-shadow: none;
   font-size: 15px;
   font-weight: 650;

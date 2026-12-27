@@ -249,7 +249,7 @@
 }
 
 /* Brand refresh — concise wordmarks, institutional blue and warm gold, iOS-sized controls. */
-html[data-ui4="1"]:not([data-career-theme]:not([data-career-theme=""])) {
+html[data-ui4="1"]:not([data-career-theme]:not([data-career-theme=""])):not([data-xmas="1"]) {
   --u4-bg: #0b1422;
   --u4-surface: #152438;
   --u4-inset: #20344c;
@@ -266,7 +266,7 @@ html[data-ui4="1"]:not([data-career-theme]:not([data-career-theme=""])) {
   --u4-brand-wash: #17374a;
 }
 
-html[data-ui4="1"][data-tema="light"]:not([data-career-theme]:not([data-career-theme=""])) {
+html[data-ui4="1"][data-tema="light"]:not([data-career-theme]:not([data-career-theme=""])):not([data-xmas="1"]) {
   --u4-bg: #f3f6fb;
   --u4-surface: #ffffff;
   --u4-inset: #eaf0f8;

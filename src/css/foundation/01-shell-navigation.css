@@ -579,6 +579,10 @@ html[data-ui4="1"] #pannello-turni .domani-pill {
   font-weight: 650;
 }
 
+html[data-ui4="1"] #pannello-turni .day-calendar[data-day-state="today"]:not([data-service="true"]) {
+  --day-color: var(--u4-accent);
+}
+
 html[data-ui4="1"] #pannello-turni .oggi-pill {
   background: color-mix(in srgb,var(--u4-accent) 12%,var(--u4-surface));
   color: var(--u4-accent);

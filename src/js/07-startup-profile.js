@@ -679,7 +679,7 @@ function careerStats(p){
 }
 const careerKey=()=> "turni-career-v1:"+localIdentity;
 
-const CAREER_THEMES=[{"id":"cyber","level":3,"name":"Night City 2077","desc":"Neon giallo, ciano elettrico e grafite","bg":"#0d0e17","card":"#1c2030","brand":"#fcee09","accent":"#00e5ff","muted":"#9ba6be","line":"#373c54","a":"#525000","b":"#6a6100","ink":"#f4f4fa"},{"id":"palermo","level":8,"name":"Rosanero","desc":"Palermo, rosa e nero","bg":"#151017","card":"#251b26","brand":"#f2a4c7","accent":"#f7c4da","muted":"#c5adbf","line":"#48303e","a":"#a74070","b":"#af4c7b","ink":"#f4f4fa"},{"id":"mise","level":12,"name":"Misericordia Heritage","desc":"Blu confederale e oro intenso","bg":"#08192e","card":"#112c46","brand":"#57c8ff","accent":"#ffd60a","muted":"#a7bfd5","line":"#284964","a":"#07538d","b":"#086da5","ink":"#f4f4fa"},{"id":"mono","level":18,"name":"Monochrome","desc":"Grafite, bianco e argento","bg":"#101010","card":"#202020","brand":"#dedede","accent":"#ffffff","muted":"#b0b0b0","line":"#3e3e3e","a":"#414141","b":"#555555","ink":"#f4f4fa"},{"id":"vapor","level":25,"name":"Vaporwave 1989","desc":"Rosa neon e viola sintetico","bg":"#150f2e","card":"#241c43","brand":"#f79bd8","accent":"#76e5ec","muted":"#c3b4e1","line":"#483666","a":"#7441aa","b":"#a23987","ink":"#f4f4fa"},{"id":"terminal","level":32,"name":"Terminal 1984","desc":"Fosforo verde e nero","bg":"#07130c","card":"#10241a","brand":"#70ef9b","accent":"#b8ffbd","muted":"#a0bea8","line":"#254b33","a":"#176238","b":"#1b7542","ink":"#f4f4fa"},{"id":"blood","level":40,"name":"Crimson Oath","desc":"Rosso cupo e ambra","bg":"#1a0b11","card":"#30151d","brand":"#ff8792","accent":"#ffca78","muted":"#d1a5ac","line":"#572a36","a":"#91243d","b":"#a53149","ink":"#f4f4fa"},{"id":"arctic","level":50,"name":"Arctic Rescue","desc":"Blu ghiaccio e petrolio","bg":"#071d27","card":"#12313d","brand":"#a4e8ff","accent":"#e1fbff","muted":"#b0cbd2","line":"#30535f","a":"#176780","b":"#237994","ink":"#f4f4fa"},{"id":"sunset","level":60,"name":"Sunset Protocol","desc":"Arancio, rame e notte","bg":"#21130e","card":"#36211a","brand":"#ffbd83","accent":"#ffe0a6","muted":"#d1b3a5","line":"#583d31","a":"#925026","b":"#a9552b","ink":"#f4f4fa"},{"id":"abyss","level":70,"name":"Abyssal Order","desc":"Viola profondo e cristallo","bg":"#110c25","card":"#221a3e","brand":"#c1a8ff","accent":"#91b7ff","muted":"#bdb0d8","line":"#40345d","a":"#583bb1","b":"#7247b3","ink":"#f4f4fa"},{"id":"gold","level":80,"name":"Confederale Prestige","desc":"Oro antico e ossidiana","bg":"#17140b","card":"#2b2414","brand":"#f6d575","accent":"#fff0ab","muted":"#c9bd9a","line":"#514528","a":"#79601e","b":"#866822","ink":"#f4f4fa"},{"id":"void","level":90,"name":"Evento di Estinzione","desc":"Fucsia cosmico e blu elettrico","bg":"#09091d","card":"#1b1637","brand":"#e8a4ff","accent":"#76b5ff","muted":"#bcb2da","line":"#42375f","a":"#6939a3","b":"#434eac","ink":"#f4f4fa"},{"id":"eternal","level":100,"name":"Misericordia ∞","desc":"Oro, perla e blu reale","bg":"#0d1828","card":"#1c3049","brand":"#ffe6a1","accent":"#b5deff","muted":"#b9c9de","line":"#43536e","a":"#725b29","b":"#47567c","ink":"#f4f4fa"}];
+const CAREER_THEMES=[{"id":"cyber","level":3,"name":"Night City 2077","desc":"Neon giallo, ciano elettrico e grafite","bg":"#0d0e17","card":"#1c2030","brand":"#fcee09","accent":"#00e5ff","muted":"#9ba6be","line":"#373c54","a":"#242a40","b":"#135067","ink":"#f4f4fa"},{"id":"palermo","level":8,"name":"Rosanero","desc":"Palermo, rosa e nero","bg":"#151017","card":"#251b26","brand":"#f2a4c7","accent":"#f7c4da","muted":"#c5adbf","line":"#48303e","a":"#a74070","b":"#af4c7b","ink":"#f4f4fa"},{"id":"mise","level":12,"name":"Misericordia Heritage","desc":"Blu confederale e oro intenso","bg":"#08192e","card":"#112c46","brand":"#57c8ff","accent":"#ffd60a","muted":"#a7bfd5","line":"#284964","a":"#07538d","b":"#086da5","ink":"#f4f4fa"},{"id":"mono","level":18,"name":"Monochrome","desc":"Grafite, bianco e argento","bg":"#101010","card":"#202020","brand":"#dedede","accent":"#ffffff","muted":"#b0b0b0","line":"#3e3e3e","a":"#414141","b":"#555555","ink":"#f4f4fa"},{"id":"vapor","level":25,"name":"Vaporwave 1989","desc":"Rosa neon e viola sintetico","bg":"#150f2e","card":"#241c43","brand":"#f79bd8","accent":"#76e5ec","muted":"#c3b4e1","line":"#483666","a":"#7441aa","b":"#a23987","ink":"#f4f4fa"},{"id":"terminal","level":32,"name":"Terminal 1984","desc":"Fosforo verde e nero","bg":"#07130c","card":"#10241a","brand":"#70ef9b","accent":"#b8ffbd","muted":"#a0bea8","line":"#254b33","a":"#176238","b":"#1b7542","ink":"#f4f4fa"},{"id":"blood","level":40,"name":"Crimson Oath","desc":"Rosso cupo e ambra","bg":"#1a0b11","card":"#30151d","brand":"#ff8792","accent":"#ffca78","muted":"#d1a5ac","line":"#572a36","a":"#91243d","b":"#a53149","ink":"#f4f4fa"},{"id":"arctic","level":50,"name":"Arctic Rescue","desc":"Blu ghiaccio e petrolio","bg":"#071d27","card":"#12313d","brand":"#a4e8ff","accent":"#e1fbff","muted":"#b0cbd2","line":"#30535f","a":"#176780","b":"#237994","ink":"#f4f4fa"},{"id":"sunset","level":60,"name":"Sunset Protocol","desc":"Arancio, rame e notte","bg":"#21130e","card":"#36211a","brand":"#ffbd83","accent":"#ffe0a6","muted":"#d1b3a5","line":"#583d31","a":"#925026","b":"#a9552b","ink":"#f4f4fa"},{"id":"abyss","level":70,"name":"Abyssal Order","desc":"Viola profondo e cristallo","bg":"#110c25","card":"#221a3e","brand":"#c1a8ff","accent":"#91b7ff","muted":"#bdb0d8","line":"#40345d","a":"#583bb1","b":"#7247b3","ink":"#f4f4fa"},{"id":"gold","level":80,"name":"Confederale Prestige","desc":"Oro antico e ossidiana","bg":"#17140b","card":"#2b2414","brand":"#f6d575","accent":"#fff0ab","muted":"#c9bd9a","line":"#514528","a":"#79601e","b":"#866822","ink":"#f4f4fa"},{"id":"void","level":90,"name":"Evento di Estinzione","desc":"Fucsia cosmico e blu elettrico","bg":"#09091d","card":"#1b1637","brand":"#e8a4ff","accent":"#76b5ff","muted":"#bcb2da","line":"#42375f","a":"#6939a3","b":"#434eac","ink":"#f4f4fa"},{"id":"eternal","level":100,"name":"Misericordia ∞","desc":"Oro, perla e blu reale","bg":"#0d1828","card":"#1c3049","brand":"#ffe6a1","accent":"#b5deff","muted":"#b9c9de","line":"#43536e","a":"#725b29","b":"#47567c","ink":"#f4f4fa"}];
 const CAREER_AVATAR_FALLBACK=[{"id":"initial","name":"Iniziale","level":1,"file":null},{"id":"shield","name":"Scudiero","level":1,"file":"shield.png"},{"id":"ambulance","name":"Ambulanza pixel","level":5,"file":"ambulance.png"},{"id":"robot","name":"Operatore 2077","level":3,"file":"robot.png"},{"id":"crown","name":"Gran Visir","level":50,"file":"crown.png"}];
 let careerAvatars=CAREER_AVATAR_FALLBACK,careerAvatarLoading=null,careerAvatarLoaded=false,careerAvatarFetchedAt=0;
 const MONOGRAM_LEVELS=[1,1,1,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,17,19,21,23,25,28,30,33,36,40,45,50,55,60,65,75,90,100];
@@ -773,11 +773,13 @@ function careerAvatarCatalog(){
 function careerThemeApply(){
   const root=document.documentElement,prefs=(!localIdentity||localIdentity==="guest")?{}:careerPrefs(),lv=Number(prefs.lastLevel)||1;
   const theme=CAREER_THEMES.find(t=>t.id===prefs.theme&&lv>=t.level),profile=CAREER_THEMES.find(t=>t.id===prefs.profileColor&&lv>=t.level);
+  const previousTheme=root.dataset.careerTheme,previousMode=root.dataset.tema;
   root.dataset.careerTheme=theme?.id||"";
   $("profile-panel").dataset.profileColor=profile?.id||"";
   if(theme){root.dataset.tema="dark";$("settings-dark").checked=true;}
   else{let mode="dark";try{mode=localStorage.getItem("turni-tema")==="light"?"light":"dark";}catch(e){}root.dataset.tema=mode;$("settings-dark").checked=mode==="dark";}
-  document.querySelector('meta[name="theme-color"]').content=theme?.bg||(root.dataset.tema==="light"?"#eef5fa":"#0b131a");
+  $("settings-theme-detail").textContent=theme?theme.name+" attivo. Disattiva per tornare a Classico chiaro.":"Usa il tema scuro.";
+  if(previousTheme!==root.dataset.careerTheme||previousMode!==root.dataset.tema)syncThemeChrome();
 }
 function careerRefreshAppearance(c){
   const prefs=careerPrefs();
@@ -834,11 +836,36 @@ function careerAppearanceRender(c,card,part="all"){
   if(part!=="images"){
   card.append(profMake("h3","","Temi dell’app"),profMake("p","prof-note","Sblocca le palette con i livelli. Il tema classico segue la modalità chiara o scura."));
   const grid=profMake("div","career-theme-grid");
-  const classic={id:"",name:"Classico",level:1,desc:"Palette originale",bg:"#0b131a",card:"#131f29",brand:"#2aa7e6",accent:"#ffd60a"};
+  let light=false;
+  try{light=localStorage.getItem("turni-tema")==="light";}catch(e){}
+  const festive=document.documentElement.dataset.xmas==="1";
+  const classic={id:"",name:"Classico",level:1,
+    bg:festive?(light?"#fff0eb":"#291016"):(light?"#f3f6fb":"#0b1422"),
+    card:festive?(light?"#fffaf6":"#3b1921"):(light?"#fff":"#152438"),
+    brand:festive?(light?"#a21c32":"#ffa8aa"):(light?"#075da9":"#8dceff"),
+    accent:festive?"#ffe09b":"#ffda64"};
+  const current=CAREER_THEMES.find(t=>t.id===prefs.theme&&c.level>=t.level)||classic;
   for(const t of [classic,...CAREER_THEMES]){
     const b=profMake("button","career-theme-card"),preview=profMake("span","career-theme-preview"),caption=profMake("span","career-theme-copy"),locked=c.level<t.level;
-    b.type="button";b.disabled=locked;b.setAttribute("aria-pressed",String((prefs.theme||"")===t.id&&!locked));preview.style.background=t.bg;
-    const mock=profMake("i","career-theme-mock");mock.style.background=t.card;const bars=profMake("i","career-theme-bars");bars.style.background="linear-gradient(90deg,"+t.brand+" 0 62%,"+t.accent+" 62%)";mock.append(bars);preview.append(mock);caption.append(profMake("strong","",t.name),profMake("small","","LVL "+t.level+(locked?" · Bloccato":"")));b.append(preview,caption);b.onclick=()=>save("theme",t.id);grid.append(b);
+    b.type="button";b.disabled=locked;b.setAttribute("aria-pressed",String(current===t));
+    preview.setAttribute("aria-hidden","true");
+    const start=t.id?"color-mix(in srgb,"+t.bg+" 67%,"+t.a+")":festive?"#571528":"#10294a";
+    const end=t.id?"color-mix(in srgb,"+t.card+" 52%,"+t.b+")":festive?"#92273d":"#1e5590";
+    preview.style.background=t.bg;
+    const mock=profMake("span","career-theme-mock");
+    mock.style.background="linear-gradient(110deg,"+start+","+end+")";
+    for(let i=0;i<7;i++){
+      const day=profMake("i","");
+      if(i===2)day.style.background=t.accent;
+      mock.append(day);
+    }
+    const bars=profMake("span","career-theme-bars");
+    bars.style.background=t.card;
+    bars.style.color=t.brand;
+    preview.append(mock,bars);
+    const status=locked?"Livello "+t.level+" · Bloccato":current===t?"In uso":"Disponibile";
+    caption.append(profMake("strong","",t.name),profMake("small","",status));
+    b.append(preview,caption);b.onclick=()=>save("theme",t.id);grid.append(b);
   }card.append(grid,profMake("h3","","Colore profilo"));
   const colors=profMake("div","career-theme-grid");
   for(const t of [classic,...CAREER_THEMES]){
@@ -996,7 +1023,7 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261227.r0368";
+const APP_BUILD="2.0.20261227.r0369";
 // Measure only fragment navigation bars; no scroll listeners or animation-frame loops.
 function initFragmentGlass(){
  if(typeof ResizeObserver!=="function")return;

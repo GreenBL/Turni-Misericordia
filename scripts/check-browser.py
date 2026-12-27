@@ -38,6 +38,48 @@ window.fetch=async (url,options)=>{
 """
 
 
+def check_themes(page):
+    # Use the same synthetic member to verify all palettes and a locked theme.
+    result = page.evaluate("""() => {
+      const root=document.documentElement;
+      const previous=localStorage.getItem(careerKey()),season=root.dataset.xmas;
+      const style=el=>getComputedStyle(el);
+      const token=name=>style(root).getPropertyValue(name).trim();
+      const test=(ok,id)=>{if(!ok)throw Error("Theme regression: "+id);};
+      const apply=(theme,level)=>{careerSave({...careerPrefs(),theme,lastLevel:level});careerThemeApply();};
+      try {
+        for(const t of CAREER_THEMES){
+          apply(t.id,t.level-1);
+          test(!root.dataset.careerTheme,t.id+" lock");
+          apply(t.id,t.level);
+          for(const seasonal of ["0","1"]){
+            root.dataset.xmas=seasonal;
+            test(root.dataset.careerTheme===t.id,t.id);
+            test(token("--u4-bg")===t.bg&&token("--u4-list")===t.card,t.id+" surfaces");
+            test(token("--u4-accent")===t.brand&&token("--week-highlight")===t.accent,t.id+" accents");
+            test(document.querySelector('meta[name="theme-color"]').content===t.bg,t.id+" chrome");
+            const selected=document.querySelector('#u4-week-days [aria-pressed=true]');
+            test(style(selected).backgroundColor===style($("u4-today")).color,t.id+" week");
+          }
+        }
+        apply("",1);
+        test(token("--u4-bg")===(root.dataset.tema==="light"?"#fff0eb":"#291016"),"December");
+        root.dataset.xmas="0";syncThemeChrome();
+        test(token("--u4-bg")===(root.dataset.tema==="light"?"#f3f6fb":"#0b1422"),"classic");
+        const card=document.createElement("div");
+        careerAppearanceRender({level:3},card,"themes");
+        test(card.querySelectorAll(".career-theme-card:enabled").length===2,"picker");
+        return CAREER_THEMES.length;
+      } finally {
+        root.dataset.xmas=season;
+        if(previous===null)localStorage.removeItem(careerKey());
+        else localStorage.setItem(careerKey(),previous);
+        careerThemeApply();
+      }
+    }""")
+    print(result, "themes OK",flush=True)
+
+
 def check(browser, base, role, width, theme):
     errors = []
     page = browser.new_page(viewport={"width":width,"height":800}, is_mobile=width<700,
@@ -68,6 +110,7 @@ def check(browser, base, role, width, theme):
     else:
         expect(el("#u4-week-days button")).to_have_count(7)
         if width < 700:
+            check_themes(page)
             expect(el("#settimana > .sg:visible")).to_have_count(1)
             assert page.evaluate('document.querySelector("#sez-settimana").offsetTop < document.querySelector("#booking-home").offsetTop')
             el("#u4-week-all").click()

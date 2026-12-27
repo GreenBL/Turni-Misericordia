@@ -881,7 +881,7 @@
   border-color: #e4b46eaa;
 }
 
-:root[data-xmas="1"] {
+:root[data-xmas="1"]:not([data-career-theme]:not([data-career-theme=""])) {
   --bg: #291016;
   --card: #3b1921;
   --ink: #fff5e9;

@@ -233,12 +233,21 @@ async function copiaTesto() {
 }
 
 // ---------- tema ----------
+function syncThemeChrome(){
+  const root=document.documentElement;
+  const color=getComputedStyle(root).getPropertyValue("--u4-bg").trim()||
+    (root.dataset.tema==="light"?"#f3f6fb":"#0b1422");
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta.content!==color)meta.content=color;
+}
 function impostaTema(t, salva) {
   document.documentElement.dataset.tema = t;
-  document.querySelector('meta[name="theme-color"]').content=t==="light"?"#eef5fa":"#0b131a";
+
   $("settings-dark").checked=t!=="light";
   if(salva&&localIdentity&&!ospite()){const p=careerPrefs();if(p.theme)careerSave({...p,theme:""});document.documentElement.dataset.careerTheme="";}
   if (salva) { try { localStorage.setItem("turni-tema", t); } catch (e) { /* tema non salvato */ } }
+  $("settings-theme-detail").textContent="Usa il tema scuro.";
+  syncThemeChrome();
 }
 
 // ---------- installazione come app ----------

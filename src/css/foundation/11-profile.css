@@ -20,7 +20,7 @@ html[data-ui4="1"] #profile-panel #profile-page-content {
 html[data-ui4="1"] #profile-panel .profile-summary {
   padding: 16px;
   border-radius: var(--u4-radius);
-  background: linear-gradient(110deg,color-mix(in srgb,var(--u4-accent) 10%,var(--u4-surface)),var(--u4-surface));
+  background: linear-gradient(110deg,color-mix(in srgb,var(--profile-accent,var(--u4-accent)) 16%,var(--u4-surface)),color-mix(in srgb,var(--profile-accent2,var(--u4-accent)) 3%,var(--u4-surface)));
   border: var(--u4-edge);
   margin: 0 0 10px;
   gap: 14px;
@@ -175,7 +175,7 @@ html[data-ui4="1"] #profile-panel .prof-home-data .profile-stat small {
   color: var(--u4-text);
   border-radius: 18px;
   cursor: pointer;
-  background: linear-gradient(115deg,color-mix(in srgb,var(--u4-accent) 10%,var(--u4-surface)),var(--u4-surface));
+  background: linear-gradient(115deg,color-mix(in srgb,var(--profile-accent,var(--u4-accent)) 16%,var(--u4-surface)),color-mix(in srgb,var(--profile-accent2,var(--u4-accent)) 3%,var(--u4-surface)));
   border: 1px solid color-mix(in srgb,var(--u4-accent) 22%,transparent);
 }
 

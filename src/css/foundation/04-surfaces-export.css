@@ -1,5 +1,5 @@
 /* iOS visual consolidation: one neutral surface system, compact inset grouped lists. */
-html[data-ui4="1"]:not([data-career-theme]:not([data-career-theme=""])) {
+html[data-ui4="1"]:not([data-career-theme]:not([data-career-theme=""])):not([data-xmas="1"]) {
   --bg: var(--u4-bg);
   --card: var(--u4-surface);
   --ink: var(--u4-text);

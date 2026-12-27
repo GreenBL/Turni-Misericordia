@@ -809,16 +809,48 @@ html[data-ui4="1"] #push-panel .push-buttons button {
 }
 
 /* Restore theme-specific palettes and keep floating controls clear of the title. */
-html[data-ui4="1"][data-career-theme]:not([data-career-theme=""]) {
+html[data-ui4="1"][data-career-theme]:not([data-career-theme=""]),
+html[data-ui4="1"][data-xmas="1"] {
   --u4-bg: var(--bg);
   --u4-surface: var(--card);
   --u4-border: var(--line);
   --u4-text: var(--ink);
   --u4-muted: var(--muted);
   --u4-accent: var(--brand);
-  --u4-inset: var(--bg);
+  --u4-list: var(--card);
+  --theme-icon-bg: var(--u4-inset);
+  --theme-icon-fg: var(--u4-accent);
+  --u4-inset: color-mix(in srgb,var(--card) 92%,var(--brand));
+  --u4-separator: color-mix(in srgb,var(--ink) 14%,transparent);
+  --u4-institution: var(--brand);
+  --u4-gold: var(--accent);
+  --u4-brand-wash: color-mix(in srgb,var(--card) 84%,var(--brand));
   --u4-glass: color-mix(in srgb,var(--card) 90%,transparent);
   --u4-on-accent: var(--bg);
+  --week-start: color-mix(in srgb,var(--bg) 67%,var(--sel-a));
+  --week-end: color-mix(in srgb,var(--card) 52%,var(--sel-b));
+  --week-highlight: var(--accent);
+  --week-ink: var(--bg);
+}
+
+html[data-ui4="1"][data-xmas="1"]:not([data-career-theme]:not([data-career-theme=""])) {
+  --week-start: #571528;
+  --week-end: #92273d;
+  --week-highlight: #ffe09b;
+  --week-ink: #471222;
+}
+
+html[data-ui4="1"][data-xmas="1"][data-tema="light"] {
+  --u4-on-accent: #fff;
+}
+
+html[data-ui4="1"][data-career-theme="cyber"] {
+  --u4-radius: 12px;
+  --u4-control-radius: 9px;
+}
+
+html[data-ui4="1"][data-career-theme="terminal"] :is(#u4-week-days strong,#agg2,.sg-e i,.cal-day) {
+  font-family: ui-monospace,monospace;
 }
 
 html[data-ui4="1"] #u4-top-controls:has(button[data-u4-top="installa"]:not([hidden]))~main .u4-page-intro,

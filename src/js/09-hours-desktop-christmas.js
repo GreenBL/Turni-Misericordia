@@ -308,7 +308,13 @@ function xmasInit(){
   try{saved=localStorage.getItem("turni-xmas-season")||"";effects=localStorage.getItem("turni-xmas-motion")!=="0";quality=["eco","full","static"].includes(localStorage.getItem("turni-xmas-quality"))?localStorage.getItem("turni-xmas-quality"):"eco";}catch(e){}
   function paint(){
     const year=season(),on=!!year&&saved===year,animated=on&&effects&&!reduce.matches&&!document.hidden;
-    const saverOpen=!saver.hidden;root.dataset.gsOpen=saverOpen?"1":"0";root.dataset.xmas=on?"1":"0";root.dataset.xmasMotion=animated?"1":"0";root.dataset.xmasQuality=quality;qualityButton.hidden=!on;qualityButton.textContent="Effetti: "+({eco:"Eco",full:"Fluido",static:"Statico"})[quality];qualityButton.setAttribute("aria-label",qualityButton.textContent+" · cambia modalità");qualityButton.removeAttribute("aria-pressed");
+    const saverOpen=!saver.hidden;root.dataset.gsOpen=saverOpen?"1":"0";
+    const seasonal=on?"1":"0";
+    if(root.dataset.xmas!==seasonal){
+      root.dataset.xmas=seasonal;
+      syncThemeChrome();
+    }
+    root.dataset.xmasMotion=animated?"1":"0";root.dataset.xmasQuality=quality;qualityButton.hidden=!on;qualityButton.textContent="Effetti: "+({eco:"Eco",full:"Fluido",static:"Statico"})[quality];qualityButton.setAttribute("aria-label",qualityButton.textContent+" · cambia modalità");qualityButton.removeAttribute("aria-pressed");
     for(const offer of offers){offer.hidden=!year;const b=offer.querySelector("button");b.setAttribute("aria-pressed",String(on));b.textContent=on?"Disattiva":"Attiva";offer.querySelector(".xmas-copy span").textContent=on?"Buone feste dalla Misericordia!":"Accendi la magia delle feste.";}
     $("xmas-settings").hidden=!year;$("xmas-motion-row").hidden=!on;toggle.checked=on;motion.checked=effects;motion.disabled=reduce.matches;
     saverToggle.hidden=!year;saverToggle.setAttribute("aria-pressed",String(on));saverToggle.textContent=on?"✦ Natale · Attivo":"✦ Natale";

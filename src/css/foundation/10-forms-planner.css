@@ -106,26 +106,21 @@ html[data-ui4="1"] #pannello-turni:has(#u4-week:not([hidden])) #u4-period-captio
   display: none;
 }
 
+/* The week always uses a dark surface, including in light mode. */
 html[data-ui4="1"] #u4-week:not([hidden]) {
   padding: 5px 12px 3px;
   gap: 4px;
-  background: var(--u4-surface);
-  border: 1px solid var(--u4-separator);
-}
-
-/* Scope the deep blue and yellow of the Marineo emblem to the default week picker. */
-html[data-ui4="1"]:not([data-career-theme]:not([data-career-theme=""])) #u4-week:not([hidden]) {
   --u4-text: #fff;
   --u4-muted: #d7e8ff;
-  --u4-accent: #ffda64;
+  --u4-accent: var(--week-highlight,#ffda64);
   --u4-gold: var(--u4-accent);
-  --u4-on-accent: #122c4d;
+  --u4-on-accent: var(--week-ink,#122c4d);
   --u4-inset: #ffffff19;
   --u4-separator: #ffffff29;
   color: var(--u4-text);
-  background: radial-gradient(ellipse at 98% 0%,#1e5590,transparent 65%),
-              linear-gradient(115deg,#10294a,#123962);
-  border-color: #ffffff14;
+  background: radial-gradient(ellipse at 98% 0%,var(--week-end,#1e5590),transparent 80%),
+              var(--week-start,#10294a);
+  border: 1px solid #ffffff14;
   box-shadow: 0 5px 14px #0e31551a;
 }
 
