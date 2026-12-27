@@ -64,6 +64,44 @@ const radioPanel=(()=>{
       if(media.metadata===s.metadata&&media.playbackState!==state)media.playbackState=state;
     }catch{ /* Partial Media Session support must not interrupt the channel. */ }
   }
+  const route=el("route"),devices=navigator.mediaDevices;
+  async function outputs(s){
+    if(!s||s!==session)return;
+    const seq=s.scan=(s.scan||0)+1;
+    const canSwitch=typeof s.audio.setSinkId==="function";
+    let list=[];
+    if(canSwitch){
+      try{list=await devices.enumerateDevices();}catch{}
+    }
+    if(session!==s||seq!==s.scan)return;
+    const options=[new Option("Sistema","")];
+    const current=s.audio.sinkId||"";
+    for(const d of list){
+      if(d.kind==="audiooutput"&&d.deviceId&&d.deviceId!=="default"&&d.label)
+        options.push(new Option(d.label,d.deviceId));
+    }
+    if(current&&!options.some(o=>o.value===current))options.push(new Option(s.routeName||"Selezionata",current));
+    if(canSwitch&&devices?.selectAudioOutput)options.push(new Option("Scegli…","@pick"));
+    route.replaceChildren(...options);
+    route.value=current;
+    route.disabled=!!s.switching;
+    el("route-row").hidden=options.length===1;
+    el("routing").hidden=options.length>1;
+  }
+  route.onchange=async()=>{
+    const s=session;
+    if(!s?.live||s.switching)return;
+    s.switching=route.disabled=true;
+    try{
+      const picked=route.value==="@pick"?await devices.selectAudioOutput():null;
+      if(session!==s)return;
+      await s.audio.setSinkId(picked?picked.deviceId:route.value);
+      s.routeName=picked?.label;
+    }catch(e){
+      if(session===s&&e.name!=="AbortError")info("Cambio uscita non riuscito. Controlla le impostazioni audio.");
+    }finally{s.switching=false;outputs(s);}
+  };
+  devices?.addEventListener?.("devicechange",()=>outputs(session));
   function paint(){
     const s=session,live=!!s?.live,remote=s?.speaker&&!s.transmitting;
     if(s)nowPlaying(s);
@@ -125,6 +163,10 @@ const radioPanel=(()=>{
       o.start(start);o.stop(end);
       return end;
     };
+    if(kind==="join"){
+      pulse(880,at,.042,.044);
+      return pulse(1320,at+.058,.065,.044);
+    }
     if(kind==="ready"){
       pulse(1040,at,.034,.048);
       return pulse(1560,at+.046,.046,.048);
@@ -136,7 +178,9 @@ const radioPanel=(()=>{
     return pulse(1260,at,.068,.045);
   }
   function roger(s,at=s.audio.currentTime){
-    const end=cue(s,"roger",at);
+    return staticTail(s,cue(s,"roger",at));
+  }
+  function staticTail(s,end){
     if(effect.value!=="off"&&s.audio.state==="running"){
       const tail=s.audio.createBufferSource();
       tail.buffer=s.noise;
@@ -300,7 +344,7 @@ const radioPanel=(()=>{
     try{
       const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});
       if(s!==session||document.hidden||s.micGeneration!==generation){stream.getTracks().forEach(t=>t.stop());return;}
-      s.track=stream.getAudioTracks()[0];s.track.enabled=false;
+      s.track=stream.getAudioTracks()[0];outputs(s);s.track.enabled=false;
       s.track.onended=()=>{if(s===session){release();stopMic(s);info("Microfono disconnesso.");paint();}};
       if(!s.loaded){await s.audio.audioWorklet.addModule(worklet);s.loaded=true;}
       if(s!==session||!s.track||s.micGeneration!==generation||document.hidden)return;
@@ -343,6 +387,10 @@ const radioPanel=(()=>{
     const state=JSON.parse(data);
     clearTimeout(s.timeout);
     if(!s.live){
+      outputs(s);
+      if(!s.retrying&&!state.speaker&&s.audio.state==="running"){
+        staticTail(s,cue(s,"join"));
+      }
       if(s.background)send(s,"listen");
       if(s.retrying)info("Riconnesso in ascolto. Potresti aver perso parte della conversazione.");
       s.retrying=false;s.attempt=0;
