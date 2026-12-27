@@ -229,7 +229,7 @@ html[data-identity="unset"] #identity-view {
   gap: 14px;
 }
 
-#identity-view .id-card h2 {
+#identity-view .id-card :is(h1,h2) {
   font-size: var(--font-display,24px);
 }
 
@@ -370,7 +370,7 @@ html[data-identity="unset"] #identity-view {
   min-width: 0;
 }
 
-#identity-view #auth-activation h2 {
+#identity-view #auth-activation h1 {
   font-size: clamp(28px,7vw,34px);
   line-height: 1.12;
   letter-spacing: -.035em;

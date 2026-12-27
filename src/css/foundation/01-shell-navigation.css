@@ -264,8 +264,9 @@ html[data-ui4="1"] button:focus-visible {
   outline-offset: 3px;
 }
 
+/* Guest and supervisor accounts only use the schedule. */
 html[data-ui4="1"][data-identity="guest"] #tabs {
-  display: flex !important;
+  display: none !important;
 }
 
 html[data-ui4="1"][data-identity="guest"] #app>main:not([hidden]) {

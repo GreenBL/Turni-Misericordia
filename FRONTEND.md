@@ -16,3 +16,7 @@ The four directories under `src/css/` correspond to the four stylesheet links in
 The build joins each directory in numeric filename order. Use a unique two-digit prefix for each module. Edit the owning module when a component changes. Keep responsive and state variants with that component where possible. Check the existing selector and media condition before increasing specificity or adding `!important`. Hidden states, reduced motion, and screens that share legacy markup need particular care.
 
 Run `node scripts/build-frontend.mjs` and `node scripts/check-frontend.mjs` from the repository root. Compare the weekly grid at phone and desktop widths and check the launch, sign-in, and supervisor screens in both themes.
+
+## Browser checks
+
+From the repository root, run `python scripts/check-browser.py` with Python Playwright and its Chromium browser installed. Set `CHROMIUM_PATH` to use an existing Chromium executable. Tests use an ephemeral loopback server and synthetic responses for Apps Script. They cover mobile and desktop navigation, role visibility, booking locks and hours, incomplete save responses, update guards and offline shell recovery. Live sessions, delivery of push notifications, data persistence on Sheets and installed iOS behavior still need separate verification.

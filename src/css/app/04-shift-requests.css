@@ -306,7 +306,11 @@
 }
 
 .sg-c.strao .sg-e i {
-  color: var(--danger);
+  color: #ff8585;
+}
+
+html[data-tema="light"] .sg-c.strao .sg-e i {
+  color: #b51c30;
 }
 
 .sg-ico {

@@ -26,6 +26,8 @@ html[data-ui4="1"] #booking-scroll::before {
 html[data-ui4="1"] .booking-content {
   max-width: 760px;
   padding: 18px 14px 28px;
+  gap: 10px;
+  grid-template-columns: minmax(0,1fr);
 }
 
 html[data-ui4="1"] .booking-heading {
@@ -33,12 +35,16 @@ html[data-ui4="1"] .booking-heading {
 }
 
 html[data-ui4="1"] .booking-heading h2 {
-  font-size: clamp(23px,6vw,32px);
+  font-size: clamp(18px,5.2vw,26px);
   letter-spacing: -.04em;
 }
 
+html[data-ui4="1"] .booking-content :is(.booking-help,.booking-heading p,.booking-tools,#booking-events-status) {
+  margin: 0;
+}
+
 html[data-ui4="1"] .booking-help {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.55;
   color: var(--u4-muted);
 }
@@ -52,6 +58,13 @@ html[data-ui4="1"] #u4-booking-stats {
   border-radius: 16px;
   overflow: hidden;
   margin: 12px 0;
+}
+
+/* The fixed footer already shows all three counts on phones. */
+@media (max-width: 600px), (max-height: 640px) {
+  html[data-ui4="1"] #u4-booking-stats {
+    display: none;
+  }
 }
 
 #u4-booking-stats>div {
@@ -125,6 +138,10 @@ html[data-ui4="1"] .booking-slot-wrap .slot .nomi {
 html[data-ui4="1"] .booking-slot-wrap .slot[aria-pressed="true"]:not(:disabled) {
   background: color-mix(in srgb,var(--u4-accent) 15%,var(--u4-surface));
   border-color: var(--u4-accent);
+  color: var(--u4-accent);
+}
+
+html[data-ui4="1"] .booking-slot-wrap .slot[aria-pressed="true"]:not(:disabled) :is(.ico,.booking-male) {
   color: var(--u4-accent);
 }
 

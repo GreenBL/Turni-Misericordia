@@ -1,8 +1,8 @@
 // Versionamento e aggiornamenti PWA. Cache esclusiva di questa applicazione.
-const CACHE="turni-v365";
+const CACHE="turni-v366";
 const SCOPE=new URL(self.registration.scope);
 const HOME=new URL("index.html",SCOPE).href;
-const FILE=["index.html","assets/r0365/foundation.css","assets/r0365/foundation.js","assets/r0365/early.css","assets/r0365/app.css","assets/r0365/app.js","assets/r0365/registro.js","assets/r0365/registro.css","manifest.json","icon-192.png","icon-512.png","misericordialogo3.png","notification-badge-v209.png","avatars/catalog.json"];
+const FILE=["index.html","assets/r0366/foundation.css","assets/r0366/foundation.js","assets/r0366/early.css","assets/r0366/app.css","assets/r0366/app.js","assets/r0366/registro.js","assets/r0366/registro.css","manifest.json","icon-192.png","icon-512.png","icon-maskable-512.png","apple-touch-icon.png","misericordialogo3.png","notification-badge-v209.png","avatars/catalog.json"];
 const AVATAR_CATALOG=new URL("avatars/catalog.json",SCOPE).href;
 // The catalog is the only source of avatar assets. Precache missing images in small batches.
 async function cacheAvatarCatalog(cache,response){
@@ -27,10 +27,15 @@ self.addEventListener("install",e=>{
       const url=new URL(name,SCOPE);
       const res=await fetch(url.href,{cache:"no-store"});
       if(!res.ok)throw Error("Installazione incompleta: "+name);
+      // During a rolling deployment HTML and the worker can reach the CDN out of order.
+      if(name==="index.html"){
+        const html=await res.clone().text();
+        if(!FILE.filter(path=>path.startsWith("assets/")).every(path=>html.includes('"'+path+'"')))
+          throw Error("Versione dell’interfaccia incoerente");
+      }
       await c.put(url.href,res);
     }));
-    const catalog=await c.match(AVATAR_CATALOG);
-    if(catalog)await cacheAvatarCatalog(c,catalog);
+    // The catalog fetch warms optional avatars after startup. Do not block activation on them.
     await self.skipWaiting();
   })());
 });
@@ -64,21 +69,25 @@ self.addEventListener("fetch",e=>{
     return;
   }
   // Immutable release assets: never mix cached CSS/JS with a different build.
-  if(/^assets\/r\d+\/(?:early\.css|app\.css|app\.js)$/.test(url.pathname.slice(SCOPE.pathname.length))&&!url.search){
+  if(/^assets\/r\d+\/(?:early\.css|(?:app|foundation|registro)\.(?:css|js))$/.test(url.pathname.slice(SCOPE.pathname.length))&&!url.search){
     e.respondWith((async()=>{const c=await caches.open(CACHE);const hit=await c.match(req);if(hit)return hit;return fetch(req,{cache:"no-cache"});})());return;
   }
   if(req.mode==="navigate"){
     e.respondWith((async()=>{
+      // Keep the installed HTML paired with the assets verified during install.
+      // An online navigation can see a newer release before its worker takes over.
+      const home=url.pathname===SCOPE.pathname||url.pathname===new URL(HOME).pathname;
+      const controller=new AbortController();
+      const timer=home?setTimeout(()=>controller.abort(),6000):null;
+      let response;
       try{
-        const res=await fetch(req,{cache:"no-store"});
-        if(res.ok&&(url.pathname===SCOPE.pathname||url.pathname===new URL(HOME).pathname)){
-          const c=await caches.open(CACHE);await c.put(HOME,res.clone());
-        }
-        return res;
+        response=await fetch(req,{cache:"no-store",signal:controller.signal});
+        if(!home||response.status<500)return response;
       }catch(err){
-        const c=await caches.open(CACHE);
-        return (await c.match(HOME))||new Response("Connessione non disponibile.",{status:503,headers:{"Content-Type":"text/plain; charset=utf-8"}});
-      }
+        if(!home)throw err;
+      }finally{clearTimeout(timer);}
+      const c=await caches.open(CACHE);
+      return (await c.match(HOME))||response||new Response("Connessione non disponibile.",{status:503,headers:{"Content-Type":"text/plain; charset=utf-8"}});
     })());return;
   }
   e.respondWith((async()=>{

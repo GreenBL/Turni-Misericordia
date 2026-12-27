@@ -16,7 +16,7 @@ function disegnaAnnuncio(st) {
     head.className="cc-banner-head";
     title.textContent=st.manutenzione?"Manutenzione":CC_PRIORITA[priorita];
     head.append(title);
-    if(messaggio){
+    if(messaggio&&(!rolesReady||roleAdmin())){
       const remove=document.createElement("button");
       remove.type="button";remove.id="cc-banner-remove";remove.setAttribute("aria-label","Rimuovi annuncio");remove.title="Rimuovi annuncio";
       remove.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
@@ -108,7 +108,7 @@ function bookingFooter(){
 function bookingRender(){
   if(!bookingDraft)return;
   const d=bookingDraft,p=d.remote;
-  $("booking-period").textContent=periodoSettimana(d.week);
+  $("booking-period").textContent=periodoBreve(d.week);
   $("booking-days").innerHTML=GIORNI.map((g,i)=>{
     const label=esc(g+" "+dataIT(spostaData(d.week,i)).slice(0,5)),dayLocked=["M","P"].every(t=>S.nonDisp.includes(i+"-"+t));
     if(availabilityHoliday(d.week,i))return '<article class="booking-day avail-holiday-day"><h3>'+label+'</h3>'+availabilityHolidayHTML(true)+'<div class="booking-events"></div></article>';
@@ -116,7 +116,7 @@ function bookingRender(){
     const cards=["M","P"].map(t=>{
       const k=i+"-"+t,mine=d.keys.has(k),others=(p.slot?.[k]||[]).filter(n=>n!==localIdentity),full=others.length>=S.cap,closed=S.nonDisp.includes(k),disabled=bookingBusy||closed||(!mine&&full);
       const total=others.length+(mine?1:0),dots=Array.from({length:Math.max(S.cap,total)},(_,j)=>'<span class="'+(j>=S.cap?"extra":j<others.length?"altro":mine&&j===others.length?"mio":"")+'"></span>').join("");
-      const label=closed?(mine?"Assegnato · bloccato":"Non disponibile"):mine?"Scelto da te":full?"Al completo":(S.cap-others.length)+" posti liberi";
+      const label=closed?(mine?"Assegnato · bloccato":"Non disponibile"):mine?"Scelto da te":full?"Al completo":S.cap-others.length===1?"1 posto libero":(S.cap-others.length)+" posti liberi";
       const maleIndicator=!closed&&bookingHasMale(others,mine,localIdentity)?'<span class="booking-male" role="img" aria-label="Almeno un volontario uomo" title="Almeno un volontario uomo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="15" r="6"/><path d="M13.25 10.75 21 3M15 3h6v6"/></svg></span>':"";
       const names=[...others,...(mine?[localIdentity]:[])].map(n=>{const own=n===localIdentity,time=own?d.orari[k]:bookingTimeLabel(k,n,p.orari),name=esc(titolo(n));return (own?'<strong class="booking-own-name">'+name+'</strong>':name)+(time?" · "+esc(time):"");}).join(", ");
       return '<div class="booking-slot-wrap"><button type="button" class="slot" data-book-slot="'+k+'" data-u4-book-state="'+(closed?(mine?'assigned':'closed'):mine?'selected':full?'full':'available')+'" aria-pressed="'+mine+'" '+(disabled?"disabled":"")+'><span class="tick" aria-hidden="true">'+SVG_TICK+'</span><span class="riga1"><span class="ico">'+(t==="M"?SVG_SOLE:SVG_TRAMONTO)+'</span><span>'+(t==="M"?"Mattina":"Pomeriggio")+'</span></span><span class="booking-slot-meta"><span class="dots">'+dots+'</span>'+maleIndicator+'</span><span class="st">'+esc(label)+'</span><span class="nomi">'+names+'</span></button>'+(mine&&!closed?'<button type="button" class="booking-clock" data-book-clock="'+k+'" aria-expanded="'+(bookingRange?.key===k)+'" '+(bookingBusy?"disabled":"")+'>'+bookingClockSvg+esc(d.orari[k]||"Orario")+'</button>':"")+'</div>';
@@ -158,6 +158,8 @@ async function bookingSave(){
     const r=await fetchJson(URL_SCRIPT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({azione:"prenotazioni_salva",settimana:d.week,turni:[...d.keys],orari:d.orari,baseline:d.baseline})});
     if(r.prenotazioni?.settimana===d.week){S.prenotazioni=r.prenotazioni;d.remote=r.prenotazioni;}
     if(!r.ok)throw Error(r.errore||"Prenotazione non riuscita.");
+    if(r.prenotazioni?.settimana!==d.week||!Array.isArray(r.prenotazioni.miei))
+      throw Error("Salvataggio non confermato. Verifica le prenotazioni prima di riprovare.");
     const x=bookingSnapshot(r.prenotazioni);d.keys=new Set(x.keys);d.orari=x.orari;d.baseline=bookingFingerprint(x.keys,x.orari);
     bookingBusy=false;bookingClose(true);disegnaStato();toast("Prenotazioni salvate","ok");await aggiorna();
   }catch(e){$("booking-feedback").textContent=e.message;bookingRender();}
@@ -166,16 +168,20 @@ async function bookingSave(){
 function bookingRemoteUpdate(p){
   if(!bookingDraft||bookingBusy)return;
   const d=bookingDraft;
-  if(!p||p.settimana!==d.week||!p.aperte){if(!bookingDirty()&&!bookingRange){bookingClose(true);return;}bookingFooter();return;}
+  if(!p||p.settimana!==d.week||!p.aperte){d.closed=true;d.signature=null;if(!bookingDirty()&&!bookingRange){bookingClose(true);return;}bookingFooter();return;}
   const signature=JSON.stringify([p,S.cap,S.nonDisp]);
   if(d.signature===signature)return;d.signature=signature;
   const dirty=bookingDirty()||!!bookingRange;
+  if(d.closed){d.closed=false;$("booking-feedback").textContent="";}
   d.remote=p;
   for(const k of [...d.keys])if(availabilityBlocked(d.week,localIdentity,k)){d.keys.delete(k);d.autoKeys.delete(k);delete d.orari[k];if(bookingRange?.key===k)bookingRange=null;}
   for(const k of d.autoKeys){if(!p.miei?.includes(k)&&!bookingAvailable(k,p)){d.autoKeys.delete(k);d.keys.delete(k);delete d.orari[k];if(bookingRange?.key===k)bookingRange=null;$("booking-feedback").textContent="Un turno preselezionato non è più disponibile ed è stato rimosso.";}}
   if(!dirty){const x=bookingSnapshot(p);d.keys=new Set(x.keys);d.orari=x.orari;d.baseline=bookingFingerprint(x.keys,x.orari);d.suggested=false;}
   bookingLockedSync(d,p);
-  if(!bookingRange)bookingRender();else bookingFooter();
+  const focus=document.activeElement;
+  const slider=bookingRange&&["booking-from","booking-to"].includes(focus?.id)?focus.id:null;
+  bookingRender();
+  if(slider)$(slider)?.focus({preventScroll:true});
 }
 function bookingAdminRefresh(){
   const v=bookingV2(),p=S.prenotazioni;

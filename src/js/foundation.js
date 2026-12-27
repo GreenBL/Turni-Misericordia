@@ -5,12 +5,20 @@ const root=document.documentElement;
 const by=id=>document.getElementById(id);
 const nav=by("u4-nav"),actions=by("u4-actions"),menu=by("u4-action-menu"),trigger=by("u4-action-toggle");
 if(!nav||!actions||!menu||!trigger)return;
-let variationVisible=false;
+const visibleActions=new Set();
+const scheduleCard=by("sez-settimana");
+const originalPosition=document.createComment("weekly schedule");
+scheduleCard.before(originalPosition);
+function positionSchedule(singleDay){
+ const anchor=singleDay?by("cc-banner"):originalPosition;
+ if(anchor.nextSibling!==scheduleCard)anchor.after(scheduleCard);
+}
 
 const directIcon=menu.querySelector('[data-u4-action="variation"] svg').cloneNode(true);
 directIcon.classList.add("u4-direct-icon");trigger.append(directIcon);
 let enabled=false,frame=0,observer;
 function closeMenu(returnFocus=false){
+ if(!menu.hidden)schedule();
  menu.hidden=true;trigger.setAttribute("aria-expanded","false");
  if(returnFocus&&!actions.hidden)trigger.focus({preventScroll:true});
 }
@@ -20,33 +28,35 @@ function paintWeek(on,member,active){
  const box=by("u4-week"),days=by("u4-week-days"),board=by("settimana");
  const ready=on&&member&&active==="turni"&&S.pronto&&S.bloccati&&settimanaValida(S.settimana);
  box.hidden=!ready;
+ positionSchedule(ready&&!allDays);
  if(!ready){if(by("t-sett").textContent==="Turni del giorno")by("t-sett").textContent="Turni della settimana";for(const node of board.children)node.removeAttribute("data-u4-away");return;}
  const today=giornoRoma(),dates=GIORNI.map((_,i)=>spostaData(S.settimana,i));
  if(!dates.includes(selectedDate)){selectedDate=dates.includes(today)?today:dates[0];allDays=desktopMedia.matches;}
- const shortDate=date=>new Intl.DateTimeFormat("it-IT",{day:"numeric",month:"short",timeZone:"UTC"}).format(new Date(date+"T12:00Z"));
+
  const shifts=dates.map((_,i)=>availabilityHoliday(S.settimana,i)?[]:
   ["M","P"].filter(t=>nomiTurno(i+"-"+t).includes(localIdentity)));
  const signature=JSON.stringify([dates,today,shifts,selectedDate,allDays]);
  if(signature!==weekSignature){
   weekSignature=signature;
-  by("u4-week-period").textContent=shortDate(dates[0])+" – "+shortDate(dates[6])+" "+dates[6].slice(0,4);
+  by("u4-week-period").textContent=periodoBreve(dates[0]);
   by("u4-today").hidden=!dates.includes(today);
   const index=dates.indexOf(selectedDate), count=shifts.flat().length;
   const labels=shifts[index].map(t=>t==="M"?"mattina":"pomeriggio");
   by("u4-week-own").textContent=allDays
    ? (count===1?"1 turno assegnato":count+" turni assegnati")
-   : labels.length?"Tu · "+labels.join(" e "):"Nessun tuo turno";
+   : availabilityHoliday(S.settimana,index)?"Festivo":labels.length?"Tu · "+labels.join(" e "):"Non sei in turno";
   by("u4-week-all").setAttribute("aria-pressed",String(allDays));
   dates.forEach((date,i)=>{
    let b=days.children[i];
    if(!b){
     b=document.createElement("button");b.type="button";
-    b.append(document.createElement("small"),document.createElement("strong"),document.createElement("i"));
+    b.append(document.createElement("small")," ",document.createElement("strong"),document.createElement("i"));
     days.append(b);
    }
    b.dataset.u4Date=date;
    b.setAttribute("aria-pressed",String(!allDays&&date===selectedDate));
-   b.setAttribute("aria-label",GIORNI[i]+" "+dataIT(date)+(shifts[i].length?", in turno":""));
+   const dateLabel=new Intl.DateTimeFormat("it-IT",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(date+"T12:00Z"));
+   b.setAttribute("aria-label",GIORNI[i].slice(0,3)+" "+dateLabel+(shifts[i].length?", in turno":""));
    if(date===today)b.setAttribute("aria-current","date");else b.removeAttribute("aria-current");
    b.children[0].textContent=GIORNI[i].slice(0,3);
    b.children[1].textContent=String(Number(date.slice(-2)));
@@ -92,7 +102,7 @@ function paint(){
   if(key===active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
  }
  const badge=by("badge-avvisi"),count=by("u4-count");
- count.hidden=badge.hidden;if(count.textContent!==badge.textContent)count.textContent=badge.textContent;nav.querySelector('[data-u4-tab="avvisi"]')?.setAttribute("aria-label",by("tab-avvisi").getAttribute("aria-label")||"Avvisi");
+ count.hidden=badge.hidden;if(count.textContent!==badge.textContent)count.textContent=badge.textContent;nav.querySelector('[data-u4-tab="avvisi"]')?.setAttribute("aria-label",(by("tab-avvisi").getAttribute("aria-label")||"Avvisi").replace("Avvisi, ","Avvisi "));
  const allowed={booking:!by("booking-home").hidden&&!by("booking-home-cta").disabled,variation:!by("stato-rich").hidden&&!by("stato-blocco").hidden,service:!by("srv-plan-item").hidden};
  for(const button of menu.querySelectorAll("[data-u4-action]"))button.hidden=!allowed[button.dataset.u4Action];
  const bookingText=by("booking-home-cta").dataset.saved==="1"?"Modifica prenotazione":"Prenota turni";
@@ -105,7 +115,10 @@ function paint(){
  }
  if(direct){trigger.removeAttribute("aria-expanded");trigger.removeAttribute("aria-controls");}
  else{trigger.setAttribute("aria-controls",menu.id);trigger.setAttribute("aria-expanded",String(!menu.hidden));}
- const visible=!(direct&&variationVisible)&&on&&member&&active==="turni"&&by("barra-turni").hidden&&Object.values(allowed).some(Boolean);
+ const shortcutsVisible=!allowed.service&&(
+   (allowed.variation&&visibleActions.has("stato-rich"))||
+   (allowed.booking&&visibleActions.has("booking-home-cta")));
+ const visible=(!shortcutsVisible||!menu.hidden)&&on&&member&&active==="turni"&&by("barra-turni").hidden&&Object.values(allowed).some(Boolean);
  actions.hidden=!visible;
  if(!visible&&!menu.hidden)closeMenu();
 
@@ -115,7 +128,7 @@ function paint(){
 }
 function schedule(){if(!frame)frame=requestAnimationFrame(safePaint);}
 function safePaint(){try{paint();}catch(e){fallback(e);}}
-function fallback(e){by("u4-top-controls").hidden=true;for(const heading of document.querySelectorAll(".u4-page-intro"))heading.hidden=true;by("u4-week").hidden=true;for(const node of by("settimana").children)node.removeAttribute("data-u4-away");const title=by("testata").querySelector(".titoli h1");if(title)title.textContent="Servizio Civile";console.error("UI4 shell disabled",e);enabled=false;delete root.dataset.ui4;nav.hidden=true;actions.hidden=true;closeMenu();if(observer)observer.disconnect();}
+function fallback(e){positionSchedule(false);by("u4-top-controls").hidden=true;for(const heading of document.querySelectorAll(".u4-page-intro"))heading.hidden=true;by("u4-week").hidden=true;for(const node of by("settimana").children)node.removeAttribute("data-u4-away");const title=by("testata").querySelector(".titoli h1");if(title)title.textContent="Servizio Civile";console.error("UI4 shell disabled",e);enabled=false;delete root.dataset.ui4;nav.hidden=true;actions.hidden=true;closeMenu();if(observer)observer.disconnect();}
 try{
  nav.addEventListener("click",event=>{
  const button=event.target.closest("[data-u4-tab]");if(!button||button.hidden)return;
@@ -151,10 +164,15 @@ try{
  });
  by("u4-top-controls").addEventListener("click",e=>{const b=e.target.closest("[data-u4-top]");if(b&&!b.hidden)by(b.dataset.u4Top)?.click();});
  if("IntersectionObserver" in window){
-  const observer=new IntersectionObserver(([entry])=>{
-   variationVisible=entry.isIntersecting;schedule();
-  },{rootMargin:"0px 0px -96px 0px"});
-  observer.observe(by("stato-rich"));
+  const shortcuts=new IntersectionObserver(entries=>{
+   for(const entry of entries){
+    if(entry.isIntersecting)visibleActions.add(entry.target.id);
+    else visibleActions.delete(entry.target.id);
+   }
+   schedule();
+  },{rootMargin:"-68px 0px -80px 0px"});
+  shortcuts.observe(by("stato-rich"));
+  shortcuts.observe(by("booking-home-cta"));
  }
  trigger.addEventListener("click",event=>{
  if(trigger.hasAttribute("data-direct")){by("stato-rich").click();return;}

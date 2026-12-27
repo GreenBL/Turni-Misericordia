@@ -996,7 +996,7 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261226.r0365";
+const APP_BUILD="2.0.20261227.r0366";
 // Measure only fragment navigation bars; no scroll listeners or animation-frame loops.
 function initFragmentGlass(){
  if(typeof ResizeObserver!=="function")return;
@@ -1008,7 +1008,13 @@ initFragmentGlass();
 const APP_VERSION=Number(APP_BUILD.match(/\.r(\d+)$/)[1]);
 const APP_SCOPE=new URL("./",location.href);
 let updateBusy=false, updateAvailable=false, updateLast=0, updateRegistration=null, updateReloading=false;
-function updateBlocked(){
+function updateBlocked(manual=false){
+  // A manual check is launched from Settings or Utilities. Never interrupt a form or a write.
+  if(authActivating||authEnding||netState.writes>0||document.querySelector("dialog[open]")||
+     (!$("auth-activation").hidden&&$("auth-key").value.trim()))return true;
+  if(!manual&&(document.documentElement.dataset.u4OverlayOpen==="1"||
+     $("settings-panel").classList.contains("aperta")||$("tenda").classList.contains("aperta")||
+     !$("u4-action-menu").hidden||document.activeElement?.matches("input,textarea,select,[contenteditable=true]")))return true;
   return $("cal-import-dialog").open||!$("booking-panel").hidden||!$("startup-splash").hidden||sporco()||S.invio||S.caricando||ccBusy||pinInCorso||
     ["admin","pin","scrivi","richiesta","sposta","stampa-sede","vista","giorno-menu","servizio","push-panel","cal-modal","profile-panel","hours-tool"].some(id=>$(id).classList.contains("aperta"))||
     !$("cc-master-dialog").hidden;
@@ -1024,7 +1030,7 @@ function updateReload(){
 async function updateCheck(manual=false){
   if(updateBusy||updateReloading||document.hidden)return;
   if(!manual&&Date.now()-updateLast<15000)return;
-  if(manual&&updateBlocked()){toast("Salva o chiudi le operazioni in corso prima di aggiornare.","err");return;}
+  if(manual&&updateBlocked(true)){toast("Salva o chiudi le operazioni in corso prima di aggiornare.","err");return;}
   updateBusy=true;updateLast=Date.now();
   const btn=$("ut-update"),status=$("ut-update-status");
   btn.disabled=true;status.textContent="Build "+APP_BUILD+" · Controllo in corso…";
@@ -1036,7 +1042,11 @@ async function updateCheck(manual=false){
     updateAvailable=data.version>APP_VERSION;
     if(updateRegistration){try{await updateRegistration.update();}catch(e){/* il controllo versione resta valido */}}
     if(updateAvailable||manual){
-      if(updateBlocked()){status.textContent="Build "+APP_BUILD+" · Aggiornamento disponibile";toast("Aggiornamento disponibile. Salva prima le modifiche.");return;}
+      if(updateBlocked(manual)){
+        status.textContent="Build "+APP_BUILD+(updateAvailable?" · Aggiornamento disponibile":" · Aggiornata");
+        if(manual)toast("Salva prima le modifiche.");
+        return;
+      }
       if(manual||updateAvailable){status.textContent="Scaricamento dalla rete…";toast("Aggiornamento applicazione…");updateReload();return;}
     }
     status.textContent="Build "+APP_BUILD+" · Aggiornata";

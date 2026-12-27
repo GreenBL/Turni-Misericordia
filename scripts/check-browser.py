@@ -1,0 +1,129 @@
+"""From the repository root run python scripts/check-browser.py with Playwright and Chromium."""
+import json
+import os
+import re
+import threading
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+# Real frontend, local synthetic state. Never send test keys or actions to Apps Script.
+FIXTURE = """
+const originalFetch=window.fetch;
+window.saves=[];
+window.fetch=async (url,options)=>{
+  if(String(url).startsWith("https://script.google.com")){
+    const payload=JSON.parse(options?.body||"{}");
+    const role=window.testRole,st=demoComponi("VALENTI");
+    if(payload.azione==="prenotazioni_salva"){
+      saves.push({keys:payload.turni,hours:payload.orari});
+      if(saves.length===1)return Response.json({ok:true,authProtocol:1});
+    }
+    const next={aperte:true,settimana:spostaData(demoSettimana,7),slot:st.slot,
+                miei:saves.at(-1)?.keys||st.miei,orari:{"0-M":{VALENTI:"08:00–12:00"}}};
+    return Response.json({...st,bloccati:true,authProtocol:1,authReady:true,
+      rolesProtocol:1,authNome:["guest","supervisor"].includes(role)?role:"VALENTI",
+      authRole:role,versione:"settimane-2",eventi:[],nonDisponibili:["0-M","6-M","6-P"],
+      prenotazioni:next});
+  }
+  if(new URL(url,location.href).origin!==location.origin)throw Error("External request");
+  return originalFetch(url,options);
+};
+"""
+
+
+def check(browser, base, role, width, theme):
+    errors = []
+    page = browser.new_page(viewport={"width":width,"height":800}, is_mobile=width<700,
+                            has_touch=width<700, timezone_id="Europe/Rome",
+                            reduced_motion="reduce")
+    page.set_default_timeout(6000)
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(f"window.testRole={json.dumps(role)};" + FIXTURE)
+    page.add_init_script(f"localStorage.setItem('turni-tema','{theme}')")
+    if role != "login":
+        page.add_init_script("localStorage.setItem('turni-auth-session','a'.repeat(64));"
+                             "localStorage.setItem('turni-auth-protocol','1')")
+    page.goto(base)
+    el = page.locator
+    expect(el("#startup-splash")).to_be_hidden()
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    if role == "login":
+        el("#auth-key").fill("ABC")
+        expect(el("#auth-activate")).to_be_disabled()
+        assert page.evaluate("updateBlocked()")
+        el("#auth-key").fill("ABCDEFGHJKLMNPQRSTUVWXYZ")
+        expect(el("#auth-activate")).to_be_enabled()
+    elif role in ("guest","supervisor"):
+        expect(el("#tabs")).to_be_hidden()
+        expect(el("#u4-nav")).to_be_hidden()
+        expect(el("#booking-home-cta")).to_be_hidden()
+        expect(el("#supervisor-next" if role=="supervisor" else "#sez-settimana")).to_be_visible()
+    else:
+        expect(el("#u4-week-days button")).to_have_count(7)
+        if width < 700:
+            expect(el("#settimana > .sg:visible")).to_have_count(1)
+            assert page.evaluate('document.querySelector("#sez-settimana").offsetTop < document.querySelector("#booking-home").offsetTop')
+            el("#u4-week-all").click()
+        expect(el("#settimana > .sg:visible")).to_have_count(7)
+        el("#u4-today").click()
+        el("#booking-home-cta").click()
+        assert page.evaluate("updateBlocked(true)")
+        el("#booking-clear").click()
+        locked = el('[data-book-slot="0-M"]')
+        expect(locked).to_be_disabled()
+        expect(locked).to_have_attribute("aria-pressed","true")
+        el('[data-book-slot="2-P"]').click()
+        el('[data-book-clock="2-P"]').click()
+        el('#booking-from').press("ArrowRight")
+        el('[data-book-range="confirm"]').click()
+        page.evaluate("S.prenotazioni.aperte=false;bookingRemoteUpdate(S.prenotazioni)")
+        expect(el("#booking-save")).to_be_disabled()
+        page.evaluate("S.prenotazioni.aperte=true;bookingRemoteUpdate(S.prenotazioni)")
+        expect(el("#booking-save")).to_be_enabled()
+        el("#booking-save").click()
+        expect(el("#booking-feedback")).to_contain_text("non confermato")
+        assert page.evaluate("saves.length") == 1
+        assert page.evaluate("saves[0].keys.sort()") == ["0-M","2-P"]
+        assert page.evaluate("saves[0].hours['0-M']") == "08:00–12:00"
+        el("#booking-save").click()
+        expect(el("#booking-panel")).to_be_hidden()
+        el('[data-u4-top="apri-impostazioni"]').click()
+        expect(el("#settings-panel")).to_have_class(re.compile(r'.*aperta.*'))
+        assert page.evaluate("updateBlocked() && !updateBlocked(true)")
+        page.keyboard.press("Escape")
+        page.wait_for_function('!document.documentElement.dataset.u4OverlayOpen')
+        el('[data-u4-top="apri-push"]').click()
+        expect(el("#push-close")).to_be_visible()
+        el("#push-close").click()
+        page.wait_for_function("!document.documentElement.dataset.u4OverlayOpen")
+        for tab in ["avvisi","calendario","turni"]:
+            el(f'[data-u4-tab="{tab}"]').click()
+            expect(el("#pannello-"+tab)).to_be_visible()
+        el('[data-u4-tab="profilo"]').click()
+        expect(el("#profile-back")).to_be_visible()
+        if role=="member":
+            page.wait_for_function("!!navigator.serviceWorker.controller")
+            page.context.set_offline(True)
+            page.reload()
+            assert page.evaluate("APP_BUILD") == json.loads(Path("version.json").read_text())["build"]
+            assert page.evaluate("typeof bookingOpen==='function' && document.documentElement.dataset.ui4==='1'")
+    assert not errors, errors
+    page.context.close()
+    print(role,width,theme,"OK",flush=True)
+
+
+with ThreadingHTTPServer(("127.0.0.1",0),Handler) as server, sync_playwright() as driver:
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    browser=driver.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+    for sample in [("member",320,"dark"),("admin",1280,"light"),("login",320,"light"),
+                   ("guest",390,"dark"),("supervisor",390,"light"),("member",390,"light"),("supervisor",1440,"dark")]:
+        check(browser,f"http://127.0.0.1:{server.server_port}/",*sample)
+    browser.close()
+    server.shutdown()

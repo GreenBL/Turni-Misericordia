@@ -176,7 +176,7 @@ function gsPaint(){
       else{empty="Nessun turno in questa fascia.";sub=period==="M"?"Turno mattutino":period==="P"?"Turno pomeridiano":r.minutes>=840&&r.minutes<900?"Pausa tra i turni":"Fuori fascia di turno";}
     }
   }
-  
+
   const signature=JSON.stringify([title,kicker,sub,people,empty,live]);
   if(signature!==gsSignature){
     gsSignature=signature;panel.dataset.live=live?"yes":"no";

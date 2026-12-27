@@ -140,7 +140,7 @@ try{localIdentity=localStorage.getItem(ID_KEY)||"";}catch(e){}
 const supervisore=()=>authMode==="secure"&&localIdentity==="supervisor";
 const ospite=()=>localIdentity==="guest"||localIdentity==="supervisor";
 const senzaIdentita=()=>!localIdentity;
-function syncIdentity(){document.documentElement.dataset.identity=ospite()?"guest":senzaIdentita()?"unset":"member";const name=supervisore()?"Supervisore":ospite()?"Ospite":localIdentity?localIdentity.charAt(0)+localIdentity.slice(1).toLowerCase():"Profilo";for(const id of ["header-profile","min-profile"]){$(id).querySelector(".profile-name").textContent=name;$(id).querySelector(".id-avatar").textContent=ospite()?"–":name[0];}careerThemeApply();careerPaintOwnAvatar();}
+function syncIdentity(){document.documentElement.dataset.identity=ospite()?"guest":senzaIdentita()?"unset":"member";const name=supervisore()?"Supervisore":ospite()?"Ospite":localIdentity?localIdentity.charAt(0)+localIdentity.slice(1).toLowerCase():"Profilo";for(const id of ["header-profile","min-profile"]){$(id).querySelector(".profile-name").textContent=name;$(id).setAttribute("aria-label",name+", apri profilo");$(id).querySelector(".id-avatar").textContent=ospite()?"–":name[0];}careerThemeApply();careerPaintOwnAvatar();}
 let identityChoice="";
 const identityLoadingHTML=$("identity-names").innerHTML;
 function identityLoading(){const box=$("identity-names");box.setAttribute("aria-busy","true");box.innerHTML=identityLoadingHTML;identityChoice="";$("identity-continue").disabled=true;$("identity-continue").textContent="Continua";$("identity-status").textContent="Puoi consultare i turni anche come ospite.";}
@@ -257,6 +257,12 @@ function settimanaValida(iso) {
   return Number.isFinite(d.getTime()) && dataISO(d) === iso && d.getUTCDay() === 1;
 }
 const dataIT = (iso) => iso.split("-").reverse().join("/");
+function periodoBreve(iso){
+  if(!settimanaValida(iso))return "Settimana non impostata";
+  const end=spostaData(iso,6);
+  const format=(date,year)=>new Intl.DateTimeFormat("it-IT",{day:"numeric",month:"short",year:year?"numeric":undefined,timeZone:"UTC"}).format(new Date(date+"T12:00Z"));
+  return format(iso,iso.slice(0,4)!==end.slice(0,4))+" – "+format(end,true);
+}
 const periodoSettimana = (iso) => settimanaValida(iso) ? dataIT(iso) + " – " + dataIT(spostaData(iso, 6)) : "Settimana non impostata";
 function dayCalendarIcon(data,d){
   const today=giornoRoma(),state=!data?"normal":data<today?"past":data===today?"today":data===spostaData(today,1)?"tomorrow":"normal";
