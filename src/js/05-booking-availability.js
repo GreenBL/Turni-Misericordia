@@ -38,7 +38,7 @@ function disegnaStato() {
   $("tab-lock").innerHTML = b ? SVG_LUC_CHIUSO : "";
   $("tab-lock").hidden = !b;
   $("tab-turni").setAttribute("aria-label", b ? "Turni, bloccati" : "Turni");
-  if(bookingV2()){$("tab-lock").hidden=true;$("tab-turni").setAttribute("aria-label","Turni");const saved=!!S.prenotazioni?.miei?.length,label=saved?"Modifica":"Prenota";if($("booking-home-label").textContent!==label)$("booking-home-label").textContent=label;$("booking-home-cta").dataset.saved=saved?"1":"0";$("booking-home-cta").setAttribute("aria-label",label+" i turni della prossima settimana");}
+  if(bookingV2()){$("tab-lock").hidden=true;$("tab-turni").setAttribute("aria-label","Turni");const saved=!!S.prenotazioni?.miei?.length||bookingAbsences(S.prenotazioni).size>0,label=saved?"Modifica":"Prenota";if($("booking-home-label").textContent!==label)$("booking-home-label").textContent=label;$("booking-home-cta").dataset.saved=saved?"1":"0";$("booking-home-cta").setAttribute("aria-label",label+" i turni della prossima settimana");}
   aggiornaPill();
 }
 

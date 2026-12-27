@@ -60,7 +60,7 @@ function vistaSnapshot(){
     const extra=[];
     if(withServices)for(const e of serviziGiorno(d,data.week))extra.push({type:"service",label:"Servizio · "+e.ora+" · "+e.volontari.map(titolo).join(", ")});
     if(withEvents)for(const e of weekCalendarEvents(data.week,date))extra.push({type:"event",label:(e.modalita==="time"?e.ora+" · ":e.modalita==="all"?"Tutto il giorno · ":"")+e.titolo});
-    if(!ov.holiday)for(const tipo of ["Permesso","Malattia","Assente"]){const names=[...ov.permits].filter(n=>(real[n]||"Permesso")===tipo).sort((a,b)=>a.localeCompare(b,"it"));if(names.length)extra.unshift({type:"permit",label:tipo+" · "+names.map(titolo).join(", ")});}
+    if(!ov.holiday)for(const tipo of ["Permesso","Malattia","Assenza","Assente"]){const names=[...ov.permits].filter(n=>(real[n]||"Permesso")===tipo).sort((a,b)=>a.localeCompare(b,"it"));if(names.length)extra.unshift({type:"permit",label:tipo+" · "+names.map(titolo).join(", ")});}
     return {day:g,date,shifts,extra,holiday:ov.holiday};
   });
   return {next:data.next,week:data.week,days,theme:$("vista").dataset.vistaTema||"light",hd:$("vista-hd").getAttribute("aria-pressed")==="true",updated:quando(S.aggiornato||new Date()),status:data.next?"Programma prossima settimana":S.bloccati?"Programma definitivo":"Programma settimanale"};

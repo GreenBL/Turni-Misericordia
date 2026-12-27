@@ -954,3 +954,48 @@ html[data-ui4="1"] #u4-top-controls:has(button[data-u4-top="installa"]:not([hidd
 html[data-ui4="1"] #u4-top-controls:has(button[data-u4-top="desktop-fullscreen"]:not([hidden]))~main .u4-page-intro :is(h1,small) {
   padding-right: 0;
 }
+
+#booking-days .booking-absence {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:calc(100% - 20px);
+  margin:0 10px 10px;
+  min-height:44px;
+  gap:8px;
+  padding:8px 12px;
+  color:var(--u4-muted);
+  background:transparent;
+  border:1px solid var(--u4-border);
+  border-radius:12px;
+  font:inherit;
+  font-weight:600;
+  font-size:14px;
+  cursor:pointer;
+}
+.booking-absence span {
+  display:grid;
+  place-items:center;
+  width:18px;
+  height:18px;
+  line-height:1;
+  border:1.5px solid currentColor;
+  border-radius:50%;
+}
+#booking-days .booking-absence[aria-pressed=true] {
+  background:color-mix(in srgb,var(--u4-accent) 10%,var(--u4-surface));
+  color:var(--u4-accent);
+  border-color:currentColor;
+}
+.booking-absence[aria-pressed=true] span {
+  background:var(--u4-accent);
+  color:var(--u4-on-accent);
+  border:none;
+}
+.booking-absence small {margin-left:auto;font-size:13px}
+#booking-jump button[data-absent=true] i {
+  visibility:visible;
+  width:13px;
+  height:3px;
+  border-radius:2px;
+}

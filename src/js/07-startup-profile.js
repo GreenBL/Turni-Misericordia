@@ -83,6 +83,15 @@ $("booking-clear").addEventListener("click",()=>{
 });
 $("booking-days").addEventListener("click",e=>{
   if(!bookingDraft||bookingBusy||!S.prenotazioni?.aperte||S.prenotazioni.settimana!==bookingDraft.week)return;
+  const absence=e.target.closest("[data-book-absence]");
+  if(absence&&!absence.disabled){
+    const i=Number(absence.dataset.bookAbsence),days=bookingDraft.absent;
+    if(days.has(i))days.delete(i);else days.add(i);
+    $("booking-feedback").textContent="";
+    bookingRender();
+    $("booking-days").querySelector('[data-book-absence="'+i+'"]')?.focus({preventScroll:true});
+    return;
+  }
   const slot=e.target.closest("[data-book-slot]"),clock=e.target.closest("[data-book-clock]"),range=e.target.closest("[data-book-range]");
   if(slot){const k=slot.dataset.bookSlot;if(slot.disabled||S.nonDisp.includes(k))return;bookingDraft.autoKeys.delete(k);if(bookingDraft.keys.has(k)){bookingDraft.keys.delete(k);delete bookingDraft.orari[k];if(bookingRange?.key===k)bookingRange=null;}else bookingDraft.keys.add(k);bookingRender();$("booking-days").querySelector('[data-book-slot="'+k+'"]')?.focus({preventScroll:true});}
   else if(clock){if(clock.disabled||S.nonDisp.includes(clock.dataset.bookClock))return;bookingDraft.autoKeys.delete(clock.dataset.bookClock);bookingRangeOpen(clock.dataset.bookClock);}
@@ -1023,7 +1032,7 @@ $("auth-admin-load").onclick=()=>authAdminRequest("auth_admin_list");
 $("auth-admin-generate").onclick=()=>{if(authAdminBusy||ccBusy||!ccAuthorized())return;try{const key=authRandomCode();$("auth-admin-key").hidden=true;$("auth-admin-key-text").value="";authAdminRequest("auth_admin_issue",{nome:$("auth-admin-who").value,key},key);}catch(e){$("auth-admin-status").textContent="Generazione sicura non disponibile.";}};
 $("auth-admin-copy").onclick=async()=>{const el=$("auth-admin-key-text");el.select();try{await navigator.clipboard.writeText(el.value);$("auth-admin-status").textContent="Chiave copiata.";}catch(e){$("auth-admin-status").textContent="Copia il testo selezionato.";}};
 
-const APP_BUILD="2.0.20261227.r0371";
+const APP_BUILD="2.0.20261227.r0372";
 // Measure only fragment navigation bars; no scroll listeners or animation-frame loops.
 function initFragmentGlass(){
  if(typeof ResizeObserver!=="function")return;

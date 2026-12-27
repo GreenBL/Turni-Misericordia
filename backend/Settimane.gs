@@ -84,7 +84,27 @@ function prenotazioniOrari_(turni,orari){
 }
 function prenotazioniStato_(w,nome){
   const st=leggiStato_(getFoglioPrenotazioni_());
-  return {settimana:w.prossima,aperte:w.aperte,disponibilita:disponibilitaLeggi_(w.prossima),slot:st.slot,orari:st.orari,miei:nome&&st.per[nome]?st.per[nome].turni:[]};
+  return {assenzeProtocol:1,settimana:w.prossima,aperte:w.aperte,disponibilita:disponibilitaLeggi_(w.prossima),slot:st.slot,orari:st.orari,miei:nome&&st.per[nome]?st.per[nome].turni:[]};
+}
+// Only generic, self-declared absences are editable from bookings.
+function prenotazioniAssenze_(d,week,nome,turni){
+  const v=disponibilitaLeggi_(week);
+  const old=[0,1,2,3,4,5,6].filter(i=>v.assenze[i]?.[nome]==="Assenza");
+  const days=d.assenze===undefined?old:d.assenze;
+  if(!Array.isArray(days)||days.length>7||days.some(i=>!Number.isInteger(i)||i<0||i>6)||new Set(days).size!==days.length)throw Error("Assenze non valide.");
+  const next=JSON.parse(JSON.stringify(v.assenze));
+  for(const i of old){
+    delete next[i][nome];
+    if(!Object.keys(next[i]).length)delete next[i];
+  }
+  for(const i of days){
+    if(next[i]?.[nome]||v.festivi.includes(i)&&!old.includes(i))throw Error("Giornata già coperta da un’assenza o festiva.");
+    if(turni.some(k=>Number(k[0])===i))throw Error("Turno e assenza non possono coincidere.");
+    if(!next[i])next[i]={};
+    next[i][nome]="Assenza";
+  }
+  const baseline=JSON.stringify(old);
+  return {v,next,changed:baseline!==JSON.stringify(days.slice().sort()),stale:d.assenze!==undefined&&d.assenzeBase!==baseline};
 }
 function prenotazioniSalvaSottoLock_(d,actor){
   const w=settimaneSottoLock_();
@@ -98,13 +118,27 @@ function prenotazioniSalvaSottoLock_(d,actor){
   const closed=ccConfig_().chiusi,locked=mine.filter(k=>closed.includes(k));
   const requested=validaTurni_(d.turni,mine),turni=[...new Set([...requested,...locked])];
   const requestedTimes=prenotazioniOrari_(requested,d.orari);for(const k of locked){delete requestedTimes[k];if(old[k])requestedTimes[k]=old[k];}
-  const orari=prenotazioniOrari_(turni,requestedTimes);disponibilitaValida_(w.prossima,nome,turni);
+  const orari=prenotazioniOrari_(turni,requestedTimes);
+  const abs=prenotazioniAssenze_(d,w.prossima,nome,turni);
   const current=fingerprint(mine,old),desired=fingerprint(turni,orari);
-  if(current===desired)return {ok:true,prenotazioni:prenotazioniStato_(w,nome)};
-  if(d.baseline!==current)return {ok:false,errore:"Le tue prenotazioni sono cambiate. Esci e riapri la schermata prima di riprovare.",prenotazioni:prenotazioniStato_(w,nome)};
+  if(current===desired&&!abs.changed)return {ok:true,prenotazioni:prenotazioniStato_(w,nome)};
+  if(d.baseline!==current||abs.stale)return {ok:false,errore:"Le tue prenotazioni sono cambiate. Esci e riapri la schermata prima di riprovare.",prenotazioni:prenotazioniStato_(w,nome)};
   const conflitti=turni.filter(k=>!st.slot[k].includes(nome)&&st.slot[k].length>=ccConfig_().capacita);
   if(conflitti.length)return {ok:false,errore:"Alcuni turni sono al completo.",conflitti,prenotazioni:prenotazioniStato_(w,nome)};
-  scriviTurniVolontario_(sh,st,nome,turni,orari);SpreadsheetApp.flush();
+  // Validate against the proposed state before touching either store. The
+  // doPost lock covers both writes. A retry of an identical save is a no-op.
+  const before=abs.v.assenze,key="DISP_ASS_"+w.prossima;
+  abs.v.assenze=abs.next;
+  let stored=false;
+  try{
+    disponibilitaValida_(w.prossima,nome,turni);
+    if(abs.changed){proprieta_().setProperty(key,JSON.stringify(abs.next));stored=true;}
+    if(current!==desired){scriviTurniVolontario_(sh,st,nome,turni,orari);SpreadsheetApp.flush();}
+  }catch(error){
+    abs.v.assenze=before;
+    if(stored)proprieta_().setProperty(key,JSON.stringify(before));
+    throw error;
+  }
   return {ok:true,prenotazioni:prenotazioniStato_(w,nome)};
 }
 // Optional clock trigger, in addition to the authoritative check on every API read/write.

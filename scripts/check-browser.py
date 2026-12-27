@@ -22,10 +22,11 @@ window.fetch=async (url,options)=>{
     const payload=JSON.parse(options?.body||"{}");
     const role=window.testRole,st=demoComponi("VALENTI");
     if(payload.azione==="prenotazioni_salva"){
-      saves.push({keys:payload.turni,hours:payload.orari});
+      saves.push({keys:payload.turni,hours:payload.orari,absent:payload.assenze});
       if(saves.length===1)return Response.json({ok:true,authProtocol:1});
     }
-    const next={aperte:true,settimana:spostaData(demoSettimana,7),slot:st.slot,
+    const assenze=Object.fromEntries((saves.at(-1)?.absent||[]).map(d=>[d,{VALENTI:"Assenza"}]));
+    const next={aperte:true,assenzeProtocol:1,disponibilita:{festivi:[5],assenze:{...assenze,4:{VALENTI:"Permesso"}}},settimana:spostaData(demoSettimana,7),slot:st.slot,
                 miei:saves.at(-1)?.keys||st.miei,orari:{"0-M":{VALENTI:"08:00–12:00"}}};
     return Response.json({...st,bloccati:true,disponibilitaProtocol:1,servizi:[],authProtocol:1,authReady:true,
       rolesProtocol:1,authNome:["guest","supervisor"].includes(role)?role:"VALENTI",
@@ -138,7 +139,17 @@ def check(browser, base, role, width, theme):
         locked = el('[data-book-slot="0-M"]')
         expect(locked).to_be_disabled()
         expect(locked).to_have_attribute("aria-pressed","true")
+        for day in [0,4,5]:
+            expect(el(f'[data-book-absence="{day}"]')).to_have_count(0)
+        absent = el('[data-book-absence="3"]')
+        absent.click()
+        expect(el('[data-book-slot="3-M"]')).to_be_disabled()
+        expect(jump.nth(3)).to_have_attribute("data-absent","true")
+        absent.click()
+        expect(el('[data-book-slot="3-M"]')).to_be_enabled()
+        absent.click()
         el('[data-book-slot="2-P"]').click()
+        expect(el('[data-book-absence="2"]')).to_have_count(0)
         el('[data-book-clock="2-P"]').click()
         el('#booking-from').press("ArrowRight")
         el('[data-book-range="confirm"]').click()
@@ -149,10 +160,18 @@ def check(browser, base, role, width, theme):
         el("#booking-save").click()
         expect(el("#booking-feedback")).to_contain_text("non confermato")
         assert page.evaluate("saves.length") == 1
+        assert page.evaluate("saves[0].absent") == [3]
         assert page.evaluate("saves[0].keys.sort()") == ["0-M","2-P"]
         assert page.evaluate("saves[0].hours['0-M']") == "08:00–12:00"
         el("#booking-save").click()
         expect(el("#booking-panel")).to_be_hidden()
+        el("#booking-home-cta").click()
+        expect(absent).to_have_attribute("aria-pressed","true")
+        absent.click()
+        expect(el("#booking-save")).to_be_enabled()
+        el("#booking-save").click()
+        expect(el("#booking-panel")).to_be_hidden()
+        assert page.evaluate("saves.at(-1).absent") == []
         el('[data-u4-top="apri-impostazioni"]').click()
         expect(el("#settings-panel")).to_have_class(re.compile(r'.*aperta.*'))
         assert page.evaluate("updateBlocked() && !updateBlocked(true)")
