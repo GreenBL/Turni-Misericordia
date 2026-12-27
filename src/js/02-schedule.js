@@ -105,10 +105,39 @@ function bookingFooter(){
   }
   if(!valid){$("booking-feedback").textContent="Le prenotazioni di questa settimana sono terminate.";document.querySelectorAll("#booking-days button,#booking-days input").forEach(el=>{el.disabled=true;});}
 }
+function bookingJumpPaint(d){
+  const strip=$("booking-jump");
+  if(strip.dataset.week!==d.week){
+    strip.dataset.week=d.week;
+    strip.replaceChildren(...GIORNI.map((day,i)=>{
+      const button=document.createElement("button");
+      button.type="button";
+      const label=document.createElement("small"),number=document.createElement("strong");
+      label.textContent=day.slice(0,3);
+      number.textContent=String(Number(spostaData(d.week,i).slice(-2)));
+      button.append(label," ",number,document.createElement("i"));
+      button.addEventListener("click",()=>{
+        const card=$("booking-days").children[i];
+        if(!card)return;
+        card.tabIndex=-1;
+        card.focus({preventScroll:true});
+        card.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+      });
+      return button;
+    }));
+  }
+  [...strip.children].forEach((button,i)=>{
+    const count=Number(d.keys.has(i+"-M"))+Number(d.keys.has(i+"-P"));
+    button.dataset.count=String(count);
+    const date=spostaData(d.week,i);
+    button.setAttribute("aria-label",GIORNI[i].slice(0,3)+" "+Number(date.slice(-2))+" · "+GIORNI[i]+" "+dataIT(date)+" · "+(count===1?"1 turno scelto":count+" turni scelti"));
+  });
+}
 function bookingRender(){
   if(!bookingDraft)return;
   const d=bookingDraft,p=d.remote;
   $("booking-period").textContent=periodoBreve(d.week);
+  bookingJumpPaint(d);
   $("booking-days").innerHTML=GIORNI.map((g,i)=>{
     const label=esc(g+" "+dataIT(spostaData(d.week,i)).slice(0,5)),dayLocked=["M","P"].every(t=>S.nonDisp.includes(i+"-"+t));
     if(availabilityHoliday(d.week,i))return '<article class="booking-day avail-holiday-day"><h3>'+label+'</h3>'+availabilityHolidayHTML(true)+'<div class="booking-events"></div></article>';
@@ -118,11 +147,15 @@ function bookingRender(){
       const total=others.length+(mine?1:0),dots=Array.from({length:Math.max(S.cap,total)},(_,j)=>'<span class="'+(j>=S.cap?"extra":j<others.length?"altro":mine&&j===others.length?"mio":"")+'"></span>').join("");
       const label=closed?(mine?"Assegnato · bloccato":"Non disponibile"):mine?"Scelto da te":full?"Al completo":S.cap-others.length===1?"1 posto libero":(S.cap-others.length)+" posti liberi";
       const maleIndicator=!closed&&bookingHasMale(others,mine,localIdentity)?'<span class="booking-male" role="img" aria-label="Almeno un volontario uomo" title="Almeno un volontario uomo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="15" r="6"/><path d="M13.25 10.75 21 3M15 3h6v6"/></svg></span>':"";
-      const names=[...others,...(mine?[localIdentity]:[])].map(n=>{const own=n===localIdentity,time=own?d.orari[k]:bookingTimeLabel(k,n,p.orari),name=esc(titolo(n));return (own?'<strong class="booking-own-name">'+name+'</strong>':name)+(time?" · "+esc(time):"");}).join(", ");
+      const names=[...others,...(mine?[localIdentity]:[])].map(n=>{const own=n===localIdentity,time=own?d.orari[k]:bookingTimeLabel(k,n,p.orari),name=esc(titolo(n));return (own?'<strong class="booking-own-name">'+name+'</strong>':name)+(time?' <span class="booking-time">'+esc(time)+'</span>':"");}).join(", ");
       return '<div class="booking-slot-wrap"><button type="button" class="slot" data-book-slot="'+k+'" data-u4-book-state="'+(closed?(mine?'assigned':'closed'):mine?'selected':full?'full':'available')+'" aria-pressed="'+mine+'" '+(disabled?"disabled":"")+'><span class="tick" aria-hidden="true">'+SVG_TICK+'</span><span class="riga1"><span class="ico">'+(t==="M"?SVG_SOLE:SVG_TRAMONTO)+'</span><span>'+(t==="M"?"Mattina":"Pomeriggio")+'</span></span><span class="booking-slot-meta"><span class="dots">'+dots+'</span>'+maleIndicator+'</span><span class="st">'+esc(label)+'</span><span class="nomi">'+names+'</span></button>'+(mine&&!closed?'<button type="button" class="booking-clock" data-book-clock="'+k+'" aria-expanded="'+(bookingRange?.key===k)+'" '+(bookingBusy?"disabled":"")+'>'+bookingClockSvg+esc(d.orari[k]||"Orario")+'</button>':"")+'</div>';
     }).join("");
     return '<article class="booking-day'+(dayLocked?' booking-day-locked':'')+'"><h3>'+label+(dayLocked?'<small class="booking-day-locked-label">Prenotazioni bloccate · assegnazioni riservate all’admin</small>':'')+'</h3><div class="booking-day-grid"'+(dayLocked?' inert':'')+'>'+cards+(bookingRange&&Number(bookingRange.key[0])===i?bookingRangeHTML():"")+'</div>'+availabilityHTML(d.week,i,true)+'<div class="booking-events"></div></article>';
   }).join("");
+  for(const card of $("booking-days").children){
+    const heading=card.querySelector("h3");
+    if(heading)card.setAttribute("aria-label",heading.textContent);
+  }
   bookingRangeDraw();bookingFooter();bookingEventsPaint();
 }
 function bookingEventsPaint(){

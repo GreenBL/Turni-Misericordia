@@ -326,6 +326,12 @@ window.registroOpen=(()=>{
     if(g&&sheet.classList.contains("aperta")){
       const date=spostaData(g.settimana,g.d),title=new Date(date+"T12:00Z").toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"});
       $("giorno-menu-title").textContent=title[0].toUpperCase()+title.slice(1);
+      const status=$("gd-status");
+      const assigned=["M","P"].filter(t=>S.slot[g.d+"-"+t]?.includes(localIdentity));
+      status.hidden=keys.length>0||g.settimana!==S.settimana;
+      status.textContent=availabilityHoliday(g.settimana,g.d)?"Giorno festivo":
+        availabilityAbsences(g.settimana,g.d)[localIdentity]?"Assenza registrata":
+        assigned.length?"In turno · "+assigned.map(t=>t==="M"?"Mattina":"Pomeriggio").join(" e "):"Non sei in turno";
     }
     mine.hidden=!keys.length;
     const markup=keys.map(key=>{

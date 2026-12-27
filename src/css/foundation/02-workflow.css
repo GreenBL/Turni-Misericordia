@@ -30,12 +30,85 @@ html[data-ui4="1"] .booking-content {
   grid-template-columns: minmax(0,1fr);
 }
 
-html[data-ui4="1"] .booking-heading {
-  align-items: flex-start;
+html[data-ui4="1"] #booking-panel .booking-week {
+  padding: 14px 12px 10px;
+  border-radius: var(--u4-radius);
 }
 
+html[data-ui4="1"] .booking-heading {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.booking-week .booking-open-label {
+  color: inherit;
+  font-weight: 600;
+}
+
+.booking-week .booking-open-label i {
+  background: #64e9b4;
+  animation: none;
+}
+
+.booking-week .booking-open-label[data-closed="1"] i {
+  background: #f9bca1;
+}
+
+.booking-time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+#booking-jump {
+  display: grid;
+  grid-template-columns: repeat(7,minmax(0,1fr));
+  gap: 3px;
+  margin-top: 12px;
+}
+
+#booking-jump button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  font: inherit;
+  min-height: 56px;
+  padding: 3px 0;
+  border: 0;
+  border-radius: 12px;
+  color: inherit;
+  background: #ffffff0d;
+  cursor: pointer;
+}
+
+#booking-jump small {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+#booking-jump strong {
+  font-size: 17px;
+  line-height: 1.1;
+}
+
+#booking-jump button:not([data-count="0"]) {
+  background: var(--u4-accent);
+  color: var(--u4-on-accent);
+}
+
+#booking-jump i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+#booking-jump [data-count="0"] i { visibility: hidden; }
+#booking-jump [data-count="2"] i { transform: translateX(-4px); box-shadow: 8px 0 currentColor; }
+#booking-jump button:active { scale: .96; }
+#booking-days .booking-day:focus { outline: 2px solid var(--u4-accent); outline-offset: -2px; }
+
 html[data-ui4="1"] .booking-heading h2 {
-  font-size: clamp(18px,5.2vw,26px);
+  color: inherit;
+  font-size: clamp(16px,4.6vw,22px);
   letter-spacing: -.04em;
 }
 
@@ -89,9 +162,9 @@ html[data-ui4="1"] #u4-booking-stats {
 html[data-ui4="1"] .booking-day {
   background: var(--u4-surface);
   border: 1px solid var(--u4-border);
-  border-radius: 16px;
-  box-shadow: none;
-  margin-bottom: 10px;
+  border-radius: var(--u4-radius);
+  box-shadow: var(--u4-lift);
+  margin: 0;
   overflow: hidden;
 }
 
@@ -130,9 +203,11 @@ html[data-ui4="1"] .booking-slot-wrap .slot .st {
 }
 
 html[data-ui4="1"] .booking-slot-wrap .slot .nomi {
-  font-size: 11px;
+  display: block;
+  overflow: visible;
+  font-size: 12px;
   color: var(--u4-text);
-  line-height: 1.5;
+  line-height: 1.45;
 }
 
 html[data-ui4="1"] .booking-slot-wrap .slot[aria-pressed="true"]:not(:disabled) {
@@ -145,6 +220,10 @@ html[data-ui4="1"] .booking-slot-wrap .slot[aria-pressed="true"]:not(:disabled) 
   color: var(--u4-accent);
 }
 
+html[data-ui4="1"] .booking-slot-wrap .slot[data-u4-book-state="assigned"] :is(.ico,.booking-male) {
+  color: var(--u4-muted);
+}
+
 html[data-ui4="1"] .booking-slot-wrap .slot[data-u4-book-state="assigned"] {
   background: var(--u4-inset);
   border-style: dashed;
@@ -153,11 +232,14 @@ html[data-ui4="1"] .booking-slot-wrap .slot[data-u4-book-state="assigned"] {
 
 html[data-ui4="1"] .booking-slot-wrap .slot[data-u4-book-state="closed"],
 html[data-ui4="1"] .booking-slot-wrap .slot[data-u4-book-state="full"] {
-  opacity: .6;
+  opacity: 1;
+  background: var(--u4-surface);
+  border-style: dashed;
+  color: var(--u4-muted);
 }
 
 html[data-ui4="1"] .booking-day-locked .booking-day-grid {
-  opacity: .8;
+  opacity: 1;
 }
 
 html[data-ui4="1"] .booking-day-locked-label {
@@ -221,28 +303,6 @@ html[data-ui4="1"] :is(#rq-foglio,#srv-foglio,#sp-foglio) .sh-info {
   color: var(--u4-muted);
 }
 
-html[data-ui4="1"] #u4-rq-progress {
-  display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-  gap: 5px;
-  margin: 12px 0;
-}
-
-#u4-rq-progress span {
-  padding: 8px 4px;
-  text-align: center;
-  border-radius: 8px;
-  background: var(--u4-inset);
-  color: var(--u4-muted);
-  font-size: 11px;
-  font-weight: 650;
-}
-
-#u4-rq-progress span[data-done="true"] {
-  background: color-mix(in srgb,var(--u4-accent) 14%,var(--u4-surface));
-  color: var(--u4-accent);
-}
-
 html[data-ui4="1"] #rq-tipo {
   gap: 8px;
 }
@@ -252,10 +312,10 @@ html[data-ui4="1"] #rq-tipo .opz:not([hidden]) {
   align-items: center;
   text-align: left;
   gap: 8px;
-  min-height: 70px;
-  padding: 10px;
-  border-radius: 12px;
-  background: var(--u4-inset);
+  min-height: 64px;
+  padding: 9px;
+  border-radius: 14px;
+  background: var(--u4-surface);
   border: 1px solid var(--u4-border);
 }
 
@@ -264,21 +324,31 @@ html[data-ui4="1"] #rq-tipo .opz[aria-pressed="true"] {
   background: color-mix(in srgb,var(--u4-accent) 12%,var(--u4-surface));
 }
 
+html[data-ui4="1"] #rq-tipo .opz .avail-copy {
+  display: grid;
+  gap: 3px;
+  text-align: left;
+}
+
 html[data-ui4="1"] #rq-tipo .avail-copy strong {
   font-size: 13px;
   color: var(--u4-text);
 }
 
 html[data-ui4="1"] #rq-tipo .avail-copy small {
-  font-size: 10px;
+  margin: 0;
+  justify-self: start;
+  font-size: 11px;
+  text-align: left;
   color: var(--u4-muted);
 }
 
 html[data-ui4="1"] .rq-date-week {
   border: 1px solid var(--u4-border);
-  background: transparent;
-  border-radius: 14px;
-  padding: 9px;
+  background: var(--u4-surface);
+  border-radius: var(--u4-radius);
+  box-shadow: var(--u4-lift);
+  padding: 11px 9px 9px;
 }
 
 html[data-ui4="1"] .rq-date-grid {
@@ -295,7 +365,29 @@ html[data-ui4="1"] .rq-date-grid .opz {
   color: var(--u4-text);
 }
 
-html[data-ui4="1"] .rq-date-grid .opz[aria-pressed="true"] {
+html[data-ui4="1"] #rq-giorno .rq-date-heading {
+  flex-wrap: wrap;
+  padding-inline: 3px;
+}
+
+html[data-ui4="1"] #rq-giorno .opz {
+  border: 0;
+  background: transparent;
+}
+
+html[data-ui4="1"] #rq-giorno .opz span {
+  color: inherit;
+}
+
+html[data-ui4="1"] #rq-giorno .opz[aria-current="date"] {
+  box-shadow: inset 0 0 0 1px var(--u4-accent);
+}
+
+html[data-ui4="1"] #rq-giorno .opz.ha[aria-pressed=true] i {
+  background: currentColor;
+}
+
+html[data-ui4="1"] #rq-giorno .opz[aria-pressed="true"] {
   background: var(--u4-accent);
   color: var(--u4-on-accent);
   border-color: var(--u4-accent);

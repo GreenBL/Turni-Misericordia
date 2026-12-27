@@ -92,8 +92,13 @@ html[data-ui4="1"] .u4-page-sheet .sh-foglio :is(input,textarea,select)[aria-inv
 }
 
 @media (max-width:350px) {
-  html[data-ui4="1"] #rq-foglio #rq-tipo {
-    grid-template-columns: 1fr;
+  html[data-ui4="1"] #rq-foglio #rq-tipo .opz:not([hidden]) {
+    padding: 8px 6px;
+    gap: 5px;
+  }
+  html[data-ui4="1"] #rq-tipo .avail-icon {
+    width: 23px;
+    height: 26px;
   }
 
   html[data-ui4="1"] .u4-page-sheet .sh-azioni button {
@@ -107,7 +112,8 @@ html[data-ui4="1"] #pannello-turni:has(#u4-week:not([hidden])) #u4-period-captio
 }
 
 /* The week always uses a dark surface, including in light mode. */
-html[data-ui4="1"] #u4-week:not([hidden]) {
+html[data-ui4="1"] #u4-week:not([hidden]),
+html[data-ui4="1"] #booking-panel .booking-week {
   padding: 5px 12px 3px;
   gap: 4px;
   --u4-text: #fff;

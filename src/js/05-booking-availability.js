@@ -430,6 +430,8 @@ function apriGiornoMenu(d){
   if(!S.pronto||!Number.isInteger(d)||d<0||d>6||giornoPassato(d))return;
   giornoMenu={d,settimana:S.settimana};
   $("giorno-menu-title").textContent=GIORNI[d]+(S.settimana?" "+dataIT(spostaData(S.settimana,d)):"");
+  $("giorno-menu-richiesta").querySelector("small").textContent=S.disponibilitaProtocol
+    ?"Spostamento, permesso, malattia o scambio.":"Spostamento o permesso.";
   $("giorno-menu-servizio").disabled=!S.serviziDisponibili;
   $("giorno-menu-servizio").querySelector("small").textContent=S.serviziDisponibili?"Indica orario e partecipanti.":"Richiede aggiornamento Apps Script.";
   apriOverlay("giorno-menu","giorno-menu-foglio","giorno-menu-richiesta");
@@ -513,15 +515,16 @@ function rqPaint() {
     b.classList.toggle("ha",assigned);b.dataset.holiday=String(holiday);
     b.disabled=rq.invio||rqUnavailable(w,d);
     const status=holiday?"Festivo":absence?"Assenza già registrata":past?"Data trascorsa":assigned?"Turno assegnato":"Nessun turno assegnato";
-    b.setAttribute("aria-label",GIORNI[d]+" "+dataIT(spostaData(w,d))+" · "+status);b.title=status;
+    b.setAttribute("aria-label",GIORNI[d].slice(0,3)+" "+spostaData(w,d).slice(-2)+" · "+GIORNI[d]+" "+dataIT(spostaData(w,d))+" · "+status);
+    b.title=status;
+    if(spostaData(w,d)===giornoRoma())b.setAttribute("aria-current","date");else b.removeAttribute("aria-current");
   });
   const hint=({Permesso:"L’assenza copre l’intera giornata dopo l’approvazione.",Malattia:"L’assenza copre l’intera giornata. Non inserire dati sanitari.",Spostamento:"Richiedi il cambio della fascia oraria.",Scambio:"Proponi uno scambio con un altro volontario."})[rq.tipo];
   $("rq-context").textContent=hint+" La richiesta resta in attesa di gestione.";
   $("rq-invia").disabled=rq.invio||!rq.vol||rq.giorno===null;
   $("rq-annulla").disabled=rq.invio;
   if(document.documentElement.dataset.ui4==="1"){
-    const progress=$("u4-rq-progress"),review=$("u4-rq-review");
-    if(progress)progress.querySelectorAll("[data-rq-step]").forEach(el=>{const step=Number(el.dataset.rqStep);el.dataset.done=String(step===1||step===2&&rq.giorno!==null||step===3&&!!rq.vol&&rq.giorno!==null);});
+    const review=$("u4-rq-review");
     if(review)review.textContent=rq.giorno===null?"Seleziona una data per verificare la richiesta.":rq.tipo+" · "+GIORNI[rq.giorno]+" "+dataIT(spostaData(rq.settimana,rq.giorno))+(rq.vol?" · "+titolo(rq.vol):"");
   }
 }
@@ -537,7 +540,7 @@ function apriRichiesta(giorno = null) {
   $("rq-nota").value="";$("rq-errore").textContent="";
   $("rq-person-field").hidden=authMode==="secure";
   $("rq-chi").innerHTML=authMode==="secure"?"":S.volontari.map(v=>'<button type="button" class="opz" data-v="'+esc(v.nome)+'" aria-pressed="false">'+esc(titolo(v.nome))+'</button>').join("");
-  $("rq-giorno").innerHTML=rqWeeks().map(w=>'<div class="rq-date-week"><div class="rq-date-heading"><strong>'+esc(w===S.settimana?"Questa settimana":"Prossima settimana")+'</strong><span>'+esc(periodoSettimana(w))+'</span></div><div class="rq-date-grid">'+GIORNI.map((g,d)=>'<button type="button" class="opz" data-w="'+esc(w)+'" data-g="'+d+'" aria-pressed="false"><span>'+esc(g.slice(0,3))+'</span><strong>'+esc(dataIT(spostaData(w,d)).slice(0,2))+'</strong><i aria-hidden="true"></i></button>').join("")+'</div></div>').join("")+'<div class="rq-date-legend"><i></i>Turno assegnato · Le date non disponibili sono attenuate</div>';
+  $("rq-giorno").innerHTML=rqWeeks().map(w=>'<div class="rq-date-week"><div class="rq-date-heading"><strong>'+esc(w===S.settimana?"Questa settimana":"Prossima settimana")+'</strong><span>'+esc(periodoBreve(w))+'</span></div><div class="rq-date-grid">'+GIORNI.map((g,d)=>'<button type="button" class="opz" data-w="'+esc(w)+'" data-g="'+d+'" aria-pressed="false"><span>'+esc(g.slice(0,3))+'</span> <strong>'+esc(dataIT(spostaData(w,d)).slice(0,2))+'</strong><i aria-hidden="true"></i></button>').join("")+'</div></div>').join("")+'<div class="rq-date-legend"><i></i>Turno assegnato · Le date non disponibili sono attenuate</div>';
   rqPaint();
   apriOverlay("richiesta","rq-foglio",null);
 }

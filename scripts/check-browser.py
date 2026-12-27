@@ -27,7 +27,7 @@ window.fetch=async (url,options)=>{
     }
     const next={aperte:true,settimana:spostaData(demoSettimana,7),slot:st.slot,
                 miei:saves.at(-1)?.keys||st.miei,orari:{"0-M":{VALENTI:"08:00–12:00"}}};
-    return Response.json({...st,bloccati:true,authProtocol:1,authReady:true,
+    return Response.json({...st,bloccati:true,disponibilitaProtocol:1,servizi:[],authProtocol:1,authReady:true,
       rolesProtocol:1,authNome:["guest","supervisor"].includes(role)?role:"VALENTI",
       authRole:role,versione:"settimane-2",eventi:[],nonDisponibili:["0-M","6-M","6-P"],
       prenotazioni:next});
@@ -116,9 +116,25 @@ def check(browser, base, role, width, theme):
             el("#u4-week-all").click()
         expect(el("#settimana > .sg:visible")).to_have_count(7)
         el("#u4-today").click()
+        page.evaluate("apriGiornoMenu(6)")
+        el("#giorno-menu-richiesta").click()
+        expect(el("#rq-tipo button:visible")).to_have_count(4)
+        weeks = el("#rq-giorno .rq-date-week")
+        expect(weeks).to_have_count(2)
+        weeks.last.locator('[data-g="2"]').click()
+        el('#rq-tipo [data-t="Malattia"]').click()
+        expect(el("#rq-note-field")).to_be_hidden()
+        page.keyboard.press("Escape")
+        page.wait_for_function("!document.documentElement.dataset.u4OverlayOpen")
         el("#booking-home-cta").click()
+        jump = el("#booking-jump button")
+        expect(jump).to_have_count(7)
+        jump.nth(2).click()
+        assert page.evaluate("document.activeElement===$('booking-days').children[2] && !bookingDirty()")
         assert page.evaluate("updateBlocked(true)")
         el("#booking-clear").click()
+        expect(jump.first).to_have_attribute("data-count","1")
+        expect(jump.nth(1)).to_have_attribute("data-count","0")
         locked = el('[data-book-slot="0-M"]')
         expect(locked).to_be_disabled()
         expect(locked).to_have_attribute("aria-pressed","true")
