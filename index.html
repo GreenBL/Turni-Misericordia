@@ -21,8 +21,8 @@
 </script>
 <meta name="theme-color" content="#0b1422">
 <script>try{if(localStorage.getItem("turni-tema")==="light"){document.documentElement.dataset.tema="light";document.querySelector('meta[name="theme-color"]').content="#f3f6fb";}}catch(e){}</script>
-<meta name="radio-worklet" content="assets/r0373/radio-mic.js">
-<link rel="stylesheet" href="assets/r0373/early.css">
+<meta name="radio-worklet" content="assets/r0374/radio-mic.js">
+<link rel="stylesheet" href="assets/r0374/early.css">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -36,9 +36,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>try{if(localStorage.getItem("turni-tema")==="light")document.documentElement.dataset.tema="light";if(localStorage.getItem("turni-minimal")==="1")document.documentElement.dataset.minimal="1";const p=localStorage.getItem("turni-identita");document.documentElement.dataset.auth="pending";document.documentElement.dataset.identity=p==="guest"?"guest":p?"member":"unset"}catch(e){}</script>
-<link rel="stylesheet" href="assets/r0373/app.css">
-<link rel="stylesheet" href="assets/r0373/foundation.css">
-<link rel="stylesheet" href="assets/r0373/registro.css">
+<link rel="stylesheet" href="assets/r0374/app.css">
+<link rel="stylesheet" href="assets/r0374/foundation.css">
+<link rel="stylesheet" href="assets/r0374/registro.css">
 </head>
 <body>
 <div id="startup-splash" data-phase="init" aria-label="Caricamento turni">
@@ -405,18 +405,33 @@
       <button type="button" id="comms-radio" aria-pressed="false" aria-controls="radio-panel">Radio</button>
     </div>
     <section id="radio-panel" aria-label="Radio SCU Marineo" hidden>
-      <div id="radio-dial">
-        <div class="radio-channel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8 8a6 6 0 0 0 0 8m8 0a6 6 0 0 0 0-8M5 5a10 10 0 0 0 0 14m14 0a10 10 0 0 0 0-14"/></svg>SCU Marineo<span>CH 01</span></div>
-        <div id="radio-state" role="status">Disconnesso</div>
-        <button id="radio-talk" type="button" disabled aria-label="Tieni premuto per parlare" aria-pressed="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-3 0h6"/></svg>
-        </button>
-        <div id="radio-meter" aria-hidden="true"></div>
-        <strong id="radio-hint">Entra per ascoltare</strong>
-      </div>
-      <div id="radio-actions">
-        <button type="button" id="radio-join">Entra nel canale</button>
-        <button type="button" id="radio-mic" hidden>Abilita microfono</button>
+      <div id="radio-dial" data-mode="off">
+        <div class="rd-face">
+          <div class="rd-brand" aria-hidden="true"><i></i>MISERICORDIA<span class="rd-light"></span></div>
+          <div class="rd-grille" aria-hidden="true"></div>
+          <div class="rd-glass">
+            <div class="rd-lcd">
+              <div class="rd-line">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22V10M5 3l7 8 7-8M12 3v8"/></svg>
+                <span>CH 01</span><b id="radio-mode">OFF</b>
+                <span class="rd-vol">VOL <output id="radio-volume" aria-label="Volume radio">10</output></span>
+              </div>
+              <svg id="radio-name" viewBox="0 0 65 7" role="img" aria-label="SCU Marineo"></svg>
+              <div id="radio-state" role="status">Disconnesso</div>
+              <div id="radio-meter" aria-hidden="true"></div>
+            </div>
+          </div>
+          <div id="radio-actions">
+            <button type="button" id="radio-join"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M6.5 5.5a9 9 0 1 0 11 0"/></svg><span>Entra nel canale</span></button>
+            <button type="button" id="radio-mic" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-3 0h6"/></svg><span>Abilita microfono</span></button>
+          </div>
+          <div class="rd-controls">
+            <button type="button" id="radio-down" aria-label="− VOL · Abbassa volume"><span>−</span>VOL</button>
+            <button id="radio-talk" type="button" disabled aria-label="PTT · Tieni premuto per parlare" aria-pressed="false" aria-describedby="radio-hint">PTT</button>
+            <button type="button" id="radio-up" aria-label="+ VOL · Alza volume"><span>+</span>VOL</button>
+          </div>
+          <strong id="radio-hint">Entra per ascoltare</strong>
+        </div>
       </div>
       <p id="radio-info" role="status"></p>
       <div id="radio-people" hidden>
@@ -739,9 +754,9 @@ window.__turniBootOK=function(){window.__turniBootStarted=true;clearTimeout(time
 })();
 </script>
 <dialog id="sup-sign-dialog" aria-labelledby="sup-sign-title"><form id="sup-sign-form"><header><div><h2 id="sup-sign-title">Firma presenza</h2><p id="sup-sign-date"></p></div><button type="button" id="sup-sign-close" aria-label="Chiudi">×</button></header><label>Volontario<select id="sup-sign-person" data-system-select required></select></label><div class="sup-sign-times"><label>Entrata<input id="sup-sign-in" type="time" required step="60"></label><label>Uscita<input id="sup-sign-out" type="time" required step="60"></label></div><p id="sup-sign-duration" aria-live="polite"></p><p id="sup-sign-error" role="alert"></p><button type="submit" class="sup-sign-save">Salva firma</button></form></dialog>
-<script src="assets/r0373/app.js"></script>
-<script src="assets/r0373/registro.js"></script>
-<script src="assets/r0373/foundation.js"></script>
+<script src="assets/r0374/app.js"></script>
+<script src="assets/r0374/registro.js"></script>
+<script src="assets/r0374/foundation.js"></script>
 
 </body>
 </html>

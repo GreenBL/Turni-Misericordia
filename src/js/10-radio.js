@@ -5,6 +5,30 @@ const radioPanel=(()=>{
   const worklet=document.querySelector('meta[name="radio-worklet"]').content;
   const bars=Array.from({length:25},()=>el("meter").appendChild(document.createElement("i")));
   let session=null,fade,inviteUntil=0,inviteTimer;
+  // A seven-row dot matrix for the fixed call sign. Status text stays selectable.
+  const glyphs={
+    S:[15,16,16,14,1,1,30],C:[14,17,16,16,16,17,14],U:[17,17,17,17,17,17,14],
+    M:[17,27,21,21,17,17,17],A:[14,17,17,31,17,17,17],R:[30,17,17,30,20,18,17],
+    I:[31,4,4,4,4,4,31],N:[17,25,25,21,19,19,17],E:[31,16,16,30,16,16,31],O:[14,17,17,17,17,17,14]
+  };
+  const matrix=document.createElementNS("http://www.w3.org/2000/svg","path");
+  let dots="";
+  [..."SCU MARINEO"].forEach((letter,x)=>glyphs[letter]?.forEach((row,y)=>{
+    for(let i=0;i<5;i++)if(row&(16>>i))dots+="M"+(x*6+i)+" "+y+"h.88v.88h-.88Z";
+  }));
+  matrix.setAttribute("d",dots);
+  el("name").append(matrix);
+  let volume=10;
+  function setVolume(value){
+    volume=Math.max(0,Math.min(10,value));
+    el("volume").textContent=String(volume).padStart(2,"0");
+    el("up").disabled=volume===10;
+    el("down").disabled=volume===0;
+    if(session?.output)session.output.gain.setTargetAtTime(volume/10,session.audio.currentTime,.012);
+  }
+  el("down").onclick=()=>setVolume(volume-1);
+  el("up").onclick=()=>setVolume(volume+1);
+  setVolume(volume);
   const info=t=>el("info").textContent=t;
   const send=(s,msg)=>{if(s?.ws?.readyState===1)s.ws.send(msg);};
   function show(on){
@@ -16,15 +40,19 @@ const radioPanel=(()=>{
   }
   function paint(){
     const s=session,live=!!s?.live,remote=s?.speaker&&s.speaker!==s.name;
+    const mode=!s?"off":!live?"link":s.tx?"tx":remote?"rx":"on";
+    el("dial").dataset.mode=mode;
+    el("mode").textContent=mode.toUpperCase();
     el("state").textContent=!s?"Disconnesso":!live?"Connessione…":s.tx?"In trasmissione":remote?titolo(s.speaker)+" parla":"In ascolto";
     el("hint").textContent=!s?"Entra per ascoltare":!live?"Accesso al canale":remote?"Canale occupato":s.tx?"Rilascia per ascoltare":s.held?"Attendi il segnale":s.track?"Tieni premuto per parlare":"Microfono spento";
     talk.disabled=!live||!s.track||!!remote;
     talk.setAttribute("aria-pressed",String(!!s?.tx));
     join.dataset.on=String(!!s);
-    join.textContent=live?"Esci dal canale":s?"Annulla":"Entra nel canale";
+    join.querySelector("span").textContent=live?"Esci dal canale":s?"Annulla":"Entra nel canale";
     mic.hidden=!live;
     mic.disabled=!!s?.pending||!!s?.held;
-    mic.textContent=s?.track?"Spegni microfono":s?.pending?"Attendi…":"Abilita microfono";
+    mic.setAttribute("aria-pressed",String(!!s?.track));
+    mic.querySelector("span").textContent=s?.track?"Spegni microfono":s?.pending?"Attendi…":"Abilita microfono";
     el("people").hidden=!live;
     el("wake-row").hidden=!live||!("wakeLock" in navigator);
     el("call").disabled=!!s?.calling||inviteUntil>Date.now();
@@ -36,20 +64,22 @@ const radioPanel=(()=>{
       return li;
     }));
   }
+  function clearMeter(){
+    for(const bar of bars)bar.classList.remove("lit");
+  }
   function meter(samples){
     if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-    bars.forEach((bar,i)=>{
-      let peak=0;
-      for(let j=i*50;j<(i+1)*50;j++)peak=Math.max(peak,Math.abs(samples[j]));
-      bar.style.height=Math.round(4+26*Math.sqrt(peak/32768))+"px";
-    });
+    let peak=0;
+    for(const v of samples)peak=Math.max(peak,Math.abs(v));
+    const level=Math.round(bars.length*Math.sqrt(peak/32768));
+    bars.forEach((bar,i)=>bar.classList.toggle("lit",i<level));
     clearTimeout(fade);
-    fade=setTimeout(()=>bars.forEach(b=>b.style.height="4px"),150);
+    fade=setTimeout(clearMeter,160);
   }
   function beep(s,hz){
     const c=s.audio,o=c.createOscillator(),g=c.createGain(),now=c.currentTime;
     o.frequency.value=hz;g.gain.value=.04;g.gain.exponentialRampToValueAtTime(.0001,now+.085);
-    o.connect(g).connect(c.destination);o.start();o.stop(now+.09);
+    o.connect(g).connect(s.output);o.start();o.stop(now+.09);
   }
   function play(s,data){
     if(data.byteLength!==2560||s.audio.state!=="running")return;
@@ -57,7 +87,7 @@ const radioPanel=(()=>{
     if(s.next>now+.42)return;
     const buf=c.createBuffer(1,samples.length,16000),out=buf.getChannelData(0);
     for(let i=0;i<samples.length;i++)out[i]=samples[i]/32768;
-    const node=c.createBufferSource();node.buffer=buf;node.connect(c.destination);
+    const node=c.createBufferSource();node.buffer=buf;node.connect(s.output);
     if(!s.next||s.next<now)s.next=now+.10;
     node.start(s.next);s.next+=buf.duration;
     meter(samples);
@@ -88,7 +118,7 @@ const radioPanel=(()=>{
       s.wake?.release().catch(()=>{});
     }
     el("wake").checked=false;
-    info(message);paint();
+    clearTimeout(fade);clearMeter();info(message);paint();
   }
   async function toggleMic(){
     const s=session;
@@ -140,6 +170,9 @@ const radioPanel=(()=>{
     const Audio=window.AudioContext||window.webkitAudioContext;
     if(!Audio||!window.WebSocket)return info("Audio in diretta non supportato su questo dispositivo.");
     const s=session={audio:new Audio(),token:authToken};
+    s.output=s.audio.createGain();
+    s.output.gain.value=volume/10;
+    s.output.connect(s.audio.destination);
     info("");paint();
     try{
       await s.audio.resume();
