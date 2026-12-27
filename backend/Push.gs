@@ -24,6 +24,7 @@ function pushInvia_(sub,payload) {
 // doPost deve rilasciare il suo lock prima di chiamare questa funzione.
 function pushAzione_(dati) {
   if(!pushConfigurato_())throw new Error('Notifiche non configurate sul server.');
+  if(['push_radio_join','push_radio_call'].includes(dati.azione))return radioAction_(dati);
   const p=PropertiesService.getScriptProperties(),key=pushKey_(dati.deviceToken);
   const lock=LockService.getScriptLock();let record;
   lock.waitLock(20000);
@@ -75,7 +76,7 @@ function pushBroadcast_(tipo, titolo, testo, tab, destinatari) {
     catch(e) { return []; }
   });
   if (!dispositivi.length) { console.info('Push: nessun dispositivo registrato'); return {configured:true,devices:0,accepted:0,failed:0}; }
-  const payload = {title:titolo, body:testo, tag:tipo+'-'+Utilities.getUuid(), tab:tab === 'avvisi' ? 'avvisi' : 'turni'};
+  const payload = {title:titolo, body:testo, tag:tipo+'-'+Utilities.getUuid(), tab:['avvisi','radio'].includes(tab) ? tab : 'turni'};
   let accettati=0, falliti=0;
   const scaduti=[];
   for (let i=0; i<dispositivi.length; i+=10) {
@@ -121,3 +122,30 @@ function rimuoviSchedulerPush() {
 }
 // Innocuo anche se un vecchio trigger è già partito.
 function elaboraCodaPush() {}
+// Called only through the authenticated push_* route. No microphone or push
+// subscription is necessary for listening. Never take the name from the client.
+function radioAction_(d) {
+  const lock=LockService.getScriptLock(),p=PropertiesService.getScriptProperties();
+  // Probe before taking the lock. The old gateway returns 404 until upgraded.
+  const check=UrlFetchApp.fetch(PUSH_GATEWAY_.replace('/send','/radio/ready'),{muteHttpExceptions:true,followRedirects:false});
+  if(check.getResponseCode()!==200||JSON.parse(check.getContentText()).radio!==1)return {ok:false,radioPending:true};
+  let targets,name;
+  lock.waitLock(10000);
+  try {
+    authPushGuard_(d);
+    name=authLookupHash_(d._authSession,false).nome;
+    if(d.azione==='push_radio_join'){
+      const body=Utilities.base64EncodeWebSafe(JSON.stringify({name,exp:Date.now()+60000}),Utilities.Charset.UTF_8).replace(/=+$/,'');
+      const sig=Utilities.computeHmacSha256Signature('radio-v1.'+body,p.getProperty('PUSH_TOKEN'),Utilities.Charset.UTF_8);
+      return {ok:true,name,ticket:body+'.'+Utilities.base64EncodeWebSafe(sig).replace(/=+$/,'')};
+    }
+    const now=Date.now();
+    if(now-Number(p.getProperty('RADIO_LAST_CALL')||0)<120000)throw Error('Chiamata già inviata. Attendi due minuti.');
+    const online=Array.isArray(d.online)?d.online:[];
+    targets=ccConfig_().volontari.filter(n=>n!==name&&!online.includes(n));
+    if(!targets.length)return {ok:true,accepted:0};
+    p.setProperty('RADIO_LAST_CALL',String(now));
+  } finally {lock.releaseLock();}
+  const sent=pushBroadcast_('radio','Radio · SCU Marineo',name+' ti invita sul canale. Tocca per aprire la radio.','radio',targets);
+  return {ok:true,accepted:sent.accepted||0};
+}

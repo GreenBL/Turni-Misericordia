@@ -546,7 +546,7 @@ function netFault(kind,detail="",uncertain=false){
   const el=$("net-recovery");if(!el.open&&!netState.dismissed){el.showModal();$("net-retry").focus({preventScroll:true});}
 }
 function netIsRead(az,method){
-  return method==="GET"||!method||["auth_read","auth_status","push_status","profili_personali","cc_read","auth_admin_list","calendario_lista","stampa_sede_pdf","mance_read","recupero_read","registro_read"].includes(az);
+  return method==="GET"||!method||["auth_read","auth_status","push_status","push_radio_join","profili_personali","cc_read","auth_admin_list","calendario_lista","stampa_sede_pdf","mance_read","recupero_read","registro_read"].includes(az);
 }
 async function netRetry(){
   if(netState.busy||netState.pending)return;
@@ -698,6 +698,7 @@ async function authVerifySession(token){
   try{return await promise;}finally{if(authCheckFlight?.promise===promise)authCheckFlight=null;}
 }
 async function authForget(reload){
+  radioPanel.leave();
   if(authEnding)return;
   const local=authLocalRead();
   if(local.ok&&local.token&&local.token!==authToken){authReloadChanged();return;}

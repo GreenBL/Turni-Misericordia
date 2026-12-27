@@ -504,14 +504,15 @@ function apriPush(reminder=false){
   if(ospite()||senzaIdentita()||$("push-panel").classList.contains("aperta"))return;
   pushReminder=reminder===true;pushPromptShown=true;
   $("push-panel").dataset.reminder=pushReminder?"1":"0";
-  $("push-title").textContent=pushReminder?"Attiva le notifiche":"Notifiche push";
+  $("push-title").textContent=pushReminder?"Attiva le notifiche":"Comunicazioni";
+  radioPanel.reset(pushReminder);
   $("push-intro").textContent=pushReminder?"Non perdere l’apertura delle prenotazioni, gli avvisi e gli aggiornamenti dei turni, anche ad app chiusa.":"Ricevi le notifiche su questo dispositivo anche quando l’app è chiusa.";
   $("push-close").textContent=pushReminder?"Non ora":"Chiudi";
   $("push-error").textContent="";pushBusy=true;pushPaint();
   apriOverlay("push-panel","push-sheet",null);
   pushRefresh().finally(()=>{pushBusy=false;pushPaint();});
 }
-function chiudiPush(){if(pushBusy)return;chiudiOverlay("push-panel","push-sheet");}
+function chiudiPush(){radioPanel.leave();if(pushBusy)return;chiudiOverlay("push-panel","push-sheet");}
 async function pushEnable(){
   if(pushBusy||!pushAvailable||!pushReg)return;
   pushBusy=true;pushPaint();$("push-error").textContent="";

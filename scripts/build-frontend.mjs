@@ -10,7 +10,8 @@ const files=[
   "src/js/06-admin-utilities.js",
   "src/js/07-startup-profile.js",
   "src/js/08-calendar-navigation.js",
-  "src/js/09-hours-desktop-christmas.js"
+  "src/js/09-hours-desktop-christmas.js",
+  "src/js/10-radio.js"
 ];
 const output=files.map(p=>readFileSync(new URL(p,root),"utf8")).join("");
 const release="r"+String(JSON.parse(readFileSync(new URL("version.json",root),"utf8")).version).padStart(4,"0");
@@ -30,7 +31,7 @@ for (const name of ["early", "app", "foundation", "registro"]) {
   const css = files.map(file => readFileSync(new URL(file, dir), "utf8")).join("\n");
   products.push([new URL(name + ".css", target), css]);
 }
-for (const name of ["foundation.js", "registro.js"]) {
+for (const name of ["foundation.js", "registro.js", "radio-mic.js"]) {
   products.push([new URL(name, target), readFileSync(new URL("src/js/" + name, root), "utf8")]);
 }
 for (const [path, content] of products) {

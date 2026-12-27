@@ -1,0 +1,26 @@
+# Radio SCU Marineo
+
+## Attivazione sul Worker esistente
+
+Con Node.js 22.12 o 24 e npm, apri un terminale nella cartella del repository ed esegui
+
+```sh
+node integrations/radio/attiva.mjs
+```
+
+Wrangler chiede l'accesso Cloudflare nel browser se necessario. Usa l'account di misericordia-push.bd7wkb7dgy.workers.dev con permessi di modifica Workers e Durable Objects. Lo script scarica il Worker, controlla il modulo originale, ne conserva una copia privata nella cartella utente e prova il pacchetto. Dopo il controllo, conferma con **s**. Per la sola verifica aggiungi `--dry-run`. Non pubblicare il backup, che può contenere configurazioni private.
+
+Il Worker continua a gestire /send con il codice che era già sul server. L'estensione aggiunge /radio e /radio/ready, la classe RadioRoom e il binding RADIO nello stesso servizio. Servono lo stesso PUSH_TOKEN di Apps Script e le chiavi VAPID già configurate. Nessuna chiave va copiata nel repository. L'installazione iniziale non va ripetuta su un Worker che ha già una migrazione. Per aggiornamenti usa la cartella radio del backup mantenendo le migrazioni.
+
+## Collaudo
+
+1. Verifica che /radio/ready restituisca `{"radio":1}` e che la normale schermata Notifiche funzioni.
+2. Entra con due volontari diversi. Abilita il microfono su uno, tieni premuto il tasto centrale, attendi il bip e parla. L'altro deve sentire la voce e vedere il canale occupato. Rilascia e inverti i ruoli.
+3. Chiudi la pagina durante una trasmissione. Il canale deve liberarsi. Per provare l'invito serve un altro volontario fuori dal canale con notifiche già attive. L'invito apre la schermata senza attivare il microfono.
+4. Per sospendere la Radio mantenendo la migrazione, distribuisci nella cartella radio il solo modulo push come entrypoint predefinito mantenendo l'export RadioRoom, il binding e la cronologia migrazioni. Non eliminare la classe.
+
+## Limiti
+
+Una sessione per nome, connessione di 30 minuti, massimo 45 secondi consecutivi per intervento. Solo in primo piano. Una chiamata push collettiva ogni due minuti. Audio PCM mono 16 kHz a blocchi di 80 ms, trasporto WSS fino al Worker e da lì ai destinatari. Il Worker gestisce l'audio in memoria, senza registrazioni e senza cifratura da utente a utente. Evita dati sanitari o identificativi dei pazienti. Per le emergenze usa i canali operativi ufficiali.
+
+Il traffico usa Workers e Durable Objects. Controlla l'utilizzo nel pannello Cloudflare, soprattutto per sessioni prolungate. Le quote Cloudflare Realtime SFU/TURN non si applicano.

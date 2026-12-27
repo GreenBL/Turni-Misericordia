@@ -1,0 +1,61 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {createHmac} from "node:crypto";
+import vm from "node:vm";
+import {RadioRoom} from "../integrations/radio/room.js";
+const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
+const secret="b".repeat(64),props=new Map([["PUSH_TOKEN",secret]]);
+let locked=false,ready=0,recipient;
+const mock={
+  LockService:{getScriptLock:()=>({waitLock(){locked=true;},releaseLock(){locked=false;}})},
+  PropertiesService:{getScriptProperties:()=>({getProperty:k=>props.get(k),setProperty:(k,v)=>props.set(k,v)})},
+  authPushGuard_(d){assert.equal(d._authSession,"auth");},
+  authLookupHash_:()=>({nome:"ANA"}),
+  ccConfig_:()=>({volontari:["ANA","LUCA","MARCO"]}),
+  Utilities:{Charset:{UTF_8:"utf8"},base64EncodeWebSafe:v=>Buffer.from(v).toString("base64url"),
+    computeHmacSha256Signature:(msg,key)=>createHmac("sha256",key).update(msg).digest()},
+  UrlFetchApp:{fetch(url){assert(url.endsWith("/radio/ready"));assert(!locked);
+    return {getResponseCode:()=>200,getContentText:()=>JSON.stringify({radio:ready})};}}
+};
+vm.runInNewContext(read("backend/Push.gs"),mock);
+mock.pushBroadcast_=(type,title,body,tab,list)=>{assert(!locked);assert.equal(tab,"radio");recipient=list.join(",");return {accepted:1};};
+const member={_authSession:"auth",name:"LUCA",azione:"push_radio_join"};
+assert(mock.pushAzione_(member).radioPending);
+ready=1;
+assert.throws(()=>mock.pushAzione_({...member,_authSession:""}));
+const {ticket,name}=mock.pushAzione_(member);
+assert.equal(name,"ANA");
+const verify=vm.runInNewContext(read("integrations/radio/index.js").split("const bytes=")[1].replace(/^/,"const bytes=").split("export default")[0]+"\nauthorize",{TextEncoder,TextDecoder,crypto,atob});
+const req=t=>({headers:{get:()=>"radio-v1, "+t}});
+assert.equal(await verify(req(ticket),{PUSH_TOKEN:secret}),name);
+assert.equal(await verify(req(ticket),{PUSH_TOKEN:"a".repeat(64)}),undefined);
+const call={...member,azione:"push_radio_call",online:["LUCA"]};
+assert.equal(mock.pushAzione_(call).accepted,1);
+assert.equal(recipient,"MARCO");
+assert.throws(()=>mock.pushAzione_(call),/Attendi/);
+assert(!locked);
+
+function peer(name){
+  return {readyState:1,deserializeAttachment:()=>({name,until:Date.now()+10000}),send(m){this.sent.push(m);},sent:[],close(){this.readyState=3;}};
+}
+const a=peer("A"),b=peer("B"),room=new RadioRoom({getWebSockets:()=>[a,b]});
+const frame=new ArrayBuffer(2560);
+room.webSocketMessage(a,"take");
+room.webSocketMessage(b,"take");
+assert.equal(b.sent.at(-1),"busy");
+room.webSocketMessage(b,frame);
+assert(!a.sent.includes(frame));
+room.webSocketMessage(a,frame);
+assert.equal(b.sent.at(-1),frame);
+room.webSocketMessage(a,"drop");
+room.webSocketMessage(a,frame);
+assert.equal(b.sent.filter(m=>m===frame).length,1);
+room.webSocketMessage(b,"take");
+assert.equal(room.tx,b);
+room.webSocketClose(b);
+assert.equal(room.tx,null);
+assert.deepEqual(JSON.parse(a.sent.at(-1)),{members:["A"],speaker:""});
+const v=JSON.parse(read("version.json"));
+const path="assets/r"+String(v.version).padStart(4,"0")+"/radio-mic.js";
+assert(read("index.html").includes(path)&&read("sw.js").includes(path));
+console.log("Radio OK: readiness, signed identity, invitation cooldown, floor control, disconnect and worklet.");
