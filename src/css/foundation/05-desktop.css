@@ -214,6 +214,8 @@
     padding-bottom: 150px !important;
   }
 
+  html[data-ui4="1"] #u4-actions:has(#u4-book-now:not([hidden])) {right: var(--u4-desktop-gap,24px);width:340px;}
+
   html[data-ui4="1"] #u4-actions:not([hidden]),
   html[data-ui4="1"] #fab:not([hidden]) {
     right: var(--u4-desktop-gap,24px);

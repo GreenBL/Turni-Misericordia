@@ -194,9 +194,9 @@ html[data-ui4="1"] #u4-actions:not([hidden]) {
   z-index: var(--z-header,12);
   right: 16px;
   bottom: calc(var(--u4-nav) + 12px + env(safe-area-inset-bottom,0px));
-  flex-direction: column;
+  flex-direction: row;
   align-items: flex-end;
-  gap: 8px;
+  gap: 12px;
 }
 
 #u4-action-toggle,
@@ -223,6 +223,10 @@ html[data-ui4="1"] #fab:not([hidden]) {
 }
 
 #u4-action-menu:not([hidden]) {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  right: 0;
+  width: max-content;
   display: grid;
   gap: 4px;
   padding: 8px;
@@ -704,36 +708,94 @@ html[data-ui4="1"] #pannello-turni .slot:disabled {
   opacity: .68;
 }
 
+/* The calendar action stays above the navigation throughout open bookings. */
+html[data-ui4="1"] #u4-actions:has(#u4-book-now:not([hidden])) {
+  width: min(392px,calc(100% - 32px));
+  right: max(16px,calc(50% - 196px));
+}
+#u4-book-now {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex:1;
+  min-width:0;
+  min-height:54px;
+  padding:8px;
+  gap:8px;
+  border-radius:17px;
+  border:1px solid #ffdc72;
+  background:linear-gradient(112deg,#f8c64e,#ffe89b 48%,#ffce54);
+  color:#2d2005;
+  box-shadow:inset 0 1px 1px #fff9,0 4px 14px #27190038,0 0 18px #ffbd3229;
+  font:700 16px/1.15 system-ui;
+  letter-spacing:-.02em;
+  cursor:pointer;
+}
+#u4-book-now:active {scale:.98}
+@media (max-width:355px) {
+  #u4-book-now {font-size:14px;gap:6px}
+}
 html[data-ui4="1"] #pannello-turni #booking-home:not([hidden]) {
-  grid-template-columns: minmax(0,1fr) auto;
-  align-items: center;
-  gap: 5px 10px;
-  border-radius: var(--u4-radius);
-  background: var(--u4-surface);
-  border: 1px solid var(--u4-border);
-  box-shadow: none;
-  color: var(--u4-text);
-  padding: 14px;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:5px 10px;
+  border-radius:var(--u4-radius);
+  background:radial-gradient(ellipse at 18% 0%,#fff5c7aa,transparent 58%),
+    linear-gradient(117deg,#f7c85a,#ffe69a 45%,#edb445 83%,#ffdc81);
+  border:1px solid #e8b140;
+  box-shadow:inset 0 1px 0 #fff9,0 4px 16px #80520826;
+  color:#2e2006;
+  padding:14px;
 }
-
-html[data-ui4="1"] #booking-home .booking-test-status {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .025em;
-  text-transform: none;
+#booking-home::before,#booking-home::after {
+  content:"";
+  pointer-events:none;
+  position:absolute;
+  z-index:-1;
 }
-
-html[data-ui4="1"] #booking-home .booking-test-dot {
-  box-shadow: none;
+#booking-home::before {
+  inset:0;
+  background:linear-gradient(115deg,transparent 33%,#fffce96b 48%,transparent 62%);
+  transform:translateX(-110%);
 }
-
+#booking-home::after {
+  inset:1px;
+  border-radius:inherit;
+  border:1px solid #fff9;
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-ui4="1"] #booking-home:not([hidden]) {animation:booking-glow 3.6s ease-in-out infinite}
+  #booking-home:not([hidden])::before {animation:booking-shimmer 5.8s ease-in-out infinite}
+}
+@keyframes booking-glow {
+  0%,100% {box-shadow:inset 0 1px 0 #fff9,0 3px 12px #ebaa242b}
+  50% {box-shadow:inset 0 1px 0 #fff9,0 2px 22px #ffc43769}
+}
+@keyframes booking-shimmer {
+  0%,6% {transform:translateX(-110%)}
+  38%,100% {transform:translateX(110%)}
+}
+html[data-ui4="1"] #pannello-turni #booking-home .booking-test-status {
+  color:#604000;
+  font-size:11px;
+  font-weight:750;
+  letter-spacing:.025em;
+  text-transform:none;
+}
+html[data-ui4="1"] #pannello-turni #booking-home .booking-test-dot {
+  background:#126237;
+  box-shadow:0 0 0 3px #12623717;
+}
 html[data-ui4="1"] #booking-home .booking-test-copy strong {
-  font-size: 16px;
-  letter-spacing: -.025em;
+  font-size:16px;
+  letter-spacing:-.025em;
+  color:inherit;
 }
-
 html[data-ui4="1"] #pannello-turni #booking-home .booking-test-copy span {
-  color: var(--u4-muted);
+  color:#604000;
 }
 
 html[data-ui4="1"] #booking-home .booking-test-cta::before,
@@ -752,9 +814,9 @@ html[data-ui4="1"] #booking-home .booking-test-cta {
   border: 0;
   border-radius: 14px;
   min-height: 44px;
-  background: var(--u4-accent);
-  color: var(--u4-on-accent);
-  box-shadow: none;
+  background: linear-gradient(145deg,#3b2b11,#211907);
+  color: #ffeaab;
+  box-shadow: inset 0 1px 0 #ffffff35,0 3px 8px #693f0026;
 }
 
 @media (max-width: 375px) {

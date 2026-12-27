@@ -5,7 +5,8 @@ const root=document.documentElement;
 const by=id=>document.getElementById(id);
 const nav=by("u4-nav"),actions=by("u4-actions"),menu=by("u4-action-menu"),trigger=by("u4-action-toggle");
 if(!nav||!actions||!menu||!trigger)return;
-const visibleActions=new Set();
+const bookNow=by("u4-book-now");
+let variationVisible=false;
 const scheduleCard=by("sez-settimana");
 const originalPosition=document.createComment("weekly schedule");
 scheduleCard.before(originalPosition);
@@ -104,10 +105,13 @@ function paint(){
  }
  const badge=by("badge-avvisi"),count=by("u4-count");
  count.hidden=badge.hidden;if(count.textContent!==badge.textContent)count.textContent=badge.textContent;nav.querySelector('[data-u4-tab="avvisi"]')?.setAttribute("aria-label",(by("tab-avvisi").getAttribute("aria-label")||"Avvisi").replace("Avvisi, ","Avvisi "));
- const allowed={booking:!by("booking-home").hidden&&!by("booking-home-cta").disabled,variation:!by("stato-rich").hidden&&!by("stato-blocco").hidden,service:!by("srv-plan-item").hidden};
+ const allowed={booking:!supervisore()&&!by("booking-home").hidden&&!by("booking-home-cta").disabled,variation:!by("stato-rich").hidden&&!by("stato-blocco").hidden,service:!by("srv-plan-item").hidden};
  for(const button of menu.querySelectorAll("[data-u4-action]"))button.hidden=!allowed[button.dataset.u4Action];
  const bookingText=by("booking-home-cta").dataset.saved==="1"?"Modifica prenotazione":"Prenota turni";
- const bookingLabel=menu.querySelector('[data-u4-action="booking"] span');
+ bookNow.hidden=!allowed.booking;
+ trigger.hidden=!allowed.variation&&!allowed.service;
+ if(trigger.hidden&&!menu.hidden)closeMenu();
+ const bookingLabel=bookNow.querySelector("span");
  if(bookingLabel.textContent!==bookingText)bookingLabel.textContent=bookingText;
  const direct=allowed.variation&&!allowed.booking&&!allowed.service;
  if(direct!==trigger.hasAttribute("data-direct")){
@@ -116,10 +120,8 @@ function paint(){
  }
  if(direct){trigger.removeAttribute("aria-expanded");trigger.removeAttribute("aria-controls");}
  else{trigger.setAttribute("aria-controls",menu.id);trigger.setAttribute("aria-expanded",String(!menu.hidden));}
- const shortcutsVisible=!allowed.service&&(
-   (allowed.variation&&visibleActions.has("stato-rich"))||
-   (allowed.booking&&visibleActions.has("booking-home-cta")));
- const visible=(!shortcutsVisible||!menu.hidden)&&on&&member&&active==="turni"&&by("barra-turni").hidden&&Object.values(allowed).some(Boolean);
+ const visible=on&&member&&active==="turni"&&by("barra-turni").hidden&&
+   (allowed.booking||allowed.service||allowed.variation&&(!variationVisible||!menu.hidden));
  actions.hidden=!visible;
  if(!visible&&!menu.hidden)closeMenu();
 
@@ -167,14 +169,17 @@ try{
  if("IntersectionObserver" in window){
   const shortcuts=new IntersectionObserver(entries=>{
    for(const entry of entries){
-    if(entry.isIntersecting)visibleActions.add(entry.target.id);
-    else visibleActions.delete(entry.target.id);
+    variationVisible=entry.isIntersecting;
    }
    schedule();
   },{rootMargin:"-68px 0px -80px 0px"});
   shortcuts.observe(by("stato-rich"));
-  shortcuts.observe(by("booking-home-cta"));
+
  }
+ bookNow.addEventListener("click",()=>{
+   closeMenu();
+   if(!bookNow.hidden&&!by("booking-home").hidden)by("booking-home-cta").click();
+ });
  trigger.addEventListener("click",event=>{
  if(trigger.hasAttribute("data-direct")){by("stato-rich").click();return;}
  const open=menu.hidden;menu.hidden=!open;trigger.setAttribute("aria-expanded",String(open));
@@ -182,8 +187,7 @@ try{
  menu.addEventListener("click",event=>{
  const button=event.target.closest("[data-u4-action]");if(!button||button.hidden)return;
  const key=button.dataset.u4Action;closeMenu(true);
- if(key==="booking")by("booking-home-cta").click();
- else if(key==="variation")by("stato-rich").click();
+ if(key==="variation")by("stato-rich").click();
  else if(key==="service")openServicePlanner();
  });
  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!menu.hidden){event.preventDefault();closeMenu(true);}},true);

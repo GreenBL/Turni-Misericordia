@@ -107,6 +107,7 @@ def check(browser, base, role, width, theme):
         expect(el("#tabs")).to_be_hidden()
         expect(el("#u4-nav")).to_be_hidden()
         expect(el("#booking-home-cta")).to_be_hidden()
+        expect(el("#u4-book-now")).to_be_hidden()
         expect(el("#supervisor-next" if role=="supervisor" else "#sez-settimana")).to_be_visible()
     else:
         expect(el("#u4-week-days button")).to_have_count(7)
@@ -127,7 +128,26 @@ def check(browser, base, role, width, theme):
         expect(el("#rq-note-field")).to_be_hidden()
         page.keyboard.press("Escape")
         page.wait_for_function("!document.documentElement.dataset.u4OverlayOpen")
-        el("#booking-home-cta").click()
+        sticky=el("#u4-book-now")
+        expect(sticky).to_be_visible()
+        expect(sticky).to_have_text("Modifica prenotazione")
+        assert page.evaluate("""() => {
+            const card=$("booking-home");
+            return [getComputedStyle(card),getComputedStyle(card,"::before")].every(s=>s.animationName==="none");
+        }""")
+        page.evaluate("S.prenotazioni.aperte=false;disegnaStato()")
+        expect(sticky).to_be_hidden()
+        page.evaluate("window.originalMine=S.prenotazioni.miei; S.prenotazioni.miei=[];S.prenotazioni.aperte=true;disegnaStato()")
+        expect(sticky).to_have_text("Prenota turni")
+        page.evaluate("S.prenotazioni.miei=window.originalMine;disegnaStato();scrollTo(0,document.body.scrollHeight)")
+        expect(sticky).to_have_text("Modifica prenotazione")
+        assert sticky.evaluate("""b=>{
+            const r=b.getBoundingClientRect(), plus=$("u4-action-toggle").getBoundingClientRect();
+            return r.width>=200 && r.left>=0 && r.bottom<=innerHeight &&
+              (!plus.width || (r.right<plus.left && r.bottom===plus.bottom)) &&
+              (innerWidth>=1000||r.bottom<$("u4-nav").getBoundingClientRect().top);
+        }""")
+        sticky.click()
         jump = el("#booking-jump button")
         expect(jump).to_have_count(7)
         jump.nth(2).click()
@@ -187,6 +207,7 @@ def check(browser, base, role, width, theme):
             if tab == "turni":
                 expect(el("#fab")).to_be_hidden()
                 continue
+            expect(sticky).to_be_hidden()
             fab = el("#fab")
             expect(fab).to_be_visible()
             assert fab.evaluate("""button => {
