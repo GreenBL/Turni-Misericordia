@@ -28,14 +28,16 @@ Il Worker continua a gestire /send con il codice che era già sul server. L'este
 
 ## Collaudo
 
-1. Verifica che /radio/ready restituisca `{"radio":1,"background":1}` e che la normale schermata Notifiche funzioni.
+1. Verifica che /radio/ready restituisca `{"radio":1,"background":1,"multiDevice":3}` e che la normale schermata Notifiche funzioni.
 2. Entra con due volontari diversi. Abilita il microfono su uno, tieni premuto il tasto centrale, attendi il bip e parla. L'altro deve sentire la voce e vedere il canale occupato. Rilascia e inverti i ruoli.
 3. Chiudi la pagina durante una trasmissione. Il canale deve liberarsi. Per provare l'invito serve un altro volontario fuori dal canale con notifiche già attive. L'invito apre la schermata senza attivare il microfono.
 4. Per sospendere la Radio mantenendo la migrazione, distribuisci nella cartella radio il solo modulo push come entrypoint predefinito mantenendo l'export RadioRoom, il binding e la cronologia migrazioni. Non eliminare la classe.
 
+5. Con lo stesso profilo su due dispositivi, entra da entrambi. Il profilo compare una volta. Trasmetti dal primo, verifica la ricezione sul secondo e inverti i ruoli. Usa cuffie per evitare il rientro audio. Il canale resta condiviso con gli altri partecipanti.
+
 ## Limiti
 
-Una sessione per nome, connessione di 30 minuti, massimo 45 secondi consecutivi per intervento. Trasmissione solo in primo piano. Una chiamata push collettiva ogni due minuti. Audio PCM mono 16 kHz a blocchi di 80 ms, trasporto WSS fino al Worker e da lì ai destinatari. Il Worker gestisce l'audio in memoria, senza registrazioni e senza cifratura da utente a utente. Evita dati sanitari o identificativi dei pazienti. Per le emergenze usa i canali operativi ufficiali.
+Fino a tre connessioni radio per nome, connessione di 30 minuti, massimo 45 secondi consecutivi per intervento. Trasmissione solo in primo piano. Una chiamata push collettiva ogni due minuti. Audio PCM mono 16 kHz a blocchi di 80 ms, trasporto WSS fino al Worker e da lì ai destinatari. Il Worker gestisce l'audio in memoria, senza registrazioni e senza cifratura da utente a utente. Evita dati sanitari o identificativi dei pazienti. Per le emergenze usa i canali operativi ufficiali.
 
 Il traffico usa Workers e Durable Objects. Controlla l'utilizzo nel pannello Cloudflare, soprattutto per sessioni prolungate. Le quote Cloudflare Realtime SFU/TURN non si applicano.
 

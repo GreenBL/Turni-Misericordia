@@ -7,7 +7,7 @@ export class RadioRoom {
   }
   async fetch(req){
     const name=decodeURIComponent(req.headers.get("X-Member"));
-    if([...this.peers.values()].some(p=>p.name===name))return new Response(null,{status:409});
+    if([...this.peers.values()].filter(p=>p.name===name).length>=3)return new Response(null,{status:429});
     if(this.peers.size>=50)return new Response(null,{status:429});
     const [client,socket]=Object.values(new WebSocketPair());
     const peer={name,until:Date.now()+1800000,last:Date.now()};
@@ -19,8 +19,13 @@ export class RadioRoom {
     return new Response(null,{status:101,webSocket:client,headers:{"Sec-WebSocket-Protocol":"radio-v1"}});
   }
   state(){
-    const msg=JSON.stringify({members:[...this.peers.values()].map(p=>p.name),speaker:this.peers.get(this.tx)?.name||""});
-    for(const s of this.peers.keys())if(s.readyState===1)s.send(msg);
+    const counts=new Map();
+    for(const {name} of this.peers.values())counts.set(name,(counts.get(name)||0)+1);
+    const members=[...counts.keys()],speaker=this.peers.get(this.tx)?.name||"";
+    // Only the socket holding the floor may start its microphone.
+    for(const [s,p] of this.peers)if(s.readyState===1){
+      s.send(JSON.stringify({members,speaker,transmitting:this.tx===s,devices:counts.get(p.name)}));
+    }
   }
   release(){
     clearTimeout(this.timer);

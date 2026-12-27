@@ -39,7 +39,7 @@ const radioPanel=(()=>{
     el("panel").hidden=!on;
   }
   function paint(){
-    const s=session,live=!!s?.live,remote=s?.speaker&&s.speaker!==s.name;
+    const s=session,live=!!s?.live,remote=s?.speaker&&!s.transmitting;
     const paused=live&&s.audio.state!=="running";
     el("options").hidden=!live&&!s?.retrying;
     el("trial").hidden=!s?.background;
@@ -48,7 +48,7 @@ const radioPanel=(()=>{
     const mode=!s?"off":!live?"link":s.tx?"tx":remote?"rx":"on";
     el("dial").dataset.mode=mode;
     el("mode").textContent=mode.toUpperCase();
-    el("state").textContent=!s?"Disconnesso":!live?(s.retrying?"Riconnessione…":"Connessione…"):paused?"Audio sospeso":s.tx?"In trasmissione":remote?titolo(s.speaker)+" parla":"In ascolto";
+    el("state").textContent=!s?"Disconnesso":!live?(s.retrying?"Riconnessione…":"Connessione…"):paused?"Audio sospeso":s.tx?"In trasmissione":remote?(s.speaker===s.name?"Altro dispositivo":titolo(s.speaker)+" parla"):"In ascolto";
     el("hint").textContent=!s?"Entra per ascoltare":!live?"Accesso al canale":remote?"Canale occupato":s.tx?"Rilascia per ascoltare":s.held?"Attendi il segnale":s.track?"Tieni premuto per parlare":"Microfono spento";
     talk.disabled=!live||paused||!s.track||!!remote||document.hidden;
     talk.setAttribute("aria-pressed",String(!!s?.tx));
@@ -64,7 +64,7 @@ const radioPanel=(()=>{
     el("count").textContent=(s?.members?.length||0)+" sul canale";
     el("list").replaceChildren(...(s?.members||[]).map(name=>{
       const li=document.createElement("li");
-      li.append(sharedAvatarNode(name),titolo(name)+(name===s.name?" (tu)":""));
+      li.append(sharedAvatarNode(name),titolo(name)+(name===s.name?(s.devices>1?" (tu · "+s.devices+" dispositivi)":" (tu)"):""));
       if(s.speaker===name){const tag=document.createElement("small");tag.textContent="Parla";li.append(tag);}
       return li;
     }));
@@ -258,9 +258,11 @@ const radioPanel=(()=>{
       if(s.retrying)info("Riconnesso in ascolto. Potresti aver perso parte della conversazione.");
       s.retrying=false;s.attempt=0;
     }
-    if(s.speaker&&s.speaker!==s.name&&s.speaker!==state.speaker)endReception(s);
+    if(s.speaker&&!s.transmitting&&s.speaker!==state.speaker)endReception(s);
     s.live=true;s.members=state.members;s.speaker=state.speaker;
-    if(s.speaker===s.name){
+    s.devices=state.devices||1;
+    s.transmitting=state.transmitting??(s.speaker===s.name);
+    if(s.transmitting){
       if(document.hidden||!s.held||!s.track){send(s,"drop");return;}
       if(!s.tx){s.tx=true;beep(s,910);s.track.enabled=true;s.processor.port.postMessage(true);}
     }else if(s.tx||s.speaker)release();
@@ -336,7 +338,7 @@ const radioPanel=(()=>{
       ws.onclose=()=>{
         if(!current())return;
         if(s.live||s.retrying)reconnect(s);
-        else leave("Canale non raggiungibile. Verifica la rete o chiudi la radio sugli altri dispositivi.");
+        else leave("Canale non raggiungibile. Verifica la rete e il limite di 3 connessioni per profilo.");
       };
     }catch(e){
       if(session!==s)return;
