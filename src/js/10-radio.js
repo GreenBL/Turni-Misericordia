@@ -81,21 +81,73 @@ const radioPanel=(()=>{
     clearTimeout(fade);
     fade=setTimeout(clearMeter,160);
   }
-  function beep(s,hz){
-    const c=s.audio,o=c.createOscillator(),g=c.createGain(),now=c.currentTime;
-    o.frequency.value=hz;g.gain.value=.04;g.gain.exponentialRampToValueAtTime(.0001,now+.085);
-    o.connect(g).connect(s.output);o.start();o.stop(now+.09);
+  // Key-up, roger and busy signals stay local and follow the radio volume.
+  function cue(s,kind,at=s.audio.currentTime){
+    const c=s.audio;
+    if(c.state!=="running")return at;
+    s.tone??=c.createPeriodicWave(new Float32Array(6),new Float32Array([0,1,.09,.19,0,.045]));
+    const pulse=(hz,start,duration,level)=>{
+      const o=c.createOscillator(),g=c.createGain(),end=start+duration;
+      o.setPeriodicWave(s.tone);
+      o.frequency.value=hz;
+      g.gain.setValueAtTime(0,start);
+      g.gain.linearRampToValueAtTime(level,start+.003);
+      g.gain.setValueAtTime(level*.92,end-.006);
+      g.gain.linearRampToValueAtTime(0,end);
+      o.connect(g).connect(s.output);
+      o.start(start);o.stop(end);
+      return end;
+    };
+    if(kind==="ready"){
+      pulse(1040,at,.034,.048);
+      return pulse(1560,at+.046,.046,.048);
+    }
+    if(kind==="busy"){
+      pulse(410,at,.10,.055);
+      return pulse(410,at+.15,.10,.055);
+    }
+    return pulse(1260,at,.068,.045);
+  }
+  function roger(s,at=s.audio.currentTime){
+    const end=cue(s,"roger",at);
+    if(effect.value!=="off"&&s.audio.state==="running"){
+      const tail=s.audio.createBufferSource();
+      tail.buffer=s.noise;
+      tail.connect(s.squelch);
+      tail.start(end);
+    }
+    return end;
   }
   // Receive only. Share one continuous filter chain across 80 ms packets.
   const effect=el("effect");
-  try{effect.checked=localStorage.getItem("turni-radio-effect")!=="off";}catch{}
+  const voiceModes=["off","on","drive"];
+  try{
+    const stored=localStorage.getItem("turni-radio-voice");
+    effect.value=voiceModes.includes(stored)?stored:localStorage.getItem("turni-radio-effect")==="off"?"off":"drive";
+  }catch{}
+  function mixVoice(s,initial=false){
+    for(const mode of voiceModes){
+      const gain=s.paths[mode].gain,target=Number(mode===effect.value);
+      if(initial)gain.value=target;
+      else gain.setTargetAtTime(target,s.audio.currentTime,.008);
+    }
+  }
   effect.onchange=()=>{
-    try{localStorage.setItem("turni-radio-effect",effect.checked?"on":"off");}catch{}
-    if(!session)return;
-    const s=session,now=s.audio.currentTime;
-    s.dry.gain.setTargetAtTime(effect.checked?0:1,now,.008);
-    s.wet.gain.setTargetAtTime(effect.checked?1:0,now,.008);
+    try{localStorage.setItem("turni-radio-voice",effect.value);}catch{}
+    if(session)mixVoice(session);
   };
+  // Follow the speech level so quiet syllables also overdrive the radio.
+  // Schedule against the playback clock, not the arrival time of each packet.
+  function driveVoice(s,samples,start){
+    let energy=0;
+    for(const x of samples)energy+=x*x;
+    const rms=Math.sqrt(energy/samples.length)/32768;
+    const level=Math.max(.012,rms,start-s.lastDrive<.15?s.envelope*.78:0);
+    s.envelope=level;s.lastDrive=start;
+    const drive=1.65/level;
+    s.pre.gain.setTargetAtTime(drive,start,.006);
+    s.post.gain.setTargetAtTime(Math.min(.42,level*1.65),start,.006);
+  }
   function receiver(s){
     const c=s.audio;
     function filter(type,hz,q){
@@ -110,23 +162,31 @@ const radioPanel=(()=>{
     const limiter=c.createWaveShaper();
     limiter.curve=Float32Array.from({length:2049},(_,i)=>.85*Math.tanh(1.65*(i/1024-1)));
     s.voice=c.createGain();
-    s.dry=c.createGain();s.wet=c.createGain();
-    s.dry.gain.value=effect.checked?0:1;
-    s.wet.gain.value=effect.checked?1:0;
-    s.voice.connect(s.dry).connect(s.output);
-    s.voice.connect(bassCut).connect(presence).connect(limiter).connect(trebleCut).connect(s.wet).connect(s.output);
+    s.paths={off:c.createGain(),on:c.createGain(),drive:c.createGain()};
+    mixVoice(s,true);
+    for(const path of Object.values(s.paths))path.connect(s.output);
+    s.voice.connect(s.paths.off);
+    s.voice.connect(bassCut).connect(presence).connect(limiter).connect(trebleCut).connect(s.paths.on);
+    // Asymmetric clipping produces both even and odd harmonics.
+    const clip=c.createWaveShaper();
+    clip.oversample="2x";
+    clip.curve=Float32Array.from({length:4097},(_,i)=>{
+      const x=i/2048-1;
+      return x<0 ? .69*Math.tanh(x*2.9):Math.tanh(x*2.1);
+    });
+    s.pre=c.createGain();s.post=c.createGain();
+    s.pre.gain.value=16;s.post.gain.value=.12;
+    presence.connect(s.pre).connect(clip).connect(filter("highpass",370,-3))
+      .connect(filter("lowpass",3050,-3)).connect(s.post).connect(s.paths.drive);
     s.noise=c.createBuffer(1,960,16000);
     const data=s.noise.getChannelData(0);
     for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*.055*Math.min(1,i/42)*(1-i/data.length)**2;
     s.squelch=filter("bandpass",2200,.85);
-    s.squelch.connect(s.wet);
+    s.squelch.connect(s.paths.on);s.squelch.connect(s.paths.drive);
   }
   function endReception(s){
-    if(effect.checked&&s.heard&&s.audio.state==="running"&&s.next>=s.audio.currentTime-.15){
-      const tail=s.audio.createBufferSource();
-      tail.buffer=s.noise;
-      tail.connect(s.squelch);
-      tail.start(Math.max(s.next,s.audio.currentTime));
+    if(effect.value!=="off"&&s.heard&&s.audio.state==="running"&&s.next>=s.audio.currentTime-.15){
+      s.next=roger(s,Math.max(s.next,s.audio.currentTime));
     }
     s.heard=false;
   }
@@ -139,6 +199,7 @@ const radioPanel=(()=>{
     const node=c.createBufferSource();node.buffer=buf;node.connect(voice?s.voice:s.output);
     if(voice)s.heard=true;
     if(!s.next||s.next<now)s.next=now+.10;
+    if(voice)driveVoice(s,samples,s.next);
     node.start(s.next);s.next+=buf.duration;
     meter(samples);
   }
@@ -181,7 +242,7 @@ const radioPanel=(()=>{
     if(s.track)s.track.enabled=false;
     s.processor?.port.postMessage(false);
     send(s,"drop");
-    if(s.tx)beep(s,540);
+    if(s.tx&&!document.hidden)roger(s,Math.max(s.readyUntil||0,s.audio.currentTime));
     s.tx=false;
     paint();
   }
@@ -245,7 +306,7 @@ const radioPanel=(()=>{
       return;
     }
     if(data==="pong"){s.last=Date.now();return;}
-    if(data==="busy"){release();info("Canale occupato. Riprova tra poco.");return;}
+    if(data==="busy"){release();cue(s,"busy");info("Canale occupato. Riprova tra poco.");return;}
     if(typeof data!=="string"){
       if(s.audio.state==="running")play(s,data);
       else if(!s.resumeAt||Date.now()-s.resumeAt>3000){s.resumeAt=Date.now();resume(s);}
@@ -264,7 +325,7 @@ const radioPanel=(()=>{
     s.transmitting=state.transmitting??(s.speaker===s.name);
     if(s.transmitting){
       if(document.hidden||!s.held||!s.track){send(s,"drop");return;}
-      if(!s.tx){s.tx=true;beep(s,910);s.track.enabled=true;s.processor.port.postMessage(true);}
+      if(!s.tx){s.tx=true;s.readyUntil=cue(s,"ready");s.track.enabled=true;s.processor.port.postMessage(true);}
     }else if(s.tx||s.speaker)release();
     paint();
   }

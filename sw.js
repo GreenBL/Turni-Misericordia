@@ -1,8 +1,8 @@
 // Versionamento e aggiornamenti PWA. Cache esclusiva di questa applicazione.
-const CACHE="turni-v377";
+const CACHE="turni-v378";
 const SCOPE=new URL(self.registration.scope);
 const HOME=new URL("index.html",SCOPE).href;
-const FILE=["index.html","assets/r0377/foundation.css","assets/r0377/foundation.js","assets/r0377/early.css","assets/r0377/app.css","assets/r0377/app.js","assets/r0377/radio-mic.js","assets/r0377/registro.js","assets/r0377/registro.css","manifest.json","icon-192.png","icon-512.png","icon-maskable-512.png","apple-touch-icon.png","misericordialogo3.png","notification-badge-v209.png","avatars/catalog.json"];
+const FILE=["index.html","assets/r0378/foundation.css","assets/r0378/foundation.js","assets/r0378/early.css","assets/r0378/app.css","assets/r0378/app.js","assets/r0378/radio-mic.js","assets/r0378/registro.js","assets/r0378/registro.css","manifest.json","icon-192.png","icon-512.png","icon-maskable-512.png","apple-touch-icon.png","misericordialogo3.png","notification-badge-v209.png","avatars/catalog.json"];
 const AVATAR_CATALOG=new URL("avatars/catalog.json",SCOPE).href;
 // The catalog is the only source of avatar assets. Precache missing images in small batches.
 async function cacheAvatarCatalog(cache,response){
