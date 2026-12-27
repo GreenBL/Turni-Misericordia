@@ -86,13 +86,58 @@ const radioPanel=(()=>{
     o.frequency.value=hz;g.gain.value=.04;g.gain.exponentialRampToValueAtTime(.0001,now+.085);
     o.connect(g).connect(s.output);o.start();o.stop(now+.09);
   }
-  function play(s,data){
+  // Receive only. Share one continuous filter chain across 80 ms packets.
+  const effect=el("effect");
+  try{effect.checked=localStorage.getItem("turni-radio-effect")!=="off";}catch{}
+  effect.onchange=()=>{
+    try{localStorage.setItem("turni-radio-effect",effect.checked?"on":"off");}catch{}
+    if(!session)return;
+    const s=session,now=s.audio.currentTime;
+    s.dry.gain.setTargetAtTime(effect.checked?0:1,now,.008);
+    s.wet.gain.setTargetAtTime(effect.checked?1:0,now,.008);
+  };
+  function receiver(s){
+    const c=s.audio;
+    function filter(type,hz,q){
+      const f=c.createBiquadFilter();
+      f.type=type;f.frequency.value=hz;f.Q.value=q;
+      return f;
+    }
+    const bassCut=filter("highpass",330,-3);
+    const presence=filter("peaking",1850,1.1);
+    presence.gain.value=3;
+    const trebleCut=filter("lowpass",3300,-3);
+    const limiter=c.createWaveShaper();
+    limiter.curve=Float32Array.from({length:2049},(_,i)=>.85*Math.tanh(1.65*(i/1024-1)));
+    s.voice=c.createGain();
+    s.dry=c.createGain();s.wet=c.createGain();
+    s.dry.gain.value=effect.checked?0:1;
+    s.wet.gain.value=effect.checked?1:0;
+    s.voice.connect(s.dry).connect(s.output);
+    s.voice.connect(bassCut).connect(presence).connect(limiter).connect(trebleCut).connect(s.wet).connect(s.output);
+    s.noise=c.createBuffer(1,960,16000);
+    const data=s.noise.getChannelData(0);
+    for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*.055*Math.min(1,i/42)*(1-i/data.length)**2;
+    s.squelch=filter("bandpass",2200,.85);
+    s.squelch.connect(s.wet);
+  }
+  function endReception(s){
+    if(effect.checked&&s.heard&&s.audio.state==="running"&&s.next>=s.audio.currentTime-.15){
+      const tail=s.audio.createBufferSource();
+      tail.buffer=s.noise;
+      tail.connect(s.squelch);
+      tail.start(Math.max(s.next,s.audio.currentTime));
+    }
+    s.heard=false;
+  }
+  function play(s,data,voice=true){
     if(data.byteLength!==2560||s.audio.state!=="running")return;
     const c=s.audio,now=c.currentTime,samples=new Int16Array(data);
     if(s.next>now+.42)return;
     const buf=c.createBuffer(1,samples.length,16000),out=buf.getChannelData(0);
     for(let i=0;i<samples.length;i++)out[i]=samples[i]/32768;
-    const node=c.createBufferSource();node.buffer=buf;node.connect(s.output);
+    const node=c.createBufferSource();node.buffer=buf;node.connect(voice?s.voice:s.output);
+    if(voice)s.heard=true;
     if(!s.next||s.next<now)s.next=now+.10;
     node.start(s.next);s.next+=buf.duration;
     meter(samples);
@@ -194,7 +239,7 @@ const radioPanel=(()=>{
           const n=j*1280+i;
           samples[i]=4500*Math.sin(2*Math.PI*880*n/16000)*Math.min(1,n/100,(5119-n)/100);
         }
-        play(s,samples.buffer);
+        play(s,samples.buffer,false);
       }
       finishProbe(s,"Segnale ricevuto in background. Se hai sentito il bip prima dello sblocco, la prova è riuscita.");
       return;
@@ -213,6 +258,7 @@ const radioPanel=(()=>{
       if(s.retrying)info("Riconnesso in ascolto. Potresti aver perso parte della conversazione.");
       s.retrying=false;s.attempt=0;
     }
+    if(s.speaker&&s.speaker!==s.name&&s.speaker!==state.speaker)endReception(s);
     s.live=true;s.members=state.members;s.speaker=state.speaker;
     if(s.speaker===s.name){
       if(document.hidden||!s.held||!s.track){send(s,"drop");return;}
@@ -241,6 +287,7 @@ const radioPanel=(()=>{
     s.output=s.audio.createGain();
     s.output.gain.value=volume/10;
     s.output.connect(s.audio.destination);
+    receiver(s);
     info("");paint();
     try{
       await s.audio.resume();
@@ -256,7 +303,7 @@ const radioPanel=(()=>{
     release();stopMic(s);
     clearInterval(s.ping);clearTimeout(s.timeout);clearTimeout(s.retryTimer);
     const old=s.ws;s.ws=null;old?.close();
-    s.live=false;s.speaker="";s.retrying=true;s.next=0;
+    s.live=false;s.heard=false;s.speaker="";s.retrying=true;s.next=0;
     finishProbe(s,"Prova interrotta per perdita di connessione.");
     info("Connessione interrotta. Riprovo in solo ascolto…");paint();
     s.retryTimer=setTimeout(()=>openSocket(s),[1000,4000,10000][s.attempt++]);
