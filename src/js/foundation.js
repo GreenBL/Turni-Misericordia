@@ -42,6 +42,7 @@ function paintWeek(on,member,active){
   by("u4-today").hidden=!dates.includes(today);
   const index=dates.indexOf(selectedDate), count=shifts.flat().length;
   const labels=shifts[index].map(t=>t==="M"?"mattina":"pomeriggio");
+  by("u4-week-own").dataset.scheduled=String(allDays?count>0:labels.length>0);
   by("u4-week-own").textContent=allDays
    ? (count===1?"1 turno assegnato":count+" turni assegnati")
    : availabilityHoliday(S.settimana,index)?"Festivo":labels.length?"Tu · "+labels.join(" e "):"Non sei in turno";

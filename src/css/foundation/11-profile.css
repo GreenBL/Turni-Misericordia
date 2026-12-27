@@ -18,7 +18,10 @@ html[data-ui4="1"] #profile-panel #profile-page-content {
 }
 
 html[data-ui4="1"] #profile-panel .profile-summary {
-  padding: 10px 4px;
+  padding: 16px;
+  border-radius: var(--u4-radius);
+  background: linear-gradient(110deg,color-mix(in srgb,var(--u4-accent) 10%,var(--u4-surface)),var(--u4-surface));
+  border: var(--u4-edge);
   margin: 0 0 10px;
   gap: 14px;
 }
@@ -31,7 +34,8 @@ html[data-ui4="1"] #profile-panel .profile-summary #profile-avatar {
 }
 
 html[data-ui4="1"] #profile-panel #profile-name {
-  font-size: 26px;
+  font-size: clamp(21px,6.6vw,27px);
+  letter-spacing: -.035em;
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
@@ -55,6 +59,12 @@ html[data-ui4="1"] #profile-panel #u4-profile-quick button {
 
 html[data-ui4="1"] #profile-panel:not(.prof-subview) #profile-stats:not([hidden]) {
   gap: 14px;
+}
+
+html[data-ui4="1"] #profile-panel .prof-home-status:not(:empty) {
+  margin-block: 10px;
+  padding-left: 4px;
+  color: var(--u4-muted);
 }
 
 html[data-ui4="1"] #profile-panel #prof-content>.prof-home-data {

@@ -67,8 +67,8 @@ html[data-ui4="1"] #guest-saver .gs-wave-b {
 }
 
 @media (min-width:1000px) and (hover:hover) and (pointer:fine) {
-  html[data-ui4="1"] #u4-top-controls:not([hidden])~main .u4-page-intro {
-    padding-right: 300px;
+  html[data-ui4="1"] #u4-top-controls:not([hidden]):has(button:not([hidden]))~main .u4-page-intro:not([hidden]) {
+    padding: 0 300px 8px 0;
   }
 }
 

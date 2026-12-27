@@ -23,7 +23,7 @@ function disegnaStato() {
   card.classList.toggle("booking-replaced",bookingLive);
   if(bookingLive){
     const monday=bookingV2()?S.prenotazioni.settimana:spostaData(lunediDi(giornoRoma()),7);
-    const period=periodoSettimana(monday);
+    const period=periodoBreve(monday);
     if($("booking-home-period").textContent!==period)$("booking-home-period").textContent=period;
   }
   card.classList.toggle("bloccato", b);

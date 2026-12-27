@@ -447,8 +447,23 @@ html[data-ui4="1"] #u4-top-controls:not([hidden]) {
   top: calc(12px + env(safe-area-inset-top,0px));
   right: max(12px,env(safe-area-inset-right,0px));
   z-index: var(--z-header,12);
-  gap: 6px;
+  gap: 0;
   align-items: center;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--u4-surface);
+  border: var(--u4-edge);
+  box-shadow: var(--u4-lift);
+}
+
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  @media (prefers-reduced-transparency:no-preference) {
+    html[data-ui4="1"] #u4-top-controls:not([hidden]) {
+      background: var(--u4-glass);
+      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(20px);
+    }
+  }
 }
 
 #u4-top-controls button {
@@ -457,11 +472,10 @@ html[data-ui4="1"] #u4-top-controls:not([hidden]) {
   min-width: 44px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--u4-border);
+  border: 0;
   border-radius: 50%;
-  background: var(--u4-surface);
+  background: transparent;
   color: var(--u4-text);
-  box-shadow: 0 3px 12px #0002;
   transition: transform 150ms ease;
 }
 
@@ -469,21 +483,20 @@ html[data-ui4="1"] #u4-top-controls:not([hidden]) {
   display: none !important;
 }
 
+@media (hover:hover) {
+  #u4-top-controls button:hover {
+    background: var(--u4-inset);
+  }
+}
+
 #u4-top-controls button:active {
+  background: var(--u4-inset);
   transform: scale(.94);
 }
 
 #u4-top-controls svg {
   width: 21px;
   height: 21px;
-}
-
-@supports ((backdrop-filter:blur(16px)) or (-webkit-backdrop-filter:blur(16px))) {
-  #u4-top-controls button {
-    background: var(--u4-glass);
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
-    backdrop-filter: blur(16px) saturate(140%);
-  }
 }
 
 html[data-ui4="1"] .u4-page-intro:not([hidden]) {
@@ -787,9 +800,6 @@ html[data-ui4="1"] #push-panel .push-buttons button {
     font-size: 9px;
   }
 
-  #u4-top-controls {
-    gap: 4px;
-  }
 }
 
 @media (prefers-reduced-motion:reduce) {

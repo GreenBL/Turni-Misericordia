@@ -8,7 +8,7 @@ html[data-ui4="1"] {
   --u4-control-radius: 13px;
   --u4-touch: 44px;
   --u4-edge: 1px solid var(--u4-separator,var(--u4-border));
-  --u4-lift: 0 2px 6px #001a3010,0 8px 24px #001a3006;
+  --u4-lift: 0 1px 2px #071a3010,0 6px 18px #071a3008;
   --u4-press: 110ms;
   --u4-motion: 180ms;
   --u4-open: 240ms;
@@ -37,7 +37,7 @@ html[data-ui4="1"] {
   --u4-accent: #64d2ff;
   --u4-on-accent: #081b23;
   --u4-glass: #242426d9;
-  --u4-radius: 14px;
+  --u4-radius: 18px;
   --u4-separator: #ffffff19;
   --u4-list: #1c1c1e;
   --u4-fragment-width: 680px;
@@ -564,7 +564,34 @@ html[data-ui4="1"] #pannello-turni .sg {
 }
 
 html[data-ui4="1"] #pannello-turni .sg.oggi {
-  border-color: color-mix(in srgb,var(--u4-accent) 45%,var(--u4-border));
+  border-color: var(--u4-separator);
+}
+
+html[data-ui4="1"] #pannello-turni #settimana .sg.passato.past-expanded {
+  filter: none;
+  opacity: 1;
+}
+
+html[data-ui4="1"] #pannello-turni .domani-pill {
+  background: color-mix(in srgb,var(--ok) 11%,var(--u4-surface));
+  color: var(--u4-text);
+  padding: 3px 9px;
+  font-weight: 650;
+}
+
+html[data-ui4="1"] #pannello-turni .oggi-pill {
+  background: color-mix(in srgb,var(--u4-accent) 12%,var(--u4-surface));
+  color: var(--u4-accent);
+  padding: 3px 9px;
+  font-weight: 650;
+}
+
+html[data-ui4="1"] #pannello-turni #agg2 {
+  background: transparent;
+  border: none;
+  color: var(--u4-muted);
+  font-variant-numeric: tabular-nums;
+  padding-inline: 0;
 }
 
 html[data-ui4="1"] #pannello-turni .sg-g {
@@ -593,7 +620,7 @@ html[data-ui4="1"] #pannello-turni .sg-c {
   padding: 12px 0;
   background: transparent;
   border: 0;
-  border-top: 1px solid var(--u4-border);
+  border-top: 1px solid var(--u4-separator);
   border-radius: 0;
   min-width: 0;
   box-shadow: none;
@@ -620,7 +647,7 @@ html[data-ui4="1"] #pannello-turni .sg-nome:not(.sup-person) {
   width: auto;
   min-width: 0;
   padding: 6px 9px;
-  border-radius: 10px;
+  border-radius: 999px;
   background: var(--u4-inset);
   border: 1px solid transparent;
   color: var(--u4-text);
@@ -673,7 +700,10 @@ html[data-ui4="1"] #pannello-turni .slot:disabled {
   opacity: .68;
 }
 
-html[data-ui4="1"] #booking-home:not([hidden]) {
+html[data-ui4="1"] #pannello-turni #booking-home:not([hidden]) {
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 5px 10px;
   border-radius: var(--u4-radius);
   background: var(--u4-surface);
   border: 1px solid var(--u4-border);
@@ -682,12 +712,51 @@ html[data-ui4="1"] #booking-home:not([hidden]) {
   padding: 14px;
 }
 
+html[data-ui4="1"] #booking-home .booking-test-status {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .025em;
+  text-transform: none;
+}
+
+html[data-ui4="1"] #booking-home .booking-test-dot {
+  box-shadow: none;
+}
+
+html[data-ui4="1"] #booking-home .booking-test-copy strong {
+  font-size: 16px;
+  letter-spacing: -.025em;
+}
+
+html[data-ui4="1"] #pannello-turni #booking-home .booking-test-copy span {
+  color: var(--u4-muted);
+}
+
+html[data-ui4="1"] #booking-home .booking-test-cta::before,
+html[data-ui4="1"] #booking-home .booking-test-cta::after,
+html[data-ui4="1"] #booking-home .booking-test-dot::after {
+  content: none;
+}
+
 html[data-ui4="1"] #booking-home .booking-test-cta {
-  border-radius: 12px;
+  grid-column: 2;
+  grid-row: 1/3;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 650;
+  gap: 6px;
+  border: 0;
+  border-radius: 14px;
   min-height: 44px;
   background: var(--u4-accent);
   color: var(--u4-on-accent);
   box-shadow: none;
+}
+
+@media (max-width: 375px) {
+  html[data-ui4="1"] #booking-home .booking-test-cta svg {
+    display: none;
+  }
 }
 
 html[data-ui4="1"] #stato-blocco {

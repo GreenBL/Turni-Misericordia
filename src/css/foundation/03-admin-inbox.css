@@ -411,10 +411,38 @@ html[data-ui4="1"] #pannello-avvisi #sez-richieste {
 }
 
 html[data-ui4="1"] #pannello-avvisi .ric {
-  border-radius: 16px;
   background: var(--u4-surface);
-  border-color: var(--u4-border);
-  box-shadow: none;
+  border: var(--u4-edge);
+  opacity: 1;
+}
+
+html[data-ui4="1"] #pannello-avvisi :is(.ric-frase,.av-testo) {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--u4-text);
+}
+
+html[data-ui4="1"] #pannello-avvisi .av-titolo {
+  font-size: 18px;
+  letter-spacing: -.025em;
+  line-height: 1.3;
+}
+
+html[data-ui4="1"] #pannello-avvisi :is(.ric-meta,.ric-nota,.ric-det) {
+  color: var(--u4-muted);
+  line-height: 1.45;
+}
+
+html[data-ui4="1"] #pannello-avvisi .ric-stato {
+  padding: 3px 9px;
+  font-weight: 650;
+}
+
+html[data-ui4="1"] #pannello-avvisi .ric-nota {
+  font-style: normal;
+  background: var(--u4-inset);
+  border-radius: 10px;
+  padding: 9px 12px;
 }
 
 html[data-ui4="1"] #pannello-avvisi .ric button {

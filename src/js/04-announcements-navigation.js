@@ -37,7 +37,7 @@ function linkifica(testo) {
 function coloreAutore(nome) {
   let h = 0;
   for (const c of nome) h = (h * 31 + c.charCodeAt(0)) % 360;
-  return "hsl(" + h + " 52% 40%)";
+  return "hsl(" + h + " 48% 30%)";
 }
 
 function cardAvviso(a) {
@@ -57,7 +57,7 @@ function cardAvviso(a) {
           : '<button type="button" class="mini" data-az="elimina" aria-label="Elimina avviso">' + SVG_CESTINO + "</button>") +
       "</div>":"") +
     "</div>" +
-    (a.titolo ? '<h3 class="av-titolo">' + esc(a.titolo) + "</h3>" : "") +
+    (a.titolo ? '<h2 class="av-titolo">' + esc(a.titolo) + "</h2>" : "") +
     '<p class="av-testo">' + linkifica(a.testo) + "</p>" +
     "</article>";
 }

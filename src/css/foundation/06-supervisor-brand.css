@@ -250,13 +250,13 @@
 
 /* Brand refresh — concise wordmarks, institutional blue and warm gold, iOS-sized controls. */
 html[data-ui4="1"]:not([data-career-theme]:not([data-career-theme=""])) {
-  --u4-bg: #0d1620;
-  --u4-surface: #182633;
-  --u4-inset: #223545;
-  --u4-border: #344857;
+  --u4-bg: #0b1422;
+  --u4-surface: #152438;
+  --u4-inset: #20344c;
+  --u4-border: #31465e;
   --u4-text: #f2f6fa;
   --u4-muted: #b1bfcb;
-  --u4-accent: #75d3ff;
+  --u4-accent: #8dceff;
   --u4-on-accent: #062838;
   --u4-gold: #f3cf66;
   --u4-institution: #75d3ff;
@@ -267,13 +267,13 @@ html[data-ui4="1"]:not([data-career-theme]:not([data-career-theme=""])) {
 }
 
 html[data-ui4="1"][data-tema="light"]:not([data-career-theme]:not([data-career-theme=""])) {
-  --u4-bg: #eef4f9;
+  --u4-bg: #f3f6fb;
   --u4-surface: #ffffff;
-  --u4-inset: #e6eff7;
-  --u4-border: #d2e0eb;
-  --u4-text: #142c40;
+  --u4-inset: #eaf0f8;
+  --u4-border: #dce5f1;
+  --u4-text: #132943;
   --u4-muted: #4f6475;
-  --u4-accent: #006fa1;
+  --u4-accent: #075da9;
   --u4-on-accent: #fff;
   --u4-gold: #94701a;
   --u4-institution: #006fa1;
@@ -303,10 +303,10 @@ html[data-ui4="1"] .u4-page-intro:not([hidden]) {
   grid-template-columns: 44px minmax(0,1fr);
   align-items: center;
   align-content: center;
-  column-gap: 12px;
-  row-gap: 5px;
-  min-height: 60px;
-  padding: 0 150px 12px 0;
+  column-gap: 10px;
+  row-gap: 4px;
+  min-height: 52px;
+  padding: 0 150px 6px 0;
 }
 
 html[data-ui4="1"] .u4-page-intro .u4-brand-lockup {
@@ -319,7 +319,8 @@ html[data-ui4="1"] .u4-page-intro h1 {
   grid-column: 2;
   grid-row: 1;
   padding: 0;
-  font-size: clamp(23px,6.6vw,32px);
+  font-size: clamp(24px,7vw,32px);
+  font-weight: 760;
   line-height: 1.15;
   letter-spacing: -.04em;
 }
@@ -336,8 +337,7 @@ html[data-ui4="1"] #u4-top-controls:has(button[data-u4-top="desktop-fullscreen"]
 }
 
 html[data-ui4="1"] #u4-top-controls button {
-  border-color: color-mix(in srgb,var(--u4-accent) 20%,var(--u4-border));
-  color: var(--u4-accent);
+  color: var(--u4-text);
 }
 
 html[data-ui4="1"] #u4-nav button[aria-current="page"] {
