@@ -106,6 +106,23 @@ def check(browser, base, role, width, theme):
         for tab in ["avvisi","calendario","turni"]:
             el(f'[data-u4-tab="{tab}"]').click()
             expect(el("#pannello-"+tab)).to_be_visible()
+            if tab == "turni":
+                expect(el("#fab")).to_be_hidden()
+                continue
+            fab = el("#fab")
+            expect(fab).to_be_visible()
+            assert fab.evaluate("""button => {
+                const reference = getComputedStyle(document.getElementById("u4-action-toggle"));
+                const style = getComputedStyle(button);
+                return ["width","height","borderRadius","backgroundColor","color","boxShadow"]
+                    .every(key => style[key] === reference[key]) && !button.innerText.trim();
+            }""")
+            expect(fab.locator("svg")).to_be_visible()
+            fab.click()
+            dialog = "#scrivi" if tab == "avvisi" else "#cal-modal"
+            expect(el(dialog)).to_have_class(re.compile(r".*aperta.*"))
+            page.keyboard.press("Escape")
+            page.wait_for_function("!document.documentElement.dataset.u4OverlayOpen")
         el('[data-u4-tab="profilo"]').click()
         expect(el("#profile-back")).to_be_visible()
         if role=="member":

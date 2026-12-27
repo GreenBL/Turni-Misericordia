@@ -436,7 +436,7 @@ main[hidden],
   animation: fabIn .5s cubic-bezier(.34, 1.56, .64, 1) backwards;
 }
 
-#fab:active {
+html:not([data-ui4="1"]) #fab:active {
   transform: scale(var(--press-scale));
 }
 

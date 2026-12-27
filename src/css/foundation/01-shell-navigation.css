@@ -165,7 +165,8 @@ html[data-ui4="1"] #u4-nav:not([hidden]) {
 }
 
 #u4-nav svg,
-#u4-actions svg {
+#u4-actions svg,
+html[data-ui4="1"] #fab > svg {
   width: 22px;
   height: 22px;
   flex: none;
@@ -198,7 +199,10 @@ html[data-ui4="1"] #u4-actions:not([hidden]) {
   gap: 8px;
 }
 
-#u4-action-toggle {
+#u4-action-toggle,
+html[data-ui4="1"] #fab:not([hidden]) {
+  padding: 0;
+  gap: 0;
   width: 54px;
   height: 54px;
   border: 0;
@@ -252,7 +256,12 @@ html[data-ui4="1"] #barra-turni:not([hidden]) {
 }
 
 html[data-ui4="1"] #fab:not([hidden]) {
-  bottom: calc(var(--u4-nav) + 12px + env(safe-area-inset-bottom,0px));
+  right: 16px;
+  animation: none;
+}
+
+html[data-ui4="1"] #fab > span {
+  display: none;
 }
 
 html[data-ui4="1"] #app:has(#barra-turni:not([hidden]))>main:not([hidden]) {

@@ -400,8 +400,9 @@ function vaiTab(nome) {
   void pannello.offsetWidth; // riavvia l'animazione
   pannello.classList.add("entra-tab");
   $("fab").hidden = nome !== "avvisi" && nome !== "calendario";
-  $("fab").innerHTML=nome==="calendario"?CAL_PLUS+" Evento":calFabOriginal;
-  $("fab").setAttribute("aria-label",nome==="calendario"?"Aggiungi evento":"Scrivi un avviso");
+  $("fab").innerHTML=nome==="calendario"?CAL_PLUS+"<span>Evento</span>":calFabOriginal;
+  $("fab").title=nome==="calendario"?"Aggiungi evento":"Scrivi un avviso";
+  $("fab").setAttribute("aria-label",$("fab").title);
   if(nome==="calendario")calOpen();
   aggiornaBarra();
   aggiornaPill();
