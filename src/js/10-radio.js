@@ -38,8 +38,35 @@ const radioPanel=(()=>{
     $("comms-notices").hidden=on;
     el("panel").hidden=!on;
   }
+  // Public station identity only. Never expose a volunteer on the lock screen.
+  function nowPlaying(s,leaving=false){
+    try{
+      const media=navigator.mediaSession;
+      if(!media||!window.MediaMetadata)return;
+      if(leaving){
+        if(s.metadata&&media.metadata===s.metadata){
+          media.metadata=null;
+          media.playbackState="none";
+        }
+        return;
+      }
+      if(!s.live&&!s.retrying)return;
+      if(!s.metadata){
+        const metadata=new MediaMetadata({
+          title:"Radio SCU Marineo",
+          artist:"Misericordia di Marineo",
+          artwork:[{src:new URL("icon-512.png",document.baseURI).href,sizes:"512x512",type:"image/png"}]
+        });
+        media.metadata=metadata;
+        s.metadata=metadata;
+      }
+      const state=s.live&&s.audio.state==="running"?"playing":"paused";
+      if(media.metadata===s.metadata&&media.playbackState!==state)media.playbackState=state;
+    }catch{ /* Partial Media Session support must not interrupt the channel. */ }
+  }
   function paint(){
     const s=session,live=!!s?.live,remote=s?.speaker&&!s.transmitting;
+    if(s)nowPlaying(s);
     const paused=live&&s.audio.state!=="running";
     el("options").hidden=!live&&!s?.retrying;
     el("trial").hidden=!s?.background;
@@ -250,6 +277,7 @@ const radioPanel=(()=>{
     const s=session;
     session=null;
     if(s){
+      nowPlaying(s,true);
       clearInterval(s.ping);clearTimeout(s.timeout);clearTimeout(s.retryTimer);
       finishProbe(s,"");
       s.background=false;
