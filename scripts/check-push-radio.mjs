@@ -24,9 +24,9 @@ try {
     sent=options;
     return new Response(null,{status:201});
   };
-  assert.deepEqual(await (await invoke("/radio/ready")).json(),{radio:1,background:1,multiDevice:3});
+  assert.deepEqual(await (await invoke("/radio/ready")).json(),{radio:1,background:1,multiDevice:3,supervisorRx:1});
   const unconfigured=await worker.fetch(new Request(local+"/radio/ready"),{...env,PUSH_TOKEN:""});
-  assert.deepEqual(await unconfigured.json(),{radio:0,background:1,multiDevice:3});
+  assert.deepEqual(await unconfigured.json(),{radio:0,background:1,multiDevice:3,supervisorRx:1});
   assert.equal((await invoke("/send",{method:"POST"})).status,401);
   assert.equal((await invoke("/radio")).status,403);
   for(const tab of ["radio","turni","avvisi"]){

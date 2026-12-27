@@ -46,3 +46,9 @@ Il traffico usa Workers e Durable Objects. Controlla l'utilizzo nel pannello Clo
 Entra nel canale, attiva Ascolto in background e premi Prova a schermo spento. Blocca il telefono e attendi almeno due minuti prima di sbloccare. Il Worker invia un segnale privato dopo circa 90–120 secondi. Il dispositivo genera un bip locale. Verifica di sentirlo prima dello sblocco, il messaggio sul display da solo conferma soltanto la ricezione del segnale.
 
 La scelta vale per la sessione corrente. Passando in background il microfono si spegne. Il server tollera 180 secondi senza heartbeat invece di 65. Il sistema operativo può sospendere audio o rete, soprattutto durante il silenzio. Chiudendo la schermata Radio si esce dal canale.
+
+## Supervisore desktop (r0381)
+
+Distribuire il Worker aggiornato e verificare che /radio/ready restituisca supervisorRx pari a 1. Aggiornare Auth.gs e Push.gs nella stessa distribuzione Apps Script. Il Worker riconosce il nome riservato supervisor dal ticket firmato e accetta solo listen e ping.
+
+Sotto Avvisi e richieste selezionare Ascolta radio. Provare una trasmissione durante lo screensaver della PWA, poi chiudere gli avvisi e verificare che l’ascolto continui. Ogni nuova connessione richiede un ticket valido. Un secondo clic, la disconnessione dal profilo o il ricaricamento interrompono l’ascolto.

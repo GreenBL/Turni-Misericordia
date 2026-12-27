@@ -119,6 +119,7 @@ function authGate_(d){
   if(az==="auth_logout"){authDeleteSession_(hash);return {reply:{ok:true}};}
   if(az==="registro_firma_supervisore"){authRequireRole_(d,["supervisor"]);return {reply:registroFirmaSupervisore_(d,actor)};}
   if(authSupervisor_(session)){
+    if(az==="push_radio_join"){d._authSession=hash;return {actor};}
     if(az==="auth_read"){const route=String(d.route||"state");if(route==="state")return {read:{volontario:actor},supervisorRead:true,actor,role};if(route==="calendario_lista")return {read:{azione:route,volontario:actor,mese:String(d.mese||"")},actor,role};if(route==="stampa_sede_pdf")return {read:{azione:route},actor,role};}
     if(az==="profili_personali"){const snapshot=perfMeasure_("profiles",profPersonalCached_);return {reply:{ok:true,profili:snapshot.profili,oggi:snapshot.oggi,nome:actor}};}
     return {reply:{ok:false,errore:"Accesso supervisore: operazione non consentita."}};

@@ -32,7 +32,7 @@ const radioPanel=(()=>{
   const info=t=>el("info").textContent=t;
   const send=(s,msg)=>{if(s?.ws?.readyState===1)s.ws.send(msg);};
   function show(on){
-    if(!on)leave();
+    if(!on&&!session?.desk)leave();
     $("comms-push").setAttribute("aria-pressed",String(!on));
     $("comms-radio").setAttribute("aria-pressed",String(on));
     $("comms-notices").hidden=on;
@@ -102,8 +102,16 @@ const radioPanel=(()=>{
     }finally{s.switching=false;outputs(s);}
   };
   devices?.addEventListener?.("devicechange",()=>outputs(session));
+  const deskButton=$("sup-radio");
   function paint(){
     const s=session,live=!!s?.live,remote=s?.speaker&&!s.transmitting;
+    if(s?.desk||deskButton.getAttribute("aria-pressed")==="true"){
+      deskButton.setAttribute("aria-pressed",String(!!s));
+      deskButton.title=s?"Disattiva ascolto radio":"Ascolta radio";
+      deskButton.querySelector("span").textContent=!s?"Ascolta radio":!live?(s.retrying?"Riconnessione…":"Connessione…"):
+        s.audio.state!=="running"?"Audio sospeso":remote?"RX · "+titolo(s.speaker):"Radio in ascolto";
+      if(s)return;
+    }
     if(s)nowPlaying(s);
     const paused=live&&s.audio.state!=="running";
     el("options").hidden=!live&&!s?.retrying;
@@ -268,6 +276,7 @@ const radioPanel=(()=>{
     const buf=c.createBuffer(1,samples.length,16000),out=buf.getChannelData(0);
     for(let i=0;i<samples.length;i++)out[i]=samples[i]/32768;
     const node=c.createBufferSource();node.buffer=buf;node.connect(voice?s.voice:s.output);
+    if(voice&&s.desk&&!s.heard)cue(s,"rx");
     if(voice)s.heard=true;
     if(!s.next||s.next<now)s.next=now+.10;
     if(voice)driveVoice(s,samples,s.next);
@@ -333,10 +342,14 @@ const radioPanel=(()=>{
     }
     el("wake").checked=false;
     clearTimeout(fade);clearMeter();info(message);paint();
+    if(s?.desk&&message){
+      deskButton.querySelector("span").textContent="Radio · Riprova";
+      deskButton.title=message;
+    }
   }
   async function toggleMic(){
     const s=session;
-    if(!s?.live||s.pending||document.hidden)return;
+    if(s?.desk||!s?.live||s.pending||document.hidden)return;
     info("");
     if(s.track){release();stopMic(s);paint();return;}
     const generation=++s.micGeneration;
@@ -387,7 +400,7 @@ const radioPanel=(()=>{
     const state=JSON.parse(data);
     clearTimeout(s.timeout);
     if(!s.live){
-      outputs(s);
+      if(!s.desk)outputs(s);
       if(!s.retrying&&!state.speaker&&s.audio.state==="running"){
         staticTail(s,cue(s,"join"));
       }
@@ -411,12 +424,12 @@ const radioPanel=(()=>{
     if(!r.ok)throw Error(r.errore||"Canale non disponibile.");
     return r;
   }
-  async function connect(){
+  async function connect(desk=false){
     if(session){leave();return;}
-    if(authMode!=="secure"||!authToken||ospite()||supervisore()||DEMO)return info("Accedi con il tuo profilo di volontario.");
+    if(authMode!=="secure"||!authToken||(desk?!supervisore():ospite())||DEMO)return info("Accedi con il tuo profilo di volontario.");
     const Audio=window.AudioContext||window.webkitAudioContext;
     if(!Audio||!window.WebSocket)return info("Audio in diretta non supportato su questo dispositivo.");
-    const s=session={audio:new Audio(),token:authToken,attempt:0,micGeneration:0,background:false};
+    const s=session={audio:new Audio(),token:authToken,attempt:0,micGeneration:0,desk,background:desk};
     el("background").checked=false;
     s.audio.onstatechange=()=>{
       if(s!==session)return;
@@ -424,7 +437,7 @@ const radioPanel=(()=>{
       paint();
     };
     s.output=s.audio.createGain();
-    s.output.gain.value=volume/10;
+    s.output.gain.value=desk?1:volume/10;
     s.output.connect(s.audio.destination);
     receiver(s);
     info("");paint();
@@ -436,7 +449,7 @@ const radioPanel=(()=>{
   }
   function reconnect(s){
     if(session!==s)return;
-    if(!s.background||s.token!==authToken||s.attempt>=3||Date.now()>=s.expires){
+    if(!s.background||s.token!==authToken||(!s.desk&&s.attempt>=3)||Date.now()>=s.expires){
       leave("Connessione interrotta. Rientra nel canale.");return;
     }
     release();stopMic(s);
@@ -445,7 +458,7 @@ const radioPanel=(()=>{
     s.live=false;s.heard=false;s.speaker="";s.retrying=true;s.next=0;
     finishProbe(s,"Prova interrotta per perdita di connessione.");
     info("Connessione interrotta. Riprovo in solo ascolto…");paint();
-    s.retryTimer=setTimeout(()=>openSocket(s),[1000,4000,10000][s.attempt++]);
+    s.retryTimer=setTimeout(()=>openSocket(s),[1000,4000,10000,30000][Math.min(3,s.attempt++)]);
   }
   function heartbeat(s){
     if(session!==s||!s.ws)return;
@@ -468,7 +481,7 @@ const radioPanel=(()=>{
       ws.onopen=()=>{
         if(!current())return;
         s.last=Date.now();
-        s.expires??=s.last+1800000;
+        if(!s.desk)s.expires??=s.last+1800000;
         s.ping=setInterval(()=>heartbeat(s),20000);
       };
       ws.onmessage=e=>{if(current())receive(s,e.data);};
@@ -485,7 +498,7 @@ const radioPanel=(()=>{
   }
   function take(){
     const s=session;
-    if(!s?.track||talk.disabled||s.held||document.hidden)return;
+    if(s?.desk||!s?.track||talk.disabled||s.held||document.hidden)return;
     info("");s.audio.resume().catch(()=>release());s.held=true;send(s,"take");paint();
   }
   talk.onpointerdown=e=>{
@@ -538,8 +551,9 @@ const radioPanel=(()=>{
     }
     if(s===session)paint();
   });
-  new MutationObserver(()=>{if(session&&!$("push-panel").classList.contains("aperta"))leave();}).observe($("push-panel"),{attributes:true,attributeFilter:["class"]});
-  join.onclick=connect;mic.onclick=toggleMic;
+  new MutationObserver(()=>{if(session&&!session.desk&&!$("push-panel").classList.contains("aperta"))leave();}).observe($("push-panel"),{attributes:true,attributeFilter:["class"]});
+  deskButton.onclick=()=>connect(true);
+  join.onclick=()=>connect();mic.onclick=toggleMic;
   el("wake").onchange=async()=>{
     const s=session;
     if(!s?.live)return;
@@ -553,7 +567,7 @@ const radioPanel=(()=>{
   };
   el("call").onclick=async()=>{
     const s=session;
-    if(!s?.live||s.calling||Date.now()<inviteUntil)return;
+    if(s?.desk||!s?.live||s.calling||Date.now()<inviteUntil)return;
     if(!await nativeConfirm("Inviare una notifica ai volontari fuori dal canale?",{title:"Invita via push",ok:"Invia"})||session!==s)return;
     s.calling=true;paint();info("Invio in corso…");
     try{

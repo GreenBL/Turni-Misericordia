@@ -132,8 +132,12 @@ function radioAction_(d) {
   let targets,name;
   lock.waitLock(10000);
   try {
-    authPushGuard_(d);
-    name=authLookupHash_(d._authSession,false).nome;
+    const session=authLookupHash_(d._authSession,false);
+    if(session?.nome==='supervisor'){
+      if(!authSupervisor_(session)||d.azione!=='push_radio_join')throw Error('Solo ascolto.');
+      if(JSON.parse(check.getContentText()).supervisorRx!==1)return {ok:false,radioPending:true};
+    }else authPushGuard_(d);
+    name=session.nome;
     if(d.azione==='push_radio_join'){
       const body=Utilities.base64EncodeWebSafe(JSON.stringify({name,exp:Date.now()+60000}),Utilities.Charset.UTF_8).replace(/=+$/,'');
       const sig=Utilities.computeHmacSha256Signature('radio-v1.'+body,p.getProperty('PUSH_TOKEN'),Utilities.Charset.UTF_8);

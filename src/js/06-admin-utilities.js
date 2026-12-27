@@ -512,7 +512,7 @@ function apriPush(reminder=false){
   apriOverlay("push-panel","push-sheet",null);
   pushRefresh().finally(()=>{pushBusy=false;pushPaint();});
 }
-function chiudiPush(){radioPanel.leave();if(pushBusy)return;chiudiOverlay("push-panel","push-sheet");}
+function chiudiPush(){if(!supervisore())radioPanel.leave();if(pushBusy)return;chiudiOverlay("push-panel","push-sheet");}
 async function pushEnable(){
   if(pushBusy||!pushAvailable||!pushReg)return;
   pushBusy=true;pushPaint();$("push-error").textContent="";

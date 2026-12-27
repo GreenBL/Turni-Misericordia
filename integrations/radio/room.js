@@ -39,6 +39,8 @@ export class RadioRoom {
   webSocketMessage(s,msg){
     const peer=this.peers.get(s),now=Date.now();
     if(!peer)return;
+    // The signed supervisor identity can only subscribe and keep the socket alive.
+    if(peer.name==="supervisor"&&msg!=="listen"&&msg!=="ping")return;
     if(now>=peer.until)return this.remove(s,4001);
     if(typeof msg==="string"){
       if(msg==="listen"||msg==="foreground"||msg==="probe"||msg==="cancel-probe"){
