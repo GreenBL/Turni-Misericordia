@@ -1,4 +1,4 @@
-// The current production module is copied unchanged by the installer.
+// Workers Builds uses push.js. The optional CLI installer imports the live module.
 import push from "./push.js";
 export {RadioRoom} from "./room.js";
 

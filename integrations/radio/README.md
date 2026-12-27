@@ -1,6 +1,20 @@
 # Radio SCU Marineo
 
-## Attivazione sul Worker esistente
+## Attivazione dal browser sul Worker esistente
+
+In Cloudflare apri Workers & Pages → misericordia-push → Settings → Builds → Connect. Collega solo il repository GreenBL/Turni-Misericordia.
+
+- Branch di produzione `main`
+- Root directory `integrations/radio`
+- Build command vuoto
+- Deploy command `npx --yes wrangler@4.177.0 deploy --keep-vars`
+- Per evitare deploy a ogni modifica della PWA, limita i percorsi osservati a `integrations/radio/*`. Disabilita le anteprime se non servono.
+
+Mantieni le variabili e i segreti di runtime esistenti PUSH_TOKEN, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY e VAPID_SUBJECT. Nessun valore deve essere inserito nel codice o nelle variabili di build. Il primo deploy configura RadioRoom e il binding RADIO nello stesso Worker e distribuisce il gateway push.js per /send. Dopo il collegamento modifica il codice nel repository, perché un nuovo deploy da Git sostituisce le modifiche fatte dall’editor online.
+
+Controlla https://misericordia-push.bd7wkb7dgy.workers.dev/radio/ready e segui il collaudo sotto.
+
+## Alternativa da terminale, solo prima dell'attivazione
 
 Con Node.js 22.12 o 24 e npm, apri un terminale nella cartella del repository ed esegui
 
