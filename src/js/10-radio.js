@@ -89,7 +89,7 @@ const radioPanel=(()=>{
         if(localTest===t&&!t.replay&&t.frames.length<38){t.frames.push(data);meter(new Int16Array(data));}
       };
       t.audio.createMediaStreamSource(stream).connect(t.processor);
-      t.processor.port.postMessage(true);
+      startMic(t.processor);
       result("Parla ora · 3 secondi");
       t.timer=setTimeout(()=>{
         t.replay=true;
@@ -196,7 +196,15 @@ const radioPanel=(()=>{
     }catch(e){if(session===s)info(e.message);}
     finally{s.calling=false;if(session===s)paint();}
   };
-  const prefs=["noise","beeps","entry","steps","sql","roger","haptic","crackle","compress","bright"];
+  const pitch=el("pitch");
+  function startMic(processor){
+    processor.port.postMessage({live:true,pitch:Number(pitch.value)});
+  }
+  el("neutral").onclick=()=>{
+    pitch.value="0";
+    pitch.dispatchEvent(new Event("input"));
+  };
+  const prefs=["pitch","noise","beeps","entry","steps","sql","roger","haptic","crackle","compress","bright"];
   for(const key of prefs){
     const input=el(key),toggle=input.type==="checkbox",storage="turni-radio-"+key;
     try{
@@ -207,7 +215,14 @@ const radioPanel=(()=>{
       }
     }catch{}
     const update=()=>{
-      if(!toggle&&key!=="roger")el(key+"-value").textContent=input.value+(key==="sql"?"":"%");
+      if(key==="pitch"){
+        const n=Number(input.value);
+        const label=n?(n>0?"+":"")+n+(Math.abs(n)===1?" semitono":" semitoni"):"Originale";
+        el("pitch-value").textContent=label;
+        input.setAttribute("aria-valuetext",label);
+        if(session?.tx)session.processor?.port.postMessage({pitch:n});
+        if(localTest&&!localTest.replay)localTest.processor?.port.postMessage({pitch:n});
+      }else if(!toggle&&key!=="roger")el(key+"-value").textContent=input.value+(key==="sql"?"":"%");
       if(key==="sql")knob(input);
       if(key==="bright")el("dial").style.setProperty("--backlight",input.value/100);
       const s=session||preview||localTest;
@@ -774,7 +789,7 @@ const radioPanel=(()=>{
       if(!s.tx){
         s.tx=true;s.deadline=Date.now()+45000;
         s.countdown=setInterval(()=>tick(s),250);
-        s.readyUntil=cue(s,"ready");s.track.enabled=true;s.processor.port.postMessage(true);}
+        s.readyUntil=cue(s,"ready");s.track.enabled=true;startMic(s.processor);}
     }else if(s.tx||s.speaker)release();
     paint();
   }

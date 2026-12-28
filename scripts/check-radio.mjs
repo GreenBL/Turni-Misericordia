@@ -153,3 +153,44 @@ assert.equal(recipient,"LUCA");
 props.delete("RADIO_LAST_CALL");
 assert.equal(mock.pushAzione_({...call,target:"UNKNOWN"}).accepted,0);
 console.log("Channels, scanning, directed rings and targeted push OK");
+
+// Exercise the actual microphone worklet with both common device rates.
+for(const sampleRate of [44100,48000]){
+  let Mic;
+  const packets=[];
+  const context={sampleRate,registerProcessor(id,ctor){Mic=ctor;},
+    AudioWorkletProcessor:class{port={postMessage:buffer=>packets.push(new Int16Array(buffer))};}};
+  vm.runInNewContext(read(path),context);
+  const mic=new Mic();
+  const post=data=>mic.port.onmessage({data});
+  const tone=Float32Array.from({length:sampleRate*2},(_,i)=>.45*Math.sin(2*Math.PI*220*i/sampleRate));
+  function feed(samples){
+    for(let i=0;i<samples.length;i+=128)mic.process([[samples.subarray(i,i+128)]]);
+  }
+  for(const pitch of [-6,-3,0,3,6]){
+    packets.length=0;
+    post({live:true,pitch});
+    feed(tone);
+    assert.equal(packets.length,25);
+    assert(packets.every(x=>x.length===1280));
+    const out=Int16Array.from(packets.flatMap(x=>[...x]));
+    let crossings=0;
+    for(let i=3200;i<out.length;i++)if(out[i-1]<0&&out[i]>=0)crossings++;
+    const hz=crossings/1.8,expected=220*2**(pitch/12);
+    assert(Math.abs(hz-expected)<2,`pitch ${pitch} at ${sampleRate}: ${hz} vs ${expected}`);
+    post(false);
+  }
+  packets.length=0;
+  post({live:true,pitch:-4});
+  feed(tone.subarray(0,sampleRate*.04));
+  post({pitch:5});
+  feed(tone.subarray(0,sampleRate*.04));
+  assert.equal(packets.length,1);
+  post(false);
+  feed(tone);
+  assert.equal(packets.length,1);
+  post({live:true,pitch:6});
+  feed(new Float32Array(sampleRate*.08));
+  assert(packets[1].every(x=>x===0));
+}
+console.log("Mic pitch, fixed packet duration, live adjustment and PTT reset OK");

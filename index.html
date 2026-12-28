@@ -21,8 +21,8 @@
 </script>
 <meta name="theme-color" content="#0b1422">
 <script>try{if(localStorage.getItem("turni-tema")==="light"){document.documentElement.dataset.tema="light";document.querySelector('meta[name="theme-color"]').content="#f3f6fb";}}catch(e){}</script>
-<meta name="radio-worklet" content="assets/r0383/radio-mic.js">
-<link rel="stylesheet" href="assets/r0383/early.css">
+<meta name="radio-worklet" content="assets/r0384/radio-mic.js">
+<link rel="stylesheet" href="assets/r0384/early.css">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -36,9 +36,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>try{if(localStorage.getItem("turni-tema")==="light")document.documentElement.dataset.tema="light";if(localStorage.getItem("turni-minimal")==="1")document.documentElement.dataset.minimal="1";const p=localStorage.getItem("turni-identita");document.documentElement.dataset.auth="pending";document.documentElement.dataset.identity=p==="guest"?"guest":p?"member":"unset"}catch(e){}</script>
-<link rel="stylesheet" href="assets/r0383/app.css">
-<link rel="stylesheet" href="assets/r0383/foundation.css">
-<link rel="stylesheet" href="assets/r0383/registro.css">
+<link rel="stylesheet" href="assets/r0384/app.css">
+<link rel="stylesheet" href="assets/r0384/foundation.css">
+<link rel="stylesheet" href="assets/r0384/registro.css">
 </head>
 <body>
 <div id="startup-splash" data-phase="init" aria-label="Caricamento turni">
@@ -459,6 +459,12 @@
         <p>La manopola SQL regola la soglia del fruscio. A zero resta aperto durante la ricezione.</p>
         <label><input id="radio-crackle" type="checkbox" checked>Interferenze dinamiche</label>
         <label><input id="radio-compress" type="checkbox" checked>Livella la voce</label>
+        <h3>Microfono</h3>
+        <label class="rd-range" for="radio-pitch">Pitch voce <output id="radio-pitch-value" for="radio-pitch">Originale</output>
+          <input id="radio-pitch" type="range" min="-6" max="6" step="1" value="0" autocomplete="off" aria-describedby="radio-pitch-help">
+        </label>
+        <div class="rd-pitch-scale"><span>Grave</span><button type="button" id="radio-neutral">Ripristina</button><span>Acuta</span></div>
+        <p id="radio-pitch-help">Modifica la voce che trasmetti. Usa la prova microfono per riascoltarla.</p>
         <label><input id="radio-side" type="checkbox">Ritorno voce in cuffia</label>
         <button type="button" id="radio-loop">Prova microfono · 3 s</button>
         <p id="radio-loop-result" role="status">Prova locale a radio disconnessa. L’audio viene eliminato dopo il riascolto.</p>
@@ -810,9 +816,9 @@ window.__turniBootOK=function(){window.__turniBootStarted=true;clearTimeout(time
 })();
 </script>
 <dialog id="sup-sign-dialog" aria-labelledby="sup-sign-title"><form id="sup-sign-form"><header><div><h2 id="sup-sign-title">Firma presenza</h2><p id="sup-sign-date"></p></div><button type="button" id="sup-sign-close" aria-label="Chiudi">×</button></header><label>Volontario<select id="sup-sign-person" data-system-select required></select></label><div class="sup-sign-times"><label>Entrata<input id="sup-sign-in" type="time" required step="60"></label><label>Uscita<input id="sup-sign-out" type="time" required step="60"></label></div><p id="sup-sign-duration" aria-live="polite"></p><p id="sup-sign-error" role="alert"></p><button type="submit" class="sup-sign-save">Salva firma</button></form></dialog>
-<script src="assets/r0383/app.js"></script>
-<script src="assets/r0383/registro.js"></script>
-<script src="assets/r0383/foundation.js"></script>
+<script src="assets/r0384/app.js"></script>
+<script src="assets/r0384/registro.js"></script>
+<script src="assets/r0384/foundation.js"></script>
 
 </body>
 </html>
