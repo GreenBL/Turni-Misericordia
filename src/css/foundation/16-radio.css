@@ -254,3 +254,23 @@
 #radio-routing summary {padding:14px 0;cursor:pointer;color:var(--u4-accent)}
 #radio-routing p {margin:0 0 12px;line-height:1.45}
 #radio-options [hidden] {display:none}
+#radio-options > summary {
+  display:flex;align-items:center;gap:10px;min-height:48px;
+  cursor:pointer;list-style:none;font-weight:700;
+}
+#radio-options > summary::-webkit-details-marker {display:none}
+#radio-options > summary svg {width:22px;fill:none;stroke:var(--u4-accent);stroke-width:1.8;stroke-linecap:round}
+#radio-options > summary::after {
+  content:"";width:7px;height:7px;margin:0 5px 3px auto;
+  border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);
+}
+#radio-options[open] > summary::after {transform:rotate(225deg);margin-bottom:-3px}
+#radio-options h3 {
+  margin:0 -14px;padding:9px 14px;background:var(--u4-inset);color:var(--u4-muted);
+  font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+}
+#radio-options .rd-range {display:grid;grid-template-columns:1fr auto;gap:0;padding:12px 0 3px}
+#radio-options output {color:var(--u4-accent);font-weight:700;font-variant-numeric:tabular-nums}
+#radio-options input[type=range] {grid-column:1/-1;width:100%;height:42px;cursor:pointer}
+#radio-panel #radio-preview {width:100%;margin:4px 0 10px;background:var(--u4-inset);color:var(--u4-accent)}
+#radio-options #radio-wake-row {padding:0;margin:0;border:0}

@@ -18,13 +18,68 @@ const radioPanel=(()=>{
   }));
   matrix.setAttribute("d",dots);
   el("name").append(matrix);
-  let volume=10;
+  let volume=10,preview,previewTimer;
+  const prefs=["noise","beeps","entry","steps"];
+  for(const key of prefs){
+    const input=el(key),toggle=input.type==="checkbox",storage="turni-radio-"+key;
+    try{
+      const saved=localStorage.getItem(storage);
+      if(saved!==null){
+        if(toggle)input.checked=saved==="true";
+        else input.value=saved;
+      }
+    }catch{}
+    const update=()=>{
+      if(!toggle)el(key+"-value").textContent=input.value+"%";
+      const s=session||preview;
+      if(key==="noise"&&s)s.staticLevel.gain.setTargetAtTime(input.value/100,s.audio.currentTime,.01);
+    };
+    update();
+    input.oninput=()=>{
+      update();
+      try{localStorage.setItem(storage,toggle?input.checked:input.value);}catch{}
+    };
+  }
+  // Offline button sounds never open a socket or request microphone access.
+  function closePreview(){
+    clearTimeout(previewTimer);
+    preview?.audio.close().catch(()=>{});
+    preview=null;
+  }
+  function feedback(kind){
+    const Audio=window.AudioContext||window.webkitAudioContext;
+    if(!Audio||!volume||session?.desk||session?.held)return;
+    if(!session&&!preview){
+      const audio=new Audio();
+      preview={audio,output:audio.createGain()};
+      preview.output.connect(audio.destination);
+      receiver(preview);
+    }
+    const s=session||preview;
+    if(s===preview){
+      s.output.gain.value=volume/10;
+      clearTimeout(previewTimer);
+      previewTimer=setTimeout(closePreview,1500);
+    }
+    const sound=()=>{
+      if(s!==session&&s!==preview)return;
+      if(kind==="preview")staticTail(s,cue(s,"join"));
+      else cue(s,kind);
+    };
+    if(s.audio.state==="running")sound();
+    else s.audio.resume().then(sound).catch(()=>{});
+  }
+  el("preview").onclick=()=>feedback("preview");
   function setVolume(value){
+    const previous=volume;
     volume=Math.max(0,Math.min(10,value));
     el("volume").textContent=String(volume).padStart(2,"0");
     el("up").disabled=volume===10;
     el("down").disabled=volume===0;
+    el("preview").disabled=!volume;
+    if(!volume)closePreview();
     if(session?.output)session.output.gain.setTargetAtTime(volume/10,session.audio.currentTime,.012);
+    if(previous!==volume&&el("steps").checked)feedback(volume>previous?"up":"down");
   }
   el("down").onclick=()=>setVolume(volume-1);
   el("up").onclick=()=>setVolume(volume+1);
@@ -114,7 +169,7 @@ const radioPanel=(()=>{
     }
     if(s)nowPlaying(s);
     const paused=live&&s.audio.state!=="running";
-    el("options").hidden=!live&&!s?.retrying;
+    el("session").hidden=!live&&!s?.retrying;
     el("trial").hidden=!s?.background;
     el("test").disabled=!live||!!s?.held;
     el("resume").hidden=!paused;
@@ -157,10 +212,12 @@ const radioPanel=(()=>{
   // Key-up, roger and busy signals stay local and follow the radio volume.
   function cue(s,kind,at=s.audio.currentTime){
     const c=s.audio;
-    if(c.state!=="running")return at;
+    const strength=el("beeps").value/75;
+    if(c.state!=="running"||!strength)return at;
     s.tone??=c.createPeriodicWave(new Float32Array(6),new Float32Array([0,1,.09,.19,0,.045]));
     const pulse=(hz,start,duration,level)=>{
       const o=c.createOscillator(),g=c.createGain(),end=start+duration;
+      level*=strength;
       o.setPeriodicWave(s.tone);
       o.frequency.value=hz;
       g.gain.setValueAtTime(0,start);
@@ -172,8 +229,15 @@ const radioPanel=(()=>{
       return end;
     };
     if(kind==="join"){
-      pulse(880,at,.042,.044);
-      return pulse(1320,at+.058,.065,.044);
+      pulse(740,at,.035,.045);
+      pulse(990,at+.052,.035,.045);
+      pulse(1320,at+.104,.047,.045);
+      return pulse(1660,at+.19,.078,.05);
+    }
+    if(kind==="up"||kind==="down"){
+      const hz=520+volume*92;
+      pulse(hz+(kind==="up"?-170:170),at,.026,.057);
+      return pulse(hz,at+.036,.038,.057);
     }
     if(kind==="ready"){
       pulse(1040,at,.034,.048);
@@ -189,7 +253,7 @@ const radioPanel=(()=>{
     return staticTail(s,cue(s,"roger",at));
   }
   function staticTail(s,end){
-    if(effect.value!=="off"&&s.audio.state==="running"){
+    if(s.audio.state==="running"){
       const tail=s.audio.createBufferSource();
       tail.buffer=s.noise;
       tail.connect(s.squelch);
@@ -214,6 +278,7 @@ const radioPanel=(()=>{
   effect.onchange=()=>{
     try{localStorage.setItem("turni-radio-voice",effect.value);}catch{}
     if(session)mixVoice(session);
+    if(preview)mixVoice(preview);
   };
   // Follow the speech level so quiet syllables also overdrive the radio.
   // Schedule against the playback clock, not the arrival time of each packet.
@@ -257,11 +322,17 @@ const radioPanel=(()=>{
     s.pre.gain.value=16;s.post.gain.value=.12;
     presence.connect(s.pre).connect(clip).connect(filter("highpass",370,-3))
       .connect(filter("lowpass",3050,-3)).connect(s.post).connect(s.paths.drive);
-    s.noise=c.createBuffer(1,960,16000);
+    s.noise=c.createBuffer(1,2400,16000);
     const data=s.noise.getChannelData(0);
-    for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*.055*Math.min(1,i/42)*(1-i/data.length)**2;
+    for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*.23*Math.min(1,i/52)*(1-i/data.length)**2;
     s.squelch=filter("bandpass",2200,.85);
-    s.squelch.connect(s.paths.on);s.squelch.connect(s.paths.drive);
+    s.staticLevel=c.createGain();
+    s.staticLevel.gain.value=el("noise").value/100;
+    s.squelch.connect(s.staticLevel).connect(s.output);
+    // Random offsets avoid repeating the same noise pattern every 80 ms.
+    s.hiss=c.createBuffer(1,32000,16000);
+    const hiss=s.hiss.getChannelData(0);
+    for(let i=0;i<hiss.length;i++)hiss[i]=(Math.random()*2-1)*.044;
   }
   function endReception(s){
     if(effect.value!=="off"&&s.heard&&s.audio.state==="running"&&s.next>=s.audio.currentTime-.15){
@@ -279,7 +350,13 @@ const radioPanel=(()=>{
     if(voice&&s.desk&&!s.heard)cue(s,"rx");
     if(voice)s.heard=true;
     if(!s.next||s.next<now)s.next=now+.10;
-    if(voice)driveVoice(s,samples,s.next);
+    if(voice){
+      driveVoice(s,samples,s.next);
+      const hiss=c.createBufferSource();
+      hiss.buffer=s.hiss;
+      hiss.connect(s.squelch);
+      hiss.start(s.next,Math.random()*(s.hiss.duration-buf.duration),buf.duration);
+    }
     node.start(s.next);s.next+=buf.duration;
     meter(samples);
   }
@@ -401,8 +478,9 @@ const radioPanel=(()=>{
     clearTimeout(s.timeout);
     if(!s.live){
       if(!s.desk)outputs(s);
-      if(!s.retrying&&!state.speaker&&s.audio.state==="running"){
-        staticTail(s,cue(s,"join"));
+      if(!s.retrying&&el("entry").checked&&s.audio.state==="running"){
+        if(state.speaker)cue(s,"rx");
+        else staticTail(s,cue(s,"join"));
       }
       if(s.background)send(s,"listen");
       if(s.retrying)info("Riconnesso in ascolto. Potresti aver perso parte della conversazione.");
@@ -429,6 +507,7 @@ const radioPanel=(()=>{
     if(authMode!=="secure"||!authToken||(desk?!supervisore():ospite())||DEMO)return info("Accedi con il tuo profilo di volontario.");
     const Audio=window.AudioContext||window.webkitAudioContext;
     if(!Audio||!window.WebSocket)return info("Audio in diretta non supportato su questo dispositivo.");
+    closePreview();
     const s=session={audio:new Audio(),token:authToken,attempt:0,micGeneration:0,desk,background:desk};
     el("background").checked=false;
     s.audio.onstatechange=()=>{
@@ -511,7 +590,7 @@ const radioPanel=(()=>{
   talk.onkeyup=e=>{if([" ","Enter"].includes(e.key))release();};
   talk.onblur=release;
   window.addEventListener("blur",release);
-  window.addEventListener("pagehide",()=>leave());
+  window.addEventListener("pagehide",()=>{closePreview();leave();});
   el("resume").onclick=()=>{if(session)resume(session);};
   el("background").onchange=()=>{
     const s=session;
