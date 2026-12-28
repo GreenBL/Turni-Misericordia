@@ -274,3 +274,55 @@
 #radio-options input[type=range] {grid-column:1/-1;width:100%;height:42px;cursor:pointer}
 #radio-panel #radio-preview {width:100%;margin:4px 0 10px;background:var(--u4-inset);color:var(--u4-accent)}
 #radio-options #radio-wake-row {padding:0;margin:0;border:0}
+.rd-deck,.rd-telemetry,#radio-tuner,#radio-selective {display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rd-deck {margin:9px 0 12px}
+.rd-deck .rd-grille {flex:1;margin:0;height:44px}
+.rd-deck label {font:700 10px monospace;letter-spacing:.08em;text-align:center;color:#e5e8ec}
+#radio-dial .rd-deck input {
+  display:block;appearance:none;-webkit-appearance:none;width:48px;height:48px;margin:4px 0 0;
+  touch-action:none;border-radius:50%;border:3px solid #121517;cursor:ns-resize;
+  background:linear-gradient(#f6c55f,#f6c55f) center 3px/4px 12px no-repeat,
+    radial-gradient(circle,#41464b 48%,#171a1c 53%,transparent 55%),
+    repeating-conic-gradient(#4b5054 0 6deg,#212427 6deg 12deg);
+  transform:rotate(var(--turn,0deg));box-shadow:0 0 0 1px #ffffff38,inset 0 0 6px #000;
+}
+.rd-deck input::-webkit-slider-thumb {appearance:none;opacity:0}
+.rd-deck input::-moz-range-thumb {opacity:0}
+.rd-deck input::-moz-range-track {background:none}
+.rd-deck input:focus-visible {outline:2px solid #ffeea4}
+.rd-telemetry {font-size:11px;margin-top:5px;text-transform:uppercase}
+#radio-dial .rd-lcd {filter:brightness(var(--backlight,1))}
+#radio-dial[data-mode=off] .rd-lcd {filter:brightness(var(--backlight,1)) saturate(.38)}
+#radio-dial[data-mode=rx] {--lamp:#5eff89}
+#radio-dial[data-mode=on] {--lamp:#789681}
+#radio-dial[data-busy=true] {--lamp:#ff9c26}
+@media (prefers-reduced-motion:no-preference) {
+  #radio-dial[data-mode=link] .rd-lcd {animation:rd-start .55s ease-out}
+  @keyframes rd-start {from{opacity:.15}55%{opacity:1}72%{opacity:.65}to{opacity:1}}
+}
+#radio-options p,#radio-log {font-size:13px;color:var(--u4-muted);line-height:1.45}
+#radio-options select,#radio-tuner select,#radio-target {min-width:0;max-width:62%;margin-left:auto;border:0;border-radius:10px;background:var(--u4-inset);color:var(--u4-accent);font:inherit;min-height:44px;padding:4px}
+#radio-tuner select,#radio-target {margin:0;flex:1;max-width:100%}
+#radio-tuner,#radio-selective {margin:10px 0;font-size:14px}
+#radio-panel [hidden],#radio-mini[hidden],#radio-console[hidden],#radio-saver[hidden] {display:none!important}
+#radio-panel :is(#radio-loop,#radio-minimize,#radio-ring) {background:var(--u4-inset);color:var(--u4-accent)}
+#radio-panel :is(#radio-loop,#radio-minimize) {width:100%;margin:5px 0}
+#radio-people summary {padding:14px 0;cursor:pointer}
+#radio-log {padding:0;list-style:none;overflow:auto;max-height:160px}
+#radio-log:empty::after {content:"Nessuna trasmissione conclusa"}
+#radio-mini,#radio-console,#radio-saver {
+  position:fixed;right:14px;bottom:calc(94px + env(safe-area-inset-bottom));z-index:110;
+  color:#e7f3ff;background:#172027f7;border:1px solid #64717b;border-radius:18px;
+  box-shadow:0 5px 20px #0003;font:600 13px/1.45 system-ui;max-width:calc(100vw - 28px);
+}
+#radio-mini {display:flex;overflow:hidden}
+#radio-mini button {min-height:46px;color:inherit;background:transparent;font:inherit;border:0;padding:0 14px;cursor:pointer}
+#radio-mini #radio-stop {font-size:22px;border-left:1px solid #ffffff30}
+#radio-expand {max-width:65vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#radio-expand::before {content:"●";color:#6af694;margin-right:8px}
+#radio-console,#radio-saver {padding:12px 16px;bottom:20px;max-width:min(340px,90vw);overflow-wrap:anywhere}
+#radio-console summary {cursor:pointer;min-height:28px}
+#radio-console div div,#radio-saver div div {border-top:1px solid #ffffff26;padding:6px 0}
+#radio-console meter,#radio-saver meter {width:100%}
+#radio-saver {position:absolute;bottom:auto;top:24px;pointer-events:none}
+html[data-u4-overlay-open] #radio-mini {display:none}

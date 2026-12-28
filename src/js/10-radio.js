@@ -19,7 +19,184 @@ const radioPanel=(()=>{
   matrix.setAttribute("d",dots);
   el("name").append(matrix);
   let volume=10,preview,previewTimer;
-  const prefs=["noise","beeps","entry","steps"];
+  const bands=["Generale","Sede","Ambulanza 1","Ambulanza 2"];
+  const channel=el("channel"),scan=el("scan"),target=el("target");
+  let localTest=null;
+  function knob(input){
+    input.style.setProperty("--turn",(Number(input.value)*27-135)+"deg");
+  }
+  for(const id of ["volknob","sql"]){
+    const input=el(id);
+    let drag;
+    input.onpointerdown=e=>{
+      if(!e.isPrimary||e.button!==0)return;
+      e.preventDefault();
+      input.focus({preventScroll:true});
+      input.setPointerCapture(e.pointerId);
+      drag={x:e.clientX,y:e.clientY,value:Number(input.value)};
+    };
+    input.onpointermove=e=>{
+      if(!drag||!input.hasPointerCapture(e.pointerId))return;
+      const value=String(Math.max(0,Math.min(10,drag.value+Math.round((e.clientX-drag.x+drag.y-e.clientY)/11))));
+      if(input.value!==value){input.value=value;input.dispatchEvent(new Event("input"));}
+    };
+    input.onlostpointercapture=()=>{drag=null;};
+  }
+  el("volknob").oninput=e=>setVolume(Number(e.target.value));
+  function haptic(ms){
+    if(el("haptic").checked)navigator.vibrate?.(ms);
+  }
+  function stopTest(message=""){
+    const t=localTest;
+    if(!t)return;
+    localTest=null;
+    clearTimeout(t.timer);
+    t.stream?.getTracks().forEach(x=>x.stop());
+    t.processor?.disconnect();
+    t.audio.close().catch(()=>{});
+    el("loop").textContent="Prova microfono · 3 s";
+    el("loop-result").textContent=message;
+    join.disabled=false;
+    clearMeter();
+  }
+  // An isolated audio graph with no WebSocket. Release the track before replay.
+  el("loop").onclick=async()=>{
+    if(localTest)return stopTest("Prova annullata.");
+    if(session||document.hidden)return;
+    const Audio=window.AudioContext||window.webkitAudioContext;
+    const result=msg=>el("loop-result").textContent=msg;
+    if(!volume)return result("Alza il volume della radio.");
+    if(!Audio||!navigator.mediaDevices?.getUserMedia)return result("Microfono non disponibile.");
+    closePreview();
+    const t=localTest={audio:new Audio(),frames:[]};
+    join.disabled=true;
+    el("loop").textContent="Annulla prova";
+    result("In attesa del microfono…");
+    try{
+      await t.audio.resume();
+      if(localTest!==t)return;
+      await t.audio.audioWorklet.addModule(worklet);
+      if(localTest!==t)return;
+      const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});
+      if(t!==localTest){stream.getTracks().forEach(x=>x.stop());return;}
+      t.stream=stream;
+      t.output=t.audio.createGain();
+      t.output.gain.value=volume/10;
+      t.output.connect(t.audio.destination);
+      receiver(t);
+      t.processor=new AudioWorkletNode(t.audio,"radio-mic",{numberOfOutputs:0});
+      t.processor.port.onmessage=({data})=>{
+        if(localTest===t&&!t.replay&&t.frames.length<38){t.frames.push(data);meter(new Int16Array(data));}
+      };
+      t.audio.createMediaStreamSource(stream).connect(t.processor);
+      t.processor.port.postMessage(true);
+      result("Parla ora · 3 secondi");
+      t.timer=setTimeout(()=>{
+        t.replay=true;
+        stream.getTracks().forEach(x=>x.stop());
+        if(!t.frames.length)return stopTest("Nessun segnale dal microfono.");
+        result("Riascolto locale…");
+        let at=t.audio.currentTime+.1;
+        for(const frame of t.frames){
+          t.next=at;
+          play(t,frame);
+          at+=.08;
+        }
+        roger(t,at);
+        t.timer=setTimeout(()=>stopTest("Prova terminata. Audio eliminato."),3500);
+      },3000);
+    }catch{if(t===localTest)stopTest("Verifica il permesso del microfono e riprova.");}
+  };
+  function tick(s){
+    if(session!==s)return;
+    if(s.tx){
+      const seconds=Math.ceil((s.deadline-Date.now())/1000);
+      if(seconds<=0){release();info("Limite di 45 secondi raggiunto.");return;}
+      el("link").textContent=seconds+" s";
+    }else el("link").textContent=s.rtt==null?"—":(s.rtt<180?"▂▄▆":s.rtt<450?"▂▄":"▂")+" "+s.rtt+" ms";
+  }
+  function logEnd(s){
+    if(!s?.event)return;
+    const {name,start,rx}=s.event;
+    s.event=null;
+    const item=document.createElement("li"),log=el("log");
+    item.textContent=new Date(start).toLocaleTimeString("it-IT")+" · "+titolo(name)+" · "+bands[rx]+" · "+Math.max(1,Math.round((Date.now()-start)/1000))+" s";
+    log.prepend(item);
+    if(log.children.length>40)log.lastElementChild.remove();
+  }
+  function station(s){
+    const desk=!!s?.desk;
+    el("console").hidden=el("saver").hidden=!desk;
+    el("mini").hidden=!s?.mini;
+    const rx=s?.rx||0;
+    el("band").textContent=bands[rx];
+    el("ch").textContent="CH 0"+(rx+1);
+    el("tools").hidden=!s?.live||desk;
+    el("loop").disabled=!!s;
+    el("tuner").hidden=!s?.channels;
+    el("selective").hidden=!s?.selective&&!s?.channels;
+    channel.disabled=scan.disabled=!!(s?.held||s?.tuning);
+    el("minimize").disabled=!!s?.held;
+    if(!s){
+      el("link").textContent="—";
+      el("expand").textContent="";
+      el("board").replaceChildren();el("board2").replaceChildren();
+      return;
+    }
+    tick(s);
+    const status=!s.live?"Connessione…":s.audio.state!=="running"?"Audio sospeso":s.speaker?"RX · "+titolo(s.speaker):"In ascolto";
+    el("expand").textContent=s.ringNotice?"Chiamata · "+s.ringNotice:bands[rx]+" · "+status;
+    if(!desk)return;
+    for(const id of ["board","board2"]){
+      const board=el(id);
+      board.replaceChildren();
+      const head=document.createElement("strong");
+      head.textContent=bands[rx]+" · "+status;
+      board.append(head);
+      (s.channels||[{members:s.members||[],speaker:s.speaker}]).forEach((group,i)=>{
+        const row=document.createElement("div");
+        row.textContent=bands[i]+(group.speaker?" • RX "+titolo(group.speaker):" · Libero")+" — "+(group.members.filter(n=>n!=="supervisor").map(n=>titolo(n)).join(", ")||"Nessun volontario");
+        board.append(row);
+      });
+    }
+  }
+  function tune(){
+    const s=session;
+    if(!s?.live||!s.channels||s.held||s.tuning)return;
+    s.tuning=true;
+    s.ringNotice="";
+    send(s,"tune:"+channel.value+":"+Number(scan.checked));
+    paint();
+  }
+  channel.onchange=scan.onchange=tune;
+  el("minimize").onclick=()=>{
+    const s=session;
+    if(!s?.live||s.desk)return;
+    release();stopMic(s);
+    s.mini=true;
+    paint();chiudiOverlay("push-panel","push-sheet");
+  };
+  el("expand").onclick=()=>{
+    if(!session?.mini||$("push-panel").classList.contains("aperta"))return;
+    apriPush();show(true);
+  };
+  el("stop").onclick=()=>leave();
+  el("ring").onclick=async()=>{
+    const s=session,name=target.value;
+    if(!s?.live||!name||s.desk||s.calling||s.tuning)return;
+    const online=s.channels?.some(g=>g.members.includes(name));
+    if(!online&&!s.selective)return info("Volontario fuori linea.");
+    if(!await nativeConfirm((online?"Far squillare la radio di ":"Inviare una notifica a ")+titolo(name)+"?",{title:"Chiamata selettiva",ok:"Chiama"})||s!==session)return;
+    if(online){send(s,"ring:"+name);return;}
+    try{
+      s.calling=true;paint();
+      const others=S.volontari.map(v=>v.nome).filter(n=>n!==name);
+      const r=await api("push_radio_call",{target:name,channel:s.ch||0,online:others});
+      if(session===s)info(r.accepted?"Invito inviato.":"Nessun dispositivo raggiunto.");
+    }catch(e){if(session===s)info(e.message);}
+    finally{s.calling=false;if(session===s)paint();}
+  };
+  const prefs=["noise","beeps","entry","steps","sql","roger","haptic","crackle","compress","bright"];
   for(const key of prefs){
     const input=el(key),toggle=input.type==="checkbox",storage="turni-radio-"+key;
     try{
@@ -30,13 +207,17 @@ const radioPanel=(()=>{
       }
     }catch{}
     const update=()=>{
-      if(!toggle)el(key+"-value").textContent=input.value+"%";
-      const s=session||preview;
-      if(key==="noise"&&s)s.staticLevel.gain.setTargetAtTime(input.value/100,s.audio.currentTime,.01);
+      if(!toggle&&key!=="roger")el(key+"-value").textContent=input.value+(key==="sql"?"":"%");
+      if(key==="sql")knob(input);
+      if(key==="bright")el("dial").style.setProperty("--backlight",input.value/100);
+      const s=session||preview||localTest;
+      if(key==="compress"&&s?.leveler)compression(s);
+      if(key==="noise"&&s?.staticLevel)s.staticLevel.gain.setTargetAtTime(input.value/100,s.audio.currentTime,.01);
     };
     update();
     input.oninput=()=>{
       update();
+      if(key==="roger")feedback("roger");
       try{localStorage.setItem(storage,toggle?input.checked:input.value);}catch{}
     };
   }
@@ -48,7 +229,7 @@ const radioPanel=(()=>{
   }
   function feedback(kind){
     const Audio=window.AudioContext||window.webkitAudioContext;
-    if(!Audio||!volume||session?.desk||session?.held)return;
+    if(localTest||!Audio||!volume||session?.desk||session?.held)return;
     if(!session&&!preview){
       const audio=new Audio();
       preview={audio,output:audio.createGain()};
@@ -73,6 +254,8 @@ const radioPanel=(()=>{
   function setVolume(value){
     const previous=volume;
     volume=Math.max(0,Math.min(10,value));
+    el("volknob").value=volume;knob(el("volknob"));
+    if(localTest?.output)localTest.output.gain.value=volume/10;
     el("volume").textContent=String(volume).padStart(2,"0");
     el("up").disabled=volume===10;
     el("down").disabled=volume===0;
@@ -87,7 +270,10 @@ const radioPanel=(()=>{
   const info=t=>el("info").textContent=t;
   const send=(s,msg)=>{if(s?.ws?.readyState===1)s.ws.send(msg);};
   function show(on){
-    if(!on&&!session?.desk)leave();
+    if(!on){
+      stopTest();closePreview();
+      if(!session?.desk&&!session?.mini)leave();
+    }else if(session?.mini){session.mini=false;session.ringNotice="";paint();}
     $("comms-push").setAttribute("aria-pressed",String(!on));
     $("comms-radio").setAttribute("aria-pressed",String(on));
     $("comms-notices").hidden=on;
@@ -160,6 +346,7 @@ const radioPanel=(()=>{
   const deskButton=$("sup-radio");
   function paint(){
     const s=session,live=!!s?.live,remote=s?.speaker&&!s.transmitting;
+    station(s);
     if(s?.desk||deskButton.getAttribute("aria-pressed")==="true"){
       deskButton.setAttribute("aria-pressed",String(!!s));
       deskButton.title=s?"Disattiva ascolto radio":"Ascolta radio";
@@ -178,7 +365,8 @@ const radioPanel=(()=>{
     el("mode").textContent=mode.toUpperCase();
     el("state").textContent=!s?"Disconnesso":!live?(s.retrying?"Riconnessione…":"Connessione…"):paused?"Audio sospeso":s.tx?"In trasmissione":remote?(s.speaker===s.name?"Altro dispositivo":titolo(s.speaker)+" parla"):"In ascolto";
     el("hint").textContent=!s?"Entra per ascoltare":!live?"Accesso al canale":remote?"Canale occupato":s.tx?"Rilascia per ascoltare":s.held?"Attendi il segnale":s.track?"Tieni premuto per parlare":"Microfono spento";
-    talk.disabled=!live||paused||!s.track||!!remote||document.hidden;
+    if(s?.scan)el("hint").textContent="Scansione · Solo ascolto";
+    talk.disabled=!!s?.scan||!!s?.tuning||!live||paused||!s.track||!!remote||document.hidden;
     talk.setAttribute("aria-pressed",String(!!s?.tx));
     join.dataset.on=String(!!s);
     join.querySelector("span").textContent=live?"Esci dal canale":s?"Annulla":"Entra nel canale";
@@ -188,6 +376,7 @@ const radioPanel=(()=>{
     mic.querySelector("span").textContent=s?.track?"Spegni microfono":s?.pending?"Attendi…":"Abilita microfono";
     el("people").hidden=!live;
     el("wake-row").hidden=!live||!("wakeLock" in navigator);
+    el("ring").disabled=!!s?.calling||!target.value||!!s?.tuning;
     el("call").disabled=!!s?.calling||inviteUntil>Date.now();
     el("count").textContent=(s?.members?.length||0)+" sul canale";
     el("list").replaceChildren(...(s?.members||[]).map(name=>{
@@ -198,13 +387,15 @@ const radioPanel=(()=>{
     }));
   }
   function clearMeter(){
+    el("vu").value=el("vu2").value=0;
     for(const bar of bars)bar.classList.remove("lit");
   }
   function meter(samples){
-    if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    if(!session?.desk&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
     let peak=0;
     for(const v of samples)peak=Math.max(peak,Math.abs(v));
     const level=Math.round(bars.length*Math.sqrt(peak/32768));
+    el("vu").value=el("vu2").value=level;
     bars.forEach((bar,i)=>bar.classList.toggle("lit",i<level));
     clearTimeout(fade);
     fade=setTimeout(clearMeter,160);
@@ -243,6 +434,18 @@ const radioPanel=(()=>{
       pulse(1040,at,.034,.048);
       return pulse(1560,at+.046,.046,.048);
     }
+    if(kind==="ring"){
+      for(let i=0;i<3;i++){pulse(1120,at+i*.25,.09,.055);pulse(1620,at+i*.25+.1,.09,.055);}
+      return at+.7;
+    }
+    if(kind==="roger"){
+      const tone=el("roger").value;
+      if(tone==="none")return at;
+      if(tone==="double"||tone==="fall"){
+        pulse(1480,at,.045,.045);
+        return pulse(tone==="fall"?840:1480,at+.065,.06,.045);
+      }
+    }
     if(kind==="busy"){
       pulse(410,at,.10,.055);
       return pulse(410,at+.15,.10,.055);
@@ -253,7 +456,7 @@ const radioPanel=(()=>{
     return staticTail(s,cue(s,"roger",at));
   }
   function staticTail(s,end){
-    if(s.audio.state==="running"){
+    if(effect.value!=="off"&&s.audio.state==="running"){
       const tail=s.audio.createBufferSource();
       tail.buffer=s.noise;
       tail.connect(s.squelch);
@@ -263,7 +466,11 @@ const radioPanel=(()=>{
   }
   // Receive only. Share one continuous filter chain across 80 ms packets.
   const effect=el("effect");
-  const voiceModes=["off","on","drive"];
+  const voiceModes=["off","on","drive","digital","vintage"];
+  function compression(s){
+    s.leveler.ratio.setTargetAtTime(el("compress").checked?4:1,s.audio.currentTime,.01);
+    s.makeup.gain.setTargetAtTime(el("compress").checked?1.55:1,s.audio.currentTime,.01);
+  }
   try{
     const stored=localStorage.getItem("turni-radio-voice");
     effect.value=voiceModes.includes(stored)?stored:localStorage.getItem("turni-radio-effect")==="off"?"off":"drive";
@@ -279,6 +486,7 @@ const radioPanel=(()=>{
     try{localStorage.setItem("turni-radio-voice",effect.value);}catch{}
     if(session)mixVoice(session);
     if(preview)mixVoice(preview);
+    if(localTest?.paths)mixVoice(localTest);
   };
   // Follow the speech level so quiet syllables also overdrive the radio.
   // Schedule against the playback clock, not the arrival time of each packet.
@@ -291,6 +499,7 @@ const radioPanel=(()=>{
     const drive=1.65/level;
     s.pre.gain.setTargetAtTime(drive,start,.006);
     s.post.gain.setTargetAtTime(Math.min(.42,level*1.65),start,.006);
+    return rms;
   }
   function receiver(s){
     const c=s.audio;
@@ -306,9 +515,21 @@ const radioPanel=(()=>{
     const limiter=c.createWaveShaper();
     limiter.curve=Float32Array.from({length:2049},(_,i)=>.85*Math.tanh(1.65*(i/1024-1)));
     s.voice=c.createGain();
-    s.paths={off:c.createGain(),on:c.createGain(),drive:c.createGain()};
+    s.paths=Object.fromEntries(voiceModes.map(mode=>[mode,c.createGain()]));
+    s.leveler=c.createDynamicsCompressor();
+    s.leveler.threshold.value=-19;
+    s.leveler.knee.value=12;
+    s.leveler.attack.value=.004;
+    s.leveler.release.value=.16;
+    s.makeup=c.createGain();
+    s.leveler.connect(s.makeup).connect(s.output);
+    compression(s);
+    const quant=c.createWaveShaper();
+    quant.curve=Float32Array.from({length:2049},(_,i)=>Math.round((i/1024-1)*96)/96);
+    presence.connect(quant).connect(filter("lowpass",2850,-3)).connect(s.paths.digital);
+    limiter.connect(filter("bandpass",1350,1.1)).connect(s.paths.vintage);
     mixVoice(s,true);
-    for(const path of Object.values(s.paths))path.connect(s.output);
+    for(const path of Object.values(s.paths))path.connect(s.leveler);
     s.voice.connect(s.paths.off);
     s.voice.connect(bassCut).connect(presence).connect(limiter).connect(trebleCut).connect(s.paths.on);
     // Asymmetric clipping produces both even and odd harmonics.
@@ -335,7 +556,7 @@ const radioPanel=(()=>{
     for(let i=0;i<hiss.length;i++)hiss[i]=(Math.random()*2-1)*.044;
   }
   function endReception(s){
-    if(effect.value!=="off"&&s.heard&&s.audio.state==="running"&&s.next>=s.audio.currentTime-.15){
+    if(s.heard&&s.audio.state==="running"&&s.next>=s.audio.currentTime-.15){
       s.next=roger(s,Math.max(s.next,s.audio.currentTime));
     }
     s.heard=false;
@@ -343,7 +564,7 @@ const radioPanel=(()=>{
   function play(s,data,voice=true){
     if(data.byteLength!==2560||s.audio.state!=="running")return;
     const c=s.audio,now=c.currentTime,samples=new Int16Array(data);
-    if(s.next>now+.42)return;
+    if(!s.replay&&s.next>now+.42)return;
     const buf=c.createBuffer(1,samples.length,16000),out=buf.getChannelData(0);
     for(let i=0;i<samples.length;i++)out[i]=samples[i]/32768;
     const node=c.createBufferSource();node.buffer=buf;node.connect(voice?s.voice:s.output);
@@ -351,10 +572,20 @@ const radioPanel=(()=>{
     if(voice)s.heard=true;
     if(!s.next||s.next<now)s.next=now+.10;
     if(voice){
-      driveVoice(s,samples,s.next);
+      const rms=driveVoice(s,samples,s.next);
+      const sql=Number(el("sql").value);
+      const open=!sql||rms>.001*Math.pow(1.55,sql);
+      const gate=c.createGain();
+      const depth=effect.value==="off"?0:effect.value==="digital"?.15:effect.value==="vintage"?1.3:1;
+      const burst=el("crackle").checked&&Math.random()<.09;
+      gate.gain.value=open?depth:0;
+      if(burst&&open&&depth>0){
+        gate.gain.setValueAtTime(depth*2.7,s.next+.015);
+        gate.gain.exponentialRampToValueAtTime(Math.max(.001,depth),s.next+.038);
+      }
       const hiss=c.createBufferSource();
       hiss.buffer=s.hiss;
-      hiss.connect(s.squelch);
+      hiss.connect(gate).connect(s.squelch);
       hiss.start(s.next,Math.random()*(s.hiss.duration-buf.duration),buf.duration);
     }
     node.start(s.next);s.next+=buf.duration;
@@ -389,6 +620,7 @@ const radioPanel=(()=>{
     if(s.track){s.track.onended=null;s.track.stop();s.track=null;}
     s.source?.disconnect();s.processor?.disconnect();
     if(s.processor)s.processor.port.onmessage=null;
+    s.side?.disconnect();s.side=null;
     s.source=s.processor=null;
     audioType(s);
   }
@@ -396,6 +628,8 @@ const radioPanel=(()=>{
     const s=session;
     if(!s?.held)return;
     s.held=false;
+    clearInterval(s.countdown);
+    haptic(12);
     if(s.track)s.track.enabled=false;
     s.processor?.port.postMessage(false);
     send(s,"drop");
@@ -404,8 +638,13 @@ const radioPanel=(()=>{
     paint();
   }
   function leave(message=""){
+    stopTest();closePreview();
     const s=session;
     session=null;
+    clearInterval(s?.countdown);
+    el("log").replaceChildren();
+    target.replaceChildren();
+    channel.value="0";scan.checked=false;
     if(s){
       nowPlaying(s,true);
       clearInterval(s.ping);clearTimeout(s.timeout);clearTimeout(s.retryTimer);
@@ -424,6 +663,9 @@ const radioPanel=(()=>{
       deskButton.title=message;
     }
   }
+  el("side").onchange=()=>{
+    if(session?.side)session.side.gain.setTargetAtTime(el("side").checked?.065:0,session.audio.currentTime,.012);
+  };
   async function toggleMic(){
     const s=session;
     if(s?.desk||!s?.live||s.pending||document.hidden)return;
@@ -444,6 +686,9 @@ const radioPanel=(()=>{
         if(s===session&&!document.hidden&&s.tx&&s.held&&s.ws.bufferedAmount<12800){send(s,data);meter(new Int16Array(data));}
       };
       s.source.connect(s.processor);
+      s.side=s.audio.createGain();
+      s.side.gain.value=el("side").checked?.065:0;
+      s.source.connect(s.side).connect(s.output);
     }catch(e){
       stopMic(s);
       if(s===session)info(e.name==="NotAllowedError"?"Consenti l’accesso al microfono per parlare. Puoi continuare ad ascoltare.":"Microfono non disponibile. Puoi continuare ad ascoltare.");
@@ -467,14 +712,31 @@ const radioPanel=(()=>{
       finishProbe(s,"Segnale ricevuto in background. Se hai sentito il bip prima dello sblocco, la prova è riuscita.");
       return;
     }
-    if(data==="pong"){s.last=Date.now();return;}
-    if(data==="busy"){release();cue(s,"busy");info("Canale occupato. Riprova tra poco.");return;}
+    if(data==="pong"){
+      s.last=Date.now();
+      if(s.pingAt){s.rtt=Math.max(0,s.last-s.pingAt);s.pingAt=0;tick(s);}
+      return;
+    }
+    if(data==="tune-busy"){s.tuning=false;channel.value=String(s.ch||0);scan.checked=!!s.scan;paint();return;}
+    if(data==="ringing")return info("Chiamata inoltrata.");
+    if(data==="offline")return info("Volontario non più collegato.");
+    if(data==="cooldown")return info("Attendi 30 secondi fra le chiamate.");
+    if(data==="busy"){release();el("dial").dataset.busy="true";
+      setTimeout(()=>el("dial").dataset.busy="false",900);cue(s,"busy");info("Canale occupato. Riprova tra poco.");return;}
     if(typeof data!=="string"){
       if(s.audio.state==="running")play(s,data);
       else if(!s.resumeAt||Date.now()-s.resumeAt>3000){s.resumeAt=Date.now();resume(s);}
       return;
     }
     const state=JSON.parse(data);
+    if(state.ring){
+      if(!s.held)cue(s,"ring");
+      s.ringNotice=titolo(state.ring)+" · "+bands[state.ch];
+      if(s.mini)station(s);
+      haptic([70,80,70]);
+      info(titolo(state.ring)+" ti chiama su "+bands[state.ch]+".");
+      return;
+    }
     clearTimeout(s.timeout);
     if(!s.live){
       if(!s.desk)outputs(s);
@@ -486,13 +748,33 @@ const radioPanel=(()=>{
       if(s.retrying)info("Riconnesso in ascolto. Potresti aver perso parte della conversazione.");
       s.retrying=false;s.attempt=0;
     }
-    if(s.speaker&&!s.transmitting&&s.speaker!==state.speaker)endReception(s);
+    const rx=state.rx||0;
+    if(s.speaker!==state.speaker||rx!==s.rx){
+      if(s.speaker&&!s.transmitting)endReception(s);
+      logEnd(s);
+      if(state.speaker)s.event={name:state.speaker,start:Date.now(),rx};
+    }
+    s.channels=state.channels;s.rx=rx;
+    if(!state.channels&&(s.ch||s.scan)){
+      // A reconnect starts with the legacy channel snapshot. Await tune acknowledgement.
+      s.tuning=true;
+    }
+    if(state.channels){
+      s.ch=state.ch;s.scan=state.scan;
+      if(s.desk||!s.tuning||(state.ch===Number(channel.value)&&state.scan===scan.checked)){
+        s.tuning=false;
+        if(!s.desk){channel.value=String(s.ch);scan.checked=s.scan;}
+      }
+    }
     s.live=true;s.members=state.members;s.speaker=state.speaker;
     s.devices=state.devices||1;
     s.transmitting=state.transmitting??(s.speaker===s.name);
     if(s.transmitting){
       if(document.hidden||!s.held||!s.track){send(s,"drop");return;}
-      if(!s.tx){s.tx=true;s.readyUntil=cue(s,"ready");s.track.enabled=true;s.processor.port.postMessage(true);}
+      if(!s.tx){
+        s.tx=true;s.deadline=Date.now()+45000;
+        s.countdown=setInterval(()=>tick(s),250);
+        s.readyUntil=cue(s,"ready");s.track.enabled=true;s.processor.port.postMessage(true);}
     }else if(s.tx||s.speaker)release();
     paint();
   }
@@ -531,10 +813,11 @@ const radioPanel=(()=>{
     if(!s.background||s.token!==authToken||(!s.desk&&s.attempt>=3)||Date.now()>=s.expires){
       leave("Connessione interrotta. Rientra nel canale.");return;
     }
-    release();stopMic(s);
+    logEnd(s);release();stopMic(s);
+    if(!s.desk){channel.value=String(s.ch||0);scan.checked=!!s.scan;}
     clearInterval(s.ping);clearTimeout(s.timeout);clearTimeout(s.retryTimer);
     const old=s.ws;s.ws=null;old?.close();
-    s.live=false;s.heard=false;s.speaker="";s.retrying=true;s.next=0;
+    s.live=false;s.tuning=false;s.heard=false;s.speaker="";s.retrying=true;s.next=0;
     finishProbe(s,"Prova interrotta per perdita di connessione.");
     info("Connessione interrotta. Riprovo in solo ascolto…");paint();
     s.retryTimer=setTimeout(()=>openSocket(s),[1000,4000,10000,30000][Math.min(3,s.attempt++)]);
@@ -543,7 +826,7 @@ const radioPanel=(()=>{
     if(session!==s||!s.ws)return;
     if(s.token!==authToken||Date.now()>=s.expires)return leave("Sessione terminata. Rientra nel canale.");
     if(Date.now()-s.last>(s.background?160000:45000))return reconnect(s);
-    send(s,"ping");
+    s.pingAt=Date.now();send(s,"ping");
   }
   async function openSocket(s){
     if(session!==s)return;
@@ -553,6 +836,8 @@ const radioPanel=(()=>{
       if(session!==s)return;
       if(!r.ticket||r.name!==localIdentity||s.token!==authToken)return leave("Accesso al canale non riuscito.");
       s.name=r.name;
+      s.selective=!!r.selective;
+      if(!s.desk)target.replaceChildren(...S.volontari.filter(v=>v.nome!==s.name).map(v=>new Option(titolo(v.nome),v.nome)));
       const ws=s.ws=new WebSocket("wss://misericordia-push.bd7wkb7dgy.workers.dev/radio",["radio-v1",r.ticket]);
       const current=()=>session===s&&s.ws===ws;
       ws.binaryType="arraybuffer";
@@ -560,6 +845,8 @@ const radioPanel=(()=>{
       ws.onopen=()=>{
         if(!current())return;
         s.last=Date.now();
+        send(s,"tune:"+(s.ch||0)+":"+Number(s.desk||!!s.scan));
+        s.pingAt=s.last;send(s,"ping");
         if(!s.desk)s.expires??=s.last+1800000;
         s.ping=setInterval(()=>heartbeat(s),20000);
       };
@@ -578,7 +865,7 @@ const radioPanel=(()=>{
   function take(){
     const s=session;
     if(s?.desk||!s?.track||talk.disabled||s.held||document.hidden)return;
-    info("");s.audio.resume().catch(()=>release());s.held=true;send(s,"take");paint();
+    haptic(22);info("");s.audio.resume().catch(()=>release());s.held=true;send(s,"take");paint();
   }
   talk.onpointerdown=e=>{
     if(!e.isPrimary||e.button!==0||talk.disabled)return;
@@ -618,6 +905,7 @@ const radioPanel=(()=>{
     s.probeTimer=setTimeout(()=>finishProbe(s,"Nessun segnale ricevuto in tempo. Il sistema potrebbe aver sospeso la radio."),135000);
   };
   document.addEventListener("visibilitychange",()=>{
+    if(document.hidden){stopTest();closePreview();}
     const s=session;
     if(!s)return;
     if(document.hidden){
@@ -630,7 +918,12 @@ const radioPanel=(()=>{
     }
     if(s===session)paint();
   });
-  new MutationObserver(()=>{if(session&&!session.desk&&!$("push-panel").classList.contains("aperta"))leave();}).observe($("push-panel"),{attributes:true,attributeFilter:["class"]});
+  new MutationObserver(()=>{
+    if(!$("push-panel").classList.contains("aperta")){
+      stopTest();closePreview();
+      if(session&&!session.desk&&!session.mini)leave();
+    }
+  }).observe($("push-panel"),{attributes:true,attributeFilter:["class"]});
   deskButton.onclick=()=>connect(true);
   join.onclick=()=>connect();mic.onclick=toggleMic;
   el("wake").onchange=async()=>{
@@ -650,7 +943,7 @@ const radioPanel=(()=>{
     if(!await nativeConfirm("Inviare una notifica ai volontari fuori dal canale?",{title:"Invita via push",ok:"Invia"})||session!==s)return;
     s.calling=true;paint();info("Invio in corso…");
     try{
-      const r=await api("push_radio_call",{online:s.members});
+      const r=await api("push_radio_call",{online:s.channels?.[s.ch]?.members||s.members,channel:s.ch||0});
       inviteUntil=Date.now()+120000;clearTimeout(inviteTimer);inviteTimer=setTimeout(paint,120010);
       if(session===s)info(r.accepted?"Invito inviato a "+r.accepted+(r.accepted===1?" dispositivo.":" dispositivi."):"Nessun dispositivo raggiunto.");
     }catch(e){if(session===s)info(e.message);}
@@ -675,5 +968,5 @@ const radioPanel=(()=>{
       if(openInvite()){clearInterval(timer);history.replaceState(null,"",location.pathname+location.search);}
     },300);
   }
-  return {leave,reset(reminder){$("comms-tabs").hidden=reminder||supervisore();show(false);}};
+  return {leave,close(){if(!session?.mini&&!session?.desk)leave();},reset(reminder){$("comms-tabs").hidden=reminder||supervisore();show(false);}};
 })();
