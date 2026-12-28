@@ -13,8 +13,12 @@ const files=[
   "src/js/09-hours-desktop-christmas.js",
   "src/js/10-radio.js"
 ];
-const output=files.map(p=>readFileSync(new URL(p,root),"utf8")).join("");
-const release="r"+String(JSON.parse(readFileSync(new URL("version.json",root),"utf8")).version).padStart(4,"0");
+const version=JSON.parse(readFileSync(new URL("version.json",root),"utf8"));
+const source=files.map(p=>readFileSync(new URL(p,root),"utf8")).join("");
+const buildLine=/const APP_BUILD="[^"]+";/;
+if(!buildLine.test(source))throw Error("APP_BUILD missing from sources");
+const output=source.replace(buildLine,`const APP_BUILD="${version.build}";`);
+const release="r"+String(version.version).padStart(4,"0");
 if(!process.argv.includes("--check"))mkdirSync(new URL("assets/"+release+"/",root),{recursive:true});
 const target=new URL("assets/"+release+"/app.js",root);
 const products = [[target, output]];

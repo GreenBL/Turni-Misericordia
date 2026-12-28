@@ -713,6 +713,19 @@ html[data-ui4="1"] #u4-actions:has(#u4-book-now:not([hidden])) {
   width: min(392px,calc(100% - 32px));
   right: max(16px,calc(50% - 196px));
 }
+/* Keep the card's light/dark greens from 11-booking.css. Both actions share one signal green. */
+#u4-book-now,
+html[data-ui4="1"] #booking-home .booking-test-cta {
+  border:1px solid #12984b;
+  background:linear-gradient(112deg,#27c965,#52df80 48%,#2acd69);
+  color:#062b16;
+  box-shadow:inset 0 1px 0 #ffffff60,0 3px 10px #04341926;
+}
+#u4-book-now:focus-visible,
+html[data-ui4="1"] #booking-home .booking-test-cta:focus-visible {
+  outline:2px solid var(--u4-text);
+  outline-offset:3px;
+}
 #u4-book-now {
   display:flex;
   align-items:center;
@@ -723,10 +736,6 @@ html[data-ui4="1"] #u4-actions:has(#u4-book-now:not([hidden])) {
   padding:8px;
   gap:8px;
   border-radius:17px;
-  border:1px solid #ffdc72;
-  background:linear-gradient(112deg,#f8c64e,#ffe89b 48%,#ffce54);
-  color:#2d2005;
-  box-shadow:inset 0 1px 1px #fff9,0 4px 14px #27190038,0 0 18px #ffbd3229;
   font:700 16px/1.15 system-ui;
   letter-spacing:-.02em;
   cursor:pointer;
@@ -735,72 +744,55 @@ html[data-ui4="1"] #u4-actions:has(#u4-book-now:not([hidden])) {
 @media (max-width:355px) {
   #u4-book-now {font-size:14px;gap:6px}
 }
-html[data-ui4="1"] #pannello-turni #booking-home:not([hidden]) {
+html[data-ui4="1"] :is(#booking-home,#u4-book-now) {
   position:relative;
   isolation:isolate;
   overflow:hidden;
+}
+html[data-ui4="1"] #pannello-turni #booking-home:not([hidden]) {
   grid-template-columns:minmax(0,1fr) auto;
   align-items:center;
   gap:5px 10px;
   border-radius:var(--u4-radius);
-  background:radial-gradient(ellipse at 18% 0%,#fff5c7aa,transparent 58%),
-    linear-gradient(117deg,#f7c85a,#ffe69a 45%,#edb445 83%,#ffdc81);
-  border:1px solid #e8b140;
-  box-shadow:inset 0 1px 0 #fff9,0 4px 16px #80520826;
-  color:#2e2006;
   padding:14px;
 }
-#booking-home::before,#booking-home::after {
-  content:"";
-  pointer-events:none;
-  position:absolute;
-  z-index:-1;
-}
-#booking-home::before {
-  inset:0;
-  background:linear-gradient(115deg,transparent 33%,#fffce96b 48%,transparent 62%);
-  transform:translateX(-110%);
-}
-#booking-home::after {
-  inset:1px;
-  border-radius:inherit;
-  border:1px solid #fff9;
-}
 @media (prefers-reduced-motion:no-preference) {
-  html[data-ui4="1"] #booking-home:not([hidden]) {animation:booking-glow 3.6s ease-in-out infinite}
-  #booking-home:not([hidden])::before {animation:booking-shimmer 5.8s ease-in-out infinite}
+  #booking-home {--booking-sheen:#e0ffeb29}
+  html[data-tema="light"] #booking-home {--booking-sheen:#ffffffc0}
+  html[data-ui4="1"] :is(#booking-home,#u4-book-now):not([hidden]) {
+    animation:booking-glow 3.6s ease-in-out infinite;
+  }
+  html[data-ui4="1"] :is(#booking-home,#u4-book-now):not([hidden])::before {
+    content:"";
+    pointer-events:none;
+    position:absolute;
+    z-index:-1;
+    inset:0;
+    background:linear-gradient(115deg,transparent 33%,var(--booking-sheen,#e0ffeb40) 48%,transparent 62%);
+    animation:booking-shimmer 5.8s ease-in-out infinite;
+  }
 }
 @keyframes booking-glow {
-  0%,100% {box-shadow:inset 0 1px 0 #fff9,0 3px 12px #ebaa242b}
-  50% {box-shadow:inset 0 1px 0 #fff9,0 2px 22px #ffc43769}
+  0%,100% {box-shadow:inset 0 1px 0 #ffffff30,0 3px 10px #0e9b481f}
+  50% {box-shadow:inset 0 1px 0 #ffffff50,0 2px 18px #16c45d52}
 }
 @keyframes booking-shimmer {
   0%,6% {transform:translateX(-110%)}
   38%,100% {transform:translateX(110%)}
 }
 html[data-ui4="1"] #pannello-turni #booking-home .booking-test-status {
-  color:#604000;
   font-size:11px;
   font-weight:750;
   letter-spacing:.025em;
   text-transform:none;
-}
-html[data-ui4="1"] #pannello-turni #booking-home .booking-test-dot {
-  background:#126237;
-  box-shadow:0 0 0 3px #12623717;
 }
 html[data-ui4="1"] #booking-home .booking-test-copy strong {
   font-size:16px;
   letter-spacing:-.025em;
   color:inherit;
 }
-html[data-ui4="1"] #pannello-turni #booking-home .booking-test-copy span {
-  color:#604000;
-}
-
 html[data-ui4="1"] #booking-home .booking-test-cta::before,
-html[data-ui4="1"] #booking-home .booking-test-cta::after,
-html[data-ui4="1"] #booking-home .booking-test-dot::after {
+html[data-ui4="1"] #booking-home .booking-test-cta::after {
   content: none;
 }
 
@@ -811,12 +803,8 @@ html[data-ui4="1"] #booking-home .booking-test-cta {
   font-size: 14px;
   font-weight: 650;
   gap: 6px;
-  border: 0;
   border-radius: 14px;
   min-height: 44px;
-  background: linear-gradient(145deg,#3b2b11,#211907);
-  color: #ffeaab;
-  box-shadow: inset 0 1px 0 #ffffff35,0 3px 8px #693f0026;
 }
 
 @media (max-width: 375px) {
