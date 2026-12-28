@@ -52,3 +52,11 @@ La scelta vale per la sessione corrente. Passando in background il microfono si 
 Distribuire il Worker aggiornato e verificare che /radio/ready restituisca supervisorRx pari a 1. Aggiornare Auth.gs e Push.gs nella stessa distribuzione Apps Script. Il Worker riconosce il nome riservato supervisor dal ticket firmato e accetta solo listen e ping.
 
 Sotto Avvisi e richieste selezionare Ascolta radio. Provare una trasmissione durante lo screensaver della PWA, poi chiudere gli avvisi e verificare che l’ascolto continui. Ogni nuova connessione richiede un ticket valido. Un secondo clic, la disconnessione dal profilo o il ricaricamento interrompono l’ascolto.
+
+## Radio multicanale r0383
+
+Il controllo /radio/ready espone channels con valore 4. I client precedenti restano sul canale Generale. Un messaggio tune:2:0 seleziona Ambulanza 1, tune:0:1 attiva la scansione in solo ascolto. Gli indici da 0 a 3 corrispondono a Generale, Sede, Ambulanza 1 e Ambulanza 2. Ogni canale accetta un solo trasmettitore. La scansione segue la prima trasmissione attiva fino al rilascio, poi passa alla successiva. I canali sono condivisi fra i profili autorizzati.
+
+La chiamata diretta a un utente collegato produce un segnale locale e indica il canale. Per un destinatario offline si usa la notifica push, se abilitata. Il limite per le chiamate in diretta è di una ogni 30 secondi per connessione. Le notifiche condividono il limite esistente di due minuti. Nessuna chiamata attiva il microfono.
+
+Il registro conserva al massimo 40 interventi nella sessione corrente. Riduci mantiene la ricezione nella PWA e disattiva il microfono. La prova locale usa il microfono per tre secondi a radio disconnessa e cancella i campioni al termine. I profili VHF e DMR sono effetti sonori. Per verificare instradamento e compatibilità eseguire node scripts/check-radio.mjs.

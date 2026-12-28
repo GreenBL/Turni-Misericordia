@@ -19,7 +19,7 @@ export default {
   async fetch(request,env,ctx){
     const path=new URL(request.url).pathname;
     if(path==="/radio/ready"&&request.method==="GET"){
-      return Response.json({radio:env.RADIO&&/^[a-f0-9]{64}$/i.test(env.PUSH_TOKEN)?1:0,background:1,multiDevice:3,supervisorRx:1},{headers:{"Cache-Control":"no-store"}});
+      return Response.json({radio:env.RADIO&&/^[a-f0-9]{64}$/i.test(env.PUSH_TOKEN)?1:0,background:1,multiDevice:3,supervisorRx:1,channels:4},{headers:{"Cache-Control":"no-store"}});
     }
     if(path!=="/radio")return push.fetch(request,env,ctx);
     if(request.headers.get("Origin")!==origin||request.method!=="GET"||

@@ -141,15 +141,16 @@ function radioAction_(d) {
     if(d.azione==='push_radio_join'){
       const body=Utilities.base64EncodeWebSafe(JSON.stringify({name,exp:Date.now()+60000}),Utilities.Charset.UTF_8).replace(/=+$/,'');
       const sig=Utilities.computeHmacSha256Signature('radio-v1.'+body,p.getProperty('PUSH_TOKEN'),Utilities.Charset.UTF_8);
-      return {ok:true,name,ticket:body+'.'+Utilities.base64EncodeWebSafe(sig).replace(/=+$/,'')};
+      return {ok:true,name,selective:true,ticket:body+'.'+Utilities.base64EncodeWebSafe(sig).replace(/=+$/,'')};
     }
     const now=Date.now();
     if(now-Number(p.getProperty('RADIO_LAST_CALL')||0)<120000)throw Error('Chiamata già inviata. Attendi due minuti.');
     const online=Array.isArray(d.online)?d.online:[];
-    targets=ccConfig_().volontari.filter(n=>n!==name&&!online.includes(n));
+    targets=ccConfig_().volontari.filter(n=>n!==name&&(d.target!==undefined?n===d.target:!online.includes(n)));
     if(!targets.length)return {ok:true,accepted:0};
     p.setProperty('RADIO_LAST_CALL',String(now));
   } finally {lock.releaseLock();}
-  const sent=pushBroadcast_('radio','Radio · SCU Marineo',name+' ti invita sul canale. Tocca per aprire la radio.','radio',targets);
+  const channel=["Generale","Sede","Ambulanza 1","Ambulanza 2"][Number.isInteger(d.channel)&&d.channel>=0?d.channel:0]||"Generale";
+  const sent=pushBroadcast_("radio","Radio · SCU Marineo",name+" ti invita su "+channel+". Tocca per aprire la radio.","radio",targets);
   return {ok:true,accepted:sent.accepted||0};
 }
