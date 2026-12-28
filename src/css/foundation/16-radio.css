@@ -277,19 +277,25 @@
 .rd-deck,.rd-telemetry,#radio-tuner,#radio-selective {display:flex;align-items:center;justify-content:space-between;gap:10px}
 .rd-deck {margin:9px 0 12px}
 .rd-deck .rd-grille {flex:1;margin:0;height:44px}
-.rd-deck label {font:700 10px monospace;letter-spacing:.08em;text-align:center;color:#e5e8ec}
-#radio-dial .rd-deck input {
-  display:block;appearance:none;-webkit-appearance:none;width:48px;height:48px;margin:4px 0 0;
-  touch-action:none;border-radius:50%;border:3px solid #121517;cursor:ns-resize;
+.rd-deck .rd-adjust {font:700 10px monospace;letter-spacing:.08em;text-align:center;color:#e5e8ec}
+#radio-dial .rd-knob {
+  position:relative;width:76px;height:52px;margin-top:3px;cursor:ns-resize;
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  display:flex;align-items:center;justify-content:space-between;font:700 15px monospace;
+}
+#radio-dial .rd-knob span {pointer-events:none}
+#radio-dial .rd-knob input {
+  position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none;
+}
+.rd-knob::before {
+  content:"";position:absolute;inset:2px 14px;pointer-events:none;
+  border-radius:50%;border:3px solid #121517;
   background:linear-gradient(#f6c55f,#f6c55f) center 3px/4px 12px no-repeat,
     radial-gradient(circle,#41464b 48%,#171a1c 53%,transparent 55%),
     repeating-conic-gradient(#4b5054 0 6deg,#212427 6deg 12deg);
   transform:rotate(var(--turn,0deg));box-shadow:0 0 0 1px #ffffff38,inset 0 0 6px #000;
 }
-.rd-deck input::-webkit-slider-thumb {appearance:none;opacity:0}
-.rd-deck input::-moz-range-thumb {opacity:0}
-.rd-deck input::-moz-range-track {background:none}
-.rd-deck input:focus-visible {outline:2px solid #ffeea4}
+.rd-knob:focus-within::before {outline:2px solid #ffeea4;outline-offset:1px}
 .rd-telemetry {font-size:11px;margin-top:5px;text-transform:uppercase}
 #radio-dial .rd-lcd {filter:brightness(var(--backlight,1))}
 #radio-dial[data-mode=off] .rd-lcd {filter:brightness(var(--backlight,1)) saturate(.38)}

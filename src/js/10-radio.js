@@ -22,25 +22,54 @@ const radioPanel=(()=>{
   const bands=["Generale","Sede","Ambulanza 1","Ambulanza 2"];
   const channel=el("channel"),scan=el("scan"),target=el("target");
   let localTest=null;
+  // Keep the touch surface stationary. Only the painted dial rotates.
   function knob(input){
-    input.style.setProperty("--turn",(Number(input.value)*27-135)+"deg");
+    const pad=el(input===el("sql")?"sql-pad":"volknob-pad");
+    pad.style.setProperty("--turn",(Number(input.value)*27-135)+"deg");
   }
   for(const id of ["volknob","sql"]){
-    const input=el(id);
+    const input=el(id),pad=el(id+"-pad");
     let drag;
-    input.onpointerdown=e=>{
-      if(!e.isPrimary||e.button!==0)return;
+    function adjust(value){
+      value=Math.max(0,Math.min(10,value));
+      if(Number(input.value)===value)return;
+      input.value=String(value);
+      input.dispatchEvent(new Event("input",{bubbles:true}));
+    }
+    pad.onpointerdown=e=>{
+      if(!e.isPrimary||e.button!==0||drag)return;
       e.preventDefault();
       input.focus({preventScroll:true});
-      input.setPointerCapture(e.pointerId);
-      drag={x:e.clientX,y:e.clientY,value:Number(input.value)};
+      pad.setPointerCapture(e.pointerId);
+      drag={id:e.pointerId,x:e.clientX,y:e.clientY,value:Number(input.value)};
     };
-    input.onpointermove=e=>{
-      if(!drag||!input.hasPointerCapture(e.pointerId))return;
-      const value=String(Math.max(0,Math.min(10,drag.value+Math.round((e.clientX-drag.x+drag.y-e.clientY)/11))));
-      if(input.value!==value){input.value=value;input.dispatchEvent(new Event("input"));}
+    pad.onpointermove=e=>{
+      if(!drag||drag.id!==e.pointerId)return;
+      const dx=e.clientX-drag.x,dy=drag.y-e.clientY;
+      if(!drag.axis){
+        if(Math.max(Math.abs(dx),Math.abs(dy))<6)return;
+        drag.axis=Math.abs(dx)>Math.abs(dy)?"x":"y";
+      }
+      const distance=drag.axis==="x"?dx:dy;
+      const steps=Math.sign(distance)*Math.floor((Math.abs(distance)+4)/10);
+      if(!steps)return;
+      adjust(Number(input.value)+steps);
+      if(drag.axis==="x")drag.x+=steps*10;
+      else drag.y-=steps*10;
     };
-    input.onlostpointercapture=()=>{drag=null;};
+    pad.onpointerup=e=>{
+      if(!drag||drag.id!==e.pointerId)return;
+      const start=drag;
+      drag=null;
+      if(!start.axis){
+        const rect=pad.getBoundingClientRect();
+        adjust(start.value+(start.x<rect.left+rect.width/2?-1:1));
+      }
+      if(Number(input.value)!==start.value)input.dispatchEvent(new Event("change",{bubbles:true}));
+    };
+    pad.onpointercancel=pad.onlostpointercapture=e=>{
+      if(drag?.id===e.pointerId)drag=null;
+    };
   }
   el("volknob").oninput=e=>setVolume(Number(e.target.value));
   function haptic(ms){

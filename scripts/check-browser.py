@@ -207,6 +207,23 @@ def check(browser, base, role, width, theme):
         expect(el("#radio-volume")).to_have_text("09")
         el("#radio-up").click()
         expect(el("#radio-volume")).to_have_text("10")
+        for name, output, low, high in [("volknob","volume","09","10"), ("sql","sql-value","2","3")]:
+            pad=el("#radio-"+name+"-pad")
+            value=el("#radio-"+output)
+            tap=pad.tap if width<700 else pad.click
+            tap(position={"x":9,"y":26})
+            expect(value).to_have_text(low)
+            tap(position={"x":67,"y":26})
+            expect(value).to_have_text(high)
+            box=pad.bounding_box()
+            x,y=box["x"]+38,box["y"]+26
+            page.mouse.move(x,y)
+            page.mouse.down()
+            page.mouse.move(x,y+11)
+            expect(value).to_have_text(low)
+            page.mouse.move(x,y)
+            page.mouse.up()
+            expect(value).to_have_text(high)
         assert el("#radio-dial").evaluate("d=>d.scrollWidth<=d.clientWidth")
         el("#radio-options > summary").click()
         expect(el("#radio-noise")).to_be_visible()

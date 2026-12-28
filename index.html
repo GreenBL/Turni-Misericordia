@@ -21,8 +21,8 @@
 </script>
 <meta name="theme-color" content="#0b1422">
 <script>try{if(localStorage.getItem("turni-tema")==="light"){document.documentElement.dataset.tema="light";document.querySelector('meta[name="theme-color"]').content="#f3f6fb";}}catch(e){}</script>
-<meta name="radio-worklet" content="assets/r0384/radio-mic.js">
-<link rel="stylesheet" href="assets/r0384/early.css">
+<meta name="radio-worklet" content="assets/r0385/radio-mic.js">
+<link rel="stylesheet" href="assets/r0385/early.css">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -36,9 +36,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>try{if(localStorage.getItem("turni-tema")==="light")document.documentElement.dataset.tema="light";if(localStorage.getItem("turni-minimal")==="1")document.documentElement.dataset.minimal="1";const p=localStorage.getItem("turni-identita");document.documentElement.dataset.auth="pending";document.documentElement.dataset.identity=p==="guest"?"guest":p?"member":"unset"}catch(e){}</script>
-<link rel="stylesheet" href="assets/r0384/app.css">
-<link rel="stylesheet" href="assets/r0384/foundation.css">
-<link rel="stylesheet" href="assets/r0384/registro.css">
+<link rel="stylesheet" href="assets/r0385/app.css">
+<link rel="stylesheet" href="assets/r0385/foundation.css">
+<link rel="stylesheet" href="assets/r0385/registro.css">
 </head>
 <body>
 <div id="startup-splash" data-phase="init" aria-label="Caricamento turni">
@@ -411,9 +411,19 @@
         <div class="rd-face">
           <div class="rd-brand" aria-hidden="true"><i></i>MISERICORDIA<span class="rd-light"></span></div>
           <div class="rd-deck">
-            <label>VOL<input id="radio-volknob" type="range" min="0" max="10" value="10" aria-label="Volume"></label>
+            <div class="rd-adjust">VOL
+              <div class="rd-knob" id="radio-volknob-pad">
+                <input id="radio-volknob" type="range" min="0" max="10" value="10" aria-label="Volume" autocomplete="off">
+                <span aria-hidden="true">−</span><span aria-hidden="true">+</span>
+              </div>
+            </div>
             <div class="rd-grille" aria-hidden="true"></div>
-            <label>SQL <output id="radio-sql-value">3</output><input id="radio-sql" type="range" min="0" max="10" value="3" aria-label="Squelch"></label>
+            <div class="rd-adjust">SQL <output id="radio-sql-value">3</output>
+              <div class="rd-knob" id="radio-sql-pad">
+                <input id="radio-sql" type="range" min="0" max="10" value="3" aria-label="Squelch" autocomplete="off">
+                <span aria-hidden="true">−</span><span aria-hidden="true">+</span>
+              </div>
+            </div>
           </div>
           <div class="rd-glass">
             <div class="rd-lcd">
@@ -816,9 +826,9 @@ window.__turniBootOK=function(){window.__turniBootStarted=true;clearTimeout(time
 })();
 </script>
 <dialog id="sup-sign-dialog" aria-labelledby="sup-sign-title"><form id="sup-sign-form"><header><div><h2 id="sup-sign-title">Firma presenza</h2><p id="sup-sign-date"></p></div><button type="button" id="sup-sign-close" aria-label="Chiudi">×</button></header><label>Volontario<select id="sup-sign-person" data-system-select required></select></label><div class="sup-sign-times"><label>Entrata<input id="sup-sign-in" type="time" required step="60"></label><label>Uscita<input id="sup-sign-out" type="time" required step="60"></label></div><p id="sup-sign-duration" aria-live="polite"></p><p id="sup-sign-error" role="alert"></p><button type="submit" class="sup-sign-save">Salva firma</button></form></dialog>
-<script src="assets/r0384/app.js"></script>
-<script src="assets/r0384/registro.js"></script>
-<script src="assets/r0384/foundation.js"></script>
+<script src="assets/r0385/app.js"></script>
+<script src="assets/r0385/registro.js"></script>
+<script src="assets/r0385/foundation.js"></script>
 
 </body>
 </html>
